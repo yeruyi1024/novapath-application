@@ -1,5 +1,5 @@
 import { OpenClawProviderId } from '../../shared/providers/constants';
-import { supportsLobsterAIRequestOptionsV1 } from '../../shared/providers/lobsterAIRequestOptions';
+import { supportsNovapathRequestOptionsV1 } from '../../shared/providers/novapathRequestOptions';
 import { RemoteModelUnavailableReason } from '../../shared/remote/input';
 import { evaluateServerModelRunGate, getAllServerModelMetadata, listProviderSourceEntries, resolveAllEnabledProviderConfigs } from '../libs/claudeSettings';
 import { buildProviderSelection } from '../libs/providerSelection';
@@ -24,10 +24,10 @@ export function listRemoteInputModels(server: { token: string | null; baseURL: s
     const gate = evaluateServerModelRunGate(model.modelId);
     const permitted = Boolean(server.token) && model.accessible !== false;
     const available = permitted && gate.allowed;
-    const thinking = available && supportsLobsterAIRequestOptionsV1(model.requestCapabilities) ? model.thinkingConfig : undefined;
-    items.push({ identity: JSON.stringify([OpenClawProviderId.LobsteraiServer, model.modelId]), modelId: model.modelId,
-      runtimeRef: `${OpenClawProviderId.LobsteraiServer}/${model.modelId}`, source: 'subscription',
-      displayName: model.modelName || model.modelId, providerLabel: 'LobsterAI', available,
+    const thinking = available && supportsNovapathRequestOptionsV1(model.requestCapabilities) ? model.thinkingConfig : undefined;
+    items.push({ identity: JSON.stringify([OpenClawProviderId.NovapathServer, model.modelId]), modelId: model.modelId,
+      runtimeRef: `${OpenClawProviderId.NovapathServer}/${model.modelId}`, source: 'subscription',
+      displayName: model.modelName || model.modelId, providerLabel: 'novapath', available,
       unavailableReason: !permitted ? RemoteModelUnavailableReason.PermissionDenied
         : !gate.allowed ? RemoteModelUnavailableReason.Unsupported : null,
       image: model.supportsImage === true, toolCalling: model.supportsToolCalling === true,

@@ -24,7 +24,7 @@ afterEach(() => {
 });
 
 function createTempFile(fileName: string, content: string): string {
-  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-localfile-'));
+  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-localfile-'));
   const filePath = path.join(tempDir, fileName);
   fs.writeFileSync(filePath, content);
   return filePath;
@@ -247,7 +247,7 @@ describe('artifact local file protocol', () => {
     webpHeader.write('RIFF', 0, 'ascii');
     webpHeader.write('WEBP', 8, 'ascii');
     webpHeader.write('VP8X', 12, 'ascii');
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-localfile-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-localfile-'));
     const blobPath = path.join(tempDir, 'a'.repeat(64));
     fs.writeFileSync(blobPath, webpHeader);
 

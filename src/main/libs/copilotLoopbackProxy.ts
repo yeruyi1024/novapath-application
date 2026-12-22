@@ -6,7 +6,7 @@ import { listenOnLoopback } from './loopbackListen';
 /**
  * Loopback passthrough for GitHub Copilot.
  *
- * OpenClaw's lobsterai-copilot provider points at
+ * OpenClaw's novapath-copilot provider points at
  * http://127.0.0.1:<port>/v1/copilot with the stable ${LOBSTER_PROXY_TOKEN}.
  * The short-lived Copilot API token (refreshed every ~30 minutes) is injected
  * here per request, so token refreshes never change openclaw.json and never

@@ -1150,7 +1150,7 @@ it.each([
       },
       getDefaultCwd: () => '/tmp',
       listAvailableModels: () => [
-        { ref: 'lobsterai-server/yd-fast', label: '快速' },
+        { ref: 'novapath-server/yd-fast', label: '快速' },
       ],
       applyModelSelection: async (targetSessionId, entry, context) => {
         assertImCommandSessionActor(coworkStore, targetSessionId, context);
@@ -1172,7 +1172,7 @@ it.each([
     });
 
     await handler.enqueue({ ...baseEvent, text: '/model yd-fast' });
-    expect(appliedModels).toEqual(['lobsterai-server/yd-fast']);
+    expect(appliedModels).toEqual(['novapath-server/yd-fast']);
 
     await handler.enqueue({ ...baseEvent, text: '/model default' });
     expect(resetCalls).toEqual([sessionId]);
@@ -1208,7 +1208,7 @@ describe('legacy reconciling runs and delegation-source idle attribution', () =>
     f.remote.put('gatewayRun:legacy-main', {
       remoteRunId: 'run-openclaw-main',
       runId: 'gateway-old',
-      sessionKey: 'agent:main:lobsterai:legacy-main',
+      sessionKey: 'agent:main:novapath:legacy-main',
       gatewayBootId: 'openclaw-retired-boot-uuid',
     });
     f.remote.put('inbox:cmd-openclaw-main', {
@@ -1228,7 +1228,7 @@ describe('legacy reconciling runs and delegation-source idle attribution', () =>
     f.remote.put('gatewayRun:retained-writer', {
       remoteRunId: 'run-openclaw-writer',
       runId: 'gateway-writer-old',
-      sessionKey: 'agent:writer:lobsterai:retained-writer',
+      sessionKey: 'agent:writer:novapath:retained-writer',
       gatewayBootId: 'openclaw-retired-boot-uuid',
     });
 

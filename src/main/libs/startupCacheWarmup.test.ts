@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import {
-  LOBSTERAI_CLIENT_CAPABILITIES,
-  LOBSTERAI_CLIENT_CAPABILITIES_HEADER,
-  LOBSTERAI_CLIENT_VERSION_HEADER,
+  NOVAPATH_CLIENT_CAPABILITIES,
+  NOVAPATH_CLIENT_CAPABILITIES_HEADER,
+  NOVAPATH_CLIENT_VERSION_HEADER,
 } from '../../shared/providers/modelRuntimeProfiles';
 
 const { updateServerModelMetadataFromResponse } = vi.hoisted(() => ({
@@ -27,8 +27,8 @@ describe('startup server model warmup', () => {
   test('sends the fixed client capabilities and client version', () => {
     expect(buildServerModelCapabilityHeaders('2026.7.23')).toEqual({
       Accept: 'application/json',
-      [LOBSTERAI_CLIENT_CAPABILITIES_HEADER]: LOBSTERAI_CLIENT_CAPABILITIES,
-      [LOBSTERAI_CLIENT_VERSION_HEADER]: '2026.7.23',
+      [NOVAPATH_CLIENT_CAPABILITIES_HEADER]: NOVAPATH_CLIENT_CAPABILITIES,
+      [NOVAPATH_CLIENT_VERSION_HEADER]: '2026.7.23',
     });
   });
 
@@ -76,8 +76,8 @@ describe('startup server model warmup', () => {
       expect.objectContaining({
         headers: {
           Accept: 'application/json',
-          [LOBSTERAI_CLIENT_CAPABILITIES_HEADER]: LOBSTERAI_CLIENT_CAPABILITIES,
-          [LOBSTERAI_CLIENT_VERSION_HEADER]: '2026.7.23',
+          [NOVAPATH_CLIENT_CAPABILITIES_HEADER]: NOVAPATH_CLIENT_CAPABILITIES,
+          [NOVAPATH_CLIENT_VERSION_HEADER]: '2026.7.23',
         },
       }),
     );

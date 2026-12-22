@@ -101,9 +101,9 @@ describe('processMemoryTelemetry', () => {
 
   test('resolves env interval override with safe minimum floor', () => {
     expect(resolveMemoryTelemetryIntervalMs({})).toBe(DEFAULT_MEMORY_TELEMETRY_INTERVAL_MS);
-    expect(resolveMemoryTelemetryIntervalMs({ LOBSTERAI_MEMORY_TELEMETRY_INTERVAL_MS: '5000' })).toBe(5000);
-    expect(resolveMemoryTelemetryIntervalMs({ LOBSTERAI_MEMORY_TELEMETRY_INTERVAL_MS: '100' })).toBe(DEFAULT_MEMORY_TELEMETRY_INTERVAL_MS);
-    expect(resolveMemoryTelemetryIntervalMs({ LOBSTERAI_MEMORY_TELEMETRY_INTERVAL_MS: 'abc' })).toBe(DEFAULT_MEMORY_TELEMETRY_INTERVAL_MS);
+    expect(resolveMemoryTelemetryIntervalMs({ NOVAPATH_MEMORY_TELEMETRY_INTERVAL_MS: '5000' })).toBe(5000);
+    expect(resolveMemoryTelemetryIntervalMs({ NOVAPATH_MEMORY_TELEMETRY_INTERVAL_MS: '100' })).toBe(DEFAULT_MEMORY_TELEMETRY_INTERVAL_MS);
+    expect(resolveMemoryTelemetryIntervalMs({ NOVAPATH_MEMORY_TELEMETRY_INTERVAL_MS: 'abc' })).toBe(DEFAULT_MEMORY_TELEMETRY_INTERVAL_MS);
   });
 
   test('logs warning on high watermark during periodic capture and isolates DSH lookup failures', async () => {
@@ -156,13 +156,13 @@ describe('processMemoryTelemetry', () => {
     expect(sampledCount).toBeLessThan(150);
 
     expect(resolveRemotePeriodicReportIntervalMs({})).toBe(DEFAULT_REMOTE_PERIODIC_REPORT_INTERVAL_MS);
-    expect(resolveRemotePeriodicReportIntervalMs({ LOBSTERAI_MEMORY_REMOTE_REPORT_INTERVAL_MS: '120000' })).toBe(120_000);
-    expect(resolveRemotePeriodicReportIntervalMs({ LOBSTERAI_MEMORY_REMOTE_REPORT_INTERVAL_MS: '100' })).toBe(DEFAULT_REMOTE_PERIODIC_REPORT_INTERVAL_MS);
+    expect(resolveRemotePeriodicReportIntervalMs({ NOVAPATH_MEMORY_REMOTE_REPORT_INTERVAL_MS: '120000' })).toBe(120_000);
+    expect(resolveRemotePeriodicReportIntervalMs({ NOVAPATH_MEMORY_REMOTE_REPORT_INTERVAL_MS: '100' })).toBe(DEFAULT_REMOTE_PERIODIC_REPORT_INTERVAL_MS);
     expect(resolveRemotePeriodicSampleRate({})).toBe(DEFAULT_REMOTE_PERIODIC_SAMPLE_RATE);
-    expect(resolveRemotePeriodicSampleRate({ LOBSTERAI_MEMORY_REMOTE_SAMPLE_RATE: '0.25' })).toBe(0.25);
-    expect(resolveRemotePeriodicSampleRate({ LOBSTERAI_MEMORY_REMOTE_SAMPLE_RATE: '0' })).toBe(0);
-    expect(resolveRemotePeriodicSampleRate({ LOBSTERAI_MEMORY_REMOTE_SAMPLE_RATE: '1.5' })).toBe(DEFAULT_REMOTE_PERIODIC_SAMPLE_RATE);
-    expect(resolveRemotePeriodicSampleRate({ LOBSTERAI_MEMORY_REMOTE_SAMPLE_RATE: '-0.1' })).toBe(DEFAULT_REMOTE_PERIODIC_SAMPLE_RATE);
+    expect(resolveRemotePeriodicSampleRate({ NOVAPATH_MEMORY_REMOTE_SAMPLE_RATE: '0.25' })).toBe(0.25);
+    expect(resolveRemotePeriodicSampleRate({ NOVAPATH_MEMORY_REMOTE_SAMPLE_RATE: '0' })).toBe(0);
+    expect(resolveRemotePeriodicSampleRate({ NOVAPATH_MEMORY_REMOTE_SAMPLE_RATE: '1.5' })).toBe(DEFAULT_REMOTE_PERIODIC_SAMPLE_RATE);
+    expect(resolveRemotePeriodicSampleRate({ NOVAPATH_MEMORY_REMOTE_SAMPLE_RATE: '-0.1' })).toBe(DEFAULT_REMOTE_PERIODIC_SAMPLE_RATE);
   });
 
   test('decouples 10-minute local logging from 60-minute sampled remote periodic reporting while always reporting anomalies', async () => {

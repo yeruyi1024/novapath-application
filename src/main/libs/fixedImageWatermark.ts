@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 import { ArtifactPreviewProtocol } from '../../shared/artifactPreview/constants';
 import { sniffImageMimeType } from '../../shared/cowork/imageAttachments';
-import { ImageProcessingOperation, LOBSTERAI_WATERMARK_TARGET, REMOVE_WATERMARK_OPERATION } from '../../shared/media/constants';
+import { ImageProcessingOperation, NOVAPATH_WATERMARK_TARGET, REMOVE_WATERMARK_OPERATION } from '../../shared/media/constants';
 import { getLocalFileProtocolPath } from '../artifactLocalFileProtocol';
 import { t } from '../i18n';
 import { MediaGenerationAction, MediaGenerationTool } from '../mediaGenerationPolicy';
@@ -15,7 +15,7 @@ const MAX_IMAGE_BYTES = 32 * 1024 * 1024;
 export function isFixedWatermarkErase(tool: string, args: Record<string, unknown>): boolean {
   return tool === MediaGenerationTool.Image && (args.action ?? MediaGenerationAction.Generate) === MediaGenerationAction.Generate
     && (args.imageOperation === REMOVE_WATERMARK_OPERATION
-      || (args.imageOperation === ImageProcessingOperation.Erase && args.eraseTarget === LOBSTERAI_WATERMARK_TARGET));
+      || (args.imageOperation === ImageProcessingOperation.Erase && args.eraseTarget === NOVAPATH_WATERMARK_TARGET));
 }
 
 export async function watermarkEraseSource(

@@ -95,7 +95,7 @@ export class RemoteHistoryJob {
       session = previous;
     } else {
       const config = historyChildOptions(this.guardPath, options.memoryMb);
-      config.env!.LOBSTERAI_HISTORY_READY = '1';
+      config.env!.NOVAPATH_HISTORY_READY = '1';
       let child: SupervisedProcess;
       try { child = new SupervisedProcess({ fork: workerPath, options: config }, this.supervisorPath); }
       catch {

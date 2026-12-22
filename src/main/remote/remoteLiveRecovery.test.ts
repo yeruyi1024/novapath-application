@@ -359,14 +359,14 @@ describe('recovery scheduling and durable ACK regressions', () => {
   it('skips nested OpenClaw tool identities as local_only, keeps inputs and outputs synced, and stays healthy across ticks', async () => {
     const f = fixture();
     f.context.historySupported = false;
-    const nestedId1 = 'tool_search_code:call_00_ET_BVDMMoyRZpb4Yw0ouH6D3104:lobsterai_image_generate:1';
-    const nestedId2 = 'tool_search_code:call_00_8wnEe9E3Sd3ZUQwa4nEi1753:lobsterai_image_generate:2';
+    const nestedId1 = 'tool_search_code:call_00_ET_BVDMMoyRZpb4Yw0ouH6D3104:novapath_image_generate:1';
+    const nestedId2 = 'tool_search_code:call_00_8wnEe9E3Sd3ZUQwa4nEi1753:novapath_image_generate:2';
     f.store.transaction(() => {
       f.db.prepare("DELETE FROM cowork_messages WHERE id='message'").run();
       f.db.prepare('INSERT INTO cowork_messages VALUES(?,?,?,?,?,?,?)').run('u1', 'local', 'user', '生成小猫图', '{}', 2, 1);
-      f.db.prepare('INSERT INTO cowork_messages VALUES(?,?,?,?,?,?,?)').run('tu1', 'local', 'tool_use', '', JSON.stringify({ toolUseId: nestedId1, toolName: 'lobsterai_image_generate' }), 3, 2);
+      f.db.prepare('INSERT INTO cowork_messages VALUES(?,?,?,?,?,?,?)').run('tu1', 'local', 'tool_use', '', JSON.stringify({ toolUseId: nestedId1, toolName: 'novapath_image_generate' }), 3, 2);
       f.db.prepare('INSERT INTO cowork_messages VALUES(?,?,?,?,?,?,?)').run('tr1', 'local', 'tool_result', 'Task created', JSON.stringify({ toolUseId: nestedId1, isFinal: true }), 4, 3);
-      f.db.prepare('INSERT INTO cowork_messages VALUES(?,?,?,?,?,?,?)').run('tu2', 'local', 'tool_use', '', JSON.stringify({ toolUseId: nestedId2, toolName: 'lobsterai_image_generate' }), 5, 4);
+      f.db.prepare('INSERT INTO cowork_messages VALUES(?,?,?,?,?,?,?)').run('tu2', 'local', 'tool_use', '', JSON.stringify({ toolUseId: nestedId2, toolName: 'novapath_image_generate' }), 5, 4);
       f.db.prepare('INSERT INTO cowork_messages VALUES(?,?,?,?,?,?,?)').run('tr2', 'local', 'tool_result', 'Saved image', JSON.stringify({ toolUseId: nestedId2, isFinal: true }), 6, 5);
       f.db.prepare('INSERT INTO cowork_messages VALUES(?,?,?,?,?,?,?)').run('a1', 'local', 'assistant', '小猫图生成好了', '{}', 7, 6);
     });
@@ -395,9 +395,9 @@ describe('recovery scheduling and durable ACK regressions', () => {
   it('auto-heals previously quarantined nested tool faults outside the recent window after encoder upgrade', async () => {
     const f = fixture();
     f.context.historySupported = false;
-    const nestedId = 'tool_search_code:call_00_d37CuMp8dSGdTWSCutK58240:lobsterai_image_generate:1';
+    const nestedId = 'tool_search_code:call_00_d37CuMp8dSGdTWSCutK58240:novapath_image_generate:1';
     f.store.transaction(() => {
-      f.db.prepare('INSERT INTO cowork_messages VALUES(?,?,?,?,?,?,?)').run('tu-old', 'local', 'tool_use', '', JSON.stringify({ toolUseId: nestedId, toolName: 'lobsterai_image_generate' }), 3, 2);
+      f.db.prepare('INSERT INTO cowork_messages VALUES(?,?,?,?,?,?,?)').run('tu-old', 'local', 'tool_use', '', JSON.stringify({ toolUseId: nestedId, toolName: 'novapath_image_generate' }), 3, 2);
       f.db.prepare('INSERT INTO cowork_messages VALUES(?,?,?,?,?,?,?)').run('tr-old', 'local', 'tool_result', 'Done', JSON.stringify({ toolUseId: nestedId, isFinal: true }), 4, 3);
       for (let index = 0; index < 70; index++) {
         f.db.prepare('INSERT INTO cowork_messages VALUES(?,?,?,?,?,?,?)').run(`newer-${index}`, 'local', 'assistant', 'Later reply', '{}', 10 + index, 10 + index);

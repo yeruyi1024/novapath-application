@@ -103,7 +103,7 @@ export class RemoteSecurityJournal {
   private poisoned = false;
   constructor(private identity: RemoteIdentity, private io: RemoteSecurityJournalIo, private singleWriterVerified: boolean) {
     this.identityDigest = payloadHash({ installationId: identity.installationId, databaseId: identity.databaseId });
-    this.key = createHmac('sha256', Buffer.from(identity.deviceKey, 'base64url')).update('lobsterai.remote.security.v1').digest();
+    this.key = createHmac('sha256', Buffer.from(identity.deviceKey, 'base64url')).update('novapath.remote.security.v1').digest();
   }
   private mac(domain: string, value: unknown): string { return createHmac('sha256', this.key).update(domain).update('\0').update(stableJson(value)).digest('hex'); }
   private equal(a: string, b: string): boolean { return DIGEST.test(a) && DIGEST.test(b) && timingSafeEqual(Buffer.from(a, 'hex'), Buffer.from(b, 'hex')); }

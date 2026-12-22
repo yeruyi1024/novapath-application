@@ -95,15 +95,15 @@ describe('selectAgentBrowserPagesToHibernate', () => {
       sweepIntervalMs: AGENT_BROWSER_HIBERNATE_SWEEP_INTERVAL_MS,
     });
     expect(resolveAgentBrowserHibernateTiming({
-      LOBSTERAI_BROWSER_HIBERNATE_IDLE_MS: '5000',
-      LOBSTERAI_BROWSER_HIBERNATE_INTERVAL_MS: '1000',
+      NOVAPATH_BROWSER_HIBERNATE_IDLE_MS: '5000',
+      NOVAPATH_BROWSER_HIBERNATE_INTERVAL_MS: '1000',
     })).toEqual({
       minIdleMs: 5_000,
       sweepIntervalMs: 1_000,
     });
     expect(resolveAgentBrowserHibernateTiming({
-      LOBSTERAI_BROWSER_HIBERNATE_IDLE_MS: '10',
-      LOBSTERAI_BROWSER_HIBERNATE_INTERVAL_MS: 'abc',
+      NOVAPATH_BROWSER_HIBERNATE_IDLE_MS: '10',
+      NOVAPATH_BROWSER_HIBERNATE_INTERVAL_MS: 'abc',
     })).toEqual({
       minIdleMs: AGENT_BROWSER_HIBERNATE_MIN_IDLE_MS,
       sweepIntervalMs: AGENT_BROWSER_HIBERNATE_SWEEP_INTERVAL_MS,

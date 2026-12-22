@@ -10,7 +10,7 @@ import { RemoteStore } from './remoteStore';
 
 const owner = { userId: 'A', scopeKey: 'personal' };
 const selected = { modelRef: 'preset-ref', version: '3', source: 'subscription',
-  displayName: '快速', providerLabel: 'LobsterAI', thinkingLevel: null };
+  displayName: '快速', providerLabel: 'Novapath', thinkingLevel: null };
 const databases: Database.Database[] = [];
 afterEach(() => { databases.splice(0).forEach(db => db.close()); setLanguage('zh'); });
 
@@ -43,7 +43,7 @@ function live(store: RemoteStore, id = 'm', names = replyModelPresetNames(), rep
 }
 
 it.each([
-  [{ model: 'lobsterai-server/deepseek-flash' }, 'deepseek-flash'],
+  [{ model: 'novapath-server/deepseek-flash' }, 'deepseek-flash'],
   [{ modelPresetId: ModelPresetId.Balanced, resolvedModelId: 'deepseek-flash' }, '快速（deepseek-flash）'],
   [{ modelPresetId: ModelPresetId.Ultimate, resolvedModelId: 'glm-5.3-YoudaoInner' }, '旗舰（glm-5.3）'],
 ])('uses the desktop message label in legacy and live projections: %j', (metadata, label) => {
@@ -100,7 +100,7 @@ it('does not infer a historical selection from the current session or foreign ru
 });
 
 it('keeps unresolved, unsafe and non-conversation metadata from changing the label', () => {
-  for (const model of ['yd-fast', 'lobsterai-server/yd-ultra', 'https://provider.invalid/sk-secret', 'sk-SecretKey', 'localhost/private', 'host/secret\nvalue']) {
+  for (const model of ['yd-fast', 'novapath-server/yd-ultra', 'https://provider.invalid/sk-secret', 'sk-SecretKey', 'localhost/private', 'host/secret\nvalue']) {
     expect(replyInputModel('assistant', { model }, selected)).toBe(selected);
   }
   expect(replyInputModel('assistant', { model: 'actual' }, null)).toBeNull();
@@ -196,7 +196,7 @@ function modelLabel(store: RemoteStore, id = 'm') {
 
 it('publishes display-only actual model evidence for native runs without inventing an input selection', () => {
   const { store } = nativeFixture();
-  add(store, { remoteRunId: undefined, model: 'lobsterai-server/deepseek-flash-YoudaoInner', modelPresetId: ModelPresetId.Balanced });
+  add(store, { remoteRunId: undefined, model: 'novapath-server/deepseek-flash-YoudaoInner', modelPresetId: ModelPresetId.Balanced });
   expect(modelLabel(store)).toBe('快速（deepseek-flash）');
   expect(message(store)).not.toHaveProperty('inputModel'); expect(live(store, 'm', replyModelPresetNames(), true).payload).not.toHaveProperty('inputModel');
   expect(store.get('inputModel:s')).toMatchObject({ modelRef: 'new-selection' });

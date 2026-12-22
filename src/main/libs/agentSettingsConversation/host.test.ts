@@ -7,7 +7,7 @@ import { AgentSettingsConversationHost } from './host';
 import type { AgentSettingsRuntimeBridge } from './runtime';
 
 function fixture() {
-  const source = { agentId: 'main', sessionKey: 'agent:main:lobsterai:session', runId: 'gateway-run', toolCallId: 'tool', localSessionId: 'session', commandId: 'command', remoteRunId: 'remote-run', owner: { userId: 'user', scopeKey: 'scope' } };
+  const source = { agentId: 'main', sessionKey: 'agent:main:novapath:session', runId: 'gateway-run', toolCallId: 'tool', localSessionId: 'session', commandId: 'command', remoteRunId: 'remote-run', owner: { userId: 'user', scopeKey: 'scope' } };
   const context = { ...source, runId: source.remoteRunId, deviceId: 'desktop', dataSpaceId: 'space', dataGeneration: '1', accountEpoch: '1', source: 'conversation', bindingId: 'binding', bindingVersion: '1' } as unknown as AgentSettingsContext;
   const protocol = { accessForConversation: vi.fn(async () => ({ context })), prepareConversation: vi.fn(async () => ({})), acquirePermit: vi.fn(async () => ({ permitId: 'permit', startBefore: Date.now() + 5000 })), complete: vi.fn(async () => {}) };
   const runtime = { source: vi.fn(() => source), assertSource: vi.fn(), approve: vi.fn(async () => 'approval'), forget: vi.fn() };

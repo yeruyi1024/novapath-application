@@ -40,7 +40,7 @@ describe('selection quick-answer authentication', () => {
     CompanionSelectionAction.Summarize,
     CompanionSelectionAction.Explain,
     CompanionSelectionAction.Ask,
-  ])('requires a LobsterAI login before resolving a model or sending %s', action => {
+  ])('requires a Novapath login before resolving a model or sending %s', action => {
     const resolveModel = vi.fn(() => anthropicTarget());
     const fetchMock = vi.fn<typeof fetch>();
     const service = new CompanionQuickAnswerService({ getSessionKey: () => null, resolveModel, fetch: fetchMock });
@@ -213,7 +213,7 @@ describe('quick-answer model presets', () => {
   const resolvedModel = { modelId: 'resolved-model', apiFormat: ApiFormat.OpenAI };
   const sse = () => new Response('data: {"choices":[{"delta":{"content":"Answer"}}]}\n\ndata: [DONE]\n\n');
   const presetTarget = (presetId: ModelPresetId = ModelPresetId.Balanced) => anthropicTarget({
-    providerName: ProviderName.LobsteraiServer, model: modelPresetModelId(presetId), api: OpenClawApi.OpenAICompletions,
+    providerName: ProviderName.NovapathServer, model: modelPresetModelId(presetId), api: OpenClawApi.OpenAICompletions,
   });
   const sender = () => ({ id: 31, isDestroyed: () => false, send: vi.fn() });
   const request = { requestId: 'preset-answer', action: CompanionSelectionAction.Summarize, text: 'Selected text' };

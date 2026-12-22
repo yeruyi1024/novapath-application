@@ -24,7 +24,7 @@ afterEach(async () => {
 });
 
 function fixture(extension = 'html'): string {
-  tempDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-scoped-preview-')));
+  tempDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-scoped-preview-')));
   const filePath = path.join(tempDir, `preview.${extension}`);
   fs.writeFileSync(filePath, 'preview content');
   return filePath;

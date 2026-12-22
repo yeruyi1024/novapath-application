@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import { net } from 'electron';
 import http from 'http';
 
-import { isLobsterAIQuotaExhaustedError } from '../../common/coworkErrorClassify';
+import { isNovapathQuotaExhaustedError } from '../../common/coworkErrorClassify';
 import {
   AuthRefreshOutcome,
   AuthRefreshReason,
@@ -21,9 +21,9 @@ import { DSH_INSTANCE_HEADER } from '../../shared/dshEngine/analytics';
 import { EnterpriseApiErrorCode } from '../../shared/enterpriseAccount/constants';
 import { OpenClawProviderId, ProviderName } from '../../shared/providers/constants';
 import {
-  LOBSTERAI_CLIENT_CAPABILITIES,
-  LOBSTERAI_CLIENT_CAPABILITIES_HEADER,
-  LOBSTERAI_CLIENT_VERSION_HEADER,
+  NOVAPATH_CLIENT_CAPABILITIES,
+  NOVAPATH_CLIENT_CAPABILITIES_HEADER,
+  NOVAPATH_CLIENT_VERSION_HEADER,
 } from '../../shared/providers/modelRuntimeProfiles';
 import type { EnterpriseAuthSessionSnapshot } from '../enterpriseAccount/membershipRevocation';
 import { createLlmSpanId, createLlmTraceId } from './llmTrace';
@@ -47,9 +47,9 @@ import {
 } from './promptPrefixDiagnostics';
 
 const PROXY_BIND_HOST = '127.0.0.1';
-const DSH_EXTERNAL_SESSION_HEADER = 'x-lobsterai-dsh-session';
-const LOBSTER_SESSION_HEADER = 'x-lobsterai-session';
-const EXTERNAL_USER_MESSAGE_HEADER = 'x-lobsterai-external-user-message';
+const DSH_EXTERNAL_SESSION_HEADER = 'x-novapath-dsh-session';
+const LOBSTER_SESSION_HEADER = 'x-novapath-session';
+const EXTERNAL_USER_MESSAGE_HEADER = 'x-novapath-external-user-message';
 // Header names OpenAI-, Anthropic- and Google-style clients use for the provider key.
 const INBOUND_API_KEY_HEADERS = ['x-api-key', 'x-goog-api-key', 'api-key'] as const;
 const LOOPBACK_HOSTNAMES = new Set(['127.0.0.1', 'localhost', '::1']);
@@ -66,8 +66,8 @@ const CHROMIUM_NET_ERROR_PATTERN = /\bnet::(ERR_[A-Z0-9_]+)\b/;
 const PROMPT_PREFIX_PATH_PATTERN = /\/(chat\/completions|messages)$/;
 const LOBSTER_SCOPED_PROVIDER_IDS: ReadonlySet<string> = new Set([
   OpenClawProviderId.Lobster,
-  'lobsterai',
-  ProviderName.LobsteraiServer,
+  'novapath',
+  ProviderName.NovapathServer,
   'youdao',
 ]);
 const OAUTH_SCOPED_PROVIDER_IDS: ReadonlySet<string> = new Set([
@@ -136,7 +136,7 @@ export type OpenClawTokenProxyConfig = {
   getAccountContextHeaders?: () => Record<string, string>;
   getSessionKey?: () => string | null;
   onRequestFinished?: (origin: { traceId: string; sessionId: string; owner: string }) => void;
-  /** Lightweight notification whenever a LobsterAI server request finishes for the active account. */
+  /** Lightweight notification whenever a Novapath server request finishes for the active account. */
   onServerRequestFinished?: (info: { owner: string; completed: boolean; status: number | null }) => void;
   /** Optional observation, including generated traces without a Cowork turn. */
   observeRequest?: (request: ProxyRequestObservation) => ((result: ProxyRequestResult) => void) | undefined;
@@ -181,7 +181,7 @@ export type OpenClawTokenProxyTraceStats = {
 /**
  * One forwarded model request. traceId/spanId come from OpenClaw's traceparent
  * (the turn's trace when the turn was started with one) and are forwarded to
- * lobsterai-server, which echoes its own trace id back for log correlation.
+ * novapath-server, which echoes its own trace id back for log correlation.
  */
 type ProxyRequestTrace = {
   traceId: string;
@@ -364,7 +364,7 @@ function isUnbilledProxyFailure(trace: ProxyRequestTrace, outcome: ProxyRequestO
 }
 
 function isCompletedBilledRequest(trace: ProxyRequestTrace): boolean {
-  // lobsterai-server skips api_call_logs on Protocol 1 when a completion reports zero tokens.
+  // novapath-server skips api_call_logs on Protocol 1 when a completion reports zero tokens.
   if (trace.usageInspected && trace.serverTraceId !== null && !trace.sawBilledUsage) {
     return false;
   }
@@ -568,7 +568,7 @@ async function handleNativeRunLlmTraceReport(req: http.IncomingMessage, res: htt
   res.end();
 }
 
-function shouldRefreshLobsterAIToken(status: number): boolean {
+function shouldRefreshNovapathToken(status: number): boolean {
   return status === 401;
 }
 
@@ -660,7 +660,7 @@ function rejectInboundRequest(req: http.IncomingMessage, res: http.ServerRespons
 }
 
 /**
- * Normalize the path suffix after `/v1/<lobsterai-plan-alias>` before forwarding
+ * Normalize the path suffix after `/v1/<novapath-plan-alias>` before forwarding
  * to `/api/proxy/*`. OpenAI clients request `/v1/<alias>/chat/completions`
  * (`restPath = '/chat/completions'`), whereas Anthropic SDK clients append
  * `/v1/messages` themselves (`restPath = '/v1/messages'`). Avoid doubling `/v1`.
@@ -694,9 +694,9 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
   });
 
   // Handle provider-scoped proxy routes `/v1/<providerId>/*` used by DSH's
-  // in-memory provider bridge and Quick Answer one-shot calls. LobsterAI Plan
-  // aliases (`lobster`, `lobsterai`, `lobsterai-server`, `youdao`) rewrite to
-  // `/v1/*` and continue through the standard LobsterAI Server path;
+  // in-memory provider bridge and Quick Answer one-shot calls. Novapath Plan
+  // aliases (`lobster`, `novapath`, `novapath-server`, `youdao`) rewrite to
+  // `/v1/*` and continue through the standard Novapath Server path;
   // third-party OAuth providers (`github-copilot`, `openai-codex`, `xai-oauth`)
   // forward through `oauthProviderUpstreamResolver`.
   let effectiveReqUrl = req.url ?? '/';
@@ -854,7 +854,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
       : body;
 
     // Build upstream URL: serverBaseUrl + request path
-    // DSH sends to /v1/chat/completions (or /v1/lobsterai-server/chat/completions),
+    // DSH sends to /v1/chat/completions (or /v1/novapath-server/chat/completions),
     // upstream is /api/proxy/v1/chat/completions
     // Only the two virtual-model resolution routes share this authenticated loopback transport.
     const resolutionPath = /^\/models\/(yd-fast|yd-ultra)\/resolve$/.test(effectiveReqUrl);
@@ -880,7 +880,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
       return;
     }
 
-    if (shouldRefreshLobsterAIToken(result.status) && tokenRefresher) {
+    if (shouldRefreshNovapathToken(result.status) && tokenRefresher) {
       const latestAccessToken = tokenGetter?.()?.accessToken;
       if (latestAccessToken && latestAccessToken !== tokens.accessToken) {
         result = await forwardRequest(
@@ -970,7 +970,7 @@ function buildUpstreamRequestFailureBody(error: unknown): string {
   }
   return JSON.stringify({
     error: {
-      message: `LobsterAI proxy upstream request failed: net::${netErrorName}`,
+      message: `novapath proxy upstream request failed: net::${netErrorName}`,
       type: PROXY_UPSTREAM_NETWORK_ERROR_TYPE,
       code: netErrorName,
     },
@@ -1399,9 +1399,9 @@ function extractQuotaErrorFromProxyErrorPayload(
   const proxyError = extractStructuredProxyError(payload, event);
   if (proxyError) {
     const searchable = `${proxyError.message} ${proxyError.code ?? ''} ${payload}`;
-    return isLobsterAIQuotaExhaustedError(searchable) ? proxyError : null;
+    return isNovapathQuotaExhaustedError(searchable) ? proxyError : null;
   }
-  return event === 'error' && isLobsterAIQuotaExhaustedError(payload)
+  return event === 'error' && isNovapathQuotaExhaustedError(payload)
     ? { message: payload }
     : null;
 }
@@ -1641,8 +1641,8 @@ function buildUpstreamRequestHeaders(
     ...accountContextHeaders,
     'Authorization': `Bearer ${accessToken}`,
     'Content-Type': incomingHeaders['content-type'] || 'application/json',
-    [LOBSTERAI_CLIENT_CAPABILITIES_HEADER]: LOBSTERAI_CLIENT_CAPABILITIES,
-    [LOBSTERAI_CLIENT_VERSION_HEADER]: clientVersion,
+    [NOVAPATH_CLIENT_CAPABILITIES_HEADER]: NOVAPATH_CLIENT_CAPABILITIES,
+    [NOVAPATH_CLIENT_VERSION_HEADER]: clientVersion,
     ...(traceparent ? { [LLM_TRACEPARENT_HEADER]: traceparent } : {}),
     ...usageHeaders,
   };
@@ -1995,6 +1995,6 @@ export const __openClawTokenProxyTestUtils = {
   pipeStreamingResponseWithQuotaScan,
   isTemporaryAuthRefreshFailure,
   isProxySessionKeyCurrent,
-  shouldRefreshLobsterAIToken,
+  shouldRefreshNovapathToken,
   normalizeScopedLobsterPlanPath,
 };

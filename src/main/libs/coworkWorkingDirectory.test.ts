@@ -44,7 +44,7 @@ describe('checkCoworkWorkingDirectory', () => {
   });
 
   test('recreates an app-managed folder when it is missing', () => {
-    const managed = path.join(root, 'lobsterai', 'project');
+    const managed = path.join(root, 'novapath', 'project');
 
     expect(checkCoworkWorkingDirectory(managed, { recreatableDirectories: [managed] }))
       .toEqual({ ok: true, directory: managed });

@@ -36,7 +36,7 @@ describe('pathAccess', () => {
       { platform: 'darwin' },
     )).toBe(true);
     expect(isProtectedAppContainerPath(
-      '/Users/alice/Library/Containers/com.netease.lobsterai/Data/cache/a.png',
+      '/Users/alice/Library/Containers/com.netease.novapath/Data/cache/a.png',
       { platform: 'darwin' },
     )).toBe(false);
     expect(isProtectedAppContainerPath(
@@ -72,7 +72,7 @@ describe('pathAccess', () => {
   });
 
   test('probes readable files, directories, and missing paths', async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'lobsterai-path-access-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'novapath-path-access-'));
     tempDirs.push(dir);
     const filePath = path.join(dir, 'sample.txt');
     await fs.writeFile(filePath, 'hello world');

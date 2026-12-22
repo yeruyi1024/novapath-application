@@ -11,6 +11,7 @@ import path from 'node:path';
 import {
   addMemoryEntry,
   deleteMemoryEntry,
+  ensureDefaultIdentity,
   migrateSqliteToMemoryMd,
   parseMemoryMd,
   readMemoryFileRaw,
@@ -24,7 +25,7 @@ import {
 // ---- helpers ----------------------------------------------------------------
 
 function makeTmpDir() {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-memoryfile-test-'));
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-memoryfile-test-'));
 }
 
 function cleanupDir(dir: string) {
@@ -34,6 +35,29 @@ function cleanupDir(dir: string) {
 function memFilePath(dir: string) {
   return path.join(dir, 'MEMORY.md');
 }
+
+test.each(['zh-CN', 'en-US'])('upgrades only the built-in %s identity and preserves user edits', async locale => {
+  const dir = makeTmpDir();
+  const identity = path.join(dir, 'IDENTITY.md');
+  const { app } = await import('electron');
+  try {
+    app.getLocale = () => locale;
+    ensureDefaultIdentity(dir);
+    const current = fs.readFileSync(identity, 'utf8');
+    expect(current).toContain('NovaPath');
+    const legacy = current.replace('NovaPath', 'novapath');
+    fs.writeFileSync(identity, legacy);
+    app.getLocale = () => locale === 'zh-CN' ? 'en-US' : 'zh-CN';
+    ensureDefaultIdentity(dir);
+    expect(fs.readFileSync(identity, 'utf8')).toBe(current);
+    const custom = legacy + '\nCustom instructions';
+    fs.writeFileSync(identity, custom);
+    ensureDefaultIdentity(dir);
+    expect(fs.readFileSync(identity, 'utf8')).toBe(custom);
+  } finally {
+    cleanupDir(dir);
+  }
+});
 
 // ==================== parseMemoryMd ====================
 

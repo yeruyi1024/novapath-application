@@ -3,7 +3,7 @@ import { ipcRenderer } from 'electron';
 import { SessionExtensionIpc } from '../shared/dshEngine/sessionExtensions';
 import { WorkbenchIpc, type WorkbenchNavigation } from '../shared/dshEngine/workbench';
 
-// Sandboxed DSH top frame only. Never expose ipcRenderer or LobsterAI's preload API.
+// Sandboxed DSH top frame only. Never expose ipcRenderer or Novapath's preload API.
 if (process.isMainFrame) {
   ipcRenderer.on(WorkbenchIpc.Navigate, (_event, request: WorkbenchNavigation | null) => {
     window.postMessage({ type: WorkbenchIpc.Navigate, request }, window.location.origin);

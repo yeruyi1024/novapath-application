@@ -51,7 +51,7 @@ test('preset preparation still returns the prepared agent on success', async () 
 });
 
 test('preset preparation carries a qualified new-task model and thinking level through IPC', async () => {
-  const selection = { model: 'lobsterai-server/yd-fast', thinkingLevel: ModelThinkingLevel.High };
+  const selection = { model: 'novapath-server/yd-fast', thinkingLevel: ModelThinkingLevel.High };
   vi.mocked(ipcRenderer.invoke).mockResolvedValue({ success: true, agent: { id: ExpertFixtureId.Data } });
   await agents.addPreset(ExpertFixtureId.Data, selection);
   expect(ipcRenderer.invoke).toHaveBeenCalledExactlyOnceWith(AgentIpcChannel.AddPreset, ExpertFixtureId.Data, selection);

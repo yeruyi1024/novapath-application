@@ -6,6 +6,13 @@ import path from 'node:path';
 import JSZip from 'jszip';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
+const serviceMode = vi.hoisted(() => ({ enabled: true }));
+vi.mock('../../../shared/config/server', async importOriginal => ({
+  ...await importOriginal<typeof import('../../../shared/config/server')>(),
+  get OTHER_REMOTE_SERVICES() { return serviceMode.enabled; },
+}));
+
+
 const fixture = vi.hoisted(() => ({ root: '', userData: '', temp: '' }));
 const registeredHandlers = vi.hoisted(() => new Map<string, (...args: unknown[]) => unknown>());
 const sessionFetchMock = vi.hoisted(() => vi.fn());
@@ -236,4 +243,17 @@ describe('official marketplace security scan bypass & email policy sync', () => 
     expect(result).toEqual({ success: true });
     expect(onSkillsPolicyChanged).toHaveBeenCalledTimes(1);
   });
+});
+
+test('offline mode denies remote installation before fetch and still scans a local ZIP', async () => {
+  serviceMode.enabled = false;
+  try {
+    expect(await invokeHandler('skills:download', 'https://example.invalid/test.zip')).toMatchObject({ success: false });
+    expect(sessionFetchMock).not.toHaveBeenCalled();
+    const zip = await writeSkillZip({ slug: 'local-example', version: '1.0.0' });
+    expect(await invokeHandler('skills:download', zip)).toMatchObject({ success: true });
+    expect(scanMultipleSkillDirsMock).toHaveBeenCalledTimes(1);
+  } finally {
+    serviceMode.enabled = true;
+  }
 });

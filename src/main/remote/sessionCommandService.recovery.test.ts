@@ -55,7 +55,7 @@ function fixture() {
   };
   const service = createService();
   const snapshot = (patch: Partial<CoworkSessionRecoverySnapshot> = {}): CoworkSessionRecoverySnapshot => ({
-    gatewayBootId: 'boot', gatewayProcessPid: 1234, sessionKey: 'agent:main:lobsterai:task', runId: 'gateway-run',
+    gatewayBootId: 'boot', gatewayProcessPid: 1234, sessionKey: 'agent:main:novapath:task', runId: 'gateway-run',
     status: 'unknown', hasActiveRun: false, configuration: { modelOverride: 'provider/new', thinkingLevel: 'high' }, ...patch });
   const pendingRun = () => {
     remote.beginRun('task', 'original-run', 'original-command');
@@ -606,7 +606,7 @@ it('stops startup retry loops after one attempt when a reconciling run is explic
   f.remote.put('gatewayRun:task', {
     runId: 'gateway-run',
     remoteRunId: 'original-run',
-    sessionKey: 'agent:main:lobsterai:task',
+    sessionKey: 'agent:main:novapath:task',
     gatewayBootId: 'openclaw-retired-boot-uuid',
   });
   f.runtime.querySessionRecovery.mockResolvedValue(null);
@@ -772,7 +772,7 @@ it('Tier 2 preserves fail-closed barriers for mobile commands, non-idle hosts, i
   fLegacy.remote.put('gatewayRun:task', {
     runId: 'gw-old',
     remoteRunId: 'openclaw-run',
-    sessionKey: 'agent:main:lobsterai:task',
+    sessionKey: 'agent:main:novapath:task',
     gatewayBootId: 'openclaw-uuid-123',
   });
   fLegacy.remote.updateRun('task', RemoteRunStatus.Reconciling);

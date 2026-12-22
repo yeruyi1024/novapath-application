@@ -9,7 +9,7 @@ export class FeedbackLogsTooLargeError extends Error {}
 
 // Reuse Settings → Export logs, with a private temporary ZIP cleaned up on all paths.
 export async function collectFeedbackLogs(entries: LogArchiveEntry[]): Promise<Buffer> {
-  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'lobsterai-feedback-'));
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'novapath-feedback-'));
   const outputPath = path.join(directory, 'diagnostics.zip');
   try {
     await exportLogsZip({ outputPath, entries });

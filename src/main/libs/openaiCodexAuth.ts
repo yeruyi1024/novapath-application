@@ -15,12 +15,13 @@
  * the Codex CLI's `codex login` flow) startOpenAICodexLogin throws a
  * descriptive error.
  */
-
 import crypto from 'crypto';
 import { app, session, shell } from 'electron';
 import fs from 'fs';
 import http from 'http';
 import path from 'path';
+
+import serviceSettings from '../../shared/config/services.json';
 
 // Codex public client ID — same value the Codex CLI and pi-ai/oauth use.
 // Public, non-secret.
@@ -30,8 +31,8 @@ const CODEX_OAUTH_REDIRECT_PORT = 1455;
 // redirect_uri against the registered value as a literal string. `localhost`
 // and `127.0.0.1` are *not* interchangeable here.
 const CODEX_OAUTH_REDIRECT_URI = `http://localhost:${CODEX_OAUTH_REDIRECT_PORT}/auth/callback`;
-const CODEX_OAUTH_AUTHORIZE_URL = 'https://auth.openai.com/oauth/authorize';
-const CODEX_OAUTH_TOKEN_URL = 'https://auth.openai.com/oauth/token';
+const CODEX_OAUTH_AUTHORIZE_URL = `${serviceSettings.integrationOrigins.auth_openai_com}/oauth/authorize`;
+const CODEX_OAUTH_TOKEN_URL = `${serviceSettings.integrationOrigins.auth_openai_com}/oauth/token`;
 const CODEX_OAUTH_SCOPE = 'openid profile email offline_access';
 // `codex_cli_rs` is the only first-party originator OpenAI's auth backend
 // accepts for this client ID; substituting another value triggers a generic
@@ -200,7 +201,7 @@ function renderCallbackHtml(success: boolean, message: string): string {
   );
   const color = success ? '#16a34a' : '#dc2626';
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>LobsterAI · ChatGPT Login</title>
+<html lang="en"><head><meta charset="utf-8"><title>novapath · ChatGPT Login</title>
 <style>
   body { font-family: -apple-system, system-ui, sans-serif; background: #0b0d10; color: #e5e7eb; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
   .card { background: #14171c; padding: 32px 40px; border-radius: 16px; border: 1px solid #262b33; max-width: 420px; }
@@ -347,7 +348,7 @@ export function startOpenAICodexLogin(): Promise<CodexOAuthTokens> {
       res.end(
         renderCallbackHtml(
           true,
-          'You can now close this tab and return to LobsterAI.',
+          'You can now close this tab and return to novapath.',
         ),
       );
 

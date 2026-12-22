@@ -307,9 +307,9 @@ describe('createCoworkTempJanitor', () => {
   test('previews and cleans legacy SQLite backup directories alongside session temp dirs', async () => {
     const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cowork-temp-legacy-'));
     try {
-      const snapshotFile = path.join(userDataDir, 'backups', 'sqlite', 'snapshots', 'lobsterai-latest.sqlite');
+      const snapshotFile = path.join(userDataDir, 'backups', 'sqlite', 'snapshots', 'novapath-latest.sqlite');
       const manifestFile = path.join(userDataDir, 'backups', 'sqlite', 'manifest.json');
-      const oldLegacyFile = path.join(userDataDir, 'sqlite-backups', 'lobsterai-latest.sqlite');
+      const oldLegacyFile = path.join(userDataDir, 'sqlite-backups', 'novapath-latest.sqlite');
       fs.mkdirSync(path.dirname(snapshotFile), { recursive: true });
       fs.mkdirSync(path.dirname(oldLegacyFile), { recursive: true });
       fs.writeFileSync(snapshotFile, '0123456789');

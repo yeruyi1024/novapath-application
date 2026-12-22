@@ -35,7 +35,7 @@ export interface OpenWithArgvEntry {
 interface BundledPathArgOptions {
   /** Directory that relative arguments resolve against. */
   cwd: string;
-  /** Directories LobsterAI ships: its resources and the bundled OpenClaw runtime. */
+  /** Directories Novapath ships: its resources and the bundled OpenClaw runtime. */
   bundledRoots: string[];
   /** Path flavor of the command line; defaults to the running platform's. */
   pathApi?: path.PlatformPath;
@@ -49,11 +49,11 @@ function positionalArgs(argv: string[]): string[] {
 }
 
 /**
- * Returns the first argument naming an item inside LobsterAI's own bundle.
+ * Returns the first argument naming an item inside Novapath's own bundle.
  * A bundled script that a child process starts through the app binary without
  * ELECTRON_RUN_AS_NODE boots a GUI instance instead of Node, and its command
- * line arrives through `second-instance`. Nobody opens LobsterAI's own files
- * with LobsterAI, so such a launch is a stray child, not a request.
+ * line arrives through `second-instance`. Nobody opens Novapath's own files
+ * with Novapath, so such a launch is a stray child, not a request.
  */
 export function findBundledPathArg(argv: string[], options: BundledPathArgOptions): string | null {
   const pathApi = options.pathApi ?? path;
@@ -71,7 +71,7 @@ export function findBundledPathArg(argv: string[], options: BundledPathArgOption
 }
 
 /**
- * Windows: Explorer "Open with" starts `LobsterAI.exe "<path>"`, and a running
+ * Windows: Explorer "Open with" starts `Novapath.exe "<path>"`, and a running
  * instance receives that command line through `second-instance`. Flags and
  * deep links are skipped; only arguments naming an existing item count.
  */
@@ -85,7 +85,7 @@ export function collectOpenWithArgv(argv: string[], options: OpenWithArgvOptions
 }
 
 /**
- * Holds the files and folders macOS asked LobsterAI to open (Finder "Open
+ * Holds the files and folders macOS asked Novapath to open (Finder "Open
  * With", drops on the Dock icon) until the renderer takes them.
  *
  * The renderer pulls the queue rather than receiving the paths in the

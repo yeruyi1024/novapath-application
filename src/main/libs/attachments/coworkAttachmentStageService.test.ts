@@ -78,7 +78,7 @@ describe('CoworkAttachmentStageService', () => {
   });
 
   test('stages bytes to disk, generates preview, reloads after restart, and discards cleanly', async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'lobsterai-stage-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'novapath-stage-'));
     tempDirs.push(dir);
     let now = 1_000;
     const service = new CoworkAttachmentStageService(dir, undefined, () => now);
@@ -117,7 +117,7 @@ describe('CoworkAttachmentStageService', () => {
   });
 
   test('rejects images larger than 50MB and cleans up expired drafts', async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'lobsterai-stage-ttl-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'novapath-stage-ttl-'));
     tempDirs.push(dir);
     const now = Date.UTC(2026, 0, 1);
     const service = new CoworkAttachmentStageService(dir, undefined, () => now);
@@ -141,7 +141,7 @@ describe('CoworkAttachmentStageService', () => {
   });
 
   test('keeps the original file path in message metadata across pre-upload without sending it to DSH', async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'lobsterai-stage-file-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'novapath-stage-file-'));
     tempDirs.push(dir);
     const service = new CoworkAttachmentStageService(dir);
     const { uploader, uploadSessionFile } = createMockUploader();
@@ -162,7 +162,7 @@ describe('CoworkAttachmentStageService', () => {
   });
 
   test('caches image receipts and re-uploads verbatim when a host requires file input', async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'lobsterai-stage-dsh-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'novapath-stage-dsh-'));
     tempDirs.push(dir);
     const service = new CoworkAttachmentStageService(dir);
     const { uploader, uploadSessionImage, uploadSessionFile } = createMockUploader();
@@ -222,7 +222,7 @@ describe('CoworkAttachmentStageService', () => {
   });
 
   test('converts BMP to PNG for vision models, routes SVG to verbatim file, and supports subagents + /goal commands', async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'lobsterai-stage-formats-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'novapath-stage-formats-'));
     tempDirs.push(dir);
     const encoder: AttachmentImageEncoder = {
       createPreview: () => ({ previewDataUrl: `data:image/png;base64,${PNG_1X1.toString('base64')}`, width: 1, height: 1 }),

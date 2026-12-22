@@ -9,6 +9,7 @@ import path from 'path';
 import {
   ComputerUseKitId,
 } from '../../../shared/computerUse/constants';
+import { OTHER_REMOTE_SERVICES } from '../../../shared/config/server';
 import type {
   InstalledKitRecord,
   KitSkillMetadata,
@@ -234,6 +235,11 @@ export function registerKitHandlers(deps: KitHandlerDeps): void {
 
   // Fetch kit store catalog from overmind
   ipcMain.handle(KitIpcChannel.FetchStore, async (): Promise<KitStoreResponse> => {
+    if (!OTHER_REMOTE_SERVICES) {
+      const descriptor = getCurrentComputerUseKitBundleDescriptor();
+      const local = descriptor && resolveBundledComputerUseKitArchivePath(descriptor) ? getAdditionalBuiltInKits() : [];
+      return { success: true, data: skinPackKitLifecycle.buildOfflineStoreResponse(local) };
+    }
     const url = getKitStoreUrl();
     console.log(`[KitStore] fetching from: ${url}`);
     try {
@@ -300,8 +306,11 @@ export function registerKitHandlers(deps: KitHandlerDeps): void {
         return skinPackInstallResult;
       }
 
+      if (!OTHER_REMOTE_SERVICES && (!computerUseBundleDescriptor || !resolveBundledComputerUseKitArchivePath(computerUseBundleDescriptor))) {
+        return { success: false, error: 'Remote kit installation is disabled' };
+      }
       // 1. Download zip
-      tempRoot = fs.mkdtempSync(path.join(app.getPath('temp'), 'lobsterai-kit-'));
+      tempRoot = fs.mkdtempSync(path.join(app.getPath('temp'), 'novapath-kit-'));
       const buffer = computerUseBundleDescriptor
         ? await loadComputerUseKitBundle(computerUseBundleDescriptor)
         : await downloadBuffer(bundleUrl);

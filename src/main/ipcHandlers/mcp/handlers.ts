@@ -4,6 +4,8 @@ import fs from 'fs';
 import http from 'http';
 import https from 'https';
 
+import { OTHER_REMOTE_SERVICES } from '../../../shared/config/server';
+import serviceSettings from '../../../shared/config/services.json';
 import {
   McpAuthMode,
   type McpOAuthActionResult,
@@ -23,6 +25,7 @@ import { t } from '../../i18n';
 import { createAuthRequiredIpcError } from '../../libs/authAccessPolicy';
 import { untilAborted } from '../../libs/dsh/dshTurnRecovery';
 import { cliAccountConnected, connectCliAccount } from '../../mcp/cliMarketplaceLogin';
+import { isLocalServer } from '../../mcp/localServer';
 import {
   getTdxResourceUrl,
   gitHubInstallationUrl,
@@ -96,7 +99,7 @@ export function cancelAllMcpOAuthLogins(): void {
   for (const controller of cliLogins.values()) controller.abort();
 }
 
-// Migrate the retired test gateway and clear credentials when switching LobsterAI environments.
+// Migrate the retired test gateway and clear credentials when switching Novapath environments.
 export function syncPkulawEnvironment(runtime: McpRuntime, oauth: McpOAuthManager, environmentChanged = false): void {
   const store = runtime.getStore();
   for (const server of store.listServers()) {
@@ -243,9 +246,9 @@ async function requestNativeMcpOAuthToken(options: NativeLoginOptions) {
 
   const signal = AbortSignal.any([options.signal, AbortSignal.timeout(timeoutMs)]);
   signal.throwIfAborted();
-  const receivedPage = new URL(serverUrl).origin === 'https://mcp.notion.com'
+  const receivedPage = new URL(serverUrl).origin === serviceSettings.integrationOrigins.mcp_notion_com
     ? await renderNotionOAuthCallbackPage()
-    : '<html><body><h3>Authorization complete. You may close this tab and return to LobsterAI.</h3></body></html>';
+    : '<html><body><h3>Authorization complete. You may close this tab and return to novapath.</h3></body></html>';
   let expectedState: string | undefined;
   let resolveCallback!: (params: { code: string; state: string }) => void;
   let rejectCallback!: (error: Error) => void;
@@ -373,6 +376,7 @@ export function registerMcpHandlers(deps: McpHandlerDeps): void {
   ipcMain.handle(McpIpcChannel.CliAccountConnected, (_, id: string) =>
     isCliConnectorId(id) && !(id === WECOM_CONNECTOR_ID && recovery?.snapshot().expired) && cliAccountConnected(id));
   ipcMain.handle(McpIpcChannel.ConnectCli, async (event, id: string, restartInstall?: boolean) => {
+    if (!OTHER_REMOTE_SERVICES) throw new Error('Remote CLI installation is disabled');
     if (!isCliConnectorId(id) || id === 'baidu-drive') throw new Error('Unknown CLI connector');
     const scope = recovery?.scope();
     const authSession = deps.getAuthSessionKey?.();
@@ -439,6 +443,9 @@ export function registerMcpHandlers(deps: McpHandlerDeps): void {
         if (deps.isAuthGateBlocked?.()) return createAuthRequiredIpcError();
         const mcpRuntime = getMcpRuntime();
         const normalizedData = normalizeMcpServerInput(data as McpServerFormData) as McpServerFormData;
+        if (!OTHER_REMOTE_SERVICES && !isLocalServer(normalizedData)) {
+          return { success: false, error: 'Remote connectors are disabled' };
+        }
         // Multiple renderer windows may request the same marketplace installation.
         const store = mcpRuntime.getStore();
         if (marketplaceOAuthProvider(normalizedData.registryId)
@@ -487,6 +494,7 @@ export function registerMcpHandlers(deps: McpHandlerDeps): void {
         const mcpRuntime = getMcpRuntime();
         const normalizedData = normalizeMcpServerInput(data as Partial<McpServerFormData>);
         const existing = mcpRuntime.getStore().getServer(id);
+        if (!OTHER_REMOTE_SERVICES && !isLocalServer({ ...existing, ...normalizedData })) return { success: false, error: 'Remote connectors are disabled' };
         if (isOAuthRemoteServer(existing) && isMcpOAuthIdentityRemoved(existing, normalizedData)) {
           await clearOAuthCredentials(existing);
         }
@@ -553,6 +561,7 @@ export function registerMcpHandlers(deps: McpHandlerDeps): void {
     if (deps.isAuthGateBlocked?.()) return createAuthRequiredIpcError();
     try {
       const mcpRuntime = getMcpRuntime();
+      if (!OTHER_REMOTE_SERVICES && options.enabled && !isLocalServer(mcpRuntime.getStore().getServer(options.id))) return { success: false, error: 'Remote connectors are disabled' };
       mcpRuntime.getStore().setEnabled(options.id, options.enabled);
       if (options.enabled) {
         mcpRuntime.ensureLaunchResolution(options.id, 'mcp-server-enabled');
@@ -576,6 +585,7 @@ export function registerMcpHandlers(deps: McpHandlerDeps): void {
       if (deps.isAuthGateBlocked?.()) return createAuthRequiredIpcError();
       try {
         const normalizedRegistryId = options.registryId.trim();
+        if (!OTHER_REMOTE_SERVICES && options.enabled) return { success: false, error: 'Remote connectors are disabled' };
         if (!options.enabled && normalizedRegistryId === McpManagedProvider.Qichacha) cancelMcpOAuthLogin(normalizedRegistryId);
         if (!normalizedRegistryId) {
           throw new Error('MCP registry id is required');
@@ -606,6 +616,7 @@ export function registerMcpHandlers(deps: McpHandlerDeps): void {
   );
 
   ipcMain.handle(McpIpcChannel.RetryLaunchResolution, async (_event, id: string) => {
+    if (!OTHER_REMOTE_SERVICES) return { success: false, error: 'Remote installation is disabled' };
     try {
       const mcpRuntime = getMcpRuntime();
       await mcpRuntime.getLaunchResolverManager().retry(id);
@@ -678,6 +689,7 @@ export function registerMcpHandlers(deps: McpHandlerDeps): void {
   );
 
   ipcMain.handle(McpIpcChannel.ConnectQichacha, async (event) => {
+    if (!OTHER_REMOTE_SERVICES) return { success: false, error: 'Remote services are disabled' };
     if (deps.isAuthGateBlocked?.()) return createAuthRequiredIpcError();
     const oauthManager = getMcpOAuthManager();
     if (!oauthManager) return { success: false, error: 'MCP OAuth is unavailable' };
@@ -713,6 +725,7 @@ export function registerMcpHandlers(deps: McpHandlerDeps): void {
   });
 
   ipcMain.handle(McpIpcChannel.OAuthLogin, async (_event, id: string): Promise<McpOAuthActionResult> => {
+    if (!OTHER_REMOTE_SERVICES) return { success: false, code: McpOAuthErrorCode.Failed, error: 'Remote services are disabled' };
     const server = getMcpRuntime().getStore().getServer(id);
     if (!isOAuthRemoteServer(server) || server.registryId === NeteaseMail.RegistryId) {
       return { success: false, code: McpOAuthErrorCode.NotOAuthServer, error: 'This MCP server does not use OAuth.' };
@@ -743,7 +756,7 @@ export function registerMcpHandlers(deps: McpHandlerDeps): void {
         const sessionKey = deps.getAuthSessionKey?.();
         const getAccessToken = () => sessionKey && deps.getAuthSessionKey?.() === sessionKey
           ? deps.getAuthTokens?.()?.accessToken : undefined;
-        if (!getAccessToken()) throw new Error(`请先登录 LobsterAI，再连接${provider.name}`);
+        if (!getAccessToken()) throw new Error(`请先登录 novapath，再连接${provider.name}`);
         await runMarketplaceLogin({
           provider,
           oauthManager, serverId: id, getAccessToken, signal: controller.signal, openExternal: openAuthorizationUrl,
@@ -781,6 +794,7 @@ export function registerMcpHandlers(deps: McpHandlerDeps): void {
   });
 
   ipcMain.handle(McpIpcChannel.ManageGitHubRepositories, async (_event, id: string): Promise<void> => {
+    if (!OTHER_REMOTE_SERVICES) return;
     const server = getMcpRuntime().getStore().getServer(id);
     const slug = getMcpOAuthManager()?.getToken(id)?.githubAppSlug;
     if (server?.registryId !== 'connector-github' || !slug) throw new Error('请先连接 GitHub App');
@@ -810,6 +824,7 @@ export function registerMcpHandlers(deps: McpHandlerDeps): void {
   });
 
   ipcMain.handle(McpIpcChannel.OAuthStatus, async (): Promise<McpOAuthStatusResult> => {
+    if (!OTHER_REMOTE_SERVICES) return { success: true, states: {} };
     const servers = getMcpRuntime().getStore().listServers().filter(server => isOAuthRemoteServer(server) && server.registryId !== NeteaseMail.RegistryId);
     if (servers.length === 0) return { success: true, states: {} };
     const oauthManager = getMcpOAuthManager();
@@ -833,14 +848,15 @@ export function registerMcpHandlers(deps: McpHandlerDeps): void {
   });
 
   ipcMain.handle(McpIpcChannel.FetchMarketplace, async () => {
-    const localCatalogPath = app.isPackaged ? '' : process.env.LOBSTERAI_MCP_MARKETPLACE_FILE?.trim();
+    if (!OTHER_REMOTE_SERVICES) return { success: true, data: { featuredConnectors: [], categories: [] } };
+    const localCatalogPath = app.isPackaged ? '' : process.env.NOVAPATH_MCP_MARKETPLACE_FILE?.trim();
     if (localCatalogPath) {
       try {
         const marketplace = JSON.parse(await fs.promises.readFile(localCatalogPath, 'utf8'));
-        console.log('[MCP] using local marketplace catalog from LOBSTERAI_MCP_MARKETPLACE_FILE');
+        console.log('[MCP] using local marketplace catalog from NOVAPATH_MCP_MARKETPLACE_FILE');
         return { success: true, data: marketplace, source: McpMarketplaceSource.LocalFile };
       } catch (error) {
-        console.error('[MCP] failed to read LOBSTERAI_MCP_MARKETPLACE_FILE:', error);
+        console.error('[MCP] failed to read NOVAPATH_MCP_MARKETPLACE_FILE:', error);
         return { success: false, error: error instanceof Error ? error.message : 'Failed to read local marketplace' };
       }
     }

@@ -4,7 +4,7 @@ import { SessionExtensionIpc } from '../shared/dshEngine/sessionExtensions';
 
 // Minimal read-only sandboxed preload for the embedded DSH `<webview>` in
 // `persist:dsh-ecosystem`. Never expose ipcRenderer, navigation commands, or
-// LobsterAI's main preload API.
+// Novapath's main preload API.
 if (process.isMainFrame) {
   window.addEventListener('message', (event) => {
     if (event.source !== window || event.origin !== window.location.origin) return;

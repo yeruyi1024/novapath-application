@@ -30,7 +30,7 @@ export function buildLogExportEntries(options: {
     { archiveName: 'dsh.log', filePath: path.join(options.userDataDir, DSH_PROFILE_DIR_NAME, 'dsh.log') },
     ...(platform === 'win32' ? [{
       archiveName: 'install-timing.log',
-      filePath: path.join(options.appDataDir, 'LobsterAI', 'install-timing.log'),
+      filePath: path.join(options.appDataDir, 'novapath', 'install-timing.log'),
     }] : []),
   ];
 

@@ -5,6 +5,12 @@ import os from 'os';
 import path from 'path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
+// These cases exercise the optional online mode with mocked transports.
+vi.mock('../../../shared/config/server', async importOriginal => ({
+  ...await importOriginal<typeof import('../../../shared/config/server')>(),
+  OTHER_REMOTE_SERVICES: true,
+}));
+
 import { McpAuthMode, McpOAuthState } from '../../../shared/mcp/auth';
 import {
   McpIpcChannel,
@@ -344,7 +350,7 @@ describe('registerMcpHandlers OAuth IPC', () => {
     clock += 1;
   });
 
-  test('OAuthLogin falls back to lobsterai-desktop when registrationEndpoint is absent', async () => {
+  test('OAuthLogin falls back to novapath-desktop when registrationEndpoint is absent', async () => {
     const fetcher = vi.fn<McpOAuthFetch>(async (url, init) => {
       if (url === 'https://mcp.nodcr.example/.well-known/oauth-authorization-server') {
         return {
@@ -560,26 +566,26 @@ describe('registerMcpHandlers OAuth IPC', () => {
 });
 
 describe('registerMcpHandlers FetchMarketplace IPC', () => {
-  const originalLocalCatalogEnv = process.env.LOBSTERAI_MCP_MARKETPLACE_FILE;
+  const originalLocalCatalogEnv = process.env.NOVAPATH_MCP_MARKETPLACE_FILE;
 
   beforeEach(() => {
     registeredHandlers.clear();
     electronState.isPackaged = false;
-    delete process.env.LOBSTERAI_MCP_MARKETPLACE_FILE;
+    delete process.env.NOVAPATH_MCP_MARKETPLACE_FILE;
   });
 
   afterEach(() => {
     electronState.isPackaged = false;
     if (originalLocalCatalogEnv === undefined) {
-      delete process.env.LOBSTERAI_MCP_MARKETPLACE_FILE;
+      delete process.env.NOVAPATH_MCP_MARKETPLACE_FILE;
     } else {
-      process.env.LOBSTERAI_MCP_MARKETPLACE_FILE = originalLocalCatalogEnv;
+      process.env.NOVAPATH_MCP_MARKETPLACE_FILE = originalLocalCatalogEnv;
     }
     vi.restoreAllMocks();
   });
 
   test('fetches from getMcpMarketplaceUrl dynamically as endpoint changes', async () => {
-    let activeUrl = 'https://api-overmind.youdao.com/openapi/get/luna/hardware/lobsterai/prod/mcp-marketplace';
+    let activeUrl = 'https://api-overmind.shilijia.xyz/openapi/get/luna/hardware/novapath/prod/mcp-marketplace';
     const prodPayload = { servers: [{ id: 'tavily' }], categories: [{ id: 'all' }] };
     const testPayload = { servers: [{ id: 'tdx' }], categories: [{ id: 'all' }] };
     const fetchMarketplaceText = vi.fn(async (url: string) => {
@@ -605,27 +611,27 @@ describe('registerMcpHandlers FetchMarketplace IPC', () => {
       source: McpMarketplaceSource.Remote,
     });
     expect(fetchMarketplaceText).toHaveBeenLastCalledWith(
-      'https://api-overmind.youdao.com/openapi/get/luna/hardware/lobsterai/prod/mcp-marketplace',
+      'https://api-overmind.shilijia.xyz/openapi/get/luna/hardware/novapath/prod/mcp-marketplace',
     );
 
-    activeUrl = 'https://api-overmind.youdao.com/openapi/get/luna/hardware/lobsterai/test/mcp-marketplace';
+    activeUrl = 'https://api-overmind.shilijia.xyz/openapi/get/luna/hardware/novapath/test/mcp-marketplace';
     expect(await fetchHandler({})).toEqual({
       success: true,
       data: testPayload,
       source: McpMarketplaceSource.Remote,
     });
     expect(fetchMarketplaceText).toHaveBeenLastCalledWith(
-      'https://api-overmind.youdao.com/openapi/get/luna/hardware/lobsterai/test/mcp-marketplace',
+      'https://api-overmind.shilijia.xyz/openapi/get/luna/hardware/novapath/test/mcp-marketplace',
     );
   });
 
-  test('uses LOBSTERAI_MCP_MARKETPLACE_FILE only in non-packaged builds and marks it as local-file', async () => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-mcp-market-'));
+  test('uses NOVAPATH_MCP_MARKETPLACE_FILE only in non-packaged builds and marks it as local-file', async () => {
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-mcp-market-'));
     const catalogPath = path.join(tempDir, 'catalog.json');
     const localPayload = { servers: [{ id: 'local-only' }], categories: [{ id: 'all' }] };
     const remotePayload = { servers: [{ id: 'prod-only' }], categories: [{ id: 'all' }] };
     fs.writeFileSync(catalogPath, JSON.stringify(localPayload), 'utf8');
-    process.env.LOBSTERAI_MCP_MARKETPLACE_FILE = catalogPath;
+    process.env.NOVAPATH_MCP_MARKETPLACE_FILE = catalogPath;
 
     const fetchMarketplaceText = vi.fn(async () => JSON.stringify({ data: { value: remotePayload } }));
 

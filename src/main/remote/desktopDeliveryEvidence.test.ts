@@ -112,13 +112,13 @@ describe('mobile delivery evidence origin and rollout guards', () => {
     expect(desktopRun(setup(LocalDispatchOrigin.Mobile, { userId: 'u2', scopeKey: 'personal' }).store, owner, 's', 'run1')).toBe(false);
   });
 
-  it('applies LOBSTERAI_MOBILE_DELIVERY_EVIDENCE=off only to mobile runs', () => {
+  it('applies NOVAPATH_MOBILE_DELIVERY_EVIDENCE=off only to mobile runs', () => {
     vi.stubEnv(MOBILE_DELIVERY_EVIDENCE_ENV, DesktopDeliveryRollout.Off);
     expect(desktopRun(setup(LocalDispatchOrigin.Mobile).store, owner, 's', 'run1')).toBe(false);
     expect(desktopRun(setup(LocalDispatchOrigin.Local).store, owner, 's', 'run1')).toBe(true);
   });
 
-  it('applies LOBSTERAI_MOBILE_DELIVERY_EVIDENCE=observe to block receiptCurrent for mobile only', () => {
+  it('applies NOVAPATH_MOBILE_DELIVERY_EVIDENCE=observe to block receiptCurrent for mobile only', () => {
     vi.stubEnv(MOBILE_DELIVERY_EVIDENCE_ENV, DesktopDeliveryRollout.Observe);
     const mobile = setup(LocalDispatchOrigin.Mobile);
     const local = setup(LocalDispatchOrigin.Local);

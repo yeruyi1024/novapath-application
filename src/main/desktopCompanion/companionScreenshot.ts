@@ -10,7 +10,7 @@ import { MediaAccessStatus, SystemPermissionStatus } from '../../shared/permissi
 import { t } from '../i18n';
 import { type CompanionWindowEnvironment, createCompanionWindow } from './companionWindow';
 
-/** macOS has not given LobsterAI Screen Recording; the user has to turn it on in System Settings. */
+/** macOS has not given Novapath Screen Recording; the user has to turn it on in System Settings. */
 export class CompanionScreenPermissionError extends Error {
   constructor() {
     super('Screen recording permission denied');
@@ -30,9 +30,9 @@ ObjC.bindFunction('CGRequestScreenCaptureAccess', ['bool', []]);
 $.CGRequestScreenCaptureAccess();`;
 
 /**
- * Makes macOS prompt once and add LobsterAI to its Screen Recording list, so the user only has to
+ * Makes macOS prompt once and add Novapath to its Screen Recording list, so the user only has to
  * switch it on there. desktopCapturer refuses without the permission before it asks macOS, so it
- * never gets the app listed. The script's process counts as LobsterAI, its responsible app. It may
+ * never gets the app listed. The script's process counts as Novapath, its responsible app. It may
  * wait on the system prompt, so nothing waits on it.
  */
 export function requestCompanionScreenAccess(): void {
@@ -157,7 +157,7 @@ export class CompanionScreenshotController {
       });
       this.closeFrames();
       if (!image || this.disposed) return null;
-      const directory = path.join(app.getPath('temp'), 'lobsterai', 'attachments');
+      const directory = path.join(app.getPath('temp'), 'novapath', 'attachments');
       await fs.mkdir(directory, { recursive: true });
       const filePath = path.join(directory, `screenshot-${randomUUID()}.png`);
       await fs.writeFile(filePath, image.toPNG(), { mode: 0o600 });

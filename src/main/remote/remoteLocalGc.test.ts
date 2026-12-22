@@ -52,9 +52,9 @@ describe('deleted remote session local GC', () => {
     await finish(f.gc); expect(f.body().n).toBe(0);
   });
   it.each([
-    ['https://lobsterai-server-dev.inner.youdao.com', RemoteEnvironment.Test],
-    ['https://lobsterai-server.youdao.com', RemoteEnvironment.Production],
-    ['https://lobsterai-server-dev.inner.youdao.com', 'https://lobsterai-server.inner.youdao.com'],
+    ['https://novapath-server-dev.inner.shilijia.xyz', RemoteEnvironment.Test],
+    ['https://novapath-server.shilijia.xyz', RemoteEnvironment.Production],
+    ['https://novapath-server-dev.inner.shilijia.xyz', 'https://novapath-server.inner.shilijia.xyz'],
   ])('acknowledges an unchanged deletion stream after environment migration from %s to %s', async (legacyEnvironment, environment) => {
     const f = fixture(legacyEnvironment);
     f.db.prepare("UPDATE remote_sync SET sync_environment=? WHERE local_id='s'").run(environment);
@@ -64,7 +64,7 @@ describe('deleted remote session local GC', () => {
     expect(f.body().n).toBe(0);
   });
   it('keeps existing deletion evidence valid when its local environment migrates after acknowledgement', async () => {
-    const legacyEnvironment = 'https://lobsterai-server-dev.inner.youdao.com';
+    const legacyEnvironment = 'https://novapath-server-dev.inner.shilijia.xyz';
     const f = fixture(legacyEnvironment);
     f.ack();
     f.db.prepare("UPDATE remote_sync SET sync_environment=? WHERE local_id='s'").run(RemoteEnvironment.Test);
@@ -85,7 +85,7 @@ describe('deleted remote session local GC', () => {
     expect(f.store.get('localGcDeleted:s')).toMatchObject({ environment: legacyEnvironment, ackAt: 1000 });
   });
   it.each([RemoteEnvironment.Production, 'https://unknown.example.com', null])('retains deletion data after a distinct environment switch to %s', async environment => {
-    const f = fixture('https://lobsterai-server-dev.inner.youdao.com');
+    const f = fixture('https://novapath-server-dev.inner.shilijia.xyz');
     f.db.prepare("UPDATE remote_sync SET sync_environment=? WHERE local_id='s'").run(environment);
     f.ack();
     expect(f.store.get('localGcDeleted:s')).toMatchObject({ ackAt: null });

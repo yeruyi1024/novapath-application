@@ -1,4 +1,4 @@
-// Pure engine-independent provider selection helper mapping LobsterAI's
+// Pure engine-independent provider selection helper mapping Novapath's
 // resolved API config onto a wire transport (`openai-completions`,
 // `openai-responses`, `anthropic-messages`, `google-generative-ai`) and baseURL.
 
@@ -14,7 +14,7 @@ import {
 export const PROXY_TOKEN_PLACEHOLDER = '${LOBSTER_PROXY_TOKEN}';
 
 export const ProxyRouteSegment = {
-  LobsteraiServer: ProviderName.LobsteraiServer,
+  NovapathServer: ProviderName.NovapathServer,
   Copilot: ProviderName.Copilot,
   OpenAICodex: OpenClawProviderId.OpenAICodex,
   XaiOAuth: 'xai-oauth',
@@ -22,7 +22,7 @@ export const ProxyRouteSegment = {
 export type ProxyRouteSegment = typeof ProxyRouteSegment[keyof typeof ProxyRouteSegment];
 
 const PROXY_BACKED_PROVIDER_PATHS: Readonly<Record<string, string>> = {
-  [ProviderName.LobsteraiServer]: `/v1/${ProxyRouteSegment.LobsteraiServer}`,
+  [ProviderName.NovapathServer]: `/v1/${ProxyRouteSegment.NovapathServer}`,
   [ProviderName.Copilot]: `/v1/${ProxyRouteSegment.Copilot}`,
 };
 
@@ -90,7 +90,7 @@ function resolveProxyBackedPath(
 }
 
 /**
- * Rewrite a proxy-backed provider (`lobsterai-server`, `github-copilot`,
+ * Rewrite a proxy-backed provider (`novapath-server`, `github-copilot`,
  * OpenAI Codex OAuth, xAI OAuth) to its provider-scoped route on the local
  * model auth proxy (`<origin>/v1/<provider>`).
  */

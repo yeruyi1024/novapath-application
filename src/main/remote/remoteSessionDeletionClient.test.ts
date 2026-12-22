@@ -196,11 +196,11 @@ describe('bidirectional session deletion control lane', () => {
     } else expect(f.request.mock.calls.some(([path]) => path.endsWith('/permit'))).toBe(false);
   });
   it.each([
-    [RemoteEnvironment.Test, 'https://lobsterai-server-dev.inner.youdao.com'],
-    [RemoteEnvironment.Test, 'https://lobsterai-server.inner.youdao.com'],
-    [RemoteEnvironment.Test, 'https://lobsterai-server-test.youdao.com'],
-    [RemoteEnvironment.Production, 'https://lobsterai-server.youdao.com'],
-    ['https://lobsterai-server.inner.youdao.com', 'https://lobsterai-server-dev.inner.youdao.com'],
+    [RemoteEnvironment.Test, 'https://novapath-server-dev.inner.shilijia.xyz'],
+    [RemoteEnvironment.Test, 'https://novapath-server.inner.shilijia.xyz'],
+    [RemoteEnvironment.Test, 'https://novapath-server-test.shilijia.xyz'],
+    [RemoteEnvironment.Production, 'https://novapath-server.shilijia.xyz'],
+    ['https://novapath-server.inner.shilijia.xyz', 'https://novapath-server-dev.inner.shilijia.xyz'],
   ])('recovers historical deletion proof in %s without rewriting scope %s', async (localEnvironment, serviceScope) => {
     const f = fixture(localEnvironment, serviceScope);
     const target = structuredClone(f.claim.target);
@@ -226,8 +226,8 @@ describe('bidirectional session deletion control lane', () => {
     expect(f.db.prepare('SELECT 1 FROM remote_projection').get()).toBeUndefined();
   });
   it.each([
-    [RemoteEnvironment.Test, 'https://lobsterai-server.youdao.com'],
-    [RemoteEnvironment.Production, 'https://lobsterai-server.inner.youdao.com'],
+    [RemoteEnvironment.Test, 'https://novapath-server.shilijia.xyz'],
+    [RemoteEnvironment.Production, 'https://novapath-server.inner.shilijia.xyz'],
     [RemoteEnvironment.Test, 'https://test.example.com'],
     ['https://test.example.com', 'https://other.example.com'],
     ['https://test.example.com', 'https://test.example.com/'],
@@ -266,7 +266,7 @@ describe('bidirectional session deletion control lane', () => {
     expect(f.exists()).toBe(true);
     expect(f.request.mock.calls.some(([path]) => path.endsWith('/permit'))).toBe(false);
   });
-  it.each(['https://lobsterai-server-dev.inner.youdao.com', customEnvironment])('requires completion proof scope to exactly match its immutable target %s', async serviceScope => {
+  it.each(['https://novapath-server-dev.inner.shilijia.xyz', customEnvironment])('requires completion proof scope to exactly match its immutable target %s', async serviceScope => {
     const f = fixture(RemoteEnvironment.Test, serviceScope);
     migrateRemoteEnvironment(f.store, { owner, deviceId: 'device', environment: RemoteEnvironment.Test, legacyEnvironments: [serviceScope] });
     const original = f.request.getMockImplementation()!;

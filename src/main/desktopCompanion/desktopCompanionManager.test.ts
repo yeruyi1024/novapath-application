@@ -101,8 +101,8 @@ vi.mock('electron', async () => {
   const workArea = { x: 0, y: 0, width: 1280, height: 900 };
   return {
     app: Object.assign(new EventEmitter(), {
-      getName: () => 'LobsterAI',
-      getPath: () => '/Applications/LobsterAI.app/Contents/MacOS/LobsterAI',
+      getName: () => 'novapath',
+      getPath: () => '/Applications/novapath.app/Contents/MacOS/novapath',
     }),
     BrowserWindow: Window,
     ipcMain: Object.assign(new EventEmitter(), {
@@ -1272,7 +1272,7 @@ describe('desktop companion lifecycle', () => {
     expect(manager.getState().panelVisible).toBe(false);
   });
 
-  test('explains Screen Recording before capturing; 去开启 lists LobsterAI and guides the user in System Settings', async () => {
+  test('explains Screen Recording before capturing; 去开启 lists novapath and guides the user in System Settings', async () => {
     vi.spyOn(process, 'platform', 'get').mockReturnValue('darwin');
     vi.mocked(systemPreferences.getMediaAccessStatus).mockReturnValueOnce('denied');
     const capture = vi.spyOn(CompanionScreenshotController.prototype, 'capture');
@@ -1807,7 +1807,7 @@ describe('stage: on-demand context and drops', () => {
       readClipboard: () => clipboardProbe,
       queryActiveFile,
       statPath: target => (target === '/Users/alice/Documents/Q3.xlsx' ? { isDirectory: false } : null),
-      saveClipboardImage: async () => '/tmp/lobsterai/attachments/clipboard-1.png',
+      saveClipboardImage: async () => '/tmp/novapath/attachments/clipboard-1.png',
     });
     values.set(DesktopCompanionStoreKey.Preferences, { enabled: true, contextHints: true });
     create();
@@ -2584,11 +2584,11 @@ describe('stage: on-demand context and drops', () => {
     expect(openMain).not.toHaveBeenCalled();
   });
 
-  test('LobsterAI itself coming to the front keeps the context of the app the user came from', () => {
+  test('novapath itself coming to the front keeps the context of the app the user came from', () => {
     values.set(DesktopCompanionStoreKey.Preferences, { enabled: true });
     create();
     foreground.emit('change', 'com.microsoft.Excel');
-    foreground.emit('change', 'com.lobsterai.app');
+    foreground.emit('change', 'com.novapath.app');
     expect(manager.getState().foreground).toEqual({ appId: 'com.microsoft.Excel', category: 'spreadsheet' });
   });
 

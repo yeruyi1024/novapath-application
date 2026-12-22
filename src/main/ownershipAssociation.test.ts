@@ -778,7 +778,7 @@ describe('local-only owned tasks and custom agents created while cloud sync is o
     f.remote.put('gatewayRun:legacy-ext', {
       remoteRunId: 'run-legacy-ext',
       runId: 'gw-old',
-      sessionKey: 'agent:other:lobsterai:legacy-ext',
+      sessionKey: 'agent:other:novapath:legacy-ext',
       gatewayBootId: 'openclaw-boot-1',
     });
     f.remote.put('inbox:cmd-legacy-ext', {

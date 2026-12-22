@@ -270,14 +270,14 @@ it('publishes the confirmed explicit model while the caller clears the previous 
 });
 
 it.each([
-  ['lobsterai-server/yd-fast', ModelPresetId.Balanced],
-  ['lobsterai-server/yd-ultra', ModelPresetId.Ultimate],
+  ['novapath-server/yd-fast', ModelPresetId.Balanced],
+  ['novapath-server/yd-ultra', ModelPresetId.Ultimate],
 ])('freezes the mobile preset before dispatch: %s', async (runtimeRef, presetId) => {
   for (const create of [true, false]) {
     const f = fixture(create);
     f.manifest.runtimeRef = runtimeRef;
     f.resolveModel.mockReturnValue({ item: { modelRef: 'new-model', version: '1', source: 'subscription',
-      displayName: 'Preset', providerLabel: 'LobsterAI', thinking: { options: ['low', 'high'], default: 'low' } } });
+      displayName: 'Preset', providerLabel: 'Novapath', thinking: { options: ['low', 'high'], default: 'low' } } });
     await expect(f.service.execute(f.entry, () => true)).resolves.toEqual({ outcome: 'started' });
     expect(f.remote.get('inputRun:run')).toMatchObject({ modelPresetId: presetId });
     f.store.updateSession('local', { modelPresetId: null, modelOverride: 'provider/later' });

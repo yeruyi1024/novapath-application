@@ -83,7 +83,7 @@ describe('CompanionContextInspector', () => {
   });
 
   test('materializes clipboard images to temp attachments and consumes their fingerprint', async () => {
-    const saveClipboardImage = vi.fn(async () => '/tmp/lobsterai/attachments/clipboard-1.png');
+    const saveClipboardImage = vi.fn(async () => '/tmp/novapath/attachments/clipboard-1.png');
     const inspector = new CompanionContextInspector({
       readClipboard: () => ({
         kind: CompanionContextClipboardKind.Image,
@@ -102,7 +102,7 @@ describe('CompanionContextInspector', () => {
     expect(materialized).toEqual({
       fingerprint: 'img:abc',
       attachment: {
-        path: '/tmp/lobsterai/attachments/clipboard-1.png',
+        path: '/tmp/novapath/attachments/clipboard-1.png',
         name: 'desktopCompanionClipboardImageName.png',
         isImage: true,
         isDirectory: false,

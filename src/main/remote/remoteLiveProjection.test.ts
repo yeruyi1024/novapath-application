@@ -249,9 +249,9 @@ describe('live projections with bounded metadata', () => {
 
   it('drops tool process records with unsupported tool call identities as local_only while preserving inputs and outputs', () => {
     const f = fixture();
-    const nestedId = 'tool_search_code:call_00_d37CuMp8dSGdTWSCutK58240:lobsterai_image_generate:1';
+    const nestedId = 'tool_search_code:call_00_d37CuMp8dSGdTWSCutK58240:novapath_image_generate:1';
     f.message({}, 'user', 'Generate a poster', 'u1', 1);
-    f.message({ toolUseId: nestedId, toolName: 'lobsterai_image_generate' }, 'tool_use', '', 't1', 2);
+    f.message({ toolUseId: nestedId, toolName: 'novapath_image_generate' }, 'tool_use', '', 't1', 2);
     f.message({ toolCallId: 'x'.repeat(65), isFinal: true }, 'tool_result', 'Saved.', 't2', 3);
     f.message({}, 'assistant', 'Poster is ready.', 'a1', 4);
     f.db.prepare('INSERT INTO remote_live_tools VALUES(?,?,2)').run('local', nestedId);

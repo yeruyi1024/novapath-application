@@ -123,24 +123,24 @@ test('an installed CLI connector can be paused and resumed until explicitly disc
 test('a fresh install loads bundled core skills read-only without copying them into userData/SKILLs', () => {
   writeSkill(bundledRoot, 'docx');
   writeSkill(bundledRoot, 'skill-creator', 'disable-model-invocation: true');
-  writeSkill(bundledRoot, 'lobsterai-image-processing', 'user-invocable: false');
+  writeSkill(bundledRoot, 'novapath-image-processing', 'user-invocable: false');
   for (const id of RETIRED_BUNDLED_SKILL_IDS) writeSkill(bundledRoot, id);
   writeConfig(bundledRoot, {
     docx: { enabled: true, order: 1, alwaysEnabled: true },
     'skill-creator': { enabled: true, order: 2, alwaysEnabled: true },
-    'lobsterai-image-processing': { enabled: true, order: 3, alwaysEnabled: true },
+    'novapath-image-processing': { enabled: true, order: 3, alwaysEnabled: true },
   });
 
   manager.syncBundledSkillsToUserData();
 
   const skills = manager.listSkills();
-  expect(skills.map((s) => s.id)).toEqual(['docx', 'skill-creator', 'lobsterai-image-processing']);
+  expect(skills.map((s) => s.id)).toEqual(['docx', 'skill-creator', 'novapath-image-processing']);
   expect(skills.every((s) => s.isBuiltIn && s.enabled && s.canDisable === false)).toBe(true);
   expect(skills.find((s) => s.id === 'docx')?.skillPath).toBe(path.join(bundledRoot, 'docx', 'SKILL.md'));
   expect(skills.find((s) => s.id === 'skill-creator')?.modelInvocable).toBe(false);
   expect(skills.find((s) => s.id === 'skill-creator')?.userInvocable).toBe(true);
-  expect(skills.find((s) => s.id === 'lobsterai-image-processing')?.modelInvocable).toBe(true);
-  expect(skills.find((s) => s.id === 'lobsterai-image-processing')?.userInvocable).toBe(false);
+  expect(skills.find((s) => s.id === 'novapath-image-processing')?.modelInvocable).toBe(true);
+  expect(skills.find((s) => s.id === 'novapath-image-processing')?.userInvocable).toBe(false);
 
   // Bundled core skills are NOT copied into userRoot
   expect(fs.existsSync(path.join(userRoot, 'docx'))).toBe(false);
@@ -540,3 +540,9 @@ test('a locked pre-fix upgrade backup keeps its files and preferences until reco
   expect(manager.listSkills()).toContainEqual(expect.objectContaining({ id: `${id}-1`, enabled: false }));
   expect(fs.existsSync(backup)).toBe(false);
 });
+
+// These lifecycle cases include simulated remote ZIPs and installed online connectors.
+vi.mock('../../shared/config/server', async importOriginal => ({
+  ...await importOriginal<typeof import('../../shared/config/server')>(),
+  OTHER_REMOTE_SERVICES: true,
+}));

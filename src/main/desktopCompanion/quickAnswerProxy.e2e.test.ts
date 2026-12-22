@@ -103,7 +103,7 @@ describe('CompanionQuickAnswerService real local loopback proxy E2E', () => {
     }
   });
 
-  test('routes LobsterAI Plan (enterprise) through local loopback proxy with JWT, enterprise headers, and 401 refresh', async () => {
+  test('routes Novapath Plan (enterprise) through local loopback proxy with JWT, enterprise headers, and 401 refresh', async () => {
     const loopbackSecret = 'loopback-secret-for-e2e-test-0123456789abcdef';
     const upstreamRequests: RecordedRequest[] = [];
     let currentAccessToken = 'expired-user-jwt';
@@ -180,7 +180,7 @@ describe('CompanionQuickAnswerService real local loopback proxy E2E', () => {
     setStoreGetter(() => createFakeStore({
       model: {
         defaultModel: 'deepseek-v3.2',
-        defaultModelProvider: ProviderName.LobsteraiServer,
+        defaultModelProvider: ProviderName.NovapathServer,
       },
       providers: {},
     }));
@@ -215,7 +215,7 @@ describe('CompanionQuickAnswerService real local loopback proxy E2E', () => {
     });
 
     // Quick Answer hit the local loopback proxy (NOT remote directly).
-    expect(seenFetchUrls[0]).toBe(`${proxyBaseUrl}/v1/lobsterai-server/chat/completions`);
+    expect(seenFetchUrls[0]).toBe(`${proxyBaseUrl}/v1/novapath-server/chat/completions`);
     expect(seenFetchAuths[0]).toBe(`Bearer ${loopbackSecret}`);
 
     // Upstream never received the loopback secret; first call had expired JWT,
@@ -243,7 +243,7 @@ describe('CompanionQuickAnswerService real local loopback proxy E2E', () => {
     setStoreGetter(() => createFakeStore({
       model: {
         defaultModel: modelPresetModelId(ModelPresetId.Ultimate),
-        defaultModelProvider: ProviderName.LobsteraiServer,
+        defaultModelProvider: ProviderName.NovapathServer,
       },
       providers: {},
     }));
@@ -263,7 +263,7 @@ describe('CompanionQuickAnswerService real local loopback proxy E2E', () => {
       });
     });
 
-    expect(seenFetchUrls[1]).toBe(`${proxyBaseUrl}/v1/lobsterai-server/v1/messages`);
+    expect(seenFetchUrls[1]).toBe(`${proxyBaseUrl}/v1/novapath-server/v1/messages`);
     expect(upstreamRequests[2]).toMatchObject({
       url: '/api/proxy/v1/messages',
       headers: expect.objectContaining({
@@ -547,7 +547,7 @@ describe('CompanionQuickAnswerService real local loopback proxy E2E', () => {
     setStoreGetter(() => createFakeStore({
       model: {
         defaultModel: 'deepseek-v3.2',
-        defaultModelProvider: ProviderName.LobsteraiServer,
+        defaultModelProvider: ProviderName.NovapathServer,
       },
       providers: {},
     }));
@@ -762,7 +762,7 @@ describe('CompanionQuickAnswerService real local loopback proxy E2E', () => {
         mode: AgentDraftMode.Polish,
         name: '主 Agent',
         goal: '主 Agent',
-        existingInstructions: '你的名字是 LobsterAI',
+        existingInstructions: '你的名字是 Novapath',
         language: AgentDraftLanguage.Zh,
       },
       {

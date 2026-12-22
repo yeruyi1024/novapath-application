@@ -738,7 +738,7 @@ export class CompanionSelectionController {
     if (!overText || this.status !== CompanionCapability.Ready || this.capturing || this.selection) return;
     const appId = this.host.foregroundApp?.();
     if (!appId || isScreenshotApp(appId)) return;
-    // LobsterAI itself, password managers and excluded apps never report a selection.
+    // Novapath itself, password managers and excluded apps never report a selection.
     if (isCompanionSelectionBlocked(appId, this.host.preferences().selectionExcludedApps)) return;
     this.misses.expect(appId);
   }
@@ -789,7 +789,7 @@ export class CompanionSelectionController {
     this.recoveryTimer = setTimeout(() => {
       this.recoveryTimer = undefined;
       // Skip while a toolbar or card is still up (the gesture hit it, or it is pinned) and while
-      // LobsterAI itself is in front.
+      // Novapath itself is in front.
       if (this.status !== CompanionCapability.Ready || this.selection || BrowserWindow.getFocusedWindow()) return;
       const data = this.readCurrentSelection();
       const changed = !!data && this.rememberSelection(data);

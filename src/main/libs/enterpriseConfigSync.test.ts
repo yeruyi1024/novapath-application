@@ -41,6 +41,20 @@ describe('enterpriseConfigSync', () => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
+  test('prefers the deployment manifest over bundled internal defaults', async () => {
+    const { resolveEnterpriseConfigPath } = await import('./enterpriseConfigSync');
+    const bundled = path.join(electronPaths.appPath, 'resources', 'enterprise-config');
+    expect(resolveEnterpriseConfigPath()).toBe(bundled);
+    const defaults = JSON.parse(fs.readFileSync(path.join(bundled, 'manifest.json'), 'utf8'));
+    expect(defaults.disableUpdate).toBe(true);
+    expect(defaults.ui?.login).toBeUndefined();
+    expect(defaults.autoAcceptPrivacy).not.toBe(true);
+    const deployed = path.join(electronPaths.userData, 'enterprise-config');
+    fs.mkdirSync(deployed);
+    fs.writeFileSync(path.join(deployed, 'manifest.json'), '{}');
+    expect(resolveEnterpriseConfigPath()).toBe(deployed);
+  });
+
   test('module exports expected functions', async () => {
     const mod = await import('./enterpriseConfigSync');
     expect(typeof mod.resolveEnterpriseConfigPath).toBe('function');

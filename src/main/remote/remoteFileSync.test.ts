@@ -1268,7 +1268,7 @@ describe('artifact delivery across transport reconnections', () => {
       f.db.prepare("UPDATE cowork_messages SET content=?,sequence=3 WHERE id='m1'").run(`[下载](./项目输出/${name})`);
       const insert = f.db.prepare("INSERT INTO cowork_messages VALUES(?,'s',?,'',?,1,?)");
       insert.run('tool', 'tool_use', JSON.stringify({ remoteRunId: 'run1', toolUseId: 't',
-        toolName: isImage ? 'lobsterai_image_generate' : 'bash', toolInput: isImage ? { action: 'generate' } : { command: 'generate deck' } }), 1);
+        toolName: isImage ? 'novapath_image_generate' : 'bash', toolInput: isImage ? { action: 'generate' } : { command: 'generate deck' } }), 1);
       const details = isImage ? { status: 'succeeded', deliveryStatus: 'saved', assets: [{ type: 'image', filePath: file }] } : { exitCode: 0 };
       insert.run('result', 'tool_result', JSON.stringify({ remoteRunId: 'run1', toolUseId: 't', isFinal: true, toolResultDetails: details }), 2);
     });
@@ -2034,7 +2034,7 @@ describe('desktop file delivery stays scoped to the current turn', () => {
   });
   it.each(Object.values(DesktopDeliveryRollout).flatMap(mode => [{ mode, phone: false }, { mode, phone: true }]))(
     'keeps the operational rollback mode %j independent of settings', async ({ mode, phone }) => {
-      vi.stubEnv('LOBSTERAI_DESKTOP_DELIVERY', mode);
+      vi.stubEnv('NOVAPATH_DESKTOP_DELIVERY', mode);
       try { expect((await run({ phone, mobileSession: phone })).f.uploads.size).toBe(0); }
       finally { vi.unstubAllEnvs(); }
     });
@@ -2150,7 +2150,7 @@ describe('desktop file delivery stays scoped to the current turn', () => {
   });
 
   it.each(Object.values(DesktopDeliveryRollout))(
-    'blocks mobile evidence only when LOBSTERAI_MOBILE_DELIVERY_EVIDENCE=%s', async mode => {
+    'blocks mobile evidence only when NOVAPATH_MOBILE_DELIVERY_EVIDENCE=%s', async mode => {
       vi.stubEnv(MOBILE_DELIVERY_EVIDENCE_ENV, mode);
       try {
         expect((await run({ phone: true, mobileSession: true })).f.uploads.size).toBe(0);
@@ -2248,7 +2248,7 @@ describe('desktop file delivery stays scoped to the current turn', () => {
     expect('reason' in blocks[0]).toBe(false);
   });
 
-  it('publishes an edited pre-existing file via hook_edit in a >256 directory and honors LOBSTERAI_EXPLICIT_DELIVERY=off', async () => {
+  it('publishes an edited pre-existing file via hook_edit in a >256 directory and honors NOVAPATH_EXPLICIT_DELIVERY=off', async () => {
     const runHookEdit = async () => {
       const f = fixture(false, true, 'existing.pptx', 4194304, undefined, { phone: true, mobileSession: true });
       f.db.exec("ALTER TABLE library_local_artifacts ADD COLUMN path_key TEXT; UPDATE library_artifact_sessions SET relation_kind='referenced'");

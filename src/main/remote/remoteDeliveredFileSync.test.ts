@@ -274,7 +274,7 @@ describe('delivered files require live preparation and current successful-run ev
     const image = path.join(f.workspace, 'kitten.png');
     f.write('image bytes', image);
     f.write();
-    f.message('image-call', 'tool_use', '', { toolName: 'lobsterai_image_generate', toolUseId: 'img' });
+    f.message('image-call', 'tool_use', '', { toolName: 'novapath_image_generate', toolUseId: 'img' });
     f.message('image-result', 'tool_result', '', { toolUseId: 'img', isFinal: true,
       toolResultDetails: { status: 'succeeded', deliveryStatus: 'saved', assets: [{ type: 'image', filePath: image }] } });
     f.finish({ withoutTools: true, assistantText: `[kitten](file://${image}) [other](file://${f.source})` });
@@ -291,7 +291,7 @@ describe('delivered files require live preparation and current successful-run ev
     await f.prepare();
     const image = path.join(f.workspace, 'kitten.png');
     f.write('image bytes', image);
-    f.message('call', 'tool_use', '', { toolName: 'lobsterai_image_generate', toolUseId: 'img' });
+    f.message('call', 'tool_use', '', { toolName: 'novapath_image_generate', toolUseId: 'img' });
     f.message('result', 'tool_result', '', { toolUseId: 'img', isFinal: true, remoteRunId: evidence.remoteRunId ?? 'run1',
       toolResultDetails: { ...evidence, assets: [{ type: 'image', filePath: image }] } });
     f.finish({ withoutTools: true, linkedPath: image });
@@ -858,7 +858,7 @@ describe('generated media delivery', () => {
     await f.prepare();
     f.write('generated image', png); f.write('unrelated', other);
     for (const action of ['generate', 'status']) {
-      f.message(action, 'tool_use', '', { toolUseId: action, toolName: 'lobsterai_image_generate', toolInput: { action } });
+      f.message(action, 'tool_use', '', { toolUseId: action, toolName: 'novapath_image_generate', toolInput: { action } });
       f.message(action + '-result', 'tool_result', '', { toolUseId: action, isFinal: true,
         toolResultDetails: { status: 'succeeded', ...(action === 'status' ? { deliveryStatus: 'saved', mediaType: 'image' } : {}),
           assets: [{ type: 'image', filePath: png }] } });
@@ -872,7 +872,7 @@ describe('generated media delivery', () => {
     const f = fixture(), video = path.join(f.workspace, '成片.mp4');
     await f.prepare();
     f.write('video bytes', video);
-    f.message('call', 'tool_use', '', { toolUseId: 'video', toolName: 'lobsterai_video_generate', toolInput: { prompt: 'clip' } });
+    f.message('call', 'tool_use', '', { toolUseId: 'video', toolName: 'novapath_video_generate', toolInput: { prompt: 'clip' } });
     f.message('result', 'tool_result', '', { toolUseId: 'video', isFinal: true, toolResultDetails: { status: 'succeeded',
       deliveryStatus: 'saved', mediaType: 'video', assets: [{ type: 'video', localPath: video }] } });
     f.finish({ withoutTools: true, assistantText: '视频生成完成。' });
@@ -889,7 +889,7 @@ describe('generated media delivery', () => {
     await f.prepare(Math.ceil(fs.statSync(png).mtimeMs) + 1);
     await new Promise(resolve => setTimeout(resolve, 25));
     f.write('rendered screenshot', png); f.write('draft screenshot', draft);
-    f.message('call', 'tool_use', '', { toolUseId: 'render', toolName: 'lobsterai_render_html_to_image',
+    f.message('call', 'tool_use', '', { toolUseId: 'render', toolName: 'novapath_render_html_to_image',
       toolInput: { items: [{ outputPath: png }, { outputPath: draft }] } });
     const results = (scenario === 'wrong-output' ? [draft] : [png, draft]).map(outputPath => ({ outputPath }));
     f.message('result', 'tool_result', JSON.stringify({ ok: true, results }), { toolUseId: 'render', isFinal: true });
@@ -908,7 +908,7 @@ describe('generated media delivery', () => {
       if (reason === 'old-file') f.write('earlier output', png);
       await f.prepare();
       if (reason !== 'old-file') f.write('fresh file', png);
-      f.message('call', 'tool_use', '', { toolName: reason === 'other-tool' ? 'read_image' : 'lobsterai_image_generate',
+      f.message('call', 'tool_use', '', { toolName: reason === 'other-tool' ? 'read_image' : 'novapath_image_generate',
         toolUseId: 'native', toolInput: { action: reason === 'list' ? 'list' : 'status' } });
       f.message('result', 'tool_result', '', { toolUseId: reason === 'other-call' ? 'different' : 'native',
         remoteRunId: reason === 'other-run' ? 'previous' : 'run1', isFinal: true, isError: reason === 'failed',

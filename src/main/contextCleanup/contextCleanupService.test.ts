@@ -24,7 +24,7 @@ const MS_PER_DAY = 86_400_000;
 const tempDirs: string[] = [];
 
 function createTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-cleanup-svc-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-cleanup-svc-'));
   tempDirs.push(dir);
   return dir;
 }
@@ -135,12 +135,12 @@ describe('ContextCleanupService', () => {
     const syncRuntimeConfig = vi.fn(async () => {});
 
     // Create a mock third-party DSH plugin entry in profile package.json.
-    const profileDir = path.join(dshHome, 'profiles', 'lobsterai');
+    const profileDir = path.join(dshHome, 'profiles', 'novapath');
     fs.mkdirSync(profileDir, { recursive: true });
     const pkgPath = path.join(profileDir, 'package.json');
     fs.writeFileSync(pkgPath, JSON.stringify({
       dependencies: {
-        '@lobsterai/dsh-bundle': 'file:../host',
+        '@novapath/dsh-bundle': 'file:../host',
         'dsh-guizang-design': '^0.1.4',
       },
     }), 'utf8');

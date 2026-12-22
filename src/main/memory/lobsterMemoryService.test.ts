@@ -25,7 +25,7 @@ const tempDirs: string[] = [];
 const services: LobsterMemoryService[] = [];
 
 function createService(): LobsterMemoryService {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-memory-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-memory-'));
   tempDirs.push(dir);
   const service = new LobsterMemoryService(dir);
   services.push(service);
@@ -128,8 +128,8 @@ describe('LobsterMemoryService', () => {
 
   test('isolates project-scoped memories across projects and supports git origin + path keys', () => {
     const service = createService();
-    const projA = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-proj-a-'));
-    const projB = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-proj-b-'));
+    const projA = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-proj-a-'));
+    const projB = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-proj-b-'));
     tempDirs.push(projA, projB);
 
     // Give projA a git origin remote without spawning git.
@@ -183,8 +183,8 @@ describe('LobsterMemoryService', () => {
 
   test('shares main global preferences with non-main experts while strictly isolating expert memories', () => {
     const service = createService();
-    const projA = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-exp-proj-a-'));
-    const projB = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-exp-proj-b-'));
+    const projA = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-exp-proj-a-'));
+    const projB = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-exp-proj-b-'));
     tempDirs.push(projA, projB);
 
     service.writeWorkspaceFile('main', WorkspaceFileName.User, '# User\n- Prefers TypeScript over JS\n');
@@ -258,7 +258,7 @@ describe('LobsterMemoryService', () => {
   });
 
   test('migrates legacy memory-fts.sqlite missing project_keys column cleanly', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-old-fts-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-old-fts-'));
     tempDirs.push(dir);
     const oldDb = new Database(path.join(dir, MEMORY_FTS_DB_NAME));
     oldDb.exec(`
@@ -427,7 +427,7 @@ describe('LobsterMemoryService', () => {
     const md = [
       '# User Memories',
       '',
-      '- Uses dark theme <!-- project: lobsterai --> <!-- importance: high -->',
+      '- Uses dark theme <!-- project: novapath --> <!-- importance: high -->',
       '- Deploy checklist: <!-- trigger: release -->',
       '  - run unit tests',
       '  <!-- openclaw-memory-promotion:memory:memory/2026-06-23.md:10:12 -->',
@@ -450,7 +450,7 @@ describe('LobsterMemoryService', () => {
     expect(edited?.text).toBe('Uses system theme');
     const rawAfterEdit = service.readWorkspaceFile('main', WorkspaceFileName.Memory);
     expect(rawAfterEdit).toContain(
-      '- Uses system theme <!-- project: lobsterai --> <!-- importance: high -->',
+      '- Uses system theme <!-- project: novapath --> <!-- importance: high -->',
     );
     expect(service.listMemories('main')[0].text).toBe('Uses system theme');
 
@@ -483,8 +483,8 @@ describe('LobsterMemoryService', () => {
 
   test('editing a project-tagged memory preserves its project tag and FTS5 project isolation', () => {
     const service = createService();
-    const projA = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-edit-proj-a-'));
-    const projB = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-edit-proj-b-'));
+    const projA = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-edit-proj-a-'));
+    const projB = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-edit-proj-b-'));
     tempDirs.push(projA, projB);
 
     fs.mkdirSync(path.join(projA, '.git'), { recursive: true });
@@ -532,7 +532,7 @@ describe('projectMemoryScope helpers', () => {
       'example.com/srv/Repo%3bProd',
     );
 
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-git-wt-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-git-wt-'));
     tempDirs.push(root);
     const repo = path.join(root, 'repo');
     const sub = path.join(repo, 'packages', 'web');
@@ -594,12 +594,12 @@ describe('projectMemoryScope helpers', () => {
 });
 
 describe('stripManagedAgentsSection', () => {
-  test('keeps user instructions and removes legacy LobsterAI managed block', () => {
+  test('keeps user instructions and removes legacy Novapath managed block', () => {
     const raw = [
       '# My Custom Rules',
       'Always format tables cleanly.',
       '',
-      '<!-- LobsterAI managed: do not edit below this line -->',
+      '<!-- Novapath managed: do not edit below this line -->',
       '## Managed OpenClaw Instructions',
       'Internal policy text',
     ].join('\n');
@@ -607,12 +607,12 @@ describe('stripManagedAgentsSection', () => {
     expect(stripManagedAgentsSection(raw)).toBe('# My Custom Rules\nAlways format tables cleanly.');
   });
 
-  test('preserves user-authored headings appended after a legacy LobsterAI managed block', () => {
+  test('preserves user-authored headings appended after a legacy Novapath managed block', () => {
     const raw = [
       '# My Custom Rules',
       'Always format tables cleanly.',
       '',
-      '<!-- LobsterAI managed: do not edit below this line -->',
+      '<!-- Novapath managed: do not edit below this line -->',
       '## Managed OpenClaw Instructions',
       'Internal policy text',
       '',
@@ -668,7 +668,7 @@ describe('LobsterMemoryService projectKeys metadata and batch deletion', () => {
       '# User Memories',
       '',
       '- Global user preference',
-      '- Inline repo rule <!-- project: github.com/acme/lobsterai -->',
+      '- Inline repo rule <!-- project: github.com/acme/novapath -->',
       '',
       '## Repo Notes <!-- project: path:/Users/dev/demo -->',
       '',
@@ -683,7 +683,7 @@ describe('LobsterMemoryService projectKeys metadata and batch deletion', () => {
     expect(entries[0].projectKeys).toBeUndefined();
     expect(entries[1]).toMatchObject({
       text: 'Inline repo rule',
-      projectKeys: ['github.com/acme/lobsterai'],
+      projectKeys: ['github.com/acme/novapath'],
     });
     expect(entries[2]).toMatchObject({
       text: 'Inherited project note',
@@ -846,7 +846,7 @@ describe('LobsterMemoryService FTS5 legacy Dreaming daily-note filtering', () =>
   });
 
   test('automatically rebuilds older schema-version memory-fts.sqlite to purge previously indexed Dreaming chunks', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-fts-v1-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-fts-v1-'));
     tempDirs.push(dir);
     const mainDir = path.join(dir, 'main');
     const dailyDir = path.join(mainDir, 'memory');

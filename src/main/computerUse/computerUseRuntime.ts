@@ -9,6 +9,8 @@ import { pipeline } from 'stream/promises';
 import { promisify } from 'util';
 
 import { isClientVersionAtLeast } from '../../shared/clientVersion';
+import { OTHER_REMOTE_SERVICES } from '../../shared/config/server';
+import { CDN_HOSTS } from '../../shared/config/server';
 import { getLanguage, type LanguageType } from '../i18n';
 
 export const ComputerUseRuntimeId = {
@@ -70,8 +72,8 @@ export const ComputerUseRuntimes = {
     platform: ComputerUseRuntimePlatform.Windows,
     arch: ComputerUseRuntimeArch.X64,
     target: ComputerUseRuntimeTarget.WindowsX64,
-    archiveName: 'lobsterai-computer-use-runtime-win-x64-1.0.7.zip',
-    downloadUrl: 'https://ydhardwarebusiness.nosdn.127.net/806b908f1ba20905cc5c99495bccc69c.zip',
+    archiveName: 'novapath-computer-use-runtime-win-x64-1.0.7.zip',
+    downloadUrl: `https://${CDN_HOSTS.business}/806b908f1ba20905cc5c99495bccc69c.zip`,
     sha256: 'd43c15cd69e10f0fbffe62f6c5ec947b4e61c5df84efbce46b6f73e28c9de30e',
     sizeBytes: 540139,
   },
@@ -82,8 +84,8 @@ export const ComputerUseRuntimes = {
     arch: ComputerUseRuntimeArch.Arm64,
     target: ComputerUseRuntimeTarget.MacArm64,
     minimumOsVersion: MAC_HELPER_MINIMUM_OS_VERSION,
-    archiveName: 'lobsterai-computer-use-runtime-mac-arm64-0.2.2.zip',
-    downloadUrl: 'https://ydschool-video.nosdn.127.net/1791322101794lobsterai-computer-use-runtime-mac-arm64-0.2.2.zip',
+    archiveName: 'novapath-computer-use-runtime-mac-arm64-0.2.2.zip',
+    downloadUrl: `https://${CDN_HOSTS.video}/1791322101794lobsterai-computer-use-runtime-mac-arm64-0.2.2.zip`,
     sha256: 'c46dd2f4a7786840336240dbd7795676b6e39171006914926f026995f286e0b2',
     sizeBytes: 211696,
   },
@@ -94,8 +96,8 @@ export const ComputerUseRuntimes = {
     arch: ComputerUseRuntimeArch.X64,
     target: ComputerUseRuntimeTarget.MacX64,
     minimumOsVersion: MAC_HELPER_MINIMUM_OS_VERSION,
-    archiveName: 'lobsterai-computer-use-runtime-mac-x64-0.2.2.zip',
-    downloadUrl: 'https://ydschool-video.nosdn.127.net/1791804279073lobsterai-computer-use-runtime-mac-x64-0.2.2.zip',
+    archiveName: 'novapath-computer-use-runtime-mac-x64-0.2.2.zip',
+    downloadUrl: `https://${CDN_HOSTS.video}/1791804279073lobsterai-computer-use-runtime-mac-x64-0.2.2.zip`,
     sha256: '01b0746b13e387860b873c11e9e86d625e334f3483f5e84e59e3d35c80dbd52b',
     sizeBytes: 221847,
   },
@@ -122,13 +124,13 @@ export const ComputerUseHelperStrings = {
   zh: {
     locale: 'zh-CN',
     escToCancel: '按 Esc 取消',
-    usingComputer: 'LobsterAI正在使用你的电脑',
+    usingComputer: 'novapath正在使用你的电脑',
     stopped: '已停止电脑操作',
   },
   en: {
     locale: 'en-US',
     escToCancel: 'Press Esc to stop',
-    usingComputer: 'LobsterAI is using your computer',
+    usingComputer: 'novapath is using your computer',
     stopped: 'Computer Use stopped',
   },
 } as const satisfies Record<LanguageType, Record<string, string>>;
@@ -504,6 +506,7 @@ async function stageRuntimeArchive(
     return;
   }
 
+  if (!OTHER_REMOTE_SERVICES) throw new Error('Remote runtime download is disabled');
   await downloadRuntimeArchive(descriptor, archivePath, onProgress);
 }
 
@@ -616,7 +619,7 @@ export async function removeStaleComputerUseRuntimes(
     await removeEntry(entryPath);
   }
 
-  const archivePrefix = `lobsterai-computer-use-runtime-${descriptor.target}-`;
+  const archivePrefix = `novapath-computer-use-runtime-${descriptor.target}-`;
   const archiveEntries = await fs.promises.readdir(downloadsDir).catch(() => [] as string[]);
   for (const entry of archiveEntries) {
     if (entry.startsWith(archivePrefix) && entry !== descriptor.archiveName) {

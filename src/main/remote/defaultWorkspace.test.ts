@@ -16,7 +16,7 @@ afterEach(async () => { await Promise.all(temporary.splice(0).map(root => fs.rm(
 
 describe('default remote work directory', () => {
   test('creates the application default and returns its canonical location', async () => {
-    const target = path.join(await directory(), 'lobsterai', 'project');
+    const target = path.join(await directory(), 'novapath', 'project');
     const result = await prepareDefaultWorkspace(target, target);
     expect(result.path).toBe(await fs.realpath(target));
     expect(result.name).toBe('project');

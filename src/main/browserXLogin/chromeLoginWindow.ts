@@ -1,12 +1,14 @@
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 
+import serviceSettings from '../../shared/config/services.json';
+
 export const ChromeExecutable = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 export const XSite = {
-  Origin: 'https://x.com',
-  Login: 'https://x.com/i/flow/login',
-  Home: 'https://x.com/home',
-  Google: 'https://accounts.google.com',
+  Origin: serviceSettings.integrationOrigins.x_com,
+  Login: `${serviceSettings.integrationOrigins.x_com}/i/flow/login`,
+  Home: `${serviceSettings.integrationOrigins.x_com}/home`,
+  Google: serviceSettings.integrationOrigins.accounts_google_com,
 } as const;
 
 export function isSite(raw: string, origin: string): boolean {

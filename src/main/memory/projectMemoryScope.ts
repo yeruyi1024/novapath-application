@@ -1,4 +1,4 @@
-// Pure, engine-independent project-memory scope helpers for LobsterAI.
+// Pure, engine-independent project-memory scope helpers for Novapath.
 //
 // Matches legacy OpenClaw `project-memory-scope.ts` & `<!-- project: ... -->`
 // annotation formats so both fresh DSH sessions and upgraded OpenClaw

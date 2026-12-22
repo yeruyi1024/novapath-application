@@ -188,7 +188,7 @@ export class XLoginSession {
   }
 
   private async connect(flow: Flow): Promise<void> {
-    // Use full Chrome for X, even when the live tab is displayed in LobsterAI.
+    // Use full Chrome for X, even when the live tab is displayed in Novapath.
     const context = await this.launchProfile(false);
     if (this.flow !== flow) return context.close();
     flow.context = context;

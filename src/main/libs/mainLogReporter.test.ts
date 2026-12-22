@@ -1,5 +1,11 @@
 import { describe, expect, test, vi } from 'vitest';
 
+// These cases exercise the optional online mode with mocked transports.
+vi.mock('../../shared/config/server', async importOriginal => ({
+  ...await importOriginal<typeof import('../../shared/config/server')>(),
+  OTHER_REMOTE_SERVICES: true,
+}));
+
 import {
   LogReporterAction,
   LogReporterStoreKey,
@@ -35,7 +41,7 @@ describe('MainLogReporter', () => {
       userId: 'user-1',
     }));
 
-    expect(result.searchParams.get('action')).toBe('lobsterai_im_prompt_submit');
+    expect(result.searchParams.get('action')).toBe('novapath_im_prompt_submit');
     expect(result.searchParams.get('_npid')).toBe('wisdom');
     expect(result.searchParams.get('_ncat')).toBe('actions');
     expect(result.searchParams.get('platform')).toBe('telegram');
@@ -215,12 +221,12 @@ describe('frozen main-process telemetry transport', () => {
     latestKeyfrom: 'official', installationId: 'installation', timestamp: 1000, userId: 'user-a' };
   test('freezes time and identity immediately, independent of later caller mutation', () => {
     const local = { ...context };
-    const event = freezeMainLogEvent({ action: 'lobsterai_remote_runtime', eventId: 'event' }, local)!;
+    const event = freezeMainLogEvent({ action: 'novapath_remote_runtime', eventId: 'event' }, local)!;
     local.userId = 'user-b'; local.timestamp = 2000;
     expect(new URL(event.url).searchParams.get('user_id')).toBe('user-a');
     expect(new URL(event.url).searchParams.get('uts')).toBe('1000');
     expect(new URL(event.url).searchParams.get('eventId')).toBe('event');
-    expect(freezeMainLogEvent({ action: 'lobsterai_remote_runtime', tooLong: 'x'.repeat(3000) }, context)).toBeNull();
+    expect(freezeMainLogEvent({ action: 'novapath_remote_runtime', tooLong: 'x'.repeat(3000) }, context)).toBeNull();
   });
   test('preserves an explicit event id across retry encoding and generates ids for new occurrences', () => {
     const params = { action: LogReporterAction.TaskLifecycle, eventId: 'persisted-occurrence' };

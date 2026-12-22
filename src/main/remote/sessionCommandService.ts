@@ -656,7 +656,7 @@ export class SessionCommandService {
       const runtimeRef = session.modelOverride || explicitAgentModelSelection(agent)?.model || this.input?.getDefaultModel?.() || '';
       const physical = this.input!.models.resolveRuntime(actor, deviceId, runtimeRef).item;
       const presetId = parseModelPresetId(session.modelPresetId);
-      const item = presetId ? this.input!.models.resolveRuntime(actor, deviceId, `${OpenClawProviderId.LobsteraiServer}/${modelPresetModelId(presetId)}`).item : physical;
+      const item = presetId ? this.input!.models.resolveRuntime(actor, deviceId, `${OpenClawProviderId.NovapathServer}/${modelPresetModelId(presetId)}`).item : physical;
       const actualThinking = session.thinkingLevel || physical.thinking?.default || null;
       const thinkingLevel = presetId ? actualThinking && item.thinking.options.includes(actualThinking) && physical.thinking.options.includes(actualThinking) ? actualThinking : null : session.thinkingLevel && (item.thinking?.options?.includes(session.thinkingLevel) ?? true) ? session.thinkingLevel : null;
       const summary = { modelRef: item.modelRef, version: item.version, source: item.source, displayName: item.displayName,

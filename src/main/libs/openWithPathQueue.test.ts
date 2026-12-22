@@ -111,7 +111,7 @@ describe('collectOpenWithArgv', () => {
 
   test('takes the paths Explorer passes to the packaged exe', () => {
     const entries = collectOpenWithArgv(
-      ['C:\\Program Files\\LobsterAI\\LobsterAI.exe', 'C:\\Users\\me\\Documents\\季度报告.docx'],
+      ['C:\\Program Files\\Novapath\\Novapath.exe', 'C:\\Users\\me\\Documents\\季度报告.docx'],
       { cwd: 'C:\\Windows\\System32', isExistingPath },
     );
 
@@ -123,10 +123,10 @@ describe('collectOpenWithArgv', () => {
   test('skips flags, deep links and missing items', () => {
     const entries = collectOpenWithArgv(
       [
-        'C:\\Program Files\\LobsterAI\\LobsterAI.exe',
+        'C:\\Program Files\\Novapath\\Novapath.exe',
         '--allow-file-access-from-files',
         '--auto-launched',
-        'lobsterai://auth/callback?code=abc',
+        'novapath://auth/callback?code=abc',
         'C:\\Users\\me\\Downloads\\photo 1.png',
         'C:\\Users\\me\\gone.txt',
       ],
@@ -148,7 +148,7 @@ describe('collectOpenWithArgv', () => {
   test('skips the dev app path after Chromium moves the switches ahead of it', () => {
     // A dev login callback, as second-instance delivers it.
     const deepLink = collectOpenWithArgv(
-      [devElectron, '--allow-file-access-from-files', '--no-sandbox', 'c:\\Repo', 'lobsterai://auth/callback?code=abc'],
+      [devElectron, '--allow-file-access-from-files', '--no-sandbox', 'c:\\Repo', 'novapath://auth/callback?code=abc'],
       { cwd: 'C:\\Users\\me', appPath: 'C:\\repo', isExistingPath },
     );
     const openWith = collectOpenWithArgv(
@@ -162,7 +162,7 @@ describe('collectOpenWithArgv', () => {
 
   test('resolves relative arguments against the launching directory', () => {
     const entries = collectOpenWithArgv(
-      ['C:\\Program Files\\LobsterAI\\LobsterAI.exe', 'notes.md'],
+      ['C:\\Program Files\\Novapath\\Novapath.exe', 'notes.md'],
       { cwd: 'C:\\work', isExistingPath },
     );
 
@@ -171,8 +171,8 @@ describe('collectOpenWithArgv', () => {
 });
 
 describe('findBundledPathArg', () => {
-  const installDir = 'E:\\Software\\Lobster AI\\LobsterAI';
-  const exe = `${installDir}\\LobsterAI.exe`;
+  const installDir = 'E:\\Software\\Lobster AI\\Novapath';
+  const exe = `${installDir}\\Novapath.exe`;
   const resourcesPath = `${installDir}\\resources`;
   const knnChild = `${resourcesPath}\\cfmind\\dist\\extensions\\memory-core\\memory-search-knn.child.js`;
   const options = { cwd: `${resourcesPath}\\cfmind`, bundledRoots: [resourcesPath], pathApi: path.win32 };
@@ -210,7 +210,7 @@ describe('findBundledPathArg', () => {
   test('leaves user launches alone', () => {
     const userLaunches = [
       [exe],
-      [exe, '--allow-file-access-from-files', 'lobsterai://auth/callback?code=abc'],
+      [exe, '--allow-file-access-from-files', 'novapath://auth/callback?code=abc'],
       [exe, 'C:\\Users\\me\\project\\memory-search.js'],
       [exe, 'D:\\notes.md'],
       // The install directory and resources themselves, and look-alike siblings.
@@ -225,14 +225,14 @@ describe('findBundledPathArg', () => {
   });
 
   test('handles POSIX command lines', () => {
-    const appResources = '/opt/LobsterAI/resources';
+    const appResources = '/opt/Novapath/resources';
 
     expect(findBundledPathArg(
-      ['/opt/LobsterAI/lobsterai', `${appResources}/cfmind/dist/extensions/memory-core/memory-search-knn.child.js`],
+      ['/opt/Novapath/novapath', `${appResources}/cfmind/dist/extensions/memory-core/memory-search-knn.child.js`],
       { cwd: '/', bundledRoots: [appResources], pathApi: path.posix },
     )).toBe(`${appResources}/cfmind/dist/extensions/memory-core/memory-search-knn.child.js`);
     expect(findBundledPathArg(
-      ['/opt/LobsterAI/lobsterai', '/home/me/notes.md'],
+      ['/opt/Novapath/novapath', '/home/me/notes.md'],
       { cwd: '/', bundledRoots: [appResources], pathApi: path.posix },
     )).toBeNull();
   });

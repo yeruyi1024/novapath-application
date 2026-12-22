@@ -21,7 +21,7 @@ export interface FileDragStart {
  * change count while the left button is held, and file drags carry
  * NSFilenamesPboardType (or public.file-url items). Running out of process
  * keeps AppKit polling away from the Electron main thread and needs no native
- * module or permission. It exits on its own if LobsterAI goes away.
+ * module or permission. It exits on its own if Novapath goes away.
  */
 export function macDragScript(parentPid: number): string {
   return `

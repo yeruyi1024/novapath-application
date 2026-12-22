@@ -13,14 +13,14 @@ import { detectLoopbackBlock, type LoopbackBlockCheck } from './loopbackSelfTest
  * by name and program, so copies never pile up and other accounts' per-user
  * installs keep their own rule.
  */
-export const WINDOWS_LOOPBACK_FIREWALL_RULE_NAME = 'LobsterAI loopback';
+export const WINDOWS_LOOPBACK_FIREWALL_RULE_NAME = 'novapath loopback';
 // IPv4 only: netsh rejects ::1 as a rule address ("The specified IP address
 // or address keyword is not valid"), which fails the whole add. The gateway
 // listens on, and is probed at, 127.0.0.1.
 const LOOPBACK_ADDRESS = '127.0.0.1';
 
-const POWERSHELL_PATH_ENV = 'LOBSTERAI_FIREWALL_POWERSHELL_PATH';
-const ELEVATED_COMMAND_ENV = 'LOBSTERAI_FIREWALL_ELEVATED_COMMAND';
+const POWERSHELL_PATH_ENV = 'NOVAPATH_FIREWALL_POWERSHELL_PATH';
+const ELEVATED_COMMAND_ENV = 'NOVAPATH_FIREWALL_ELEVATED_COMMAND';
 /** The secure-desktop consent prompt cancels itself after about 2 minutes. */
 const ELEVATION_TIMEOUT_MS = 300_000;
 

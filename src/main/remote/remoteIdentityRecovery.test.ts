@@ -35,7 +35,7 @@ function setup() {
   const appData = fs.mkdtempSync(path.join(os.tmpdir(), 'remote-recovery-'));
   const userData = path.join(appData, 'profile');
   fs.mkdirSync(userData);
-  const db = new Database(path.join(userData, 'lobsterai.sqlite'));
+  const db = new Database(path.join(userData, 'novapath.sqlite'));
   cleanup.push(() => { db.close(); fs.rmSync(appData, { recursive: true, force: true }); });
   db.exec('CREATE TABLE cowork_sessions(id TEXT PRIMARY KEY,title TEXT,created_at INTEGER,updated_at INTEGER,status TEXT,claude_session_id TEXT);');
   db.exec('CREATE TABLE cowork_messages(id TEXT PRIMARY KEY,session_id TEXT,type TEXT,content TEXT,metadata TEXT,created_at INTEGER,sequence INTEGER);');

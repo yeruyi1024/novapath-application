@@ -27,7 +27,7 @@ import {
   WINDOWS_LOOPBACK_FIREWALL_RULE_NAME,
 } from './windowsLoopbackFirewall';
 
-const programPath = String.raw`C:\Program Files\LobsterAI\LobsterAI.exe`;
+const programPath = String.raw`C:\Program Files\novapath\novapath.exe`;
 const powerShellPath = String.raw`C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe`;
 
 afterEach(() => {
@@ -38,7 +38,7 @@ describe('loopback firewall rule', () => {
   test('allows only inbound TCP between loopback addresses for one program', () => {
     expect(buildLoopbackFirewallRuleArgs(programPath)).toEqual([
       'advfirewall', 'firewall', 'add', 'rule',
-      'name=LobsterAI loopback',
+      'name=novapath loopback',
       'dir=in',
       'action=allow',
       `program=${programPath}`,
@@ -52,7 +52,7 @@ describe('loopback firewall rule', () => {
 
   test('gives administrators a command they can paste', () => {
     expect(formatLoopbackFirewallManualCommand(programPath)).toBe(
-      'netsh advfirewall firewall add rule name="LobsterAI loopback" dir=in action=allow '
+      'netsh advfirewall firewall add rule name="novapath loopback" dir=in action=allow '
       + `program="${programPath}" protocol=TCP localip=127.0.0.1 remoteip=127.0.0.1 profile=any`,
     );
   });
@@ -60,7 +60,7 @@ describe('loopback firewall rule', () => {
   test('runs on demand at runtime instead of requiring elevation in the installer', () => {
     const installer = fs.readFileSync(path.resolve(process.cwd(), 'scripts/nsis-installer.nsh'), 'utf8');
 
-    expect(WINDOWS_LOOPBACK_FIREWALL_RULE_NAME).toBe('LobsterAI loopback');
+    expect(WINDOWS_LOOPBACK_FIREWALL_RULE_NAME).toBe('novapath loopback');
     expect(installer).not.toContain('RequestExecutionLevel admin');
     expect(installer).not.toContain('advfirewall');
   });
@@ -73,7 +73,7 @@ describe('buildLoopbackFirewallElevatedScript', () => {
 
     expect(lines[0]).toBe("$netsh = Join-Path $env:SystemRoot 'System32\\netsh.exe'");
     expect(lines[1]).toBe(
-      `& $netsh 'advfirewall' 'firewall' 'delete' 'rule' 'name=LobsterAI loopback' 'dir=in' 'program=${programPath}' | Out-Null`,
+      `& $netsh 'advfirewall' 'firewall' 'delete' 'rule' 'name=novapath loopback' 'dir=in' 'program=${programPath}' | Out-Null`,
     );
     expect(lines[2]).toContain("'localip=127.0.0.1' 'remoteip=127.0.0.1'");
     expect(lines[3]).toBe('exit $LASTEXITCODE');
@@ -81,9 +81,9 @@ describe('buildLoopbackFirewallElevatedScript', () => {
 
   test('keeps quotes in the program path literal', () => {
     // PowerShell ends a single-quoted string at a typographic quote too.
-    const script = buildLoopbackFirewallElevatedScript('C:\\Users\\O\'Brien\\Lobster\u2019s\\LobsterAI.exe');
+    const script = buildLoopbackFirewallElevatedScript('C:\\Users\\O\'Brien\\Lobster\u2019s\\novapath.exe');
 
-    expect(script).toContain('\'program=C:\\Users\\O\'\'Brien\\Lobster\u2019\u2019s\\LobsterAI.exe\'');
+    expect(script).toContain('\'program=C:\\Users\\O\'\'Brien\\Lobster\u2019\u2019s\\novapath.exe\'');
   });
 });
 
@@ -98,8 +98,8 @@ describe('addWindowsLoopbackFirewallRule', () => {
     expect(file).toBe(powerShellPath);
     expect(args).toEqual(['-NoProfile', '-NonInteractive', '-Command', buildLoopbackFirewallLaunchScript()]);
     expect(timeoutMs).toBeGreaterThanOrEqual(120_000);
-    expect(env.LOBSTERAI_FIREWALL_POWERSHELL_PATH).toBe(powerShellPath);
-    expect(Buffer.from(env.LOBSTERAI_FIREWALL_ELEVATED_COMMAND, 'base64').toString('utf16le'))
+    expect(env.NOVAPATH_FIREWALL_POWERSHELL_PATH).toBe(powerShellPath);
+    expect(Buffer.from(env.NOVAPATH_FIREWALL_ELEVATED_COMMAND, 'base64').toString('utf16le'))
       .toBe(buildLoopbackFirewallElevatedScript(programPath));
   });
 
@@ -107,8 +107,8 @@ describe('addWindowsLoopbackFirewallRule', () => {
     const script = buildLoopbackFirewallLaunchScript();
 
     expect(script).toContain('-Verb RunAs -WindowStyle Hidden -Wait -PassThru');
-    expect(script).toContain("'-EncodedCommand',$env:LOBSTERAI_FIREWALL_ELEVATED_COMMAND");
-    expect(script).toContain('-FilePath $env:LOBSTERAI_FIREWALL_POWERSHELL_PATH');
+    expect(script).toContain("'-EncodedCommand',$env:NOVAPATH_FIREWALL_ELEVATED_COMMAND");
+    expect(script).toContain('-FilePath $env:NOVAPATH_FIREWALL_POWERSHELL_PATH');
     expect(script).toContain('if ($native -eq 1223) { exit 1223 }');
     // A missing exit code must not read as success.
     expect(script).toContain('if ($null -eq $elevated -or $null -eq $elevated.ExitCode) { exit 1 }');

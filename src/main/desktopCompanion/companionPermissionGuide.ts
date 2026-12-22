@@ -100,7 +100,7 @@ function isMacPermissionGranted(permission: CompanionPermission): boolean {
   return systemPreferences.getMediaAccessStatus('screen') === MediaAccessStatus.Granted;
 }
 
-/** The outermost .app bundle around the running executable: LobsterAI.app, or Electron.app in development. */
+/** The outermost .app bundle around the running executable: Novapath.app, or Electron.app in development. */
 export function companionAppBundlePath(executablePath: string): string | null {
   let bundle: string | null = null;
   for (let dir = path.dirname(executablePath); dir !== path.dirname(dir); dir = path.dirname(dir)) {
@@ -146,7 +146,7 @@ async function loadMacGuideApp(): Promise<CompanionGuideApp | null> {
  * Walks the user through a macOS privacy list. When a feature hits the missing permission, a card
  * first explains it (explain); from there, or straight from settings (open), it opens the System
  * Settings pane and floats beside it, naming the app and offering its bundle to drag in when it is
- * missing. It closes once the permission is granted, the user closes it or comes back to LobsterAI.
+ * missing. It closes once the permission is granted, the user closes it or comes back to Novapath.
  */
 export class CompanionPermissionGuideController {
   private window: BrowserWindow | null = null;
@@ -234,7 +234,7 @@ export class CompanionPermissionGuideController {
     console.log('[DesktopCompanion] Permission guide opened', { permission });
   }
 
-  /** Shown while System Settings is in front, and while LobsterAI is: pressing the card activates it. */
+  /** Shown while System Settings is in front, and while Novapath is: pressing the card activates it. */
   onForegroundChange(appId: string): void {
     this.frontAppId = appId;
     // The explanation is a dialog: it closes when it loses focus, wherever the user went.
@@ -245,7 +245,7 @@ export class CompanionPermissionGuideController {
       return;
     }
     if (this.isSelf(appId)) {
-      // A click on another LobsterAI window can focus it before the activation is reported.
+      // A click on another Novapath window can focus it before the activation is reported.
       if (this.focusedElsewhere()) this.close();
       return;
     }
@@ -409,8 +409,8 @@ export class CompanionPermissionGuideController {
   }
 
   /**
-   * Coming back to any other LobsterAI window ends the guide; System Settings keeps whatever the user did.
-   * Hiding the card after the user pressed it hands key focus to another LobsterAI window while some
+   * Coming back to any other Novapath window ends the guide; System Settings keeps whatever the user did.
+   * Hiding the card after the user pressed it hands key focus to another Novapath window while some
    * other app is in front: that is not the user coming back.
    */
   private readonly onWindowFocus = (_event: unknown, win: BrowserWindow): void => {

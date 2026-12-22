@@ -84,8 +84,8 @@ describe('local publication source authority', () => {
 
   it('does not trust a hard-coded test URL alias before that address is authenticated', () => {
     const f = fixture();
-    const first = 'https://lobsterai-server.inner.youdao.com';
-    const second = 'https://lobsterai-server-dev.inner.youdao.com';
+    const first = 'https://novapath-server.inner.shilijia.xyz';
+    const second = 'https://novapath-server-dev.inner.shilijia.xyz';
     f.confirm(owner, first, targets.test);
     f.route(second); f.origins.capture(RemotePublicationKind.Session, 'second-route-task', owner);
     expect(f.allowed(RemotePublicationKind.Session, 'second-route-task')).toBe(false);

@@ -1,14 +1,14 @@
 import path from 'node:path';
 
 export const DevelopmentProtocolSwitch = {
-  UserDataDir: 'lobsterai-dev-user-data-dir',
-  StartUrl: 'lobsterai-dev-start-url',
+  UserDataDir: 'novapath-dev-user-data-dir',
+  StartUrl: 'novapath-dev-start-url',
 } as const;
 
 interface DevelopmentEnvironment {
   NODE_ENV?: string;
   ELECTRON_START_URL?: string;
-  LOBSTERAI_DEV_USER_DATA_DIR?: string;
+  NOVAPATH_DEV_USER_DATA_DIR?: string;
 }
 
 interface DevelopmentLaunchContext {
@@ -48,7 +48,7 @@ export function resolveDevelopmentLaunchContext(input: {
   const argumentServerUrl = input.isPackaged ? undefined : loopbackServerUrl(input.startUrlArgument);
   return {
     userDataDir: input.isPackaged ? undefined
-      : absoluteDirectory(input.userDataDirArgument) ?? absoluteDirectory(environment.LOBSTERAI_DEV_USER_DATA_DIR),
+      : absoluteDirectory(input.userDataDirArgument) ?? absoluteDirectory(environment.NOVAPATH_DEV_USER_DATA_DIR),
     isDev: environment.NODE_ENV === 'development' || Boolean(argumentServerUrl),
     serverUrl: argumentServerUrl || environment.ELECTRON_START_URL || 'http://localhost:5175',
   };

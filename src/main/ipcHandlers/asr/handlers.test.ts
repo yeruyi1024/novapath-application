@@ -26,7 +26,7 @@ describe('registerAsrIpcHandlers', () => {
       code: 0,
       data: {
         requestId: 'req-1',
-        wsUrl: 'wss://lobsterai-server.youdao.com/api/asr/realtime/ws?ticket=t1',
+        wsUrl: 'wss://novapath-server.shilijia.xyz/api/asr/realtime/ws?ticket=t1',
         expiresInSeconds: 180,
         chunkIntervalMillis: 200,
         maxSessionSeconds: 600,
@@ -40,7 +40,7 @@ describe('registerAsrIpcHandlers', () => {
     registerAsrIpcHandlers({
       getAuthTokens: () => ({ accessToken: 'a', refreshToken: 'r' }),
       fetchWithAuth,
-      getServerApiBaseUrl: () => 'https://lobsterai-server.youdao.com',
+      getServerApiBaseUrl: () => 'https://novapath-server.shilijia.xyz',
       onRealtimeSessionCreated,
     });
 
@@ -50,7 +50,7 @@ describe('registerAsrIpcHandlers', () => {
 
     expect(result).toMatchObject({ success: true });
     expect(onRealtimeSessionCreated).toHaveBeenCalledExactlyOnceWith(
-      'wss://lobsterai-server.youdao.com/api/asr/realtime/ws?ticket=t1',
+      'wss://novapath-server.shilijia.xyz/api/asr/realtime/ws?ticket=t1',
       42,
       180,
     );
@@ -61,7 +61,7 @@ describe('registerAsrIpcHandlers', () => {
     registerAsrIpcHandlers({
       getAuthTokens: () => null,
       fetchWithAuth: vi.fn(),
-      getServerApiBaseUrl: () => 'https://lobsterai-server.youdao.com',
+      getServerApiBaseUrl: () => 'https://novapath-server.shilijia.xyz',
       onRealtimeSessionCreated,
     });
 

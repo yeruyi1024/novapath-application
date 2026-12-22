@@ -22,7 +22,7 @@ export const INSTALLER_RESOURCES_MARKER = '.win-resources-extracted';
 // not treat a partial extraction as complete.
 const DSH_RUNTIME_REQUIRED_FILES = [
   path.join('dsh-runtime', 'lib', 'bin.js'),
-  path.join('dsh-bundles', 'lobsterai-host', 'package.json'),
+  path.join('dsh-bundles', 'novapath-host', 'package.json'),
 ];
 
 const PROGRESS_LOG_STEP_BYTES = 50 * 1024 * 1024;

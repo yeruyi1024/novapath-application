@@ -14,7 +14,7 @@ if (isMainThread) {
   if (Atomics.load(ready, 0) !== 1) stop();
   // The guard is a preload. A PID (or the guard alone) says nothing about
   // loading SQLite and installing the job handler in the actual entry point.
-  if (process.env.LOBSTERAI_HISTORY_READY === '1') {
+  if (process.env.NOVAPATH_HISTORY_READY === '1') {
     function onListener(event) {
       if (event !== 'message') return;
       process.off('newListener', onListener);

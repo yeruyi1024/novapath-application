@@ -6,6 +6,8 @@ import fs from 'fs';
 import path from 'path';
 
 import { ComputerUseSkillId } from '../../shared/computerUse/constants';
+import { OTHER_REMOTE_SERVICES, REMOTE_SKILL_IDS } from '../../shared/config/server';
+import serviceSettings from '../../shared/config/services.json';
 import { isCliConnectorId } from '../../shared/mcp/cliConnector';
 import {
   CoreSkillId,
@@ -330,7 +332,7 @@ function buildSkillEnv(): Record<string, string | undefined> {
 
   // Expose Electron executable so skill scripts can run JS with ELECTRON_RUN_AS_NODE
   // even when system Node.js is not installed.
-  env.LOBSTERAI_ELECTRON_PATH = getElectronNodeRuntimePath();
+  env.NOVAPATH_ELECTRON_PATH = getElectronNodeRuntimePath();
   appendPythonRuntimeToEnv(env);
 
   // Re-normalize after appendPythonRuntimeToEnv may have added a PATH key
@@ -547,9 +549,9 @@ const isZipFile = (filePath: string): boolean => path.extname(filePath).toLowerC
  * is random. Git and upgrade temp roots never hold SKILL.md directly and are not listed.
  */
 const SkillTempDirPrefix = {
-  Zip: 'lobsterai-skill-zip-',
-  Npm: 'lobsterai-skill-npm-',
-  Clawhub: 'lobsterai-skill-clawhub-',
+  Zip: 'novapath-skill-zip-',
+  Npm: 'novapath-skill-npm-',
+  Clawhub: 'novapath-skill-clawhub-',
 } as const;
 
 /** Directory inside a remote zip's temp root that the archive is extracted into. */
@@ -1129,25 +1131,25 @@ const downloadGithubArchive = async (
   if (encodedRef) {
     archiveUrlCandidates.push(
       {
-        url: `https://github.com/${source.owner}/${source.repo}/archive/refs/heads/${encodedRef}.zip`,
-        headers: { 'User-Agent': 'LobsterAI Skill Downloader' },
+        url: `${serviceSettings.integrationOrigins.github_com}/${source.owner}/${source.repo}/archive/refs/heads/${encodedRef}.zip`,
+        headers: { 'User-Agent': 'novapath Skill Downloader' },
       },
       {
-        url: `https://github.com/${source.owner}/${source.repo}/archive/refs/tags/${encodedRef}.zip`,
-        headers: { 'User-Agent': 'LobsterAI Skill Downloader' },
+        url: `${serviceSettings.integrationOrigins.github_com}/${source.owner}/${source.repo}/archive/refs/tags/${encodedRef}.zip`,
+        headers: { 'User-Agent': 'novapath Skill Downloader' },
       },
       {
-        url: `https://github.com/${source.owner}/${source.repo}/archive/${encodedRef}.zip`,
-        headers: { 'User-Agent': 'LobsterAI Skill Downloader' },
+        url: `${serviceSettings.integrationOrigins.github_com}/${source.owner}/${source.repo}/archive/${encodedRef}.zip`,
+        headers: { 'User-Agent': 'novapath Skill Downloader' },
       }
     );
   }
 
   archiveUrlCandidates.push({
-    url: `https://api.github.com/repos/${source.owner}/${source.repo}/zipball${encodedRef ? `/${encodedRef}` : ''}`,
+    url: `${serviceSettings.integrationOrigins.api_github_com}/repos/${source.owner}/${source.repo}/zipball${encodedRef ? `/${encodedRef}` : ''}`,
     headers: {
       Accept: 'application/vnd.github+json',
-      'User-Agent': 'LobsterAI Skill Downloader',
+      'User-Agent': 'novapath Skill Downloader',
       'X-GitHub-Api-Version': '2022-11-28',
     },
   });
@@ -1469,7 +1471,7 @@ const downloadZipUrl = async (
 ): Promise<string> => {
   const response = await session.defaultSession.fetch(zipUrl, {
     method: 'GET',
-    headers: { 'User-Agent': 'LobsterAI Skill Downloader' },
+    headers: { 'User-Agent': 'novapath Skill Downloader' },
   });
 
   if (!response.ok) {
@@ -1555,7 +1557,7 @@ const parseGithubTreeOrBlobUrl = (source: string): NormalizedGitSource | null =>
     }
 
     return {
-      repoUrl: `https://github.com/${owner}/${repo}.git`,
+      repoUrl: `${serviceSettings.integrationOrigins.github_com}/${owner}/${repo}.git`,
       sourceSubpath,
       ref: decodeURIComponent(ref),
       repoNameHint: repo,
@@ -1803,7 +1805,7 @@ export class SkillManager {
       });
     }
 
-    const skills = Array.from(skillMap.values());
+    const skills = Array.from(skillMap.values()).filter(skill => OTHER_REMOTE_SERVICES || !REMOTE_SKILL_IDS.has(skill.id));
 
     skills.sort((a, b) => {
       const orderA = defaults[a.id]?.order ?? 999;
@@ -2082,6 +2084,9 @@ export class SkillManager {
     try {
       signal?.throwIfAborted();
       const trimmed = source.trim();
+      if (!OTHER_REMOTE_SERVICES && (!trimmed || /^(?:[a-z][\w+.-]*:\/\/|[\\/]{2})/i.test(trimmed) || !fs.existsSync(trimmed))) {
+        return { success: false, error: 'Remote skill installation is disabled' };
+      }
       if (!trimmed) {
         return { success: false, error: 'Missing skill source' };
       }
@@ -2146,7 +2151,7 @@ export class SkillManager {
         if (!normalized) {
           return { success: false, error: t('skillErrInvalidSource') };
         }
-        const tempRoot = fs.mkdtempSync(path.join(app.getPath('temp'), 'lobsterai-skill-'));
+        const tempRoot = fs.mkdtempSync(path.join(app.getPath('temp'), 'novapath-skill-'));
         cleanupPath = tempRoot;
         const repoName = normalizeFolderName(normalized.repoNameHint || deriveRepoName(normalized.repoUrl));
         const clonePath = path.join(tempRoot, repoName);
@@ -2294,6 +2299,7 @@ export class SkillManager {
     auditReport?: SkillSecurityReport;
     pendingInstallId?: string;
   }> {
+    if (!OTHER_REMOTE_SERVICES) return { success: false, error: 'Remote skill upgrades are disabled' };
     if (this.isBuiltInSkillId(skillId)) {
       return { success: false, error: 'Built-in skills cannot be upgraded from the marketplace' };
     }
@@ -2341,7 +2347,7 @@ export class SkillManager {
       const root = this.ensureSkillsRoot();
 
       // Download new version (reuse downloadSkill's download logic)
-      const tempRoot = fs.mkdtempSync(path.join(app.getPath('temp'), 'lobsterai-skill-upgrade-'));
+      const tempRoot = fs.mkdtempSync(path.join(app.getPath('temp'), 'novapath-skill-upgrade-'));
       cleanupPath = tempRoot;
 
       let localSource: string;
@@ -3251,6 +3257,9 @@ export class SkillManager {
     console.log(`[skills]   PATH keys in env: ${JSON.stringify(pathKeys)}`);
     console.log(`[skills]   PATH (first 300 chars): ${env.PATH?.substring(0, 300)}`);
 
+    if (!OTHER_REMOTE_SERVICES) {
+      return { success: false, error: 'Dependencies unavailable locally. Remote installation is disabled.' };
+    }
     // Check if npm is available
     const npmCommand = process.platform === 'win32' ? 'npm.cmd' : 'npm';
     if (!hasCommand(npmCommand, env) && !hasCommand('npm', env)) {
@@ -3520,7 +3529,7 @@ export class SkillManager {
 
     if (/^[\w.-]+\/[\w.-]+$/.test(source)) {
       return {
-        repoUrl: `https://github.com/${source}.git`,
+        repoUrl: `${serviceSettings.integrationOrigins.github_com}/${source}.git`,
       };
     }
     if (source.startsWith('http://') || source.startsWith('https://') || source.startsWith('git@')) {

@@ -23,7 +23,7 @@ export const OPENCLAW_SESSION_MAINTENANCE = {
   maxEntries: 1000000,
   // Transcripts of deleted/reset sessions (`*.deleted.*`, `*.reset.*` and
   // their SQLite archive rows). OpenClaw otherwise keeps them indefinitely;
-  // LobsterAI's own chat history lives in lobsterai.sqlite and is unaffected.
+  // Novapath's own chat history lives in novapath.sqlite and is unaffected.
   resetArchiveRetention: '30d',
 } as const;
 

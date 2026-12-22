@@ -16,7 +16,7 @@ function setup() {
   let targetBroken = false;
   let owner = { userId: 'remote-a', scopeKey: 'personal' };
   let userId = 'analytics-a';
-  let route = 'https://lobsterai-server-test.youdao.com';
+  let route = 'https://novapath-server-test.shilijia.xyz';
   let target = { ready: true, targetId: 'target-a', connectionAttemptId: '00000000-0000-4000-8000-000000000001' };
   const fetch = vi.fn().mockResolvedValue({ ok: true, status: 200 });
   const runtime = initializeRemoteTelemetry({
@@ -33,7 +33,7 @@ function setup() {
     setEnabled(enabled: boolean) { values[LogReporterStoreKey.AppConfig] = { usageAnalyticsEnabled: enabled }; listeners.get(LogReporterStoreKey.AppConfig)?.(); },
     failTarget() { targetBroken = true; runtime.refresh(); },
     failRead() { broken = true; listeners.get(LogReporterStoreKey.AppConfig)?.(); },
-    switchTarget() { route = 'https://lobsterai-server.youdao.com'; target = { ...target, targetId: 'target-b' }; runtime.refresh(); },
+    switchTarget() { route = 'https://novapath-server.shilijia.xyz'; target = { ...target, targetId: 'target-b' }; runtime.refresh(); },
   };
 }
 const marker = (capture: ReturnType<typeof captureRemoteTelemetry>) => capture.emit(E.Runtime,

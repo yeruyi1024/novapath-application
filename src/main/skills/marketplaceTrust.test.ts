@@ -12,7 +12,7 @@ const VALID_SHA256 = 'a'.repeat(64);
 describe('marketplaceTrust', () => {
   test('isTrustedOfficialMarketplaceUrl only accepts HTTPS official CDN zip archives', () => {
     expect(isTrustedOfficialMarketplaceUrl('https://ydlunacommon-cdn.nosdn.127.net/skills/article-writer.zip')).toBe(true);
-    expect(isTrustedOfficialMarketplaceUrl('https://static.youdao.com/lobsterai/weather-1.0.0.zip?v=1')).toBe(true);
+    expect(isTrustedOfficialMarketplaceUrl('https://static.youdao.com/novapath/weather-1.0.0.zip?v=1')).toBe(true);
     expect(isTrustedOfficialMarketplaceUrl('https://cdn.126.net/skills/remotion.zip')).toBe(true);
     expect(isTrustedOfficialMarketplaceUrl('https://cdn.127.net/skills/local-tools.zip')).toBe(true);
 

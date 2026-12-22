@@ -2,7 +2,7 @@ import type Database from 'better-sqlite3';
 
 function parseManagedSessionKey(sessionKey: string): { agentId: string; sessionId: string } | null {
   const trimmed = sessionKey.trim();
-  const match = /^agent:([^:]+):lobsterai:(.+)$/.exec(trimmed);
+  const match = /^agent:([^:]+):novapath:(.+)$/.exec(trimmed);
   if (match) {
     return { agentId: match[1], sessionId: match[2] };
   }

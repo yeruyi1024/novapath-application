@@ -9,6 +9,7 @@ import {
   ComputerUseKitMetadata,
   ComputerUseSkillId,
 } from '../../shared/computerUse/constants';
+import { CDN_HOSTS } from '../../shared/config/server';
 import {
   type InstalledKitRecord,
   type InstalledKitSkills,
@@ -28,7 +29,7 @@ const SKILL_FILE_NAME = 'SKILL.md';
 const SKILL_STATE_KEY = 'skills_state';
 const COMPUTER_USE_RESOURCE_DIR = 'computer-use';
 const KIT_ARCHIVE_ENV = 'LOBSTER_COMPUTER_USE_KIT_ARCHIVE';
-const COMPUTER_USE_KIT_ICON_URL = 'https://ydhardwarecommon.nosdn.127.net/c0c9390a70b99645de82a673a66d5ae1.png';
+const COMPUTER_USE_KIT_ICON_URL = `https://${CDN_HOSTS.common}/c0c9390a70b99645de82a673a66d5ae1.png`;
 const COMPUTER_USE_MCP_REF = {
   id: ComputerUseKitId.BuiltIn,
   name: 'Computer Use',
@@ -111,7 +112,7 @@ export function buildComputerUseMarketplaceKit(): Record<string, unknown> {
     name: ComputerUseKitMetadata.Name,
     description: ComputerUseKitMetadata.Description,
     icon: COMPUTER_USE_KIT_ICON_URL,
-    author: 'LobsterAI',
+    author: 'novapath',
     version: runtime?.version ?? '0.0.0',
     tryAsking: [
       {
@@ -256,7 +257,7 @@ export function removeComputerUseSkillArtifacts(store: SqliteStore): void {
 /**
  * macOS: ask for Accessibility right after the kit is installed, so the system prompt
  * appears while the user is looking at Computer Use rather than mid-task. The helper
- * inherits LobsterAI's permission, and requests Screen Recording on first capture.
+ * inherits Novapath's permission, and requests Screen Recording on first capture.
  */
 export function promptComputerUseAccessibilityPermission(): boolean {
   if (process.platform !== ComputerUseRuntimePlatform.MacOS) {

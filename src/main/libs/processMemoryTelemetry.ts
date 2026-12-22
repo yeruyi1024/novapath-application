@@ -136,7 +136,7 @@ export function resolveMemoryTelemetryIntervalMs(
   env: NodeJS.ProcessEnv = process.env,
   fallbackMs = DEFAULT_MEMORY_TELEMETRY_INTERVAL_MS,
 ): number {
-  const raw = env.LOBSTERAI_MEMORY_TELEMETRY_INTERVAL_MS?.trim();
+  const raw = env.NOVAPATH_MEMORY_TELEMETRY_INTERVAL_MS?.trim();
   if (!raw) return fallbackMs;
   const parsed = Number(raw);
   if (!Number.isFinite(parsed) || parsed < MIN_MEMORY_TELEMETRY_INTERVAL_MS) {
@@ -149,7 +149,7 @@ export function resolveRemotePeriodicReportIntervalMs(
   env: NodeJS.ProcessEnv = process.env,
   fallbackMs = DEFAULT_REMOTE_PERIODIC_REPORT_INTERVAL_MS,
 ): number {
-  const raw = env.LOBSTERAI_MEMORY_REMOTE_REPORT_INTERVAL_MS?.trim();
+  const raw = env.NOVAPATH_MEMORY_REMOTE_REPORT_INTERVAL_MS?.trim();
   if (!raw) return fallbackMs;
   const parsed = Number(raw);
   if (!Number.isFinite(parsed) || parsed < MIN_MEMORY_TELEMETRY_INTERVAL_MS) {
@@ -162,7 +162,7 @@ export function resolveRemotePeriodicSampleRate(
   env: NodeJS.ProcessEnv = process.env,
   fallbackRate = DEFAULT_REMOTE_PERIODIC_SAMPLE_RATE,
 ): number {
-  const raw = env.LOBSTERAI_MEMORY_REMOTE_SAMPLE_RATE?.trim();
+  const raw = env.NOVAPATH_MEMORY_REMOTE_SAMPLE_RATE?.trim();
   if (!raw) return fallbackRate;
   const parsed = Number(raw);
   if (!Number.isFinite(parsed) || parsed < 0 || parsed > 1) {

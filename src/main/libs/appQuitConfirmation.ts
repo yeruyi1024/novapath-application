@@ -1,7 +1,7 @@
 /**
  * Quit confirmation for user-initiated quits.
  *
- * Scheduled tasks and IM replies only run while LobsterAI is open, so a quit
+ * Scheduled tasks and IM replies only run while NovaPath is open, so a quit
  * the user triggers (Cmd+Q, app menu, Dock, tray "Quit") pauses at a standalone
  * confirmation first. Programmatic quits — update install, relaunch, OS
  * logout/shutdown — arm a one-shot bypass so the prompt never gets in the way.
@@ -14,7 +14,7 @@
  */
 import { app, type BrowserWindow, dialog, type MessageBoxOptions } from 'electron';
 
-import { APP_NAME } from '../appConstants';
+import { APP_DISPLAY_NAME } from '../appConstants';
 import { t } from '../i18n';
 import { showAppQuitDialog } from './appQuitDialog';
 
@@ -152,7 +152,7 @@ export async function showAppQuitConfirmation(
   }
   const showPrompt = async (unsafeMarkdownEdits: boolean): Promise<boolean> => {
     const options = buildAppQuitConfirmationOptions({
-      appName: APP_NAME,
+      appName: APP_DISPLAY_NAME,
       translate: t,
       hasUnsafeMarkdownEdits: unsafeMarkdownEdits,
     });

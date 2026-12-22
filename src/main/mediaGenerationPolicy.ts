@@ -3,8 +3,8 @@ import { MediaGenerationGateReason } from '../shared/media/usage';
 export { MediaSelectionMode };
 
 export const MediaGenerationTool = {
-  Image: 'lobsterai_image_generate',
-  Video: 'lobsterai_video_generate',
+  Image: 'novapath_image_generate',
+  Video: 'novapath_video_generate',
 } as const;
 export type MediaGenerationTool = typeof MediaGenerationTool[keyof typeof MediaGenerationTool];
 

@@ -12,16 +12,17 @@
  * - The Copilot token contains a `proxy-ep=...` parameter that indicates the
  *   correct API base URL. We derive it by replacing `proxy.*` with `api.*`.
  */
-
 import { session } from 'electron';
+
+import serviceSettings from '../../shared/config/services.json';
 
 // GitHub OAuth App: VS Code's Copilot client ID (public, non-secret)
 const GITHUB_CLIENT_ID = 'Iv1.b507a08c87ecfe98';
-const DEVICE_CODE_URL = 'https://github.com/login/device/code';
-const ACCESS_TOKEN_URL = 'https://github.com/login/oauth/access_token';
-const COPILOT_TOKEN_URL = 'https://api.github.com/copilot_internal/v2/token';
+const DEVICE_CODE_URL = `${serviceSettings.integrationOrigins.github_com}/login/device/code`;
+const ACCESS_TOKEN_URL = `${serviceSettings.integrationOrigins.github_com}/login/oauth/access_token`;
+const COPILOT_TOKEN_URL = `${serviceSettings.integrationOrigins.api_github_com}/copilot_internal/v2/token`;
 
-export const DEFAULT_COPILOT_API_BASE_URL = 'https://api.individual.githubcopilot.com';
+export const DEFAULT_COPILOT_API_BASE_URL = serviceSettings.providerUrls.api_individual_githubcopilot_com;
 
 export interface DeviceCodeResponse {
   device_code: string;
@@ -259,11 +260,11 @@ export async function getCopilotToken(githubAccessToken: string): Promise<{
  * Get GitHub user info to verify the token and display the username.
  */
 export async function getGitHubUser(accessToken: string): Promise<string> {
-  const data = await fetchJson<any>('https://api.github.com/user', {
+  const data = await fetchJson<any>(`${serviceSettings.integrationOrigins.api_github_com}/user`, {
     headers: {
       'Authorization': `token ${accessToken}`,
       'Accept': 'application/json',
-      'User-Agent': 'LobsterAI',
+      'User-Agent': 'novapath',
     },
   });
   return data.login || 'unknown';

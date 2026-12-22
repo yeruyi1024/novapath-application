@@ -61,7 +61,7 @@ describe('dshPromptAttachmentHelper', () => {
   });
 
   test('staged artwork stays a file alongside a vision reference, even across a cached image and a missing receipt', async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'lobsterai-file-art-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'novapath-file-art-'));
     tempDirs.push(dir);
     const service = new CoworkAttachmentStageService(dir);
     const staged = async (fileName: string) => {
@@ -99,7 +99,7 @@ describe('dshPromptAttachmentHelper', () => {
   });
 
   test.each([false, true])('retains an image receipt after FILE_NOT_STAGED (modelSupportsImage=%s)', async (modelSupportsImage) => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'lobsterai-helper-retry-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'novapath-helper-retry-'));
     tempDirs.push(dir);
     const service = new CoworkAttachmentStageService(dir);
     const staged = await service.stageBytes({ bytes: PNG_1X1, fileName: 'pic.png', isImage: true });
@@ -157,7 +157,7 @@ describe('dshPromptAttachmentHelper', () => {
   });
 
   test.each([false, true])('falls back to a verbatim file on older hosts (modelSupportsImage=%s)', async (modelSupportsImage) => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'lobsterai-helper-textonly-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'novapath-helper-textonly-'));
     tempDirs.push(dir);
     const service = new CoworkAttachmentStageService(dir);
     const staged = await service.stageBytes({ bytes: PNG_1X1, fileName: 'pic.png', isImage: true });

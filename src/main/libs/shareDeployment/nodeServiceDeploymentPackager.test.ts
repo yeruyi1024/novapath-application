@@ -7,8 +7,8 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 vi.mock('electron', () => ({
   app: {
     getAppPath: () => process.cwd(),
-    getName: () => 'LobsterAI',
-    getPath: (name: string) => (name === 'userData' ? path.join(os.tmpdir(), 'lobsterai-test-user-data') : os.tmpdir()),
+    getName: () => 'Novapath',
+    getPath: (name: string) => (name === 'userData' ? path.join(os.tmpdir(), 'novapath-test-user-data') : os.tmpdir()),
     isPackaged: false,
     isReady: () => false,
   },

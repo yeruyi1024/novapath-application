@@ -118,8 +118,8 @@ export async function downloadUpdate(
   const ext = path.extname(parsedUrl.pathname) || (process.platform === 'darwin' ? '.dmg' : '.exe');
   const updateDir = path.join(app.getPath('userData'), APP_UPDATE_DOWNLOAD_DIR_NAME);
   const ts = Date.now();
-  const downloadPath = path.join(updateDir, `lobsterai-update-${source}-${ts}${ext}.download`);
-  const finalPath = path.join(updateDir, `lobsterai-update-${source}-${ts}${ext}`);
+  const downloadPath = path.join(updateDir, `novapath-update-${source}-${ts}${ext}.download`);
+  const finalPath = path.join(updateDir, `novapath-update-${source}-${ts}${ext}`);
 
   console.log(`[AppUpdate] Temp path: ${downloadPath}`);
   console.log(`[AppUpdate] Final path: ${finalPath}`);
@@ -941,7 +941,7 @@ export const WINDOWS_UAC_DECLINED_EXIT_CODE = 1223;
  * so a slow decision is never mistaken for a hang.
  */
 const WINDOWS_INSTALLER_LAUNCH_TIMEOUT_MS = 300_000;
-const WINDOWS_INSTALLER_PATH_ENV = 'LOBSTERAI_UPDATE_INSTALLER_PATH';
+const WINDOWS_INSTALLER_PATH_ENV = 'NOVAPATH_UPDATE_INSTALLER_PATH';
 
 export interface WindowsPowerShellCandidateOptions {
   systemRoot: string;
@@ -1108,9 +1108,9 @@ async function installWindowsNsis(
   // offers a retry instead of quitting into nothing.
   //
   // Quitting in parallel with the installer running is safe: the NSIS
-  // customCheckAppRunning macro stops remaining LobsterAI processes by image
+  // customCheckAppRunning macro stops remaining Novapath processes by image
   // name and polls until they are gone before replacing files. The installer
-  // process itself is named lobsterai-update-*, so it is not affected by that
+  // process itself is named novapath-update-*, so it is not affected by that
   // kill.
   console.log(`[AppUpdate] Launching Windows installer in update mode: ${exePath}`);
   options?.onStageChange?.(AppUpdateInstallStage.Installing);

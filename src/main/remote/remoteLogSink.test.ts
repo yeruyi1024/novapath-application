@@ -88,7 +88,7 @@ describe('optional remote diagnostics', () => {
       .toEqual(['[RemoteSync] Request started', '[RemoteSync] Request succeeded']);
   });
   it('rotates only its own two files and survives restarting with an existing current file', async () => {
-    const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'lobsterai-remote-log-')); directories.push(directory);
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'novapath-remote-log-')); directories.push(directory);
     let writer = createRemoteFileWriter(directory, 64);
     await fs.writeFile(path.join(directory, 'main.log'), 'core log');
     await writer('a'.repeat(40)); await writer('b'.repeat(40));

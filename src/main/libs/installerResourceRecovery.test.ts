@@ -18,17 +18,17 @@ describe('installerResourceRecovery', () => {
   const tarPath = () => path.join(resourcesDir, INSTALLER_RESOURCES_TAR);
   const markerPath = () => path.join(resourcesDir, INSTALLER_RESOURCES_MARKER);
   const dshEntryPath = () => path.join(resourcesDir, 'dsh-runtime', 'lib', 'bin.js');
-  const hostBundleManifestPath = () => path.join(resourcesDir, 'dsh-bundles', 'lobsterai-host', 'package.json');
+  const hostBundleManifestPath = () => path.join(resourcesDir, 'dsh-bundles', 'novapath-host', 'package.json');
 
   const createInstallerTar = async (): Promise<void> => {
     const stagingDir = path.join(workDir, 'staging');
     fs.mkdirSync(path.join(stagingDir, 'dsh-runtime', 'lib'), { recursive: true });
-    fs.mkdirSync(path.join(stagingDir, 'dsh-bundles', 'lobsterai-host'), { recursive: true });
+    fs.mkdirSync(path.join(stagingDir, 'dsh-bundles', 'novapath-host'), { recursive: true });
     fs.mkdirSync(path.join(stagingDir, 'python-win'), { recursive: true });
     fs.writeFileSync(path.join(stagingDir, 'dsh-runtime', 'lib', 'bin.js'), 'export async function runCli() {}\n');
     fs.writeFileSync(
-      path.join(stagingDir, 'dsh-bundles', 'lobsterai-host', 'package.json'),
-      JSON.stringify({ name: '@lobsterai/dsh-host', version: '1.0.0' }),
+      path.join(stagingDir, 'dsh-bundles', 'novapath-host', 'package.json'),
+      JSON.stringify({ name: '@novapath/dsh-host', version: '1.0.0' }),
     );
     fs.writeFileSync(path.join(stagingDir, 'python-win', 'python.exe'), 'fake-binary');
     await tar.create(
@@ -77,7 +77,7 @@ describe('installerResourceRecovery', () => {
     fs.mkdirSync(path.dirname(dshEntryPath()), { recursive: true });
     fs.mkdirSync(path.dirname(hostBundleManifestPath()), { recursive: true });
     fs.writeFileSync(dshEntryPath(), 'export async function runCli() {}\n');
-    fs.writeFileSync(hostBundleManifestPath(), '{"name":"@lobsterai/dsh-host"}');
+    fs.writeFileSync(hostBundleManifestPath(), '{"name":"@novapath/dsh-host"}');
 
     const result = await recoverInstallerResourcesFromTar(resourcesDir, 'test');
 
@@ -86,7 +86,7 @@ describe('installerResourceRecovery', () => {
     expect(fs.existsSync(tarPath())).toBe(true);
   });
 
-  test('recovers when dsh-runtime/lib/bin.js exists without dsh-bundles/lobsterai-host/package.json', async () => {
+  test('recovers when dsh-runtime/lib/bin.js exists without dsh-bundles/novapath-host/package.json', async () => {
     await createInstallerTar();
     fs.mkdirSync(path.dirname(dshEntryPath()), { recursive: true });
     fs.writeFileSync(dshEntryPath(), 'export const incomplete = true;\n');
@@ -98,14 +98,14 @@ describe('installerResourceRecovery', () => {
     expect(result.success).toBe(true);
     expect(hasBundledRuntimeEntry(resourcesDir)).toBe(true);
     expect(JSON.parse(fs.readFileSync(hostBundleManifestPath(), 'utf8'))).toMatchObject({
-      name: '@lobsterai/dsh-host',
+      name: '@novapath/dsh-host',
     });
   });
 
-  test('recovers when dsh-bundles/lobsterai-host/package.json exists without dsh-runtime/lib/bin.js', async () => {
+  test('recovers when dsh-bundles/novapath-host/package.json exists without dsh-runtime/lib/bin.js', async () => {
     await createInstallerTar();
     fs.mkdirSync(path.dirname(hostBundleManifestPath()), { recursive: true });
-    fs.writeFileSync(hostBundleManifestPath(), '{"name":"@lobsterai/dsh-host"}');
+    fs.writeFileSync(hostBundleManifestPath(), '{"name":"@novapath/dsh-host"}');
     expect(hasBundledRuntimeEntry(resourcesDir)).toBe(false);
 
     const result = await recoverInstallerResourcesFromTar(resourcesDir, 'test');

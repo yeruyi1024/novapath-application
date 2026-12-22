@@ -107,7 +107,7 @@ function listThirdPartyDshPlugins(dshHomeDir: string, fallbackTime: number): Arr
   name: string;
   installedAt: number;
 }> {
-  const pkgPath = path.join(dshHomeDir, 'profiles', 'lobsterai', 'package.json');
+  const pkgPath = path.join(dshHomeDir, 'profiles', 'novapath', 'package.json');
   if (!fs.existsSync(pkgPath)) return [];
   try {
     const stat = fs.statSync(pkgPath);
@@ -117,8 +117,8 @@ function listThirdPartyDshPlugins(dshHomeDir: string, fallbackTime: number): Arr
     const deps = pkg?.dependencies ?? {};
     const plugins: Array<{ id: string; name: string; installedAt: number }> = [];
     for (const pkgName of Object.keys(deps)) {
-      if (pkgName.startsWith('@deepseek-ai/') || pkgName.startsWith('@lobsterai/')) continue;
-      const pkgDir = path.join(dshHomeDir, 'profiles', 'lobsterai', 'node_modules', pkgName);
+      if (pkgName.startsWith('@deepseek-ai/') || pkgName.startsWith('@novapath/')) continue;
+      const pkgDir = path.join(dshHomeDir, 'profiles', 'novapath', 'node_modules', pkgName);
       const installedAt = getFileCreatedOrMtimeMs(pkgDir, Math.floor(stat.mtimeMs) || fallbackTime);
       plugins.push({ id: pkgName, name: pkgName, installedAt });
     }

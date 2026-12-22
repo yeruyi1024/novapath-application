@@ -4,7 +4,7 @@ import { promisify } from 'node:util';
 import { app, systemPreferences } from 'electron';
 
 const execFileAsync = promisify(execFile);
-const KEYCHAIN_GROUP_PATTERN = /^[A-Z0-9]{10}\.com\.lobsterai\.app\.webauthn$/;
+const KEYCHAIN_GROUP_PATTERN = /^[A-Z0-9]{10}\.com\.novapath\.app\.webauthn$/;
 
 export const readWebAuthnKeychainGroup = (entitlements: string): string | undefined => {
   const groups = entitlements.match(/<key>keychain-access-groups<\/key>\s*<array>([\s\S]*?)<\/array>/)?.[1];

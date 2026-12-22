@@ -148,26 +148,26 @@ describe('expert preset installation', () => {
     const first = (await manager.addPresetAgent(ExpertFixtureId.Data, 'custom/old'))!;
     manager.updateAgent(first.id, { name: 'Edited name', workingDirectory: '/my-folder', skillIds: ['docx'], enabled: false });
     loadCatalog.mockRejectedValue(new Error('Offline'));
-    expect(await manager.addPresetAgent(ExpertFixtureId.Data, 'lobsterai-server/yd-fast', ModelThinkingLevel.High)).toMatchObject({
+    expect(await manager.addPresetAgent(ExpertFixtureId.Data, 'novapath-server/yd-fast', ModelThinkingLevel.High)).toMatchObject({
       id: first.id, name: 'Edited name', workingDirectory: '/my-folder', skillIds: ['docx'], enabled: true,
-      model: 'lobsterai-server/yd-fast', thinkingLevel: ModelThinkingLevel.High, modelSelectionMode: AgentModelSelectionMode.Inherit,
+      model: 'novapath-server/yd-fast', thinkingLevel: ModelThinkingLevel.High, modelSelectionMode: AgentModelSelectionMode.Inherit,
     });
   });
 
   test('manual model or thinking edits opt out, and an explicit opt-in restores inheritance', async () => {
     const first = (await manager.addPresetAgent(ExpertFixtureId.Data, 'custom/model'))!;
     manager.updateAgent(first.id, { thinkingLevel: ModelThinkingLevel.High });
-    expect(await manager.addPresetAgent(ExpertFixtureId.Data, 'lobsterai-server/yd-fast')).toMatchObject({
+    expect(await manager.addPresetAgent(ExpertFixtureId.Data, 'novapath-server/yd-fast')).toMatchObject({
       model: 'custom/model', thinkingLevel: ModelThinkingLevel.High, modelSelectionMode: AgentModelSelectionMode.Explicit,
     });
     manager.updateAgent(first.id, { modelSelectionMode: AgentModelSelectionMode.Inherit });
-    expect((await manager.addPresetAgent(ExpertFixtureId.Data, 'lobsterai-server/yd-fast'))?.model).toBe('lobsterai-server/yd-fast');
+    expect((await manager.addPresetAgent(ExpertFixtureId.Data, 'novapath-server/yd-fast'))?.model).toBe('novapath-server/yd-fast');
   });
 
   test('a user model edit made during catalog fetch is not overwritten by a concurrent summon', async () => {
     let finish!: (catalog: ReturnType<typeof createExpertCatalogFixture>) => void;
     loadCatalog.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
-    const pending = manager.addPresetAgent(ExpertFixtureId.Data, 'lobsterai-server/yd-fast');
+    const pending = manager.addPresetAgent(ExpertFixtureId.Data, 'novapath-server/yd-fast');
     const created = (await manager.addPresetAgent(ExpertFixtureId.Data, 'custom/initial'))!;
     manager.updateAgent(created.id, { model: 'custom/user-choice' });
     finish(createExpertCatalogFixture());

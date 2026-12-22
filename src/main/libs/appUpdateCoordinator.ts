@@ -18,6 +18,7 @@ import {
   AppUpdateStatus,
   isManualDownloadUrl,
 } from '../../shared/appUpdate/constants';
+import { OTHER_REMOTE_SERVICES } from '../../shared/config/server';
 import { APP_UPDATE_DOWNLOAD_DIR_NAME } from '../appConstants';
 import type { SqliteStore } from '../sqliteStore';
 import { AppUpdateGrayClient, canReuseUpdatePackage } from './appUpdateGrayClient';
@@ -81,7 +82,7 @@ function formatUpdateUrlForLog(rawUrl: string): string {
 }
 
 export const INSTALLATION_UUID_KEY = LogReporterStoreKey.InstallationUuid;
-const APP_UPDATE_TEST_CURRENT_VERSION_ENV = 'LOBSTERAI_UPDATE_CURRENT_VERSION';
+const APP_UPDATE_TEST_CURRENT_VERSION_ENV = 'NOVAPATH_UPDATE_CURRENT_VERSION';
 export const APP_UPDATE_READY_FILE_KEY_PREFIX = 'app_update_ready_file';
 
 type StoredReadyFile = {
@@ -377,6 +378,7 @@ export class AppUpdateCoordinator {
   }
 
   async retryDownload(): Promise<AppUpdateRuntimeState> {
+    if (!OTHER_REMOTE_SERVICES) return this.resetToIdle();
     this.getState();
     if (!this.state.info) {
       return this.getState();
@@ -404,6 +406,7 @@ export class AppUpdateCoordinator {
     state: AppUpdateRuntimeState;
     error?: string;
   }> {
+    if (!OTHER_REMOTE_SERVICES) return { success: false, state: this.resetToIdle() };
     this.getState();
     // Error with a verified ready file stays installable (defense in depth
     // for any path that lands there): the hash and the Windows URL-policy
@@ -830,6 +833,7 @@ export class AppUpdateCoordinator {
   }
 
   private isUpdateDisabled(): boolean {
+    if (!OTHER_REMOTE_SERVICES) return true;
     const enterprise = this.store.get<{ disableUpdate?: boolean }>('enterprise_config');
     return enterprise?.disableUpdate === true;
   }
@@ -955,16 +959,16 @@ export class AppUpdateCoordinator {
   }
 
   private isCachedInstallerForSource(filename: string, source: AppUpdateSource | null): boolean {
-    if (!filename.startsWith('lobsterai-update-')) {
+    if (!filename.startsWith('novapath-update-')) {
       return false;
     }
     if (source == null) {
       return true;
     }
-    if (filename.startsWith(`lobsterai-update-${source}-`)) {
+    if (filename.startsWith(`novapath-update-${source}-`)) {
       return true;
     }
-    return /^lobsterai-update-\d+/.test(filename);
+    return /^novapath-update-\d+/.test(filename);
   }
 
   private isExpectedReadyInstallerPath(filePath: string): boolean {

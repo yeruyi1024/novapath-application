@@ -816,7 +816,7 @@ it('isolates search, totals, detail and history recovery across accounts in a fi
     store.addMessage(a.id, { type: 'assistant', content: 'Summary. Cookie: unusable-marker' });
     ensureTranscriptPageIndexes(db);
     store.addMessage(a.id, { type: 'user', content: 'ongoing', metadata: { requestId: 'page-request' } });
-    store.addMessage(a.id, { type: 'tool_use', content: 'settings', metadata: { toolName: 'LOBSTERAI_AGENT_SETTINGS', toolUseId: 'settings-call', seq: 1 } });
+    store.addMessage(a.id, { type: 'tool_use', content: 'settings', metadata: { toolName: 'NOVAPATH_AGENT_SETTINGS', toolUseId: 'settings-call', seq: 1 } });
     store.addMessage(a.id, { type: 'assistant', content: 'committed', metadata: { seq: 2 } });
     store.addMessage(a.id, { type: 'assistant', content: 'unrelated seq', metadata: { seq: 3 } });
     const rows = store.getTranscriptPageRows(a.id, 'page-request', [2], 0, ['settings-call']);
@@ -865,7 +865,7 @@ it.each([true, false])('recovers Turn 3 after failed follow-ups only when its ow
     const before = f.store.getSession(session.id)!.messages;
     expect(historyRecoveryToken(f.store, f.store.getSession(session.id)!, owner, 'epoch-1')).toEqual(expect.any(String));
 
-    const { inspectRemoteTurn } = await import(new URL('../../../dsh-bundles/lobsterai-host/plugins/remote-turn.mjs', import.meta.url).href);
+    const { inspectRemoteTurn } = await import(new URL('../../../dsh-bundles/novapath-host/plugins/remote-turn.mjs', import.meta.url).href);
     const jobId = 'pwsh-aaa1b964743045ee';
     const jobNotice = {
       id: 'notice-1', role: 'user',

@@ -48,7 +48,7 @@ function fixture() {
     browserSession: { flushStorageData: vi.fn(), cookies: { flushStore } },
     credentialService: { getAvailability: () => ({ available: true }), list: () => [credential], getSecret, markUsed },
     approvalService, getUseMode: () => BrowserCredentialUseMode.AlwaysAsk,
-    resolveSessionKey: () => 'agent:main:lobsterai:session-a', onViewChanged, onStateChanged: vi.fn(),
+    resolveSessionKey: () => 'agent:main:novapath:session-a', onViewChanged, onStateChanged: vi.fn(),
     preloadPath: '/unused/preload.js',
   } as unknown as AgentBrowserCredentialLoginDeps);
   return { bridge, login, getSecret, markUsed, flushStore, requestId: () => requestId };

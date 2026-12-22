@@ -8,6 +8,7 @@ import {
   LogReporterProduct,
   LogReporterStoreKey,
 } from '../../shared/analytics/constants';
+import { OTHER_REMOTE_SERVICES } from '../../shared/config/server';
 import type { SqliteStore } from '../sqliteStore';
 import { getKeyfromAttribution } from './keyfromAttribution';
 
@@ -26,6 +27,7 @@ export type MainLogReporterResponse = {
 };
 
 export interface MainLogReporterOptions {
+  requireOptIn?: boolean;
   appVersion: string;
   environment?: string;
   fetch: (url: string, signal: AbortSignal) => Promise<MainLogReporterResponse>;
@@ -57,7 +59,7 @@ export interface MainLogReportSnapshot {
 }
 
 const logCommons = {
-  _npid: LogReporterProduct.LobsterAI,
+  _npid: LogReporterProduct.Novapath,
   _ncat: LogReporterCategory.Actions,
 } as const;
 
@@ -126,8 +128,8 @@ export class MainLogReporter {
       return false;
     }
 
-    if (!params.action.startsWith(LogReporterActionPrefix.LobsterAI)) {
-      console.warn('[MainLogReporter] skipped an event without the LobsterAI action prefix');
+    if (!params.action.startsWith(LogReporterActionPrefix.Novapath)) {
+      console.warn('[MainLogReporter] skipped an event without the novapath action prefix');
       return false;
     }
 
@@ -191,11 +193,12 @@ export class MainLogReporter {
   }
 
   private isUsageAnalyticsEnabled(): boolean {
+    if (!OTHER_REMOTE_SERVICES) return false;
     try {
       const config = this.options.store.get<{ usageAnalyticsEnabled?: boolean }>(
         LogReporterStoreKey.AppConfig,
       );
-      return config?.usageAnalyticsEnabled !== false;
+      return this.options.requireOptIn ? config?.usageAnalyticsEnabled === true : config?.usageAnalyticsEnabled !== false;
     } catch (error) {
       console.warn(
         `[MainLogReporter] failed to read usage analytics setting; skipped event (${getErrorName(error)})`,
@@ -247,7 +250,7 @@ export interface FrozenMainLogEvent { readonly url: string; }
 /** Shared wire format only. Does not read auth/config, use legacy concurrency, or log recursively. */
 export function freezeMainLogEvent(params: MainLogEventParams, context: MainLogUrlContext, maximumBytes = 2048): FrozenMainLogEvent | null {
   try {
-    if (!params.action.startsWith(LogReporterActionPrefix.LobsterAI)) return null;
+    if (!params.action.startsWith(LogReporterActionPrefix.Novapath)) return null;
     const url = buildMainLogUrl(params, context);
     return Buffer.byteLength(url) <= maximumBytes ? Object.freeze({ url }) : null;
   } catch { return null; }

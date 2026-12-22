@@ -14,16 +14,16 @@ function fixture() {
 }
 
 test('local desktop dispatch never registers the remote settings tool', async () => {
-  const f = fixture(); await f.runtime.bindRemoteRun('session', 'agent:main:lobsterai:session', 'gateway-run');
+  const f = fixture(); await f.runtime.bindRemoteRun('session', 'agent:main:novapath:session', 'gateway-run');
   expect(f.request).not.toHaveBeenCalled();
 });
 test('only the actual persisted remote command can register an exact run', async () => {
-  const f = fixture(); await f.runtime.bindRemoteRun('session', 'agent:main:lobsterai:session', 'gateway-run', 'forged');
+  const f = fixture(); await f.runtime.bindRemoteRun('session', 'agent:main:novapath:session', 'gateway-run', 'forged');
   expect(f.request).not.toHaveBeenCalled();
-  await f.runtime.bindRemoteRun('session', 'agent:main:lobsterai:session', 'gateway-run', 'command');
-  expect(f.request).toHaveBeenCalledWith('lobster.settings.bindRun', { agentId: 'main', sessionKey: 'agent:main:lobsterai:session', runId: 'gateway-run' }, { timeoutMs: 3000 });
+  await f.runtime.bindRemoteRun('session', 'agent:main:novapath:session', 'gateway-run', 'command');
+  expect(f.request).toHaveBeenCalledWith('lobster.settings.bindRun', { agentId: 'main', sessionKey: 'agent:main:novapath:session', runId: 'gateway-run' }, { timeoutMs: 3000 });
 });
 test('an old runtime missing the registration method keeps ordinary remote chat compatible', async () => {
   const f = fixture(); f.request.mockRejectedValue(new Error('Unknown method'));
-  await expect(f.runtime.bindRemoteRun('session', 'agent:main:lobsterai:session', 'gateway-run', 'command')).resolves.toBeUndefined();
+  await expect(f.runtime.bindRemoteRun('session', 'agent:main:novapath:session', 'gateway-run', 'command')).resolves.toBeUndefined();
 });

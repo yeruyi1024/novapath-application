@@ -96,7 +96,7 @@ it('enables saved opt-ins and manual bridge requests when the release switch is 
       remoteIntentKey: () => 'account',
       unsavedRemoteDisableKey: null,
       getCurrentRemoteOwner: () => owner,
-      getServerApiBaseUrl: () => 'https://lobsterai-server.youdao.com',
+      getServerApiBaseUrl: () => 'https://novapath-server.shilijia.xyz',
       RemoteHistoryRestore,
       getCoworkStore: () => ({ remote: { get: () => undefined } }),
       readRemoteDisableIntent: () => null,

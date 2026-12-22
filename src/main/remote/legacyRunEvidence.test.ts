@@ -28,7 +28,7 @@ describe('legacyRunEvidence', () => {
 
     expect(
       classifyPersistedRunBinding(
-        { remoteRunId: 'run-1', runId: 'req-1', sessionKey: 'agent:main:lobsterai:s1', gatewayBootId: 'openclaw-boot-uuid' },
+        { remoteRunId: 'run-1', runId: 'req-1', sessionKey: 'agent:main:novapath:s1', gatewayBootId: 'openclaw-boot-uuid' },
         'run-1',
       ),
     ).toBe(LegacyRunClassification.RetiredOpenClawBinding);
@@ -55,7 +55,7 @@ describe('legacyRunEvidence', () => {
       classifyPersistedRunBinding(
         { remoteRunId: 'run-1', runId: 'req-1', sessionKey: 'session-abc', gatewayBootId: DSH_REMOTE_BINDING_VERSION },
         'run-1',
-        'agent:main:lobsterai:old',
+        'agent:main:novapath:old',
         true,
       ),
     ).toBe(LegacyRunClassification.NativeSessionMismatch);
@@ -75,7 +75,7 @@ describe('legacyRunEvidence', () => {
     const retiredBinding = {
       remoteRunId: 'run-1',
       runId: 'req-1',
-      sessionKey: 'agent:main:lobsterai:s1',
+      sessionKey: 'agent:main:novapath:s1',
       gatewayBootId: 'openclaw-boot-uuid',
     };
     const activeDshBinding = {

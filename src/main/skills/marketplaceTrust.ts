@@ -1,3 +1,4 @@
+import services from '../../shared/config/services.json';
 import { isHostnameOnDomain } from '../../shared/url/hostname';
 
 export interface TrustedMarketplaceEntry {
@@ -13,12 +14,7 @@ export interface MarketplaceDownloadTrust {
   expectedSha256?: string;
 }
 
-const TRUSTED_OFFICIAL_MARKETPLACE_DOMAINS: readonly string[] = [
-  'nosdn.127.net',
-  'youdao.com',
-  '126.net',
-  '127.net',
-];
+const TRUSTED_OFFICIAL_MARKETPLACE_DOMAINS: readonly string[] = services.marketplaceTrust;
 
 const SHA256_HEX_RE = /^[a-f0-9]{64}$/i;
 

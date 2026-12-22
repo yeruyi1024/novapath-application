@@ -8,7 +8,7 @@ type BeforeSendListener = (
   callback: (response: BeforeSendResponse) => void,
 ) => void;
 
-const WS_URL = 'wss://lobsterai-server.youdao.com/api/asr/realtime/ws?ticket=abc123';
+const WS_URL = 'wss://novapath-server.shilijia.xyz/api/asr/realtime/ws?ticket=abc123';
 
 describe('createAsrRealtimeWsOriginStripper', () => {
   test('strips Origin header for an authorized ASR WebSocket upgrade from the same webContents', () => {
@@ -65,7 +65,7 @@ describe('createAsrRealtimeWsOriginStripper', () => {
     })).toBe(headers);
 
     expect(stripper.stripOriginIfAuthorized({
-      url: 'wss://lobsterai-server.youdao.com/api/asr/realtime/ws?ticket=other',
+      url: 'wss://novapath-server.shilijia.xyz/api/asr/realtime/ws?ticket=other',
       resourceType: 'webSocket',
       webContentsId: 7,
       requestHeaders: headers,
@@ -111,23 +111,23 @@ describe('createAsrRealtimeWsOriginStripper', () => {
 
   test('ignores non-WebSocket URLs and caps tracked entries by evicting oldest', () => {
     const stripper = createAsrRealtimeWsOriginStripper({ now: () => 1_000 });
-    stripper.allow('https://lobsterai-server.youdao.com/api/asr/realtime/ws', 7, 120);
+    stripper.allow('https://novapath-server.shilijia.xyz/api/asr/realtime/ws', 7, 120);
     stripper.allow('not-a-url', 7, 120);
 
     for (let i = 0; i < 40; i += 1) {
-      stripper.allow(`wss://lobsterai-server.youdao.com/api/asr/realtime/ws?ticket=t${i}`, 7, 120);
+      stripper.allow(`wss://novapath-server.shilijia.xyz/api/asr/realtime/ws?ticket=t${i}`, 7, 120);
     }
 
     const oldHeaders = { Origin: 'http://localhost:5175' };
     expect(stripper.stripOriginIfAuthorized({
-      url: 'wss://lobsterai-server.youdao.com/api/asr/realtime/ws?ticket=t0',
+      url: 'wss://novapath-server.shilijia.xyz/api/asr/realtime/ws?ticket=t0',
       resourceType: 'webSocket',
       webContentsId: 7,
       requestHeaders: oldHeaders,
     })).toBe(oldHeaders);
 
     expect(stripper.stripOriginIfAuthorized({
-      url: 'wss://lobsterai-server.youdao.com/api/asr/realtime/ws?ticket=t39',
+      url: 'wss://novapath-server.shilijia.xyz/api/asr/realtime/ws?ticket=t39',
       resourceType: 'webSocket',
       webContentsId: 7,
       requestHeaders: { Origin: 'http://localhost:5175', Upgrade: 'websocket' },

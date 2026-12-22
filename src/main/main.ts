@@ -103,6 +103,7 @@ import {
 import type { BrowserPasskeyRequest } from '../shared/browserWebAccess/passkeys';
 import { normalizeClientBannerPlacement } from '../shared/clientBanner/constants';
 import { ClipboardIpc } from '../shared/clipboard/constants';
+import { OTHER_REMOTE_SERVICES } from '../shared/config/server';
 import { CleanupCapabilityKind } from '../shared/contextCleanup/constants';
 import type { ApprovalState } from '../shared/cowork/approval';
 import {
@@ -290,7 +291,7 @@ import { type ShellGetBrowserAppsInput, ShellIpc, ShellOpenFailureReason } from 
 import { CoreSkillId } from '../shared/skills/constants';
 import { isUrlOnDomain } from '../shared/url/hostname';
 import { AgentManager } from './agentManager';
-import { APP_NAME, APP_USER_MODEL_ID, DB_FILENAME } from './appConstants';
+import { APP_DISPLAY_NAME, APP_ID, APP_NAME, APP_USER_MODEL_ID, DB_FILENAME } from './appConstants';
 import {
   createLocalFileProtocolResponse,
   getLocalFileProtocolPath,
@@ -490,7 +491,6 @@ import {
   listProviderSourceEntries,
   resolveAllEnabledProviderConfigs,
   resolveRawApiConfig,
-  type ServerModelMetadataInput,
   ServerModelRunGateReason,
   setAuthTokensGetter,
   setServerBaseUrlGetter,
@@ -593,6 +593,7 @@ import {
   getImageCreationExamplesUrl,
   getKitStoreUrl,
   getMcpMarketplaceUrl,
+  getPortalLoginUrl,
   getPortalTasksUrl,
   getPptCreationExamplesUrl,
   getServerApiBaseUrl,
@@ -731,6 +732,7 @@ import { readProcessTreeMemory } from './libs/processTreeMemory';
 import { buildProviderSelection } from './libs/providerSelection';
 import { ensurePythonRuntimeReady } from './libs/pythonRuntime';
 import { isAnalyticsEndpointUrl, sanitizeUrlForLog, serializeForLog } from './libs/sanitizeForLog';
+import { type AvailableServerModel, requestServerModelCatalog } from './libs/serverModelCatalog';
 import { ServerRouteContextTracker } from './libs/serverRouteContext';
 import { recordSessionModelChange } from './libs/sessionModelChange';
 import { SessionTitleGenerator } from './libs/sessionTitleGenerator';
@@ -918,8 +920,8 @@ const gwDiagTs = (): string => {
 };
 
 // Configure the app identity before any OS-level surfaces are created.
-app.name = APP_NAME;
-app.setName(APP_NAME);
+app.name = APP_DISPLAY_NAME;
+app.setName(APP_DISPLAY_NAME);
 if (process.platform === 'win32') {
   // Electron creates a Start Menu shortcut for notifications, so dev must not share the installed app's identity.
   app.setAppUserModelId(app.isPackaged ? APP_USER_MODEL_ID : `${APP_USER_MODEL_ID}.dev`);
@@ -1957,14 +1959,14 @@ const buildAvailableOpenClawProviders = (): Record<string, { models: Array<{ id:
     .map(model => model.modelId.trim())
     .filter(Boolean);
   if (serverModelIds.length > 0) {
-    const serverProvider = providerMap[OpenClawProviderId.LobsteraiServer]
+    const serverProvider = providerMap[OpenClawProviderId.NovapathServer]
       ?? { models: [] };
     for (const modelId of serverModelIds) {
       if (!serverProvider.models.some(model => model.id === modelId)) {
         serverProvider.models.push({ id: modelId });
       }
     }
-    providerMap[OpenClawProviderId.LobsteraiServer] = serverProvider;
+    providerMap[OpenClawProviderId.NovapathServer] = serverProvider;
   }
 
   return providerMap;
@@ -1973,7 +1975,7 @@ const buildAvailableOpenClawProviders = (): Record<string, { models: Array<{ id:
 const openClawConfigHasServerModels = (modelIds: string[]): boolean => {
   const normalizedModelIds = modelIds.map(modelId => modelId.trim()).filter(Boolean);
   if (normalizedModelIds.length === 0) return true;
-  const available = buildAvailableOpenClawProviders()[OpenClawProviderId.LobsteraiServer]?.models ?? [];
+  const available = buildAvailableOpenClawProviders()[OpenClawProviderId.NovapathServer]?.models ?? [];
   const configuredModelIds = new Set(available.map(m => m.id.trim()).filter(Boolean));
   return normalizedModelIds.every(modelId => configuredModelIds.has(modelId));
 };
@@ -2018,7 +2020,7 @@ const resolveInlineAttachmentDir = (cwd?: string): string => {
       return path.join(resolved, COWORK_TEMP_DIR_NAME, COWORK_TEMP_ATTACHMENTS_DIR_NAME, 'manual');
     }
   }
-  return path.join(app.getPath('temp'), 'lobsterai', 'attachments');
+  return path.join(app.getPath('temp'), APP_ID, 'attachments');
 };
 
 const ensurePngFileName = (value: string): string => {
@@ -2035,7 +2037,7 @@ const buildLogExportFileName = (): string => {
   const now = new Date();
   const datePart = `${now.getFullYear()}${padTwoDigits(now.getMonth() + 1)}${padTwoDigits(now.getDate())}`;
   const timePart = `${padTwoDigits(now.getHours())}${padTwoDigits(now.getMinutes())}${padTwoDigits(now.getSeconds())}`;
-  return `lobsterai-logs-${datePart}-${timePart}.zip`;
+  return `novapath-logs-${datePart}-${timePart}.zip`;
 };
 
 const truncateIpcString = (value: string, maxChars: number): string => {
@@ -2196,7 +2198,7 @@ const savePngWithDialog = async (
   const defaultName = getDefaultExportImageName(defaultFileName);
   // Automation hook: end-to-end tests cannot drive the native save dialog, so
   // an explicit directory override saves the PNG directly.
-  const autosaveDir = process.env.LOBSTERAI_EXPORT_IMAGE_AUTOSAVE_DIR;
+  const autosaveDir = process.env.NOVAPATH_EXPORT_IMAGE_AUTOSAVE_DIR;
   if (autosaveDir) {
     const outputPath = ensurePngFileName(path.join(autosaveDir, defaultName));
     await fs.promises.mkdir(autosaveDir, { recursive: true });
@@ -2271,8 +2273,8 @@ const shouldOpenDevTools =
 const enableVerboseLogging =
   process.env.ELECTRON_ENABLE_LOGGING === '1' || process.env.ELECTRON_ENABLE_LOGGING === 'true';
 const disableGpu =
-  process.env.LOBSTERAI_DISABLE_GPU === '1' ||
-  process.env.LOBSTERAI_DISABLE_GPU === 'true' ||
+  process.env.NOVAPATH_DISABLE_GPU === '1' ||
+  process.env.NOVAPATH_DISABLE_GPU === 'true' ||
   process.env.ELECTRON_DISABLE_GPU === '1' ||
   process.env.ELECTRON_DISABLE_GPU === 'true';
 const reloadOnChildProcessGone =
@@ -2620,7 +2622,7 @@ const getDshBootstrap = (): DshBootstrap => {
           return captureRemoteDeliveryFileAccess(filePath);
         },
       }),
-      webSearchHandler: ({ query, maxResults, signal }) => (
+      webSearchHandler: !OTHER_REMOTE_SERVICES ? undefined : ({ query, maxResults, signal }) => (
         getWebSearchHost().search({ query, maxResults }, signal)
       ),
       userDataDir,
@@ -2708,7 +2710,7 @@ const getDshBootstrap = (): DshBootstrap => {
         // Pass through third-party DSH plugin models (e.g. `our-free-model/...`)
         // verbatim without rewriting provider IDs or falling back to paid plan models.
         const rawParsed = parseRawProviderModelRef(ref);
-        if (rawParsed && rawParsed.providerId !== OpenClawProviderId.LobsteraiServer) {
+        if (rawParsed && rawParsed.providerId !== OpenClawProviderId.NovapathServer) {
           const hostManager = getDshBootstrap().hostManager;
           const syncedIds = hostManager.getSyncedProviderIds();
           const canonicalRawProvider = canonicalizeDshProviderId(rawParsed.providerId);
@@ -2776,11 +2778,11 @@ const getDshBootstrap = (): DshBootstrap => {
 
         let effectivePresetId: ModelPresetId | undefined = clearStoredModel ? undefined : session?.modelPresetId ?? undefined;
 
-        // Resolve virtual LobsterAI Plan presets (yd-fast / yd-ultra) to their
+        // Resolve virtual Novapath Plan presets (yd-fast / yd-ultra) to their
         // concrete backing model via `/api/models/<id>/resolve`, matching
         // desktop chat preset selection so IM and scheduled-task turns never
         // send raw virtual model IDs to `/api/proxy/v1/chat/completions`.
-        if (selection.provider === OpenClawProviderId.LobsteraiServer) {
+        if (selection.provider === OpenClawProviderId.NovapathServer) {
           const presetId = parseModelPresetModelId(selection.model);
           if (presetId) {
             effectivePresetId = presetId;
@@ -2792,7 +2794,7 @@ const getDshBootstrap = (): DshBootstrap => {
                   persistPresetBinding ?? !override?.trim(),
                 );
                 if (resolvedModelId) {
-                  selection = { provider: OpenClawProviderId.LobsteraiServer, model: resolvedModelId };
+                  selection = { provider: OpenClawProviderId.NovapathServer, model: resolvedModelId };
                 }
               } catch (error) {
                 console.warn(`[DSH] Failed to resolve virtual model preset "${selection.model}" for session ${sessionId}:`, error);
@@ -2801,7 +2803,7 @@ const getDshBootstrap = (): DshBootstrap => {
           }
         }
 
-        const serverMeta = selection.provider === OpenClawProviderId.LobsteraiServer
+        const serverMeta = selection.provider === OpenClawProviderId.NovapathServer
           ? getServerModelMetadata(selection.model)
           : undefined;
         const reasoningEffort = resolveEffectiveDshReasoningEffort({
@@ -2812,7 +2814,7 @@ const getDshBootstrap = (): DshBootstrap => {
           agentThinkingLevel: effectiveAgentThinkingLevel,
           inheritAgentThinkingLevel,
         });
-        const isPlanProvider = selection.provider === OpenClawProviderId.LobsteraiServer;
+        const isPlanProvider = selection.provider === OpenClawProviderId.NovapathServer;
         const effectiveContextWindow = isPlanProvider
           ? (
             (typeof session?.contextWindowOverride === 'number' && session.contextWindowOverride > 0
@@ -3072,6 +3074,7 @@ const getMainLogReporter = (): MainLogReporter => {
     mainLogReporter = new MainLogReporter({
       appVersion: app.getVersion(),
       environment: app.isPackaged ? 'production' : 'development',
+      requireOptIn: true,
       fetch: async (url, signal) => {
         const response = await session.defaultSession.fetch(url, { method: 'GET', signal });
         const result = { ok: response.ok, status: response.status };
@@ -3191,7 +3194,7 @@ const ensureOpenClawRunningForCowork = async (
   await waitForCoworkAccount(remoteAccountTransition, () => {
     const model = admission.taskModelRef?.trim() || resolveDefaultAgentModelRef();
     const provider = parsePrimaryModelRef(model)?.providerId;
-    if (!provider) return isLobsteraiServerModelRef(model);
+    if (!provider) return isNovapathServerModelRef(model);
     const entry = listProviderSourceEntries().find(item => canonicalizeDshProviderId(item.providerName) === canonicalizeDshProviderId(provider));
     return usesLobsterPlanAuth(provider, entry?.authType);
   }, waitForPendingTokenRefresh);
@@ -3269,13 +3272,13 @@ const resolveSessionWorkingDirectory = (options: { cwd?: string; agentId?: strin
 const NEW_USER_WELCOME_SESSION_ID_STORE_KEY = 'new_user_welcome_session_id';
 const NEW_USER_WELCOME_CONTENT_MAX_LENGTH = 4000;
 
-const isLobsteraiServerModelRef = (modelRef: string): boolean => {
+const isNovapathServerModelRef = (modelRef: string): boolean => {
   const normalized = modelRef.trim();
   if (!normalized) return false;
 
   const parsed = parsePrimaryModelRef(normalized);
   if (parsed) {
-    return parsed.providerId === ProviderName.LobsteraiServer;
+    return parsed.providerId === ProviderName.NovapathServer;
   }
 
   return getAllServerModelMetadata().some(model => model.modelId === normalized);
@@ -3293,18 +3296,18 @@ const shouldRefreshServerQuotaForSession = (sessionId: string): boolean => {
   const session = getCoworkStore().getSession(sessionId);
   const sessionModelRef = session?.modelOverride?.trim();
   if (sessionModelRef) {
-    return isLobsteraiServerModelRef(sessionModelRef);
+    return isNovapathServerModelRef(sessionModelRef);
   }
 
   const agentModelRef = session?.agentId
     ? getAgentManager().getAgent(session.agentId)?.model?.trim()
     : '';
   if (agentModelRef) {
-    return isLobsteraiServerModelRef(agentModelRef);
+    return isNovapathServerModelRef(agentModelRef);
   }
 
   const apiConfig = resolveRawApiConfig();
-  return apiConfig.providerMetadata?.providerName === ProviderName.LobsteraiServer;
+  return apiConfig.providerMetadata?.providerName === ProviderName.NovapathServer;
 };
 
 const resolveCoworkAgentEngine = (): CoworkAgentEngine => {
@@ -3313,6 +3316,7 @@ const resolveCoworkAgentEngine = (): CoworkAgentEngine => {
 
 const remoteAccountTransition = new RemoteAccountTransition();
 function readConfiguredDshImInstances() {
+  if (!OTHER_REMOTE_SERVICES) return [];
   const imConfig = getIMGatewayManager().getConfig() as unknown as Record<string, unknown>;
   return buildDshImChannelInstances({
     imConfig,
@@ -3408,10 +3412,10 @@ const syncOpenClawConfig = async (options: {
     const proxyUrl = proxyPort ? `http://127.0.0.1:${proxyPort}` : null;
     const proxySecret = getOpenClawLoopbackState().proxyToken;
 
-    // Attach LobsterAI Plan server models under lobsterai-server if signed in.
+    // Attach Novapath Plan server models under novapath-server if signed in.
     const serverModels = getAllServerModelMetadata();
     if (serverModels.length > 0 && proxyUrl) {
-      providers[ProviderName.LobsteraiServer] = {
+      providers[ProviderName.NovapathServer] = {
         enabled: true,
         authType: "lobster_plan",
         apiFormat: "openai",
@@ -3529,8 +3533,8 @@ const syncOpenClawConfig = async (options: {
       const normalized = normalizeOpenClawModelRef(trimmed);
       const parsed = parsePrimaryModelRef(normalized);
       const candidateModelId = parsed ? parsed.modelId : normalized;
-      const providerId = parsed ? canonicalizeDshProviderId(parsed.providerId) : ProviderName.LobsteraiServer;
-      if (providerId === ProviderName.LobsteraiServer) {
+      const providerId = parsed ? canonicalizeDshProviderId(parsed.providerId) : ProviderName.NovapathServer;
+      if (providerId === ProviderName.NovapathServer) {
         const presetId = parseModelPresetModelId(candidateModelId);
         if (presetId) agentPresetIds.add(presetId);
       }
@@ -3543,11 +3547,11 @@ const syncOpenClawConfig = async (options: {
             resolvedPresetModels.set(presetId, resolvedModelId);
             const virtualModelId = modelPresetModelId(presetId);
             virtualAliases[virtualModelId] = {
-              provider: ProviderName.LobsteraiServer,
+              provider: ProviderName.NovapathServer,
               model: resolvedModelId,
             };
-            virtualAliases[`${ProviderName.LobsteraiServer}/${virtualModelId}`] = {
-              provider: ProviderName.LobsteraiServer,
+            virtualAliases[`${ProviderName.NovapathServer}/${virtualModelId}`] = {
+              provider: ProviderName.NovapathServer,
               model: resolvedModelId,
             };
           }
@@ -3571,10 +3575,10 @@ const syncOpenClawConfig = async (options: {
         } else {
           const barePresetId = parseModelPresetModelId(normalized);
           if (!barePresetId) return null;
-          providerId = ProviderName.LobsteraiServer;
+          providerId = ProviderName.NovapathServer;
           modelId = normalized;
         }
-        if (providerId === ProviderName.LobsteraiServer) {
+        if (providerId === ProviderName.NovapathServer) {
           const presetId = parseModelPresetModelId(modelId);
           if (presetId) {
             const concreteModelId = resolvedPresetModels.get(presetId);
@@ -3585,7 +3589,7 @@ const syncOpenClawConfig = async (options: {
 
         const reasoningEffort = resolveEffectiveDshReasoningEffort({
           providerId,
-          modelMetadata: providerId === OpenClawProviderId.LobsteraiServer
+          modelMetadata: providerId === OpenClawProviderId.NovapathServer
             ? getServerModelMetadata(modelId)
             : undefined,
           agentThinkingLevel: agent.thinkingLevel,
@@ -3630,8 +3634,8 @@ const syncOpenClawConfig = async (options: {
       },
       memoryEnabled: getCoworkStore().getConfig().memoryEnabled !== false,
       webAccessPolicy: {
-        webFetchEnabled: true,
-        browserSearchEnabled: true,
+        webFetchEnabled: OTHER_REMOTE_SERVICES,
+        browserSearchEnabled: OTHER_REMOTE_SERVICES,
         blockedHostnames,
       },
       agents,
@@ -4371,7 +4375,7 @@ const getIMGatewayManager = () => {
           const override = session.modelOverride?.trim() || '';
           const actualSuffix = override && !override.endsWith(`/${virtualId}`) ? ` → ${override}` : '';
           return {
-            ref: override || `${OpenClawProviderId.LobsteraiServer}/${virtualId}`,
+            ref: override || `${OpenClawProviderId.NovapathServer}/${virtualId}`,
             label: `${presetLabel} (${virtualId})${actualSuffix}`,
             source: ImModelSourceKind.Session,
             ...(session.thinkingLevel ? { thinkingLevel: session.thinkingLevel } : {}),
@@ -5388,7 +5392,7 @@ const gotTheLock = app.requestSingleInstanceLock();
 
 if (!gotTheLock) {
   if (isDev) {
-    console.warn('[Main] Development startup skipped: another LobsterAI instance is already running. Quit that instance and restart electron:dev to load the current source.');
+    console.warn('[Main] Development startup skipped: another novapath instance is already running. Quit that instance and restart electron:dev to load the current source.');
   }
   app.quit();
 } else {
@@ -5396,14 +5400,14 @@ if (!gotTheLock) {
   if (!app.isPackaged) {
     // The OS does not inherit our shell environment. Replay the profile before
     // acquiring the single-instance lock, and the renderer URL for cold launches.
-    app.setAsDefaultProtocolClient('lobsterai', process.execPath, buildDevelopmentProtocolArgs({
+    app.setAsDefaultProtocolClient(APP_ID, process.execPath, buildDevelopmentProtocolArgs({
       entryPoint: path.resolve(process.argv[1]),
       userDataDir: app.getPath('userData'),
       isDev,
       serverUrl: DEV_SERVER_URL,
     }));
   } else {
-    app.setAsDefaultProtocolClient('lobsterai');
+    app.setAsDefaultProtocolClient(APP_ID);
   }
 
   const authLoginAttempt = new AuthLoginAttempt();
@@ -5419,7 +5423,7 @@ if (!gotTheLock) {
   });
 
   /**
-   * Parse a lobsterai:// deep link and send (or buffer) the auth code.
+   * Parse a novapath:// deep link and send (or buffer) the auth code.
    */
   const handleDeepLink = (url: string) => {
     authCallbackRouter.handleDeepLink(url);
@@ -5518,7 +5522,7 @@ if (!gotTheLock) {
   });
 
   // Windows: Explorer "Open with" (registered by scripts/nsis-installer.nsh)
-  // starts LobsterAI.exe "<path>"; a running instance gets that command line
+  // starts Novapath.exe "<path>"; a running instance gets that command line
   // in second-instance below.
   const collectWindowsOpenWithArgv = (argv: string[], cwd: string) => (
     process.platform === 'win32'
@@ -5580,7 +5584,7 @@ if (!gotTheLock) {
     }
 
     // Check for deep link in command line args (Windows/Linux)
-    const deepLink = commandLine.find(arg => arg.startsWith('lobsterai://'));
+    const deepLink = commandLine.find(arg => arg.startsWith(`${APP_ID}://`));
     if (deepLink) {
       handleDeepLink(deepLink);
     }
@@ -7061,7 +7065,7 @@ if (!gotTheLock) {
     }
     if (!persistBinding) return modelId;
     if (typeof persistBinding === 'function') persistBinding();
-    const modelRef = `${OpenClawProviderId.LobsteraiServer}/${modelId}`;
+    const modelRef = `${OpenClawProviderId.NovapathServer}/${modelId}`;
     try {
       getCoworkStore().updateSession(
         sessionId,
@@ -7083,19 +7087,6 @@ if (!gotTheLock) {
     return modelId;
   };
 
-  type AvailableServerModel = ServerModelMetadataInput & {
-    modelId: string;
-    presetId?: ModelPresetId;
-    modelName: string;
-    provider: string;
-    apiFormat: string;
-    costMultiplier?: number;
-    description?: string;
-    moreModel?: boolean;
-    accessible?: boolean;
-    restrictionHint?: string;
-  };
-
   const loadAvailableServerModels = async (options: {
     reason: string;
     awaitConfigSync?: boolean;
@@ -7106,20 +7097,13 @@ if (!gotTheLock) {
     const serverBaseUrl = getServerApiBaseUrl();
     const url = appendKeyfromQuery(`${serverBaseUrl}/api/models/available`);
     console.log(`[Auth:getModels] requesting available models at ${url}`);
-    const resp = await fetchWithAuth(url, {
-      headers: buildServerModelCapabilityHeaders(app.getVersion()),
+    const { data, responseAuthState, fromTestConfig } = await requestServerModelCatalog({
+      request: () => fetchWithAuth(url, {
+        headers: buildServerModelCapabilityHeaders(app.getVersion()),
+      }),
+      captureAuthStateSnapshot,
+      allowTestModels: isDev && !app.isPackaged,
     });
-    console.log('[Auth:getModels] Response status:', resp.status);
-    if (!resp.ok) {
-      throw new Error(`Server model request failed with HTTP ${resp.status}.`);
-    }
-
-    const responseAuthState = captureAuthStateSnapshot();
-    const data = (await resp.json()) as {
-      code: number;
-      message?: string;
-      data?: AvailableServerModel[];
-    };
     if (
       authAccountGeneration !== requestAccountGeneration
       || !isCurrentAuthStateSnapshot(responseAuthState)
@@ -7139,9 +7123,11 @@ if (!gotTheLock) {
     }
 
     const serverModelsChanged = updateServerModelMetadataFromResponse(data.data);
-    saveStartupAuthCachePatch(getStore(), extractAuthCacheUserId(getAuthUser()), {
-      serverModels: data.data,
-    });
+    if (!fromTestConfig) {
+      saveStartupAuthCachePatch(getStore(), extractAuthCacheUserId(getAuthUser()), {
+        serverModels: data.data,
+      });
+    }
     const serverModelIds = data.data.map(model => model.modelId);
     const serverModelsMissingFromConfig = !openClawConfigHasServerModels(serverModelIds);
     const configSyncOptions = {
@@ -9207,7 +9193,7 @@ if (!gotTheLock) {
     const isCurrent = () => authLoginAttempt.isCurrent(generation);
     if (!isCurrent()) return { success: false, reason: AuthLoginFailureReason.Cancelled };
     return openBrowserLogin({
-      baseUrl: loginUrl || `${getServerApiBaseUrl()}/login`,
+      baseUrl: loginUrl || getPortalLoginUrl(),
       openExternal: url => shell.openExternal(url),
       isCurrent,
       startLocalCallback: () => startAuthLocalCallback({
@@ -9244,7 +9230,7 @@ if (!gotTheLock) {
     getClientVersion: () => app.getVersion(),
     platform: process.platform,
     hasAuthTokens: () => getAuthTokens() !== null,
-    fetchPublic: (url, options) => net.fetch(url, options),
+    fetchPublic: (url, options) => OTHER_REMOTE_SERVICES ? net.fetch(url, options) : Promise.reject(new Error('Remote services are disabled')),
     fetchWithAuth,
   });
 
@@ -9252,7 +9238,7 @@ if (!gotTheLock) {
     ipcMain,
     getMainWindow: () => mainWindow,
     getServerBaseUrl: getServerApiBaseUrl,
-    fetchPublic: (url, options) => net.fetch(url, options),
+    fetchPublic: (url, options) => OTHER_REMOTE_SERVICES ? net.fetch(url, options) : Promise.reject(new Error('Remote services are disabled')),
   });
 
   registerAuthGateHandlers({
@@ -9267,7 +9253,7 @@ if (!gotTheLock) {
     getClientVersion: () => app.getVersion(),
     platform: process.platform,
     hasAuthTokens: () => getAuthTokens() !== null,
-    fetchPublic: (url, options) => net.fetch(url, options),
+    fetchPublic: (url, options) => OTHER_REMOTE_SERVICES ? net.fetch(url, options) : Promise.reject(new Error('Remote services are disabled')),
     fetchWithAuth,
   });
 
@@ -9733,6 +9719,7 @@ if (!gotTheLock) {
   });
 
   ipcMain.handle(AuthIpcChannel.GetActiveClientBanner, async () => {
+    if (!OTHER_REMOTE_SERVICES) return { success: true, data: null };
     try {
       const serverBaseUrl = getServerApiBaseUrl();
       const url = appendKeyfromQuery(appendClientBannerVersion(
@@ -9750,6 +9737,7 @@ if (!gotTheLock) {
   });
 
   ipcMain.handle(AuthIpcChannel.GetActiveClientBanners, async () => {
+    if (!OTHER_REMOTE_SERVICES) return { success: true, data: [] };
     try {
       const serverBaseUrl = getServerApiBaseUrl();
       const url = appendKeyfromQuery(appendClientBannerVersion(
@@ -9767,6 +9755,7 @@ if (!gotTheLock) {
   });
 
   ipcMain.handle(AuthIpcChannel.GetClientBannerSnapshot, async (_event, placementArg?: unknown) => {
+    if (!OTHER_REMOTE_SERVICES) return { success: true, data: { serverTime: new Date().toISOString(), nextRefreshAt: null, clientVersion: app.getVersion(), banners: [] } };
     const serverBaseUrl = getServerApiBaseUrl();
     const placement = encodeURIComponent(normalizeClientBannerPlacement(placementArg));
     const bannerFetchDeps = {
@@ -9997,7 +9986,7 @@ if (!gotTheLock) {
       const targetProvider = normalizedModel && normalizedModel.includes('/')
         ? canonicalizeDshProviderId(normalizedModel.slice(0, normalizedModel.indexOf('/')))
         : '';
-      const isPlanTargetModel = targetProvider === OpenClawProviderId.LobsteraiServer;
+      const isPlanTargetModel = targetProvider === OpenClawProviderId.NovapathServer;
       const targetModelId = normalizedModel.includes('/')
         ? normalizedModel.slice(normalizedModel.indexOf('/') + 1)
         : '';
@@ -11109,7 +11098,7 @@ if (!gotTheLock) {
       return { success: true, state };
     } catch (error) {
       console.error('[AgentBrowserHost] In-app browser action failed:', error);
-      const message = !current() ? t('authAccountChanged') : error instanceof Error ? error.message : 'LobsterAI in-app browser action failed.';
+      const message = !current() ? t('authAccountChanged') : error instanceof Error ? error.message : 'NovaPath in-app browser action failed.';
       return {
         success: false,
         state: {
@@ -11210,7 +11199,7 @@ if (!gotTheLock) {
           const host = getAgentBrowserHost();
           const currentState = host.getState();
           const currentTab = currentState.tabs.find(tab => tab.pageId === currentState.selectedPageId);
-          if (!currentTab) throw new Error('No LobsterAI browser page is open.');
+          if (!currentTab) throw new Error('No NovaPath browser page is open.');
           const nextFactor = action === AgentBrowserHostMenuAction.ZoomOut
             ? currentTab.zoomFactor - AgentBrowserZoom.Step
             : action === AgentBrowserHostMenuAction.ZoomIn
@@ -13235,7 +13224,7 @@ if (!gotTheLock) {
     cacheDirectory: path.join(app.getPath('userData'), 'ppt-creation'),
   });
   registerPptCreationHandlers(pptCreationStore, {
-    directory: path.join(app.getPath('userData'), 'ppt-templates'), teamRoot: process.env.LOBSTERAI_PPT_TEAM_ROOT,
+    directory: path.join(app.getPath('userData'), 'ppt-templates'), teamRoot: process.env.NOVAPATH_PPT_TEAM_ROOT,
     account: getCurrentMediaAccountScope, enterprise: () => getPersistedEnterpriseAccountContext(getStore()), realm: getServerApiBaseUrl,
   });
   registerRemoteReadHandlers(() => mainWindow, () => remoteBridge);
@@ -13587,7 +13576,7 @@ if (!gotTheLock) {
       const targetProvider = patch.model && patch.model.includes('/')
         ? canonicalizeDshProviderId(patch.model.slice(0, patch.model.indexOf('/')))
         : '';
-      const isPlanTargetModel = targetProvider === OpenClawProviderId.LobsteraiServer;
+      const isPlanTargetModel = targetProvider === OpenClawProviderId.NovapathServer;
       const targetModelId = patch.model?.slice(patch.model.indexOf('/') + 1) ?? '';
       const contextOverride = patch.model !== undefined
         && isPlanTargetModel
@@ -15789,7 +15778,9 @@ if (!gotTheLock) {
 
   ipcMain.handle(ShellIpc.OpenExternal, async (_event, url: string) => {
     try {
-      await shell.openExternal(url);
+      // The restricted-service wrapper returns false when it suppresses navigation.
+      const opened: unknown = await shell.openExternal(url);
+      if (opened === false) return { success: false };
       return { success: true };
     } catch (error) {
       return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
@@ -15798,7 +15789,7 @@ if (!gotTheLock) {
 
   ipcMain.handle(ShellIpc.OpenHtmlInBrowser, async (_event, htmlContent: string) => {
     try {
-      const tmpDir = path.join(os.tmpdir(), 'lobsterai-preview');
+      const tmpDir = path.join(os.tmpdir(), 'novapath-preview');
       fs.mkdirSync(tmpDir, { recursive: true });
       const tmpFile = path.join(tmpDir, `preview-${Date.now()}.html`);
       fs.writeFileSync(tmpFile, htmlContent, 'utf-8');
@@ -16516,7 +16507,7 @@ if (!gotTheLock) {
       ...initialWindowBounds,
       minWidth: MIN_APP_WINDOW_WIDTH,
       minHeight: MIN_APP_WINDOW_HEIGHT,
-      title: APP_NAME,
+      title: APP_DISPLAY_NAME,
       icon: getAppIconPath(),
       ...(isMac
         ? {
@@ -17380,7 +17371,7 @@ if (!gotTheLock) {
     }
     // Inject store getter into claudeSettings
     setStoreGetter(() => store);
-    // Inject auth getters for lobsterai-server provider routing
+    // Inject auth getters for novapath-server provider routing
     // The getter proactively triggers a background token refresh when the
     // accessToken is within 5 minutes of expiry, so that the SDK always
     // gets a fresh token without blocking.
@@ -17450,7 +17441,7 @@ if (!gotTheLock) {
         });
     }
 
-    // Start the unified model auth proxy before DSH starts so LobsterAI Plan,
+    // Start the unified model auth proxy before DSH starts so Novapath Plan,
     // Copilot, Codex OAuth, and xAI OAuth route through loopback `/v1/<provider>`.
     profiler.mark('modelAuthProxy');
     try {
@@ -17798,7 +17789,7 @@ if (!gotTheLock) {
     });
     console.log('[Main] initApp: window created');
 
-    // Run legacy experimental DSH model cleanup (stripping obsolete `lobsterai-*`
+    // Run legacy experimental DSH model cleanup (stripping obsolete `novapath-*`
     // routes from `~/.dsh` and `<userData>/dsh` while keeping those directories
     // intact) before removing pure disposable caches, asynchronously after
     // window creation so neither task ever blocks startup.
@@ -17918,7 +17909,7 @@ if (!gotTheLock) {
 
     // Windows/Linux cold start: parse deep link from process.argv.
     // The router buffers it because the renderer is not ready yet after createWindow().
-    const coldStartDeepLink = process.argv.find(arg => arg.startsWith('lobsterai://'));
+    const coldStartDeepLink = process.argv.find(arg => arg.startsWith(`${APP_ID}://`));
     if (coldStartDeepLink) {
       handleDeepLink(coldStartDeepLink);
     }

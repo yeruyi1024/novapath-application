@@ -38,7 +38,7 @@ describe('Python runtime child environments', () => {
 
     expect(env).toEqual({
       PATH: [root, path.join(root, 'Scripts'), 'system-python'].join(';'),
-      LOBSTERAI_PYTHON_ROOT: root,
+      NOVAPATH_PYTHON_ROOT: root,
       [PythonEncodingEnv.Utf8]: '1', [PythonEncodingEnv.IoEncoding]: 'utf-8',
     });
   });

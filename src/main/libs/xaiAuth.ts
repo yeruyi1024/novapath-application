@@ -13,7 +13,7 @@
  *      (the canonical SQLite owner selected by the bundled runtime)
  *
  * From there the OpenClaw runtime resolves the Bearer token per request and
- * auto-refreshes it via the xai plugin's refreshOAuth hook — LobsterAI never
+ * auto-refreshes it via the xai plugin's refreshOAuth hook — Novapath never
  * manages token refresh itself. Writes use OpenClaw transactions and its
  * credential publication/invalidation contract.
  *
@@ -21,11 +21,11 @@
  * the client id and redirect URI are registered with xAI for the shared
  * client and cannot be changed independently.
  */
-
 import crypto from 'crypto';
 import { session, shell } from 'electron';
 import http from 'http';
 
+import serviceSettings from '../../shared/config/services.json';
 import {
   XAI_AUTH_CREDENTIAL_TYPE,
   XAI_AUTH_PROVIDER,
@@ -39,7 +39,7 @@ export type { XaiOAuthStatus } from '../../shared/openclawEngine/xaiAuthStore';
 // ─── Constants mirrored from openclaw/extensions/xai/xai-oauth.ts ───────────
 const XAI_OAUTH_CLIENT_ID = 'b1a00492-073a-47ea-816f-4c329264a828';
 const XAI_OAUTH_SCOPE = 'openid profile email offline_access grok-cli:access api:access';
-const XAI_OAUTH_ISSUER = 'https://auth.x.ai';
+const XAI_OAUTH_ISSUER = serviceSettings.integrationOrigins.auth_x_ai;
 const XAI_OAUTH_DISCOVERY_URL = `${XAI_OAUTH_ISSUER}/.well-known/openid-configuration`;
 const XAI_OAUTH_CALLBACK_HOST = '127.0.0.1';
 const XAI_OAUTH_CALLBACK_PORT = 56121;
@@ -310,7 +310,7 @@ function renderCallbackHtml(success: boolean, message: string): string {
   );
   const color = success ? '#16a34a' : '#dc2626';
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>LobsterAI · xAI Login</title>
+<html lang="en"><head><meta charset="utf-8"><title>novapath · xAI Login</title>
 <style>
   body { font-family: -apple-system, system-ui, sans-serif; background: #0b0d10; color: #e5e7eb; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
   .card { background: #14171c; padding: 32px 40px; border-radius: 16px; border: 1px solid #262b33; max-width: 420px; }
@@ -425,7 +425,7 @@ function waitForCallback(expectedState: string): Promise<{ code: string }> {
       }
 
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      res.end(renderCallbackHtml(true, 'You can now close this tab and return to LobsterAI.'));
+      res.end(renderCallbackHtml(true, 'You can now close this tab and return to novapath.'));
       finish(undefined, { code });
     });
 

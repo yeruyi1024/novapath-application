@@ -65,7 +65,7 @@ describe('registerAttachmentHandlers', () => {
   });
 
   test('bypasses filesystem open and stages macOS WeChat sandbox image directly from pasteboard memory', async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'lobsterai-ipc-attach-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'novapath-ipc-attach-'));
     tempDirs.push(dir);
     const stageService = new CoworkAttachmentStageService(dir);
     const ipc = createMockIpc();
@@ -103,7 +103,7 @@ describe('registerAttachmentHandlers', () => {
   });
 
   test('fails fast with PermissionDenied when a macOS protected container image cannot be read from clipboard', async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'lobsterai-ipc-attach-empty-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'novapath-ipc-attach-empty-'));
     tempDirs.push(dir);
     const ipc = createMockIpc();
 
@@ -127,7 +127,7 @@ describe('registerAttachmentHandlers', () => {
   });
 
   test('returns PathReference for readable non-image files and stages readable local images', async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'lobsterai-ipc-local-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'novapath-ipc-local-'));
     tempDirs.push(dir);
     const textFile = path.join(dir, 'notes.md');
     const imageFile = path.join(dir, 'chart.png');
@@ -171,7 +171,7 @@ describe('registerAttachmentHandlers', () => {
   });
 
   test('resolves only existing managed files for messages without original paths', async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'lobsterai-ipc-file-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'novapath-ipc-file-'));
     tempDirs.push(dir);
     const ipc = createMockIpc();
     registerAttachmentHandlers(ipc as never, {
@@ -193,7 +193,7 @@ describe('registerAttachmentHandlers', () => {
   });
 
   test('supports StageFromBytes, DiscardStaged, and LRU-cached ReadDurableImage', async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'lobsterai-ipc-bytes-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'novapath-ipc-bytes-'));
     tempDirs.push(dir);
     const stageService = new CoworkAttachmentStageService(dir);
     const readDurableImage = vi.fn(async () => ({
@@ -244,7 +244,7 @@ describe('registerAttachmentHandlers', () => {
   });
 
   test('stages out-of-workspace non-image files verbatim while keeping in-workspace files as PathReference', async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'lobsterai-ipc-workspace-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'novapath-ipc-workspace-'));
     tempDirs.push(dir);
     const workspaceDir = path.join(dir, 'workspace');
     const downloadsDir = path.join(dir, 'downloads');
@@ -292,7 +292,7 @@ describe('registerAttachmentHandlers', () => {
   });
 
   test('opens macOS privacy settings with fallback and stages files picked via PickAccessibleFile', async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'lobsterai-ipc-recover-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'novapath-ipc-recover-'));
     tempDirs.push(dir);
     const workspaceDir = path.join(dir, 'workspace');
     const externalFile = path.join(dir, 'report.xlsx');

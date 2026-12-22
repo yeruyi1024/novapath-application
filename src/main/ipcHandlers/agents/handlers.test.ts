@@ -29,7 +29,7 @@ const writePersonaFile = (agentId: string, filename: string, content: string) =>
 
 beforeEach(() => {
   vi.clearAllMocks();
-  stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-agent-handlers-'));
+  stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-agent-handlers-'));
 });
 
 afterEach(() => {
@@ -99,8 +99,8 @@ test('a catalog update or pending upgrade from an earlier account epoch cannot b
 
 test('summon uses the renderer new-task selection instead of re-resolving a global custom model', async () => {
   const { invoke, addPresetAgent, resolveDefaultAgentModelRef } = setup(vi.fn().mockResolvedValue({ success: true }));
-  expect(await invoke({ model: 'lobsterai-server/yd-fast', thinkingLevel: ModelThinkingLevel.High })).toMatchObject({ success: true });
-  expect(addPresetAgent).toHaveBeenCalledExactlyOnceWith(ExpertFixtureId.Data, 'lobsterai-server/yd-fast', ModelThinkingLevel.High);
+  expect(await invoke({ model: 'novapath-server/yd-fast', thinkingLevel: ModelThinkingLevel.High })).toMatchObject({ success: true });
+  expect(addPresetAgent).toHaveBeenCalledExactlyOnceWith(ExpertFixtureId.Data, 'novapath-server/yd-fast', ModelThinkingLevel.High);
   expect(resolveDefaultAgentModelRef).not.toHaveBeenCalled();
 });
 

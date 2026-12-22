@@ -3,6 +3,13 @@ import { net } from 'electron';
 import fs from 'fs';
 import path from 'path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+
+const serviceMode = vi.hoisted(() => ({ enabled: true }));
+vi.mock('../../../shared/config/server', async importOriginal => ({
+  ...await importOriginal<typeof import('../../../shared/config/server')>(),
+  get OTHER_REMOTE_SERVICES() { return serviceMode.enabled; },
+}));
+
 import yazl from 'yazl';
 
 const { isTrustedAccessibilityClient, registeredHandlers, sendSpy } = vi.hoisted(() => ({
@@ -283,6 +290,22 @@ describe('kit catalog availability', () => {
     registerKitHandlers(makeDeps([]).deps);
     return registeredHandlers.get(KitIpcChannel.FetchStore)!() as Promise<KitStoreResponse>;
   };
+
+  test('offline mode only lists bundled kits without fetching the catalog', async () => {
+    serviceMode.enabled = false;
+    try {
+      vi.mocked(net.fetch).mockClear();
+      const result = await fetchStore();
+      expect(JSON.parse(result.data!).data.value.kits.map((kit: { id: string }) => kit.id))
+        .toEqual([SkinPackKitId.BuiltIn, ComputerUseKitId.BuiltIn]);
+      expect(await registeredHandlers.get('kits:install')!({}, {
+        kitId: 'external', bundleUrl: 'https://example.invalid/kit.zip', version: '1', skillListIds: [],
+      })).toMatchObject({ success: false, error: 'Remote kit installation is disabled' });
+      expect(net.fetch).not.toHaveBeenCalled();
+    } finally {
+      serviceMode.enabled = true;
+    }
+  });
 
   test('fetches the public catalog through Electron with a deadline and appends built-in kits', async () => {
     vi.mocked(net.fetch).mockResolvedValue(new Response(JSON.stringify({

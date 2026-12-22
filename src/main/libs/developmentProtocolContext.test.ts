@@ -9,7 +9,7 @@ import {
 } from './developmentProtocolContext';
 
 const profile = path.resolve('fixtures', 'expert profile');
-const entryPoint = path.resolve('fixtures', 'LobsterAI');
+const entryPoint = path.resolve('fixtures', 'Novapath');
 
 describe('development protocol launch context', () => {
   test('ordinary source launches retain their existing environment and defaults without protocol arguments', () => {
@@ -30,7 +30,7 @@ describe('development protocol launch context', () => {
       environment: {
         NODE_ENV: 'development',
         ELECTRON_START_URL: 'http://localhost:5188',
-        LOBSTERAI_DEV_USER_DATA_DIR: profile,
+        NOVAPATH_DEV_USER_DATA_DIR: profile,
       },
     });
     const args = buildDevelopmentProtocolArgs({ ...original, entryPoint, userDataDir: original.userDataDir! });
@@ -49,7 +49,7 @@ describe('development protocol launch context', () => {
   test('the registered profile takes precedence over a different inherited environment', () => {
     expect(resolveDevelopmentLaunchContext({
       isPackaged: false,
-      environment: { LOBSTERAI_DEV_USER_DATA_DIR: path.resolve('another-profile') },
+      environment: { NOVAPATH_DEV_USER_DATA_DIR: path.resolve('another-profile') },
       userDataDirArgument: profile,
     }).userDataDir).toBe(profile);
   });
@@ -57,7 +57,7 @@ describe('development protocol launch context', () => {
   test('packaged applications ignore development profile and renderer arguments', () => {
     const context = resolveDevelopmentLaunchContext({
       isPackaged: true,
-      environment: { LOBSTERAI_DEV_USER_DATA_DIR: profile },
+      environment: { NOVAPATH_DEV_USER_DATA_DIR: profile },
       userDataDirArgument: profile,
       startUrlArgument: 'http://localhost:5188',
     });
@@ -69,12 +69,12 @@ describe('development protocol launch context', () => {
   test('relative profile arguments cannot change the OS-launch data directory', () => {
     expect(resolveDevelopmentLaunchContext({
       isPackaged: false,
-      environment: { LOBSTERAI_DEV_USER_DATA_DIR: profile },
+      environment: { NOVAPATH_DEV_USER_DATA_DIR: profile },
       userDataDirArgument: '../profile',
     }).userDataDir).toBe(profile);
     expect(resolveDevelopmentLaunchContext({
       isPackaged: false,
-      environment: { LOBSTERAI_DEV_USER_DATA_DIR: '../profile' },
+      environment: { NOVAPATH_DEV_USER_DATA_DIR: '../profile' },
     }).userDataDir).toBeUndefined();
   });
 

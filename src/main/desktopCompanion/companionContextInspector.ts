@@ -229,7 +229,7 @@ function defaultReadClipboard(): ClipboardProbeResult {
 }
 
 async function defaultSaveClipboardImage(pngBuffer: Buffer): Promise<string> {
-  const directory = path.join(app.getPath('temp'), 'lobsterai', 'attachments');
+  const directory = path.join(app.getPath('temp'), 'novapath', 'attachments');
   await fsPromises.mkdir(directory, { recursive: true });
   const filePath = path.join(directory, `clipboard-${randomUUID()}.png`);
   await fsPromises.writeFile(filePath, pngBuffer, { mode: 0o600 });

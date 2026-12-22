@@ -56,7 +56,7 @@ describe('openclaw local session resolver', () => {
 
     expect(resolveCoworkSessionIdByOpenClawSessionKey(
       db,
-      'agent:qa-reviewer:lobsterai:session-1',
+      'agent:qa-reviewer:novapath:session-1',
     )).toBe('session-1');
   });
 
@@ -95,8 +95,8 @@ describe('resolveSubagentRequesterCoworkSessionId', () => {
 
   test('maps a spawned child without a Cowork row to its latest requester session', () => {
     const db = createDb();
-    insertSession(db, 'old-parent', 'agent:main:lobsterai:old-parent');
-    insertSession(db, 'parent', 'agent:main:lobsterai:parent');
+    insertSession(db, 'old-parent', 'agent:main:novapath:old-parent');
+    insertSession(db, 'parent', 'agent:main:novapath:parent');
     insertRun(db, 'run-old', 'old-parent', 1);
     insertRun(db, 'run-new', 'parent', 2);
 

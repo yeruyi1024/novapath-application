@@ -21,7 +21,7 @@ describe('dshLocalAttachmentReader', () => {
   });
 
   test('resolves and reads content-addressed files inside DSH_HOME/attachments/v1/files', async () => {
-    const dshHome = await fs.mkdtemp(path.join(os.tmpdir(), 'lobsterai-dsh-attach-'));
+    const dshHome = await fs.mkdtemp(path.join(os.tmpdir(), 'novapath-dsh-attach-'));
     tempDirs.push(dshHome);
 
     const targetDir = path.join(dshHome, 'attachments', 'v1', 'files', VALID_SHA.slice(0, 2), VALID_SHA);

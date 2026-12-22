@@ -658,14 +658,14 @@ test('updateTask preserves bound workingDirectory and timeoutSeconds when partia
     payload: {
       kind: PayloadKind.AgentTurn,
       message: 'Updated from UI form',
-      model: 'lobsterai-server/qwen3.8-flash',
+      model: 'novapath-server/qwen3.8-flash',
     },
   });
 
   expect(updated?.payload).toEqual({
     kind: PayloadKind.AgentTurn,
     message: 'Updated from UI form',
-    model: 'lobsterai-server/qwen3.8-flash',
+    model: 'novapath-server/qwen3.8-flash',
     workingDirectory: '/tmp/project-a',
     timeoutSeconds: 120,
   });

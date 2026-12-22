@@ -2,7 +2,7 @@ import { isMediaAccountScopeCurrent, type MediaAccountScope } from './mediaAccou
 
 // Loopback protocol mirrored by lobster-media-generation/runContext.ts.
 export const MediaRunLifecycle = {
-  Tool: 'lobsterai_media_run',
+  Tool: 'novapath_media_run',
   Begin: 'begin',
   End: 'end',
 } as const;

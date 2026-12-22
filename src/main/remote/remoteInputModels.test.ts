@@ -14,7 +14,7 @@ vi.mock('../libs/providerSelection', () => ({
 }));
 
 import { OpenClawProviderId } from '../../shared/providers/constants';
-import { LobsterAIRequestCapability } from '../../shared/providers/lobsterAIRequestOptions';
+import { NovapathRequestCapability } from '../../shared/providers/novapathRequestOptions';
 import { RemoteInputMode, RemoteInputReason, RemoteModelUnavailableReason, type RemotePreparationClaim } from '../../shared/remote/input';
 import type { CoworkStore } from '../coworkStore';
 import { clearServerModelMetadata, listProviderSourceEntries, resolveAllEnabledProviderConfigs, updateServerModelMetadata } from '../libs/claudeSettings';
@@ -29,7 +29,7 @@ const ordinary = { modelId: 'chat', modelName: 'Chat', supportsImage: true };
 const kimi = { modelId: 'kimi-k3', modelName: 'Kimi K3', apiFormat: 'openai', runtimeProfile: 'moonshot-kimi-k3',
   supportsToolCalling: true, agenticReady: true };
 const thinking = { supportsThinking: true, thinkingConfig: { options: [{ level: 'high', openclawLevel: 'high' }], defaultLevel: 'high' },
-  requestCapabilities: [LobsterAIRequestCapability.OptionsV1] };
+  requestCapabilities: [NovapathRequestCapability.OptionsV1] };
 function catalogFixture() {
   const values = new Map<string, unknown>();
   const remote = { get: <T>(key: string): T | null => values.get(key) as T ?? null,
@@ -141,7 +141,7 @@ describe('remote input model availability', () => {
     const item = catalog.refresh(owner, 'pc')[0];
     expect(item).toMatchObject({ source: 'subscription', available: true, unavailableReason: null,
       inputCapabilities: { toolCalling: supportsToolCalling === true, image: true } });
-    expect(catalog.resolve(owner, 'pc', item.modelRef, item.version).local.runtimeRef).toBe(`${OpenClawProviderId.LobsteraiServer}/chat`);
+    expect(catalog.resolve(owner, 'pc', item.modelRef, item.version).local.runtimeRef).toBe(`${OpenClawProviderId.NovapathServer}/chat`);
   });
 
   it('uses explicit permission denials and permits legacy responses without access metadata', () => {
@@ -214,7 +214,7 @@ describe('remote input model availability', () => {
       const agents = { refresh: async () => [{ agentId: 'main', version: '1', workspaceAvailable: true, defaultWorkspaceId: 'workspace' }],
         resolve: () => cwd } as unknown as RemoteAgentCatalog;
       const service = new InputPreparationService({ store, models: catalog, cacheRoot: path.join(cwd, 'cache'), getOwner: () => owner,
-        getDefaultModel: () => `${OpenClawProviderId.LobsteraiServer}/chat`, getAgentCatalog: () => agents });
+        getDefaultModel: () => `${OpenClawProviderId.NovapathServer}/chat`, getAgentCatalog: () => agents });
       const claim: RemotePreparationClaim = { preparationId: 'prep', claimId: 'claim', claimToken: 'claim-token', claimUntil: new Date(Date.now() + 60_000).toISOString(), statusVersion: '1',
         request: { preparationId: 'prep', inputSchemaVersion: 2, purpose: 'create_session', draftId: 'draft',
           input: { text: 'hello', agent: { agentId: 'main', expectedVersion: '1' },

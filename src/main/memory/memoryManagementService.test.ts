@@ -31,7 +31,7 @@ const services: LobsterMemoryService[] = [];
 const dbs: Database.Database[] = [];
 
 function setupEnv(): { memoryService: LobsterMemoryService; db: Database.Database } {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-mem-mgmt-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-mem-mgmt-'));
   tempDirs.push(dir);
   const memoryService = new LobsterMemoryService(path.join(dir, 'workspaces'));
   services.push(memoryService);
@@ -277,7 +277,7 @@ describe('memoryManagementService', () => {
   test('syncs edit and delete across MEMORY.md, FTS5, and SQLite user_memories/user_memory_sources', () => {
     const { memoryService, db } = setupEnv();
 
-    const originalText = 'User works on LobsterAI desktop';
+    const originalText = 'User works on Novapath desktop';
     const created = createManagedMemoryEntry(memoryService, db, { text: originalText });
 
     db.prepare('INSERT INTO cowork_sessions VALUES (?, ?)').run('sess-1', '开发讨论');
@@ -302,20 +302,20 @@ describe('memoryManagementService', () => {
     );
 
     // Edit updates MEMORY.md, FTS5, AND preserves SQLite provenance
-    const updatedText = 'User maintains LobsterAI DSH engine';
+    const updatedText = 'User maintains Novapath DSH engine';
     const updated = updateManagedMemoryEntry(memoryService, db, {
       id: created.id,
       text: updatedText,
     });
     expect(updated?.text).toBe(updatedText);
     expect(updated?.sourceLabel).toBe('开发讨论');
-    expect(memoryService.search(AgentId.Main, 'LobsterAI DSH engine')).toHaveLength(1);
-    expect(memoryService.search(AgentId.Main, 'LobsterAI desktop')).toHaveLength(0);
+    expect(memoryService.search(AgentId.Main, 'Novapath DSH engine')).toHaveLength(1);
+    expect(memoryService.search(AgentId.Main, 'Novapath desktop')).toHaveLength(0);
 
     // Delete removes from MEMORY.md + FTS5 AND marks SQLite row status='deleted' & source is_active=0
     expect(deleteManagedMemoryEntry(memoryService, db, { id: updated!.id })).toBe(true);
     expect(memoryService.listMemories(AgentId.Main)).toHaveLength(0);
-    expect(memoryService.search(AgentId.Main, 'LobsterAI DSH engine')).toHaveLength(0);
+    expect(memoryService.search(AgentId.Main, 'Novapath DSH engine')).toHaveLength(0);
 
     const dbRow = db
       .prepare('SELECT status FROM user_memories WHERE id = ?')
@@ -406,7 +406,7 @@ describe('memoryManagementService', () => {
         '# User Memories',
         '',
         '- Keep global fact',
-        '- Repo build command <!-- project: github.com/acme/lobsterai -->',
+        '- Repo build command <!-- project: github.com/acme/novapath -->',
         '- Temp promoted note',
         '',
       ].join('\n'),
@@ -427,13 +427,13 @@ describe('memoryManagementService', () => {
       status: CoworkMemoryStatusFilter.Created,
     });
     expect(entries).toHaveLength(3);
-    expect(entries[1].projectKeys).toEqual(['github.com/acme/lobsterai']);
+    expect(entries[1].projectKeys).toEqual(['github.com/acme/novapath']);
 
     // Search matches projectKeys as well
     expect(
       listManagedMemoryEntries(memoryService, db, {
         status: CoworkMemoryStatusFilter.Created,
-        query: 'acme/lobsterai',
+        query: 'acme/novapath',
       }).map((e) => e.text),
     ).toEqual(['Repo build command']);
 

@@ -137,7 +137,7 @@ import {
 } from './agentBrowserPageRetention';
 
 const ELECTRON_USER_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 '
-  + '(KHTML, like Gecko) LobsterAI/2026.10.19 Chrome/150.0.7871.250 Electron/43.5.0 Safari/537.36';
+  + '(KHTML, like Gecko) Novapath/2026.10.19 Chrome/150.0.7871.250 Electron/43.5.0 Safari/537.36';
 const CHROME_USER_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 '
   + '(KHTML, like Gecko) Chrome/150.0.7871.250 Safari/537.36';
 
@@ -802,7 +802,7 @@ describe('AgentBrowserHost OpenClaw browser baseline', () => {
     });
     const navigated = await host.handleToolRequest({
       tool: BrowserMcpTool.NavigatePage,
-      args: { pageId: 1, url: 'https://example.com/?lobsterai_in_app_regression=1' },
+      args: { pageId: 1, url: 'https://example.com/?novapath_in_app_regression=1' },
     });
 
     expect(electronMocks.webContentsInstances).toHaveLength(1);
@@ -812,12 +812,12 @@ describe('AgentBrowserHost OpenClaw browser baseline', () => {
     expect(navigated.isError).not.toBe(true);
     expect(electronMocks.webContentsInstances[0].loadURL).toHaveBeenNthCalledWith(
       2,
-      'https://example.com/?lobsterai_in_app_regression=1',
+      'https://example.com/?novapath_in_app_regression=1',
     );
     expect(host.getState().tabs).toEqual([
       expect.objectContaining({
         pageId: 1,
-        url: 'https://example.com/?lobsterai_in_app_regression=1',
+        url: 'https://example.com/?novapath_in_app_regression=1',
         selected: true,
       }),
     ]);

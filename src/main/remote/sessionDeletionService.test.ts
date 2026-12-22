@@ -175,7 +175,7 @@ test('allows deleting an inactive task stuck on a retired OpenClaw reconciling r
   f.remote.put('gatewayRun:first', {
     remoteRunId: 'run-first',
     runId: 'gateway-old',
-    sessionKey: 'agent:main:lobsterai:first',
+    sessionKey: 'agent:main:novapath:first',
     gatewayBootId: 'openclaw-boot-uuid',
   });
   f.runtime.cancelSessionConfirmed.mockResolvedValueOnce(false);
@@ -204,7 +204,7 @@ test('still refuses deleting an unconfirmed DSH or active reconciling task when 
   f.remote.put('gatewayRun:first', {
     remoteRunId: 'run-first',
     runId: 'gateway-old',
-    sessionKey: 'agent:main:lobsterai:first',
+    sessionKey: 'agent:main:novapath:first',
     gatewayBootId: 'openclaw-boot-uuid',
   });
   f.runtime.isSessionActive.mockReturnValue(true);

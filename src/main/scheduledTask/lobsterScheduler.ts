@@ -1,9 +1,9 @@
-// Engine-independent SQLite-backed task scheduler for LobsterAI.
+// Engine-independent SQLite-backed task scheduler for Novapath.
 //
 // Replaces OpenClaw's internal cron engine so scheduled tasks survive engine
-// upgrades cleanly, persist directly in `lobsterai.sqlite`, support IANA
+// upgrades cleanly, persist directly in `novapath.sqlite`, support IANA
 // timezones and `skipMissedJobs` on wake, and execute turns via DSH + deliver
-// results to `[定时]` sessions or `@lobsterai/dsh-channels`.
+// results to `[定时]` sessions or `@novapath/dsh-channels`.
 import type Database from 'better-sqlite3';
 import { randomUUID } from 'crypto';
 import { EventEmitter } from 'events';

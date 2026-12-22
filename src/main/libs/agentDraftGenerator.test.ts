@@ -42,7 +42,7 @@ function createSseResponse(chunks: string[]): Response {
 
 describe('readFolderContextSnippet', () => {
   test('reads non-hidden entries and prefers AGENTS.md over README.md', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-folder-ctx-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-folder-ctx-'));
     tempDirs.push(dir);
     fs.writeFileSync(path.join(dir, '.hidden'), 'secret', 'utf8');
     fs.writeFileSync(path.join(dir, 'AGENTS.md'), '# Repo Rules\nUse strict TypeScript.', 'utf8');
@@ -57,7 +57,7 @@ describe('readFolderContextSnippet', () => {
   });
 
   test('returns empty string for missing directories', () => {
-    expect(readFolderContextSnippet('/non/existent/lobsterai/path')).toBe('');
+    expect(readFolderContextSnippet('/non/existent/novapath/path')).toBe('');
   });
 });
 
@@ -156,7 +156,7 @@ describe('generateAgentDraft', () => {
         mode: AgentDraftMode.Polish,
         name: '主 Agent',
         goal: '主 Agent',
-        existingInstructions: '你的名字是 LobsterAI，回复专业直接',
+        existingInstructions: '你的名字是 Novapath，回复专业直接',
         language: AgentDraftLanguage.Zh,
       },
       {

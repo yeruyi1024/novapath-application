@@ -26,7 +26,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('electron', async () => {
   const { EventEmitter: Emitter } = await import('node:events');
-  mocks.app = Object.assign(new Emitter(), { getName: () => 'LobsterAI', getPath: () => '/Applications/LobsterAI.app/Contents/MacOS/LobsterAI' });
+  mocks.app = Object.assign(new Emitter(), { getName: () => 'novapath', getPath: () => '/Applications/novapath.app/Contents/MacOS/novapath' });
   const workArea = { x: 0, y: 0, width: 1440, height: 900 };
   return {
     app: mocks.app,
@@ -73,7 +73,7 @@ class GuideWindow extends EventEmitter {
 }
 
 const guideApp: CompanionGuideApp = {
-  name: 'LobsterAI', path: '/Applications/LobsterAI.app', icon: 'data:image/png;base64,AA==',
+  name: 'novapath', path: '/Applications/novapath.app', icon: 'data:image/png;base64,AA==',
   dragIcon: { isEmpty: () => false } as unknown as CompanionGuideApp['dragIcon'],
 };
 
@@ -133,7 +133,7 @@ afterEach(() => {
 
 describe('companionAppBundlePath', () => {
   test('finds the app bundle around the main executable', () => {
-    expect(companionAppBundlePath('/Applications/LobsterAI.app/Contents/MacOS/LobsterAI')).toBe('/Applications/LobsterAI.app');
+    expect(companionAppBundlePath('/Applications/novapath.app/Contents/MacOS/novapath')).toBe('/Applications/novapath.app');
     expect(companionAppBundlePath('/repo/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron'))
       .toBe('/repo/node_modules/electron/dist/Electron.app');
   });
@@ -190,12 +190,12 @@ describe('CompanionPermissionGuideController', () => {
     expect(unsubscribeTerminated).toHaveBeenCalledOnce();
   });
 
-  test('hides behind other apps, stays for LobsterAI itself, and returns with System Settings', async () => {
+  test('hides behind other apps, stays for novapath itself, and returns with System Settings', async () => {
     guide.open(CompanionPermission.Accessibility);
     guide.onForegroundChange(MAC_SYSTEM_SETTINGS_APP_ID);
     await flush();
 
-    // Pressing the card to drag the app activates LobsterAI.
+    // Pressing the card to drag the app activates novapath.
     guide.onForegroundChange('com.github.Electron');
     expect(windows[0].visible).toBe(true);
 
@@ -230,13 +230,13 @@ describe('CompanionPermissionGuideController', () => {
     expect(onGranted).toHaveBeenCalledWith(CompanionPermission.Accessibility);
   });
 
-  test('ends when the user comes back to another LobsterAI window, but not for its own window', async () => {
+  test('ends when the user comes back to another novapath window, but not for its own window', async () => {
     guide.open(CompanionPermission.Accessibility);
     guide.onForegroundChange(MAC_SYSTEM_SETTINGS_APP_ID);
     await flush();
     // Pressing the card itself.
     focused = windows[0];
-    guide.onForegroundChange('com.lobsterai.app');
+    guide.onForegroundChange('com.novapath.app');
     mocks.app.emit('browser-window-focus', {}, windows[0]);
     expect(guide.active).toBe(true);
     mocks.app.emit('browser-window-focus', {}, {});
@@ -244,7 +244,7 @@ describe('CompanionPermissionGuideController', () => {
     expect(windows[0].destroyed).toBe(true);
   });
 
-  test('ends when LobsterAI is reported in front after another of its windows took focus', async () => {
+  test('ends when novapath is reported in front after another of its windows took focus', async () => {
     guide.open(CompanionPermission.Accessibility);
     guide.onForegroundChange(MAC_SYSTEM_SETTINGS_APP_ID);
     await flush();
@@ -253,16 +253,16 @@ describe('CompanionPermissionGuideController', () => {
     mocks.app.emit('browser-window-focus', {}, main);
     expect(guide.active).toBe(true);
     focused = main;
-    guide.onForegroundChange('com.lobsterai.app');
+    guide.onForegroundChange('com.novapath.app');
     expect(guide.active).toBe(false);
   });
 
-  test('switching apps after pressing the card only hides it, though macOS hands focus to another LobsterAI window', async () => {
+  test('switching apps after pressing the card only hides it, though macOS hands focus to another novapath window', async () => {
     guide.open(CompanionPermission.Accessibility);
     guide.onForegroundChange(MAC_SYSTEM_SETTINGS_APP_ID);
     await flush();
     focused = windows[0];
-    guide.onForegroundChange('com.lobsterai.app');
+    guide.onForegroundChange('com.novapath.app');
     guide.onForegroundChange('com.apple.finder');
     mocks.app.emit('browser-window-focus', {}, {});
     expect(guide.active).toBe(true);
@@ -288,7 +288,7 @@ describe('CompanionPermissionGuideController', () => {
     const info = mocks.handlers.get(CompanionPermissionGuideIpc.Info)!;
     await expect(info(guideEvent())).resolves.toEqual({
       permission: CompanionPermission.Accessibility, stage: CompanionPermissionGuideStage.Guide, paneKey: 'desktopCompanionPaneAccessibility',
-      appName: 'LobsterAI', appIcon: guideApp.icon, relaunchRequired: false,
+      appName: 'novapath', appIcon: guideApp.icon, relaunchRequired: false,
     });
     const other = { sender: { id: 7, mainFrame: {} }, senderFrame: {} };
     expect(() => info(other)).toThrow();

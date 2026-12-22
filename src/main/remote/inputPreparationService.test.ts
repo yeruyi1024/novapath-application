@@ -66,8 +66,8 @@ function fixture(getTargetId?: () => string | null, presetId?: ModelPresetId, cu
   const catalog = { refresh: vi.fn(async () => [{ agentId: 'main', version, defaultWorkspaceId: 'ws', workspaceAvailable: true }]), resolve: () => cwd } as unknown as RemoteAgentCatalog;
   const models = new RemoteModelCatalog(store.remote, () => [{ identity: 'configured-model', runtimeRef: 'provider/model', source: 'custom', displayName: 'Chat', providerLabel: 'Custom',
     available: true, image: true, toolCalling: true, thinking: customThinking ? { options: ['low', 'high'], default: 'low' } : { options: [] }, configuration: {} },
-    ...(presetId ? [{ identity: presetId, runtimeRef: `${OpenClawProviderId.LobsteraiServer}/${modelPresetModelId(presetId)}`,
-      source: 'subscription' as const, displayName: presetId, providerLabel: 'LobsterAI', available: true,
+    ...(presetId ? [{ identity: presetId, runtimeRef: `${OpenClawProviderId.NovapathServer}/${modelPresetModelId(presetId)}`,
+      source: 'subscription' as const, displayName: presetId, providerLabel: 'Novapath', available: true,
       image: true, toolCalling: true, thinking: { options: [] }, configuration: {} }] : [])], getTargetId);
   const deps = { store, models, cacheRoot: path.join(folder, 'cache'), getOwner: () => actor, getTargetId, getDefaultModel: () => 'provider/model', getAgentCatalog: () => catalog };
   const service = new InputPreparationService(deps);
@@ -512,7 +512,7 @@ it.each([undefined, ModelPresetId.Balanced, ModelPresetId.Ultimate])(
     expect(prepared.resolvedInput.options.thinkingLevel ?? null).toBe(summary!.thinkingLevel);
     const published = f.deps.models.resolve(owner, 'pc', summary!.modelRef as string, summary!.version as string);
     if (summary!.thinkingLevel) expect(published.item.thinking.options).toContain(summary!.thinkingLevel);
-    expect(published.local.runtimeRef).toBe(presetId ? `${OpenClawProviderId.LobsteraiServer}/${modelPresetModelId(presetId)}` : 'provider/model');
+    expect(published.local.runtimeRef).toBe(presetId ? `${OpenClawProviderId.NovapathServer}/${modelPresetModelId(presetId)}` : 'provider/model');
     const options = await f.service.executionOptions(prepared, () => undefined);
     expect(options).toMatchObject({ modelOverride: 'provider/model', thinkingLevel: 'low' });
     expect(f.deps.store.getSession('local', 0)?.modelPresetId).toBe(presetId);

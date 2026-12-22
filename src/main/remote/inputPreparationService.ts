@@ -250,7 +250,7 @@ export class InputPreparationService {
         : this.deps.models.resolveRuntime(owner, deviceId, mode === RemoteInputMode.Session
           ? session?.modelOverride || modelFromAgent || this.deps.getDefaultModel() : modelFromAgent || this.deps.getDefaultModel());
       const presetId = mode === RemoteInputMode.Session ? parseModelPresetId(session?.modelPresetId) : null;
-      const model = presetId ? this.deps.models.resolveRuntime(owner, deviceId, `${OpenClawProviderId.LobsteraiServer}/${modelPresetModelId(presetId)}`) : physical;
+      const model = presetId ? this.deps.models.resolveRuntime(owner, deviceId, `${OpenClawProviderId.NovapathServer}/${modelPresetModelId(presetId)}`) : physical;
       const inheritedThinking = mode === RemoteInputMode.Session ? session?.thinkingLevel : mode === RemoteInputMode.Agent
         ? (explicit ? explicit.thinkingLevel : this.deps.store.getVisibleAgent(AgentId.Main, owner)?.thinkingLevel) : undefined;
       let thinkingLevel = request.input.options?.thinkingLevel ?? (inheritedThinking || model.item.thinking.default);
@@ -453,7 +453,7 @@ export class InputPreparationService {
         || session.modelPresetId !== binding.presetId || session.modelOverride !== prepared.runtimeRef
         || (session.thinkingLevel || null) !== (ownApplication ? binding.thinkingLevel : binding.sessionThinkingLevel)
         || ownApplication && this.sessionInputVersion(session.id) !== applied!.afterVersion || prepared.expectedInputVersion === null
-        || model.local.runtimeRef !== `${OpenClawProviderId.LobsteraiServer}/${modelPresetModelId(binding.presetId)}`)
+        || model.local.runtimeRef !== `${OpenClawProviderId.NovapathServer}/${modelPresetModelId(binding.presetId)}`)
         throw new RemoteInputError(RemoteInputReason.ModelChanged);
       const physical = this.deps.models.resolve(owner, deviceId, binding.physicalModel.modelRef, binding.physicalModel.version);
       if (Object.prototype.hasOwnProperty.call(input.options, 'thinkingLevel') && (typeof input.options.thinkingLevel !== 'string' || !input.options.thinkingLevel))

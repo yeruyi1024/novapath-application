@@ -27,7 +27,7 @@ let store: CoworkStore;
 const catalog = createExpertCatalogFixture();
 
 beforeEach(async () => {
-  userDataPath = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-preset-identity-'));
+  userDataPath = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-preset-identity-'));
   sqliteStore = await SqliteStore.create(userDataPath);
   store = new CoworkStore(sqliteStore.getDatabase());
 });

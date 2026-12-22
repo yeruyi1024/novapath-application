@@ -33,7 +33,7 @@ describe('McpBridgeServer AskUser session attribution', () => {
           'x-ask-user-secret': secret,
         },
         body: JSON.stringify({
-          sessionKey: 'agent:main:lobsterai:session-a',
+          sessionKey: 'agent:main:novapath:session-a',
           questions: makeQuestions(),
         }),
       });
@@ -41,7 +41,7 @@ describe('McpBridgeServer AskUser session attribution', () => {
       expect(response.ok).toBe(true);
       await expect(response.json()).resolves.toEqual({ behavior: 'allow' });
       expect(received).toHaveLength(1);
-      expect(received[0].sessionKey).toBe('agent:main:lobsterai:session-a');
+      expect(received[0].sessionKey).toBe('agent:main:novapath:session-a');
     } finally {
       await server.stop();
     }
@@ -113,11 +113,11 @@ describe('McpBridgeServer AskUser session attribution', () => {
     await expect(server.askUserInternal(
       makeQuestions(),
       1_000,
-      { sessionKey: 'agent:main:lobsterai:session-b' },
+      { sessionKey: 'agent:main:novapath:session-b' },
     )).resolves.toEqual({ behavior: 'deny' });
 
     expect(received).toHaveLength(1);
-    expect(received[0].sessionKey).toBe('agent:main:lobsterai:session-b');
+    expect(received[0].sessionKey).toBe('agent:main:novapath:session-b');
   });
 });
 
@@ -206,7 +206,7 @@ describe('McpBridgeServer decision tool', () => {
       });
       const body = {
         args: { state: 'x', questions: [] },
-        context: { sessionKey: 'agent:main:lobsterai:session-a', toolCallId: 'call-1' },
+        context: { sessionKey: 'agent:main:novapath:session-a', toolCallId: 'call-1' },
       };
 
       const unauthorized = await post(server.decisionCallbackUrl!, body);

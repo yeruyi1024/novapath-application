@@ -16,8 +16,8 @@ const shells = new Set<string>([Tool.Bash, Tool.Pwsh, Tool.Exec]);
 const maximum = 20;
 const supported = /\.(?:pptx|docx|xlsx|pdf|png|jpe?g|webp|mp4|mov|webm|srt|vtt|md|txt|csv)$/iu;
 export const DesktopDeliveryRollout = { Off: 'off', Observe: 'observe' } as const;
-export const MOBILE_DELIVERY_EVIDENCE_ENV = 'LOBSTERAI_MOBILE_DELIVERY_EVIDENCE' as const;
-export const EXPLICIT_DELIVERY_ENV = 'LOBSTERAI_EXPLICIT_DELIVERY' as const;
+export const MOBILE_DELIVERY_EVIDENCE_ENV = 'NOVAPATH_MOBILE_DELIVERY_EVIDENCE' as const;
+export const EXPLICIT_DELIVERY_ENV = 'NOVAPATH_EXPLICIT_DELIVERY' as const;
 export type LiveDeliveryOrigin = typeof LocalDispatchOrigin.Local | typeof LocalDispatchOrigin.Mobile;
 type Metadata = Record<string, unknown>;
 // Match CoworkStore's persisted metadata when the runtime omits optional fields such as seq.
@@ -41,7 +41,7 @@ export function isExplicitDeliveryEnabled(): boolean {
 
 /** Returns the committed origin (`local` or `mobile`) when live observation is permitted for this run. */
 export function desktopRunOrigin(store: RemoteStore, owner: RemoteOwner, sessionId: string, runId: string): LiveDeliveryOrigin | null {
-  if (process.env.LOBSTERAI_DESKTOP_DELIVERY === DesktopDeliveryRollout.Off) return null;
+  if (process.env.NOVAPATH_DESKTOP_DELIVERY === DesktopDeliveryRollout.Off) return null;
   const target = activeRemoteSyncTargetContext(store, owner);
   if (isCloudSyncExcludedSession(store.db, sessionId)
     || (target && store.get('syncRunTarget:' + runId) !== target.targetId)) return null;
@@ -191,7 +191,7 @@ export class DesktopDeliveryEvidence {
 }
 
 export function receiptCurrent(store: RemoteStore, sessionId: string, runId: string, receipt: DesktopReceipt, origin?: LiveDeliveryOrigin): boolean {
-  if (process.env.LOBSTERAI_DESKTOP_DELIVERY === DesktopDeliveryRollout.Observe || !receipt.call || !receipt.result
+  if (process.env.NOVAPATH_DESKTOP_DELIVERY === DesktopDeliveryRollout.Observe || !receipt.call || !receipt.result
     || typeof receipt.sha256 !== 'string' || !/^[a-f0-9]{64}$/u.test(receipt.sha256)) return false;
   const resolvedOrigin = origin ?? (store.db.prepare('SELECT origin FROM local_execution_origin WHERE session_id=? AND run_id=?')
     .get(sessionId, runId) as { origin?: string } | undefined)?.origin;

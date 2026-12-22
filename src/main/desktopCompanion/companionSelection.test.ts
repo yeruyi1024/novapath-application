@@ -526,10 +526,10 @@ describe('selection toolbar', () => {
     });
   });
 
-  test('ignores LobsterAI, password managers and apps the user excluded', () => {
+  test('ignores novapath, password managers and apps the user excluded', () => {
     preferences = { ...preferences, selectionExcludedApps: ['com.google.Chrome'] };
     create();
-    for (const app of ['com.lobsterai.app', 'com.1password.1password', 'com.google.Chrome']) select('secret', app);
+    for (const app of ['com.novapath.app', 'com.1password.1password', 'com.google.Chrome']) select('secret', app);
     vi.advanceTimersByTime(200);
     expect(win.visible).toBe(false);
   });
@@ -964,7 +964,7 @@ describe('selection analytics', () => {
       expect(misses()).toHaveLength(1);
     });
 
-    test.each(['explorer.exe', 'lobsterai.exe', 'keepass.exe', 'snipaste.exe'])(
+    test.each(['explorer.exe', 'novapath.exe', 'keepass.exe', 'snipaste.exe'])(
       'never expects a selection from %s', app => {
         run({ foregroundApp: () => app }, drag);
         expect(misses()).toEqual([]);

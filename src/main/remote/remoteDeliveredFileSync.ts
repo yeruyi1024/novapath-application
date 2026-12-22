@@ -89,7 +89,7 @@ export class RemoteDeliveredFileSync {
     if (!isExplicitDeliveryEnabled()) return false;
     const origin = this.desktopOrigin(entry);
     if (!origin) return false;
-    if (process.env.LOBSTERAI_DESKTOP_DELIVERY === DesktopDeliveryRollout.Observe) return false;
+    if (process.env.NOVAPATH_DESKTOP_DELIVERY === DesktopDeliveryRollout.Observe) return false;
     if (origin === LocalDispatchOrigin.Mobile && process.env[MOBILE_DELIVERY_EVIDENCE_ENV] === DesktopDeliveryRollout.Observe) return false;
     return true;
   }

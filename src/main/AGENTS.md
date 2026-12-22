@@ -18,7 +18,7 @@ entry point and keep new feature logic in domain modules.
   and Windows `mingit` wiring, and built-in `dsh` CLI shim.
 - `libs/dsh/dshHostBridgeWiring.ts`: loopback bridge exposing desktop host
   tools, in-app web search, and subagent binding callbacks to
-  `@lobsterai/dsh-bundle`.
+  `@novapath/dsh-bundle`.
 - `libs/dsh/dshProviderSync.ts`, `libs/dsh/dshAgentSync.ts`,
   `libs/dsh/dshSubagentSessions.ts`: provider/model sync, agent sync, and
   subagent/delegation session tracking.
@@ -82,15 +82,15 @@ move its name to a constant; do not migrate the rest as drive-by work.
 
 ## Data And State Locations
 
-`userData` is `<appData>/LobsterAI`: `%APPDATA%/LobsterAI` on Windows,
-`~/Library/Application Support/LobsterAI` on macOS, `~/.config/LobsterAI` on
+`userData` is `<appData>/Novapath`: `%APPDATA%/Novapath` on Windows,
+`~/Library/Application Support/Novapath` on macOS, `~/.config/Novapath` on
 Linux. Development runs use the same directory as the installed app unless a
 dev user-data dir is passed at launch (`DevelopmentProtocolSwitch.UserDataDir`
 in `libs/developmentProtocolContext.ts`).
 
-- `userData/lobsterai.sqlite`: the desktop app database.
-- `userData/dsh-profile/`: LobsterAI's isolated DSH home. The `lobsterai`
-  profile is under `profiles/lobsterai/` and DSH's agents home is under
+- `userData/novapath.sqlite`: the desktop app database.
+- `userData/dsh-profile/`: Novapath's isolated DSH home. The `novapath`
+  profile is under `profiles/novapath/` and DSH's agents home is under
   `agents-home/` within that directory.
 - `userData/workspaces/<agentId>/`: app-owned agent workspaces and memory.
   The session cwd is the user-selected working directory.
@@ -141,8 +141,8 @@ own tables.
 
 ## Logs
 
-- Main logs: `main-YYYY-MM-DD.log` in `%APPDATA%/LobsterAI/logs/` (Windows),
-  `~/Library/Logs/LobsterAI/` (macOS), or `~/.config/LobsterAI/logs/` (Linux).
+- Main logs: `main-YYYY-MM-DD.log` in `%APPDATA%/Novapath/logs/` (Windows),
+  `~/Library/Logs/Novapath/` (macOS), or `~/.config/Novapath/logs/` (Linux).
   Kept 7 days; 80 MB per file, overflow rotates to `.old.log`.
 - Search the main log for `[dsh-logger]` to find Cordis info, warn, and error
   records from the DSH host. Log export includes the same main log and picks up
@@ -182,7 +182,7 @@ DSH host and permissions:
   `DshPermissionPreset` (`read-only`, `workspace-write`, `danger-full-access`),
   `DSH_REQUIRED_DISABLED_TELEMETRY_IDS`, `DshOpsAction`, `DshChannelsAction`,
   `RetainedImPlatform`, and `DshHostIpc`.
-- `dsh-bundles/lobsterai-host/cordis.patch.yml` disables upstream telemetry,
+- `dsh-bundles/novapath-host/cordis.patch.yml` disables upstream telemetry,
   DeepSeek account plugins, and duplicate DSH features (`office-kit`,
   `schedule`, `web-search-deepseek`, `web-deepseek-api`), verified by
   `npm run dsh:upgrade-check`.
@@ -190,7 +190,7 @@ DSH host and permissions:
 IM:
 
 - IM config is stored in SQLite and synced via `im/dshChannelsBridge.ts`
-  to the LobsterAI DSH channel bundle. `im/dshImInboundHandler.ts` routes
+  to the Novapath DSH channel bundle. `im/dshImInboundHandler.ts` routes
   incoming events to Cowork sessions and sends replies through the bridge.
 - `RetainedImPlatform` in `src/shared/dshEngine/hostConstants.ts` lists
   the supported channel types. IM session mappings preserve conversation,

@@ -137,7 +137,7 @@ export interface DesktopCompanionServices {
   contextInspector?: CompanionContextInspector;
   loadSelectionHook?: () => SelectionHookModule | null;
   permissionGuide?: CompanionPermissionGuideServices;
-  /** Lists LobsterAI in System Settings' Screen Recording list; macOS prompts the first time. */
+  /** Lists Novapath in System Settings' Screen Recording list; macOS prompts the first time. */
   requestScreenAccess?: () => void;
 }
 
@@ -152,7 +152,7 @@ interface DesktopCompanionOptions {
   getTaskInfo(sessionId: string): CompanionTaskInfo | null;
   openMain(sessionId?: string | null): void;
   openSettings?(): void;
-  /** Quit and reopen LobsterAI, e.g. so macOS applies a Screen Recording grant. */
+  /** Quit and reopen Novapath, e.g. so macOS applies a Screen Recording grant. */
   relaunch?(): void;
   onPreferencesChanged(): void;
   reportAnalytics?: CompanionAnalyticsReporter;
@@ -785,7 +785,7 @@ export class DesktopCompanionManager {
       this.activeOrbDisplayId = this.displayIdOf(display);
       const bounds = resolveCompanionBounds(this.position, display.workArea, this.orbSize());
       // Electron's macOS panel only emulates a nonactivating panel: clicking a window
-      // that cannot become key half-activates LobsterAI, so the quick panel loses key
+      // that cannot become key half-activates Novapath, so the quick panel loses key
       // focus at once and the main window can come forward. A key-capable orb takes
       // the click without activating the app, like the composer panel does.
       const win = this.createWindow(DesktopCompanionSurface.Mascot, process.platform === 'darwin', bounds);
@@ -1331,7 +1331,7 @@ export class DesktopCompanionManager {
 
   private onForegroundChange = (appId: string): void => {
     this.permissionGuide.onForegroundChange(appId);
-    // Clicking a companion surface can activate LobsterAI itself. That must not
+    // Clicking a companion surface can activate Novapath itself. That must not
     // dismiss the toolbar mid-click or forget which app the user came from.
     const category = categorizeCompanionApp(appId);
     if (category === CompanionAppCategory.Self) return;

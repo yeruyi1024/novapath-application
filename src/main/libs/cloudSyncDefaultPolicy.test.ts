@@ -22,7 +22,7 @@ const tempDirs: string[] = [];
 const dbs: Database.Database[] = [];
 
 function makeTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-cloud-sync-policy-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-cloud-sync-policy-'));
   tempDirs.push(dir);
   return dir;
 }

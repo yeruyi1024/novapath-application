@@ -6,9 +6,9 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { AuthRefreshOutcome } from '../../shared/auth/constants';
 import { DSH_INSTANCE_HEADER } from '../../shared/dshEngine/analytics';
 import {
-  LOBSTERAI_CLIENT_CAPABILITIES,
-  LOBSTERAI_CLIENT_CAPABILITIES_HEADER,
-  LOBSTERAI_CLIENT_VERSION_HEADER,
+  NOVAPATH_CLIENT_CAPABILITIES,
+  NOVAPATH_CLIENT_CAPABILITIES_HEADER,
+  NOVAPATH_CLIENT_VERSION_HEADER,
 } from '../../shared/providers/modelRuntimeProfiles';
 
 vi.mock('electron', () => ({
@@ -86,7 +86,7 @@ test.each([true, false])('observer exceptions do not change the request result (
 });
 
 test.each([
-  { path: '/v1/lobsterai-server/chat/completions', oauth: false },
+  { path: '/v1/novapath-server/chat/completions', oauth: false },
   { path: '/v1/openai-codex/responses', oauth: true },
 ])('disconnect before headers cancels only the active request on $path', async ({ path, oauth }) => {
   const started = vi.fn();
@@ -201,10 +201,10 @@ beforeEach(() => {
   consumeRecentOpenClawTokenProxyQuotaError();
 });
 
-test('refreshes LobsterAI credentials for 401 but not 403', () => {
-  expect(testUtils.shouldRefreshLobsterAIToken(401)).toBe(true);
-  expect(testUtils.shouldRefreshLobsterAIToken(200)).toBe(false);
-  expect(testUtils.shouldRefreshLobsterAIToken(403)).toBe(false);
+test('refreshes Novapath credentials for 401 but not 403', () => {
+  expect(testUtils.shouldRefreshNovapathToken(401)).toBe(true);
+  expect(testUtils.shouldRefreshNovapathToken(200)).toBe(false);
+  expect(testUtils.shouldRefreshNovapathToken(403)).toBe(false);
 });
 
 test('turns only transient refresh failures into temporary service errors', () => {
@@ -268,7 +268,7 @@ function flushStreamEvents(): Promise<void> {
   return new Promise((resolve) => setImmediate(resolve));
 }
 
-test('extracts LobsterAI monthly quota error from proxy SSE packet', () => {
+test('extracts Novapath monthly quota error from proxy SSE packet', () => {
   const packet = [
     'event: error',
     'data: {"type":"error","error":{"type":"proxy_error","message":"本月积分已用完","code":40202}}',
@@ -289,7 +289,7 @@ test('extracts enterprise quota error from unified non-stream response', () => {
   });
 });
 
-test('ignores generic HTTP 402 without LobsterAI quota code or message', () => {
+test('ignores generic HTTP 402 without Novapath quota code or message', () => {
   const packet = [
     'event: error',
     'data: {"error":{"message":"Request failed with status 402"}}',
@@ -575,8 +575,8 @@ test('adds fixed capability, client version, and enterprise context headers with
     Authorization: 'Bearer access-token',
     Accept: 'text/event-stream',
     'Content-Type': 'application/json',
-    [LOBSTERAI_CLIENT_CAPABILITIES_HEADER]: LOBSTERAI_CLIENT_CAPABILITIES,
-    [LOBSTERAI_CLIENT_VERSION_HEADER]: '2026.7.23',
+    [NOVAPATH_CLIENT_CAPABILITIES_HEADER]: NOVAPATH_CLIENT_CAPABILITIES,
+    [NOVAPATH_CLIENT_VERSION_HEADER]: '2026.7.23',
     'X-LobsterAI-Account-Mode': 'enterprise',
     'X-LobsterAI-Enterprise-Id': '1001',
   });
@@ -885,7 +885,7 @@ test('web stream: completion check is skipped when no scan state is provided', a
 const TURN_TRACE_ID = '4bf92f3577b34da6a3ce929d0e0e4736';
 const traceparentFor = (spanId: string): string => `00-${TURN_TRACE_ID}-${spanId}-01`;
 
-test('keeps the OpenClaw traceparent ids and forwards them to lobsterai-server', () => {
+test('keeps the OpenClaw traceparent ids and forwards them to novapath-server', () => {
   const trace = testUtils.createProxyRequestTrace(traceparentFor('00f067aa0ba902b7'), '/v1/chat/completions', 1_000);
 
   expect(trace).toMatchObject({
@@ -1175,7 +1175,7 @@ test('keeps the Chromium net error name when the upstream request fails before h
     new Error('net::ERR_HTTP2_PING_FAILED'),
   ))).toEqual({
     error: {
-      message: 'LobsterAI proxy upstream request failed: net::ERR_HTTP2_PING_FAILED',
+      message: 'novapath proxy upstream request failed: net::ERR_HTTP2_PING_FAILED',
       type: 'upstream_network_error',
       code: 'ERR_HTTP2_PING_FAILED',
     },
@@ -1403,7 +1403,7 @@ test('the running proxy logs where a new turn breaks the cached prompt prefix', 
   }
 });
 
-describe('scoped lobsterai-server proxy path rewriting', () => {
+describe('scoped novapath-server proxy path rewriting', () => {
   test('avoids doubling /v1 when Anthropic SDK requests /v1/messages under a scoped provider route', () => {
     expect(testUtils.normalizeScopedLobsterPlanPath('/chat/completions')).toBe('/v1/chat/completions');
     expect(testUtils.normalizeScopedLobsterPlanPath('/v1/messages')).toBe('/v1/messages');
@@ -1413,7 +1413,7 @@ describe('scoped lobsterai-server proxy path rewriting', () => {
     expect(testUtils.normalizeScopedLobsterPlanPath('/')).toBe('/v1/');
   });
 
-  test('forwards /v1/lobsterai-server/v1/messages to /api/proxy/v1/messages and chat/completions to /api/proxy/v1/chat/completions', async () => {
+  test('forwards /v1/novapath-server/v1/messages to /api/proxy/v1/messages and chat/completions to /api/proxy/v1/chat/completions', async () => {
     vi.mocked(net.fetch).mockReset();
     vi.mocked(net.fetch)
       .mockResolvedValueOnce(new Response('{"id":"msg_1"}', { headers: { 'content-type': 'application/json' } }))
@@ -1428,14 +1428,14 @@ describe('scoped lobsterai-server proxy path rewriting', () => {
     });
 
     try {
-      const anthropicRes = await fetch(`http://127.0.0.1:${port}/v1/lobsterai-server/v1/messages?beta=true`, {
+      const anthropicRes = await fetch(`http://127.0.0.1:${port}/v1/novapath-server/v1/messages?beta=true`, {
         method: 'POST',
         headers: { 'x-api-key': 'proxy-secret', 'content-type': 'application/json' },
         body: JSON.stringify({ model: 'claude-sonnet-5-5-hc-YoudaoInner', messages: [] }),
       });
       expect(anthropicRes.status).toBe(200);
 
-      const openaiRes = await fetch(`http://127.0.0.1:${port}/v1/lobsterai-server/chat/completions`, {
+      const openaiRes = await fetch(`http://127.0.0.1:${port}/v1/novapath-server/chat/completions`, {
         method: 'POST',
         headers: { authorization: 'Bearer proxy-secret', 'content-type': 'application/json' },
         body: JSON.stringify({ model: 'glm-5.3-flash-YoudaoInner', messages: [] }),
@@ -1450,7 +1450,7 @@ describe('scoped lobsterai-server proxy path rewriting', () => {
   });
 });
 
-test('normalizes /v1/lobsterai-server/v1/messages without duplicating /v1 and returns 503 for unavailable OAuth upstreams', async () => {
+test('normalizes /v1/novapath-server/v1/messages without duplicating /v1 and returns 503 for unavailable OAuth upstreams', async () => {
   vi.mocked(net.fetch).mockReset();
   vi.mocked(net.fetch).mockImplementation(async () => new Response('{"ok":true}', {
     headers: { 'content-type': 'application/json' },
@@ -1468,7 +1468,7 @@ test('normalizes /v1/lobsterai-server/v1/messages without duplicating /v1 and re
     resolveOAuthProviderUpstream: () => null,
   });
   try {
-    const anthropicRes = await fetch(`http://127.0.0.1:${port}/v1/lobsterai-server/v1/messages`, {
+    const anthropicRes = await fetch(`http://127.0.0.1:${port}/v1/novapath-server/v1/messages`, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',

@@ -1,5 +1,7 @@
 import { app, session } from 'electron';
 
+import serviceSettings from '../../shared/config/services.json';
+
 const PROXY_ENV_KEYS = [
   'http_proxy',
   'https_proxy',
@@ -21,10 +23,10 @@ let systemProxyEnabled = false;
 let activeSystemProxyUrl: string | null = null;
 
 export const DEFAULT_PROXY_RESOLUTION_TARGETS = [
-  'https://api.openai.com',
-  'https://api.anthropic.com',
-  'https://generativelanguage.googleapis.com',
-  'https://openrouter.ai',
+  serviceSettings.integrationOrigins.api_openai_com,
+  serviceSettings.providerUrls.api_anthropic_com,
+  serviceSettings.integrationOrigins.generativelanguage_googleapis_com,
+  serviceSettings.providerUrls.openrouter_ai,
 ] as const;
 
 export const DEFAULT_PROXY_OPERATION_TIMEOUT_MS = 2_000;

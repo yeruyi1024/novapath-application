@@ -147,7 +147,7 @@ export class AgentSettingsRuntimeBridge {
       try { this.assertSource(source); return this.deps.epoch() === epoch && this.deps.gateway() === gateway; } catch { return false; }
     } });
     try {
-      const request = await gateway.request<{ id?: string }>('plugin.approval.request', { pluginId: 'lobster-agent-settings', toolName: 'lobsterai_agent_settings',
+      const request = await gateway.request<{ id?: string }>('plugin.approval.request', { pluginId: 'lobster-agent-settings', toolName: 'novapath_agent_settings',
         toolCallId: source.toolCallId, sessionKey: source.sessionKey, agentId: source.agentId, title, description,
         allowedDecisions: ['allow-once', 'deny'], timeoutMs: 120_000, twoPhase: true }, { timeoutMs: 10_000 });
       if (!request.id) throw new Error('LOCAL_ACTION_REQUIRED');

@@ -4,7 +4,7 @@ import { registerSettingsApproval, settingsApprovalDigest, settingsChangePreview
 
 describe('settings approval proof', () => {
   test('rejects plugin claims without a host-prepared operation and binds exact displayed content', () => {
-    const request = { pluginId: 'lobster-agent-settings', toolName: 'lobsterai_agent_settings', sessionKey: 'agent:main:lobsterai:s', toolCallId: 't', agentId: 'main', title: 'Review', description: 'exact', allowedDecisions: ['allow-once', 'deny'] };
+    const request = { pluginId: 'lobster-agent-settings', toolName: 'novapath_agent_settings', sessionKey: 'agent:main:novapath:s', toolCallId: 't', agentId: 'main', title: 'Review', description: 'exact', allowedDecisions: ['allow-once', 'deny'] };
     expect(trustedSettingsApproval(request)).toBeNull();
     let current = true;
     const remove = registerSettingsApproval({ ...request, digest: 'a'.repeat(64), isCurrent: () => current });

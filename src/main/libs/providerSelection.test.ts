@@ -46,16 +46,16 @@ describe('stripOpenAIEndpointSuffix / stripChatCompletionsSuffix / stripResponse
 });
 
 describe('resolveProxyBackedBaseUrl', () => {
-  test('rewrites lobsterai-server and github-copilot onto provider-scoped loopback proxy routes', () => {
-    expect(resolveProxyBackedBaseUrl(ProviderName.LobsteraiServer, 'http://127.0.0.1:45555'))
-      .toBe('http://127.0.0.1:45555/v1/lobsterai-server');
-    expect(resolveProxyBackedBaseUrl(ProviderName.LobsteraiServer, 'http://127.0.0.1:45555/'))
-      .toBe('http://127.0.0.1:45555/v1/lobsterai-server');
-    expect(resolveProxyBackedBaseUrl(ProviderName.LobsteraiServer, 'http://127.0.0.1:45555/v1'))
-      .toBe('http://127.0.0.1:45555/v1/lobsterai-server');
+  test('rewrites novapath-server and github-copilot onto provider-scoped loopback proxy routes', () => {
+    expect(resolveProxyBackedBaseUrl(ProviderName.NovapathServer, 'http://127.0.0.1:45555'))
+      .toBe('http://127.0.0.1:45555/v1/novapath-server');
+    expect(resolveProxyBackedBaseUrl(ProviderName.NovapathServer, 'http://127.0.0.1:45555/'))
+      .toBe('http://127.0.0.1:45555/v1/novapath-server');
+    expect(resolveProxyBackedBaseUrl(ProviderName.NovapathServer, 'http://127.0.0.1:45555/v1'))
+      .toBe('http://127.0.0.1:45555/v1/novapath-server');
     expect(resolveProxyBackedBaseUrl(ProviderName.Copilot, 'http://127.0.0.1:45555'))
       .toBe('http://127.0.0.1:45555/v1/github-copilot');
-    expect(resolveProxyBackedBaseUrl('lobsterai-copilot', 'http://127.0.0.1:45555'))
+    expect(resolveProxyBackedBaseUrl('novapath-copilot', 'http://127.0.0.1:45555'))
       .toBe('http://127.0.0.1:45555/v1/github-copilot');
   });
 
@@ -73,7 +73,7 @@ describe('resolveProxyBackedBaseUrl', () => {
   test('returns null for non-proxy providers or missing proxy origin', () => {
     expect(resolveProxyBackedBaseUrl(ProviderName.OpenAI, 'http://127.0.0.1:45555')).toBeNull();
     expect(resolveProxyBackedBaseUrl(ProviderName.Xai, 'http://127.0.0.1:45555')).toBeNull();
-    expect(resolveProxyBackedBaseUrl(ProviderName.LobsteraiServer, null)).toBeNull();
+    expect(resolveProxyBackedBaseUrl(ProviderName.NovapathServer, null)).toBeNull();
     expect(resolveProxyBackedBaseUrl(ProviderName.Copilot, '')).toBeNull();
   });
 });
@@ -106,18 +106,18 @@ describe('buildProviderSelection', () => {
     expect(codex.providerConfig.baseUrl).toBe('https://api.openai.com/v1');
   });
 
-  test('rewrites lobsterai-server baseUrl to the local loopback proxy when proxyBaseUrl is provided', () => {
+  test('rewrites novapath-server baseUrl to the local loopback proxy when proxyBaseUrl is provided', () => {
     const result = buildProviderSelection({
       apiKey: 'real-user-jwt',
-      baseURL: 'https://lobsterai-server.youdao.com/api/proxy/v1',
+      baseURL: 'https://novapath-server.shilijia.xyz/api/proxy/v1',
       modelId: 'deepseek-v3.2',
       apiType: 'openai',
-      providerName: ProviderName.LobsteraiServer,
+      providerName: ProviderName.NovapathServer,
       proxyBaseUrl: 'http://127.0.0.1:45555',
     });
 
     expect(result.providerConfig).toMatchObject({
-      baseUrl: 'http://127.0.0.1:45555/v1/lobsterai-server',
+      baseUrl: 'http://127.0.0.1:45555/v1/novapath-server',
       api: OpenClawApi.OpenAICompletions,
       apiKey: PROXY_TOKEN_PLACEHOLDER,
       auth: 'api-key',
@@ -126,7 +126,7 @@ describe('buildProviderSelection', () => {
 
   test('rewrites github-copilot baseUrl to the local loopback proxy when proxyBaseUrl is provided', () => {
     const result = buildProviderSelection({
-      apiKey: 'sk-lobsterai-local',
+      apiKey: 'sk-novapath-local',
       baseURL: 'https://api.individual.githubcopilot.com',
       modelId: 'gpt-4o',
       apiType: 'openai',

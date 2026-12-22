@@ -15,7 +15,7 @@ const originalResourcesPath = process.resourcesPath;
 vi.mock('electron', () => ({
   app: {
     getAppPath: vi.fn(() => process.cwd()),
-    getName: vi.fn(() => 'LobsterAI'),
+    getName: vi.fn(() => 'novapath'),
     getPath: vi.fn((name: string) => (name === 'userData' ? TEST_USER_DATA : '')),
     isPackaged: false,
   },
@@ -52,7 +52,7 @@ const HOST_INFO_URL = 'http://127.0.0.1:1234/host/info';
 const WINDOWS_RUNTIME = ComputerUseRuntimes[ComputerUseRuntimeTarget.WindowsX64];
 const MAC_RUNTIME = ComputerUseRuntimes[ComputerUseRuntimeTarget.MacArm64];
 const MAC_X64_RUNTIME = ComputerUseRuntimes[ComputerUseRuntimeTarget.MacX64];
-// Built by the lobsterai-computer-use-runtime project and copied into resources/computer-use/
+// Built by the novapath-computer-use-runtime project and copied into resources/computer-use/
 // (gitignored). On Apple silicon the x64 helper runs through Rosetta.
 const GENERATED_MAC_RUNTIMES = [MAC_RUNTIME, MAC_X64_RUNTIME];
 const macArchiveInstallTest = originalPlatform === 'darwin' && fs.existsSync('/usr/bin/ditto')
@@ -290,7 +290,7 @@ describe('resolveComputerUseRuntimePaths', () => {
     });
   });
 
-  test('configures the Windows helper with LobsterAI branding', () => {
+  test('configures the Windows helper with novapath branding', () => {
     writeWindowsRuntimeFixture();
 
     const server = resolveComputerUseMcpServer({
@@ -317,9 +317,9 @@ describe('resolveComputerUseRuntimePaths', () => {
     expect(server?.env?.[ComputerUseMcpEnv.LogLevel]).toBe('info');
     expect(server?.env?.[ComputerUseMcpEnv.LogRetentionDays]).toBe('7');
     expect(server?.env?.[ComputerUseMcpEnv.Locale]).toBe('zh');
-    expect(server?.env?.[ComputerUseMcpEnv.SelfAppName]).toBe('LobsterAI');
+    expect(server?.env?.[ComputerUseMcpEnv.SelfAppName]).toBe('novapath');
     expect(server?.env?.[ComputerUseMcpEnv.HostInfoUrl]).toBe(HOST_INFO_URL);
-    expect(config.strings?.usingComputer).toBe('LobsterAI正在使用你的电脑');
+    expect(config.strings?.usingComputer).toBe('novapath正在使用你的电脑');
     expect(config.strings?.escToCancel).toBe('按 Esc 取消');
   });
 
@@ -333,7 +333,7 @@ describe('resolveComputerUseRuntimePaths', () => {
     expect(config.locale).toBe('en-US');
     expect(config.strings).toEqual({
       escToCancel: 'Press Esc to stop',
-      usingComputer: 'LobsterAI is using your computer',
+      usingComputer: 'novapath is using your computer',
       stopped: 'Computer Use stopped',
     });
   });
@@ -349,9 +349,9 @@ describe('resolveComputerUseRuntimePaths', () => {
     fs.mkdirSync(freshStaging, { recursive: true });
     fs.mkdirSync(downloadsDir, { recursive: true });
     for (const name of [
-      'lobsterai-computer-use-runtime-mac-arm64-1.0.809.zip',
+      'novapath-computer-use-runtime-mac-arm64-1.0.809.zip',
       MAC_RUNTIME.archiveName,
-      'lobsterai-computer-use-runtime-win-x64-1.0.7.zip',
+      'novapath-computer-use-runtime-win-x64-1.0.7.zip',
     ]) {
       fs.writeFileSync(path.join(downloadsDir, name), 'zip');
     }
@@ -362,7 +362,7 @@ describe('resolveComputerUseRuntimePaths', () => {
     expect(fs.readdirSync(targetDir).sort()).toEqual([MAC_RUNTIME.version, path.basename(freshStaging)].sort());
     expect(fs.readdirSync(downloadsDir).sort()).toEqual([
       MAC_RUNTIME.archiveName,
-      'lobsterai-computer-use-runtime-win-x64-1.0.7.zip',
+      'novapath-computer-use-runtime-win-x64-1.0.7.zip',
     ].sort());
   });
 
@@ -547,8 +547,8 @@ describe('resolveComputerUseRuntimePaths', () => {
     (MAC_RUNTIME as { sha256: string; sizeBytes: number }).sha256 = sha256(archivePath);
     (MAC_RUNTIME as { sha256: string; sizeBytes: number }).sizeBytes = fs.statSync(archivePath).size;
     // Point at a remote URL and an archive name that no local resources directory provides.
-    mutableRuntime.archiveName = 'lobsterai-computer-use-runtime-mac-arm64-download-test.zip';
-    mutableRuntime.downloadUrl = 'https://example.invalid/lobsterai-computer-use-runtime.zip';
+    mutableRuntime.archiveName = 'novapath-computer-use-runtime-mac-arm64-download-test.zip';
+    mutableRuntime.downloadUrl = 'https://example.invalid/novapath-computer-use-runtime.zip';
     vi.mocked(session.defaultSession.fetch).mockResolvedValue(new Response(
       fs.readFileSync(archivePath),
       {
@@ -692,7 +692,7 @@ describe('resolveComputerUseRuntimePaths', () => {
             protocolVersion: '2025-11-25',
             capabilities: {},
             clientInfo: {
-              name: 'lobsterai-computer-use-test',
+              name: 'novapath-computer-use-test',
               version: '0.0.0',
             },
           },

@@ -1,5 +1,7 @@
 import { type Session, WebContentsView } from 'electron';
 
+import serviceSettings from '../../shared/config/services.json';
+
 export const WebSearchEngine = {
   Google: 'google',
   Bing: 'bing',
@@ -40,7 +42,7 @@ const MAX_RESULTS_LIMIT = 50;
 const PAGE_BOUNDS = { x: 0, y: 0, width: 1280, height: 800 };
 const WEB_SEARCH_NAVIGATION_ABORTED_CODE = -3;
 const WEB_SEARCH_NAVIGATION_ABORTED_NAME = 'ERR_ABORTED';
-const POLICY_BLOCKED_NAVIGATION_ERROR = 'Navigation was blocked by the LobsterAI browser access policy.';
+const POLICY_BLOCKED_NAVIGATION_ERROR = 'Navigation was blocked by the novapath browser access policy.';
 
 /** Minimal Electron WebContents surface needed for navigation helpers and tests. */
 export interface WebSearchWebContents {
@@ -174,12 +176,12 @@ const GOOGLE_UNAVAILABLE_SCRIPT = String.raw`() => {
 
 const SEARCH_ENGINES: Record<WebSearchEngine, SearchEngineSpec> = {
   [WebSearchEngine.Google]: {
-    buildUrl: query => `https://www.google.com/search?q=${encodeURIComponent(query)}&hl=en`,
+    buildUrl: query => `${serviceSettings.integrationOrigins.www_google_com}/search?q=${encodeURIComponent(query)}&hl=en`,
     resultSelector: 'div#search a h3, div#search div.g',
     extractScript: GOOGLE_EXTRACT_SCRIPT,
   },
   [WebSearchEngine.Bing]: {
-    buildUrl: query => `https://www.bing.com/search?q=${encodeURIComponent(query)}`,
+    buildUrl: query => `${serviceSettings.integrationOrigins.www_bing_com}/search?q=${encodeURIComponent(query)}`,
     resultSelector: 'li.b_algo, ol#b_results li',
     extractScript: BING_EXTRACT_SCRIPT,
   },
@@ -576,7 +578,7 @@ export const createDetachedPage = (
 };
 
 /**
- * Runs web searches in a hidden page of LobsterAI's in-app browser session
+ * Runs web searches in a hidden page of Novapath's in-app browser session
  * (Google primary with automatic cooldown + Bing fallback), sharing the app's
  * network/proxy settings and `blockedHostnames` policy without launching an
  * external browser or background Express server.
@@ -593,7 +595,7 @@ export class WebSearchHost {
     throwIfAborted(signal);
     if (this.deps.isSkillEnabled && !this.deps.isSkillEnabled()) {
       this.dispose();
-      throw new Error('The LobsterAI web-search skill is disabled.');
+      throw new Error('The novapath web-search skill is disabled.');
     }
     const query = typeof request.query === 'string' ? request.query.trim() : '';
     if (!query) {
@@ -640,7 +642,7 @@ export class WebSearchHost {
     throwIfAborted(signal);
     if (this.deps.isSkillEnabled && !this.deps.isSkillEnabled()) {
       this.dispose();
-      throw new Error('The LobsterAI web-search skill is disabled.');
+      throw new Error('The novapath web-search skill is disabled.');
     }
 
     const engines: WebSearchEngine[] = explicitEngine
