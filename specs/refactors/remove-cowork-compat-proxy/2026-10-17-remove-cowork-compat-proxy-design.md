@@ -28,7 +28,7 @@ Agent 运行时换成 OpenClaw 之后，主链路已经不经过这个代理：O
 ### 1.3 非目标
 
 - 不改 Copilot 的接入方式，不切换到 OpenClaw 原生的 `github-copilot` provider（见第 8 节）。
-- 不改 `openclawTokenProxy`（LobsterAI 服务端模型的鉴权代理）。
+- 不改 `openclawTokenProxy`（Novapath 服务端模型的鉴权代理）。
 
 ---
 
@@ -38,8 +38,8 @@ Agent 运行时换成 OpenClaw 之后，主链路已经不经过这个代理：O
 
 | 路由 | 用途 | 当前调用方 | 结论 |
 |------|------|-----------|------|
-| `POST /v1/messages` | Anthropic → OpenAI Chat/Responses 双向转换（代理主体） | 桌面助手快捷问答（OpenAI 格式 provider、LobsterAI 服务端模型） | 迁移后删除 |
-| `POST /v1/copilot/chat/completions`、`/copilot/chat/completions` | Copilot 透传：注入短期 Copilot token 和 IDE 请求头，401/403 时刷新重试一次 | OpenClaw 的 `lobsterai-copilot` provider（`baseUrl = http://127.0.0.1:<port>/v1/copilot`） | **保留**，拆为独立模块 |
+| `POST /v1/messages` | Anthropic → OpenAI Chat/Responses 双向转换（代理主体） | 桌面助手快捷问答（OpenAI 格式 provider、Novapath 服务端模型） | 迁移后删除 |
+| `POST /v1/copilot/chat/completions`、`/copilot/chat/completions` | Copilot 透传：注入短期 Copilot token 和 IDE 请求头，401/403 时刷新重试一次 | OpenClaw 的 `novapath-copilot` provider（`baseUrl = http://127.0.0.1:<port>/v1/copilot`） | **保留**，拆为独立模块 |
 | `POST /v1/chat/completions`、`/chat/completions` | 按 `upstreamConfig` 透传并注入 IDE 请求头 | 无。OpenClaw 配置里只有 Copilot 指向本代理 | 删除 |
 | `POST /v1/messages/count_tokens` | Claude SDK 的 token 计数 | 无 | 删除 |
 | `POST /api/event_logging/batch` | Claude SDK 的遥测上报 | 无 | 删除 |
@@ -56,7 +56,7 @@ Copilot 走本地透传是有意设计的（见 `specs/bugfixes/github-copilot-t
 | `check-api-config` IPC | `main.ts` | `resolveCurrentApiConfig()`；`probeModel` 分支调用 `probeCoworkModelReadiness()` | 改用 `resolveRawApiConfig()`，去掉 `probeModel` |
 | 服务端模型判断（会话未指定模型时的兜底） | `main.ts` | `resolveCurrentApiConfig().providerMetadata.providerName` | 改用 `resolveRawApiConfig()` |
 | `startCoworkOpenAICompatProxy()` / `stop…` | `main.ts` 启动与退出 | 在首次 config sync 之前启动 | 改为启动 Copilot 模块 |
-| `registerProxyTokenRefresher(LobsteraiServer)` | `main.ts` | 只服务于 `/v1/messages` 转发到服务端时的 401 刷新 | 删除（`openclawTokenProxy` 有自己的刷新逻辑） |
+| `registerProxyTokenRefresher(NovapathServer)` | `main.ts` | 只服务于 `/v1/messages` 转发到服务端时的 401 刷新 | 删除（`openclawTokenProxy` 有自己的刷新逻辑） |
 | `registerProxyTokenRefresher(Copilot)` | `main.ts` | 只服务于 `/v1/chat/completions` 透传；Copilot 路由直接用 `copilotTokenManager` | 删除 |
 | `setCoworkProxySessionId()` | `agentEngine/openclawRuntimeAdapter.ts` | 只给 `/v1/messages` 转发到服务端时注入 `session_id` 日志字段 | 删除 |
 | Copilot descriptor `resolveRuntimeBaseUrl` | `openclawConfigSync.ts` | `getCoworkOpenAICompatProxyBaseURL('local') + '/v1/copilot'` | 改调 Copilot 模块，地址不变 |
@@ -247,7 +247,7 @@ export async function streamOneShotText(
 **Step 5：删除旧代理**
 
 - 按 3.5 删除剩余代码和测试；
-- 删除 `registerProxyTokenRefresher(LobsteraiServer)`、`setCoworkProxySessionId()`、`AuthRefreshReason.CompatProxy`；
+- 删除 `registerProxyTokenRefresher(NovapathServer)`、`setCoworkProxySessionId()`、`AuthRefreshReason.CompatProxy`；
 - 全量 `npm test`、`npm run compile:electron`、`npm run build`。
 
 ---
@@ -298,7 +298,7 @@ export async function streamOneShotText(
 | 场景 | 预期 |
 |------|------|
 | 快捷问答：Anthropic 格式、OpenAI Chat Completions、OpenAI Responses、Gemini 的自定义 provider 各一次 | 正常流式输出 |
-| 快捷问答：LobsterAI 服务端模型 | 正常输出；额度不足时能看到上游错误信息 |
+| 快捷问答：Novapath 服务端模型 | 正常输出；额度不足时能看到上游错误信息 |
 | 快捷问答：Copilot | 正常输出 |
 | 快捷问答：ChatGPT OAuth | 显示"当前模型暂不支持快捷问答" |
 | Copilot 对话，并等待一次 token 刷新（约 30 分钟） | 对话正常，网关不重启 |

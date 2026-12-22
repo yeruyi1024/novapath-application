@@ -61,7 +61,7 @@ OpenClaw 的 `toSafeImportPath()` 在 Windows 上将绝对路径转为 `file://`
 
 沿用 `ensure-openclaw-plugins.cjs` 的「缓存复制到 runtime → `applyOpenClawPluginPatches()`」流程，因此缓存命中也会应用修复。两个文件已是 `.js` 入口依赖，不依赖 TypeScript 预编译来消除 ESM 语法。
 
-正式安装包必须重新准备对应平台的 OpenClaw runtime，使其包含该补丁。仅更新 LobsterAI 主进程代码或重启已有网关不会改变旧插件文件。后续升级 Lark 时应审查上游模块格式，再更新或移除此补丁。
+正式安装包必须重新准备对应平台的 OpenClaw runtime，使其包含该补丁。仅更新 Novapath 主进程代码或重启已有网关不会改变旧插件文件。后续升级 Lark 时应审查上游模块格式，再更新或移除此补丁。
 
 ### 4.3 涉及文件
 

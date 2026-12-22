@@ -62,14 +62,14 @@
 
 | action | stage 或现有操作字段 | 可回答的问题 |
 | --- | --- | --- |
-| `lobsterai_expert_journey` | `view / load / filter / impression / detail / summon / draft` | 是否进入广场、目录能否加载、搜索是否无结果、哪些专家被看到、查看、召唤并进入草稿 |
+| `novapath_expert_journey` | `view / load / filter / impression / detail / summon / draft` | 是否进入广场、目录能否加载、搜索是否无结果、哪些专家被看到、查看、召唤并进入草稿 |
 | 同上 | `catalog_refresh / prepare` | 目录刷新是否失败并使用缓存；专家是安装、复用还是重新启用；是否卡在目录处理或 OpenClaw 配置同步 |
-| `lobsterai_task_lifecycle` | `submit / start / first_response / permission / permission_decision / end` | 提交是否被接收、运行是否开始、首响应耗时、权限等待与选择、结束原因 |
-| `lobsterai_capability_use` | `select / start / end` | 实际提交了哪些 skill、kit；工具和 MCP 是否调用、失败或中断；是否读取了已安装 skill 的入口文件 |
-| `lobsterai_media_lifecycle` | `view / select / login / subscribe` | 用户能否进入媒体能力，是否被登录、权益、企业账号上下文或额度状态阻挡 |
+| `novapath_task_lifecycle` | `submit / start / first_response / permission / permission_decision / end` | 提交是否被接收、运行是否开始、首响应耗时、权限等待与选择、结束原因 |
+| `novapath_capability_use` | `select / start / end` | 实际提交了哪些 skill、kit；工具和 MCP 是否调用、失败或中断；是否读取了已安装 skill 的入口文件 |
+| `novapath_media_lifecycle` | `view / select / login / subscribe` | 用户能否进入媒体能力，是否被登录、权益、企业账号上下文或额度状态阻挡 |
 | 同上 | `start / confirmation / accepted / generated / saved` | 是否等待用户确认、用户是否取消、请求是否受理、异步生成是否结束、结果是否完整保存到本地 |
-| `lobsterai_artifact_delivery` | `discovered` | 本次渲染进程中提交的任务，其产物是否被客户端识别 |
-| `lobsterai_artifact_preview_action` | 保留现有 `actionType`，补充关联字段 | 产物是否被打开、复制、导出、分享，以及相关失败 |
+| `novapath_artifact_delivery` | `discovered` | 本次渲染进程中提交的任务，其产物是否被客户端识别 |
+| `novapath_artifact_preview_action` | 保留现有 `actionType`，补充关联字段 | 产物是否被打开、复制、导出、分享，以及相关失败 |
 
 `filter` 仅发送查询长度、分类 ID、是否选择标签和结果数；不发送搜索文本。专家曝光要求卡片至少 50% 进入可见区域；同一广场访问、目录版本、专家与推荐场景组合只计一次，不能用目录条目数当曝光量。推荐区域记录 `scenarioId`，示例问题记录零起始的 `starterIndex`，不记录正文。
 
@@ -101,7 +101,7 @@ MCP 和用户自定义工具、skill 标识采用安装范围内的 HMAC-SHA256 
 
 ### 4.5 旧模板与其他能力的兼容
 
-`lobsterai_expert_kit_action`、`lobsterai_expert_kit_selected` 继续表示 kit；不重命名、不作为专家事件合并。旧 agent 模板行为仍保留原有历史含义。以前没有保存 `presetId` 的自定义 agent 不按名称或提示词反推专家，历史数据不能强行补成新专家漏斗。
+`novapath_expert_kit_action`、`novapath_expert_kit_selected` 继续表示 kit；不重命名、不作为专家事件合并。旧 agent 模板行为仍保留原有历史含义。以前没有保存 `presetId` 的自定义 agent 不按名称或提示词反推专家，历史数据不能强行补成新专家漏斗。
 
 已有 skill、kit、MCP 管理页安装、配置、启停事件继续使用；本次补上 kit 页签切换、随任务提交的能力及运行时工具调用。桌面发起的任务和已接入的 IM 用户回合纳入运行观察；不对无法确认起点的历史导入、后台恢复或计划任务补造开始事件。
 
@@ -144,7 +144,7 @@ MCP 和用户自定义工具、skill 标识采用安装范围内的 HMAC-SHA256 
 
 ### 7.2 数仓验收与分析
 
-预研已用只读查询在 `hive.dso.wisdom` 看到现有 `lobsterai_` 上报，因此可用它检查发布后的新事件是否入库和日事件量。现有 `userid` 是 rlog 侧标识，不能当作客户端登录账号；账号 UV 需使用客户端登录账号对应的 `user_id`。预研时可查询字段不包含 `presetId / stage / taskId / turnId / environment / app_version` 等业务明细；字段扩展工单现已处理，实际 schema、字段映射及生产分区仍需复验，不能据工单状态认定完整漏斗已可查询。无需历史重跑，从配置生效日处理新日志。
+预研已用只读查询在 `hive.dso.wisdom` 看到现有 `novapath_` 上报，因此可用它检查发布后的新事件是否入库和日事件量。现有 `userid` 是 rlog 侧标识，不能当作客户端登录账号；账号 UV 需使用客户端登录账号对应的 `user_id`。预研时可查询字段不包含 `presetId / stage / taskId / turnId / environment / app_version` 等业务明细；字段扩展工单现已处理，实际 schema、字段映射及生产分区仍需复验，不能据工单状态认定完整漏斗已可查询。无需历史重跑，从配置生效日处理新日志。
 
 `hive.outlog.wisdom` 有 `kv` 明细结构，但当前 Trino 查询受到 `SymlinkReqLogInputFormat` 不支持的限制。需要数仓提供可读的明细表或兼容查询入口；本次不修改数仓。下面的第二段 SQL 是明细契约模板，只有确认真实明细表及字段映射后才能执行。
 
@@ -154,9 +154,9 @@ SELECT day, action, count(*) AS event_count
 FROM hive.dso.wisdom
 WHERE day = '2026-10-14'
   AND action IN (
-    'lobsterai_expert_journey', 'lobsterai_task_lifecycle',
-    'lobsterai_capability_use', 'lobsterai_media_lifecycle',
-    'lobsterai_artifact_delivery'
+    'novapath_expert_journey', 'novapath_task_lifecycle',
+    'novapath_capability_use', 'novapath_media_lifecycle',
+    'novapath_artifact_delivery'
   )
 GROUP BY day, action;
 ```
@@ -175,7 +175,7 @@ WITH dedup AS (
          max(CASE WHEN stage = 'end' AND outcome = 'completed' THEN 1 ELSE 0 END) AS completed,
          max(CASE WHEN stage = 'end' AND outcome IN ('failed', 'timeout') THEN 1 ELSE 0 END) AS failed
   FROM dedup
-  WHERE rn = 1 AND action = 'lobsterai_task_lifecycle' AND preset_id IS NOT NULL
+  WHERE rn = 1 AND action = 'novapath_task_lifecycle' AND preset_id IS NOT NULL
   GROUP BY preset_id, user_id, task_id, turn_id
 )
 SELECT preset_id, count(DISTINCT CASE WHEN started = 1 THEN user_id END) AS run_uv,
@@ -195,7 +195,7 @@ FROM runs GROUP BY preset_id;
 
 ### 8.1 媒体生成口径 v2
 
-主进程生成链路的 `lobsterai_media_lifecycle` 使用 `schemaVersion=2`。渲染层已有的入口、选择等事件仍沿用原版本。分析生成漏斗时应筛选版本，并按 `mediaJobId` 聚合；`selectionSource=user/default/off` 和 `policyVersion` 继续来自本轮实际生效的媒体选择。
+主进程生成链路的 `novapath_media_lifecycle` 使用 `schemaVersion=2`。渲染层已有的入口、选择等事件仍沿用原版本。分析生成漏斗时应筛选版本，并按 `mediaJobId` 聚合；`selectionSource=user/default/off` 和 `policyVersion` 继续来自本轮实际生效的媒体选择。
 
 | 阶段 | 口径 |
 | --- | --- |
@@ -215,14 +215,14 @@ FROM runs GROUP BY preset_id;
 
 ### 8.2 悬浮球提交与执行关联
 
-复用 `lobsterai_desktop_companion_action` 和 `lobsterai_desktop_companion_task`，不新增事件族或 IPC 通道。
+复用 `novapath_desktop_companion_action` 和 `novapath_desktop_companion_task`，不新增事件族或 IPC 通道。
 
 - 每次面板打开请求生成 `journeyId`，放入已有 `interactionType=open, surface=panel` 事件；同次面板提交沿用该 ID。打开请求仍不能当作完成渲染的曝光。
 - 每次任务提交生成随机 `callId`，`submit` 与 `result` 共用；来源由主进程确认。一次提交最多产生一个结果，跨窗口、账号变化或关闭统计后的旧结果不关联。
 - 主进程在 Cowork IPC 入口捕获当前窗口的提交，并在运行时派发的同步阶段保存实际 `taskId / turnId`。成功的 `result` 使用这份快照，不在回调时读取会话最新轮次；拒绝提交或没有新轮次时不猜测任务归因。
 - 文件拖放快捷任务与结果卡追问各有本次提交的 `journeyId`；本次未将它们与文件条、通知或提示气泡曝光逐次串联。
 
-面板漏斗按 `journeyId` 连接打开请求和提交，再按 `callId` 连接提交结果；成功结果按 `taskId + turnId` 连接 `lobsterai_task_lifecycle` 的运行开始与结束。文件快捷任务和追问从 `desktop_companion_task.submit` 起算。`result/success` 仍只表示创建/续聊被接收；执行成功、失败、取消和未知由已有运行事件判断。
+面板漏斗按 `journeyId` 连接打开请求和提交，再按 `callId` 连接提交结果；成功结果按 `taskId + turnId` 连接 `novapath_task_lifecycle` 的运行开始与结束。文件快捷任务和追问从 `desktop_companion_task.submit` 起算。`result/success` 仍只表示创建/续聊被接收；执行成功、失败、取消和未知由已有运行事件判断。
 
 这些 ID 都是独立的随机分析 ID，不上传本地会话 ID。悬浮球的 `journeyId` 表示入口操作，不能假定等于任务原有的专家发现 `journeyId`；二者通过 `taskId + turnId` 关联。UUID 不可用时允许退回无关联的旧事件，不能将这种样本用于逐次转化率。
 

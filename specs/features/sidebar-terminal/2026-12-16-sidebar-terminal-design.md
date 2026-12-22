@@ -47,7 +47,7 @@ xterm.js 按需加载，滚动记录留在本机。终端字节流不进入 Redu
 
 - `src/renderer/components/terminal/`、`src/renderer/services/terminal.ts` 负责入口、标签、终端渲染和快捷键。
 - `src/main/ipcHandlers/terminal/handlers.ts`、`src/main/libs/dsh/userTerminal.ts` 负责访问校验、进程生命周期、流量限制和关闭确认。
-- `dsh-bundles/lobsterai-host/plugins/` 负责前台活动检查、空闲回收保护和工具限制。
+- `dsh-bundles/novapath-host/plugins/` 负责前台活动检查、空闲回收保护和工具限制。
 
 ## 7. 验收标准
 

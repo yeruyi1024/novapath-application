@@ -15,10 +15,10 @@
 
 结合用户反馈与源码排查，现有实现存在四类核心问题：
 
-- **设置归口错位**：在 LobsterAI 现有信息架构中，DSH 底层与插件生态的高级开关已收口在「设置 → 插件 → 右上角 `···` 菜单」（如「高级运行模式」，见 [DshPluginEcosystemView.tsx](../../../src/renderer/components/dsh/DshPluginEcosystemView.tsx#L560-L643) 与 [DshAdvancedRuntimeModeModal.tsx](../../../src/renderer/components/dsh/DshAdvancedRuntimeModeModal.tsx)）。而「轨迹」（来自 `@deepseek-ai/dsh-client-ui-trajectory`）和「统计」（来自 [cordis.patch.yml](../../../dsh-bundles/lobsterai-host/cordis.patch.yml#L258-L259) 挂载的 `@deepseek-ai/dsh-experimental-client-ui-stats`）本质上也是 DSH 会话视图扩展，将其放在「设置 → 通用 → 开发者模式」（[GeneralSettingsSection.tsx](../../../src/renderer/components/settings/GeneralSettingsSection.tsx#L99-L106)）既污染面向普通用户的通用设置，又与插件管理割裂。
+- **设置归口错位**：在 Novapath 现有信息架构中，DSH 底层与插件生态的高级开关已收口在「设置 → 插件 → 右上角 `···` 菜单」（如「高级运行模式」，见 [DshPluginEcosystemView.tsx](../../../src/renderer/components/dsh/DshPluginEcosystemView.tsx#L560-L643) 与 [DshAdvancedRuntimeModeModal.tsx](../../../src/renderer/components/dsh/DshAdvancedRuntimeModeModal.tsx)）。而「轨迹」（来自 `@deepseek-ai/dsh-client-ui-trajectory`）和「统计」（来自 [cordis.patch.yml](../../../dsh-bundles/novapath-host/cordis.patch.yml#L258-L259) 挂载的 `@deepseek-ai/dsh-experimental-client-ui-stats`）本质上也是 DSH 会话视图扩展，将其放在「设置 → 通用 → 开发者模式」（[GeneralSettingsSection.tsx](../../../src/renderer/components/settings/GeneralSettingsSection.tsx#L99-L106)）既污染面向普通用户的通用设置，又与插件管理割裂。
 - **未装插件仍有入口噪音**：普通用户既未开启观测视图、也未安装任何会话级第三方插件时，顶栏依然常驻拼图按钮；开启「开发者模式」后，拼图按钮与三段式 Tab 并排出现，形成 4 个风格与显隐规则不统一的按钮。
 - **扩展视图与插件能力硬编码**：
-  - [embed-shell/client.js](../../../dsh-bundles/lobsterai-host/plugins/embed-shell/client.js#L15) 写死了 `ALLOWED_SESSION_VIEWS = new Set(['trajectory', 'stats'])`，任何第三方插件注册到 `conversation.view` 的视图（如 `dsh-context` 的 `context` / `fleet`）都会被过滤为空字符串；且超时判定（第 486 行）对 `session-view` 直接标记 `ready = 'true'`，无法识别视图缺失。
+  - [embed-shell/client.js](../../../dsh-bundles/novapath-host/plugins/embed-shell/client.js#L15) 写死了 `ALLOWED_SESSION_VIEWS = new Set(['trajectory', 'stats'])`，任何第三方插件注册到 `conversation.view` 的视图（如 `dsh-context` 的 `context` / `fleet`）都会被过滤为空字符串；且超时判定（第 486 行）对 `session-view` 直接标记 `ready = 'true'`，无法识别视图缺失。
   - [sessionObservability.ts](../../../src/renderer/components/cowork/sessionObservability.ts#L5-L15) 与 `CoworkSessionDetail.tsx` 写死了 `Chat | Trajectory | Stats` 三项枚举。
   - [pluginClassification.ts](../../../src/main/ipcHandlers/dshHost/pluginClassification.ts#L301-L419) 静态扫描仅提取全局级 `main`、`sidebar.panellist`、`plugins.tab`、`settings.section`，完全忽略会话级 Slot（`conversation.view`、`sidebar.right.pane.tab`、`conversation.session.header.actions` / `.utilities`）。
   - [dshWorkbench.ts](../../../src/main/libs/dsh/dshWorkbench.ts#L136) 在冷启动（尚未挂载或 `this.tabs` 未确认）时直接拒绝携带 `tabId` 的请求，导致用户无法从对话顶栏一步直达指定插件右栏标签（如 Game Studio 游戏墙）。
@@ -30,13 +30,13 @@
 2. **默认零干扰，按需自动呈现**：未开启内置观测视图且未安装已启用的会话级插件时，对话页顶栏右上角不渲染任何多余按钮；用户安装并启用提供会话级扩展的第三方插件后，对应入口自动出现，无需手动开启隐藏开关。
 3. **动态适配所有 DSH 会话级扩展**：消除 `trajectory` / `stats` 硬编码，通过「静态预扫描 + Host 活性过滤 + 运行时 Slot 快照校准」三层机制发现并展示 `conversation.view`、`sidebar.right.pane.tab` 与 `conversation.session.header.*`，同时保证普通聊天冷启动不拉起隐藏 DSH 页面。
 4. **统一的自适应顶栏交互**：将拼图按钮与分段视图切换条合并为单一的「自适应会话扩展条」，支持外显槽位预算、窄屏折叠、结构化溢出菜单、图钉置顶（Pin）与冷启动一步直达右栏标签。
-5. **清晰的安全与容器演进路径**：一期优先保证零 Electron Z-order 遮挡回归，二期收敛为单一 `WebContentsView`；全程保持 `sandbox`、`contextIsolation`、`webSecurity` 隔离，绝不向带 LobsterAI preload 的渲染进程注入第三方插件代码。
+5. **清晰的安全与容器演进路径**：一期优先保证零 Electron Z-order 遮挡回归，二期收敛为单一 `WebContentsView`；全程保持 `sandbox`、`contextIsolation`、`webSecurity` 隔离，绝不向带 Novapath preload 的渲染进程注入第三方插件代码。
 
 ### 1.3 非目标 / 暂缓范围
 
 - 不改变上游 DSH 核心代码或发布新的插件包格式；所有适配基于 DSH `0.3.0-rc.2` 公开的 Slot 与客户端服务 API。
-- 不在 LobsterAI 原生 React 树中重写第三方插件的 `conversation.view`、`sidebar.right.pane.tab` 或 `conversation.session.header.actions` 组件。
-- 不改变 `dsh-bundles/lobsterai-host/cordis.patch.yml` 中的隐私、遥测与冗余功能禁用守卫（`DSH_REQUIRED_DISABLED_TELEMETRY_IDS` 等）。
+- 不在 Novapath 原生 React 树中重写第三方插件的 `conversation.view`、`sidebar.right.pane.tab` 或 `conversation.session.header.actions` 组件。
+- 不改变 `dsh-bundles/novapath-host/cordis.patch.yml` 中的隐私、遥测与冗余功能禁用守卫（`DSH_REQUIRED_DISABLED_TELEMETRY_IDS` 等）。
 - 不在本期修改左侧栏全局插件面板（`main` / `plugins.tab` / `settings.section`）的 2 槽位展示逻辑，仅复用其「槽位预算 + 溢出菜单」的交互心智。
 - 单 `WebContentsView` 容器收敛（含帧冻结浮层避让）作为二期目标在本方案中给出架构约定，不阻塞一期交付。
 
@@ -360,7 +360,7 @@ export const MAX_PINNED_SESSION_VIEWS = 2;
 
 ### 4.6 DSH 客户端协议改造
 
-1. **解除 [embed-shell/client.js](../../../dsh-bundles/lobsterai-host/plugins/embed-shell/client.js) 硬编码**：
+1. **解除 [embed-shell/client.js](../../../dsh-bundles/novapath-host/plugins/embed-shell/client.js) 硬编码**：
    - 删除第 15 行 `ALLOWED_SESSION_VIEWS = new Set(['trajectory', 'stats'])`。
    - `normalizeSessionView(value)` 改为仅校验非空、不等于 `'chat'`、且匹配 `/^[\w@][\w@./-]{0,159}$/`（保留原始大小写以兼容插件自定义 ID）。
    - `ensureDeveloperToolsEnabledForTrajectory()` 仅在 `state.view === 'trajectory'` 时触发（经核实，DSH `0.3.0-rc.2` 的 `dsh-client-ui-conversation` 中只有 `entry.options.id === 'trajectory'` 受 `configForms.developerTools.enabled` 门控）。
@@ -371,7 +371,7 @@ export const MAX_PINNED_SESSION_VIEWS = 2;
      - `ctx.slots.entriesOfSlot('conversation.session.header.actions')` 与 `.utilities` 中非内置项数量
      - 通过 `window.postMessage({ type: SessionExtensionIpc.RuntimeCatalog, locale, views, tabs, headerActionCount }, window.location.origin)` 发出（50ms 防抖，内容未变化不重复发送）。
 
-2. **增强 [workbench/client.js](../../../dsh-bundles/lobsterai-host/plugins/workbench/client.js) 与 [dshWorkbenchPreload.ts](../../../src/main/dshWorkbenchPreload.ts)**：
+2. **增强 [workbench/client.js](../../../dsh-bundles/novapath-host/plugins/workbench/client.js) 与 [dshWorkbenchPreload.ts](../../../src/main/dshWorkbenchPreload.ts)**：
    - 在 `workbench/client.js` 中同样调用 `publishRuntimeCatalog(ctx)`（订阅 `conversation.view`、`sidebar.right.pane.tab`、`conversation.session.header.actions`、`conversation.session.header.utilities` 与 `locale`）。
    - `dshWorkbenchPreload.ts` 在 `process.isMainFrame` 且 `event.source === window && event.origin === window.location.origin` 校验下，转发 `SessionExtensionIpc.RuntimeCatalog`（做浅层字段截断）到 `ipcRenderer.send`。
    - 一期为 `<webview>` 新增极简只读 preload `src/main/dshEmbedCatalogPreload.ts`（约 25 行，仅转发 `SessionExtensionIpc.RuntimeCatalog`，**不暴露**任何导航控制或 `window.electron` API），在 [main.ts](../../../src/main/main.ts#L16438-L16441) 的 `will-attach-webview` 中**仅当 `isDshEmbedWebview === true`** 时挂载；在 `did-attach-webview` 中通过 `guestWebContents.ipc.on(SessionExtensionIpc.RuntimeCatalog, ...)` 校验 `event.sender === guestWebContents && event.senderFrame === guestWebContents.mainFrame && workbenchOriginMatches(guestWebContents.getURL(), dshOrigin)` 后转发给 `SessionExtensionRegistry.updateRuntimeCatalog(...)`。
@@ -445,7 +445,7 @@ export const MAX_PINNED_SESSION_VIEWS = 2;
 | 静态扫描因代码高度压缩或动态拼接未能发现某插件的 `conversation.view` | 用户打开一次任意视图或完整工作台后，运行时校准会立即发现并写入持久化展示缓存；下次启动无需再打开工作台即可直接看到该视图。对于尚未被发现且无其他扩展的插件，用户可开启「始终显示 DSH 完整工作台入口」进入一次触发校准。 |
 | 插件 `label()` 回调在运行时抛出异常或返回空字符串 | 客户端用 `try/catch` 隔离单个条目异常，回退到插件 `entry.options.id` 或跳过异常右栏引导项，不阻塞其他扩展发现。 |
 | 两个不同插件注册了相同的 `conversation.view` `id` | 以 DSH 运行时 `slots.entries` 的 `priority` 胜出者为准（与 DSH 原生行为一致），主进程按 `id` 去重，避免顶栏出现重复 Tab。 |
-| 切换应用语言（`zh` ↔ `en`） | 内置视图使用 LobsterAI 自身 i18n 字典立即切换；第三方插件优先取对应语言的 `localizedLabel` 或缓存的 `byLocale[lang]`；若尚无该语言缓存，先保留可用标签，待下一次 DSH 容器同步 `lang` 后由运行时快照自动刷新。 |
+| 切换应用语言（`zh` ↔ `en`） | 内置视图使用 Novapath 自身 i18n 字典立即切换；第三方插件优先取对应语言的 `localizedLabel` 或缓存的 `byLocale[lang]`；若尚无该语言缓存，先保留可用标签，待下一次 DSH 容器同步 `lang` 后由运行时快照自动刷新。 |
 | 存在未归属的 `conversation.session.header.actions`（无法匹配到具体 npm 包） | 聚合为单条「插件会话操作 · 在工作台查看」，绝不靠类名或包名前缀猜测归属，也不给专属品牌文案。 |
 | 用户固定（Pin）的视图超过 2 个 | 按 FIFO 自动取消最早固定项的置顶状态并保留在菜单中，确保外显预算恒定。 |
 | 打开会话内搜索、开始导出图片、或切换到另一条会话 | 自动重置 `requestedViewId` 为 `chat`，并关闭扩展 Popover。 |
@@ -489,8 +489,8 @@ export const MAX_PINNED_SESSION_VIEWS = 2;
 | `src/main/main.ts` | 在 `will-attach-webview`（仅 `isDshEmbedWebview`）挂载 `dshEmbedCatalogPreload`；在 `did-attach-webview` 校验并转发快照 |
 | `src/main/preload.ts` 与 `src/renderer/types/electron.d.ts` | 在 `window.electron.dshHost` 下暴露 `listSessionExtensions` 与 `onSessionExtensionsChanged` |
 | `vite.config.ts` | 注册 `src/main/dshEmbedCatalogPreload.ts` 构建入口（紧邻 `dshWorkbenchPreload.ts`） |
-| `dsh-bundles/lobsterai-host/plugins/embed-shell/client.js` | 移除 `ALLOWED_SESSION_VIEWS` 硬编码，支持任意已注册非 `chat` 视图；修正超时 `missing` 状态；上报 `RuntimeCatalog` |
-| `dsh-bundles/lobsterai-host/plugins/workbench/client.js` | 订阅相关 Slot 与 `locale`，上报 `RuntimeCatalog` |
+| `dsh-bundles/novapath-host/plugins/embed-shell/client.js` | 移除 `ALLOWED_SESSION_VIEWS` 硬编码，支持任意已注册非 `chat` 视图；修正超时 `missing` 状态；上报 `RuntimeCatalog` |
+| `dsh-bundles/novapath-host/plugins/workbench/client.js` | 订阅相关 Slot 与 `locale`，上报 `RuntimeCatalog` |
 | `src/renderer/components/dsh/DshPluginEcosystemView.tsx` | `···` 菜单新增「会话扩展视图」入口与状态圆点，挂载 `DshSessionExtensionsModal` |
 | `src/renderer/components/dsh/DshWorkbenchButton.tsx` | 导出可复用的 `DshWorkbenchOverlay` 并支持传入 `initialTabId`，保留 `DshWorkbenchHistoryButton` |
 | `src/renderer/components/cowork/DshSessionObservabilityView.tsx` | 通用化为支持任意 `view: string` 的 `DshSessionViewHost`，增加 `missing` 状态与「在完整工作台打开」回退按钮 |
@@ -546,7 +546,7 @@ npm run compile:electron
 # 4. 变更文件 ESLint（零错误零警告）
 npx eslint --ext ts,tsx --report-unused-disable-directives --max-warnings 0 --no-warn-ignored <touched-files>
 
-# 5. DSH bundle 与升级护栏检查（涉及 dsh-bundles/lobsterai-host）
+# 5. DSH bundle 与升级护栏检查（涉及 dsh-bundles/novapath-host）
 npm run dsh:upgrade-check
 npm run dsh:runtime:verify
 ```

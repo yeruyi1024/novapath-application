@@ -4,15 +4,15 @@
 
 ### 1.1 问题/背景
 
-当前 LobsterAI（DSH 引擎）新建一个空任务、用户仅发送 `"hi"` 时，首轮请求即会消耗大量输入 Token。实测某典型日常环境（启用 104 个 Skills、14 个专家 Agent、1 个未使用的 Jev 判断模型与 1 个第三方 DSH 插件，模型 `yd-fast` / `deepseek-flash`）下，单次请求体达 **76.4 KB**，实测输入 **18,267 tokens**（UI 显示 `~18.3k / 400k`），其构成如下：
+当前 Novapath（DSH 引擎）新建一个空任务、用户仅发送 `"hi"` 时，首轮请求即会消耗大量输入 Token。实测某典型日常环境（启用 104 个 Skills、14 个专家 Agent、1 个未使用的 Jev 判断模型与 1 个第三方 DSH 插件，模型 `yd-fast` / `deepseek-flash`）下，单次请求体达 **76.4 KB**，实测输入 **18,267 tokens**（UI 显示 `~18.3k / 400k`），其构成如下：
 
 | 组成项 | 实测字节 / 字符 | 折算实际 Token | 占比 | 问题根源 |
 |---|---:|---:|---:|---|
 | DSH 内置工具（26 个） | 21.2k 字符 / 21.3 KB | ~5.3k | 29% | 含低频/零使用编排工具：`subagent_fork`（~437t）、`list_subagent_models` + `subagent` 模型选择参数（~250–300t）、`create_goal`/`update_goal`/`get_goal`（~450t） |
-| LobsterAI 宿主工具（12 个） | 17.5 KB | ~4.1k | 22% | 专家/套件专属工具（`lobsterai_render_html_to_image` ~600t、`lobsterai_skin_manage` ~500t）默认全量下发；`deferLoading: true` 在 OpenAI 路由下被 DSH 剥离失效；部分 Schema 参数重复定义 |
+| Novapath 宿主工具（12 个） | 17.5 KB | ~4.1k | 22% | 专家/套件专属工具（`novapath_render_html_to_image` ~600t、`novapath_skin_manage` ~500t）默认全量下发；`deferLoading: true` 在 OpenAI 路由下被 DSH 剥离失效；部分 Schema 参数重复定义 |
 | 技能目录 `skill-catalog`（104 个） | 18.2k 字符 / 22.9 KB | ~5.5k | 30% | 全部启用技能的 `name + description`（每条最高 160 字符）首轮平铺注入；实测近 30 天 118 个会话仅用过 10 个，94 个零使用 |
 | 系统提示词 `system/message` | 6.7k 字符 / 7.7 KB | ~1.9k | 10% | 人设/记忆/规则 + DSH 工具规范（含未启用 Goal 时附带的 Goal 规范 ~150t） |
-| 运行时与时间上下文 | 3.8k 字符 / 4.6 KB | ~1.1k | 6% | 14 个协作 Agent 摘要（`lobsterai:collaborators` ~700t）+ 媒体策略 + 沙箱/时间 |
+| 运行时与时间上下文 | 3.8k 字符 / 4.6 KB | ~1.1k | 6% | 14 个协作 Agent 摘要（`novapath:collaborators` ~700t）+ 媒体策略 + 沙箱/时间 |
 | 第三方插件工具 + 用户输入 `"hi"` | 1.9 KB + 2 B | ~0.4k | 3% | 已安装但长期未用的插件（如 `dsh-guizang-design`）与真实用户输入 |
 
 这带来三个直接体验与成本问题：
@@ -27,14 +27,14 @@
 
 1. **P0 — 框架层静态减重（全量用户无感受益，降 ~2.2k–2.4k tok）**
    - 精简 DSH 默认 Preset 中低频子代理配置（移除 `subagent_fork`，关闭 `tool-subagent` 的 `modelDiscovery` / `modelSelection`）。
-   - 将 `lobsterai_render_html_to_image` 与 `lobsterai_skin_manage` 纳入渐进披露，默认对普通会话隐藏：小红书等声明该能力的专家与换肤 Kit 会话初始化自动预解锁，主 Agent 必要时也可通过 `lobster_enable_tools` 按需唤起；同步去除 HTML 渲染工具重复定义的参数 Schema。
+   - 将 `novapath_render_html_to_image` 与 `novapath_skin_manage` 纳入渐进披露，默认对普通会话隐藏：小红书等声明该能力的专家与换肤 Kit 会话初始化自动预解锁，主 Agent 必要时也可通过 `lobster_enable_tools` 按需唤起；同步去除 HTML 渲染工具重复定义的参数 Schema。
    - 非 Goal 会话隐藏全部 3 个 Goal 工具（`create_goal`、`update_goal`、`get_goal`），统一通过 `/goal` 命令或输入框 Goal 按钮触发并放行。
 2. **P1 — 闲置能力治理与一键关闭（重度用户收益最大，单用户可省 ~4k–8k+ tok）**
    - 轻量追踪 Skills、MCP 连接器、Jev 判断模型及第三方 DSH 插件的实际使用时间与频次，支持从历史 DSH 投影缓存冷启动回填（不把专家 Agent 列入停用候选，避免把用户侧边栏专家隐藏造成误解）。
    - 当存在**超过 30 天未使用**（且已过 **14 天新安装保护期**）的启用项，且预计可节省 **≥ 1,500 tokens/轮** 时，在「上下文进度条弹窗」与「套件·技能·连接器管理页顶部」提供低打扰提示与「一键精简」弹窗。
    - 自动识别定时任务、已启用专家 `skillIds`、核心内置技能等依赖关系，默认不勾选高风险项；关闭操作热同步生效、不卸载文件，并支持一键撤销。
 3. **P2 — 深度底噪压缩与超量兜底（再降 ~1.5k–3.5k tok）**
-   - 压缩 `lobsterai:collaborators` 引导文案、单行摘要上限及内联人数上限。
+   - 压缩 `novapath:collaborators` 引导文案、单行摘要上限及内联人数上限。
    - 精简低频宿主工具（媒体生成冗余别名参数、定时/规则/安装类工具描述）。
    - 下调 `catalogDescriptionMaxLength` 并在技能数量超限时提供防爆仓保护。
 
@@ -55,12 +55,12 @@
 ### 场景 1: 普通用户使用主 Agent 新建对话
 **Given** 用户在主 Agent 下新建普通对话（未开启 Goal 模式、未选择换肤 Kit 或出图技能）
 **When** 用户发送 `"hi"`
-**Then** 本轮下发给模型的 `tools` 中不包含 `subagent_fork`、`list_subagent_models`、`create_goal`、`update_goal`、`get_goal`、`lobsterai_render_html_to_image`、`lobsterai_skin_manage`；框架层固定底噪较改造前降低 ~2.2k–2.4k tokens。
+**Then** 本轮下发给模型的 `tools` 中不包含 `subagent_fork`、`list_subagent_models`、`create_goal`、`update_goal`、`get_goal`、`novapath_render_html_to_image`、`novapath_skin_manage`；框架层固定底噪较改造前降低 ~2.2k–2.4k tokens。
 
 ### 场景 2: 小红书专家会话使用 HTML 离屏出图
 **Given** 用户切换到小红书专家（`presetId: 'xiaohongshu-editor'` 或声明 `hostCapabilities: ['html-render']` 的专家）
 **When** 用户请求生成小红书图文卡片并导出图片
-**Then** 会话初始化即自动预解锁 `html-render` 能力，`lobsterai_render_html_to_image` 首轮直接可用，无需额外调用 `lobster_enable_tools`，也不增加调用轮次。
+**Then** 会话初始化即自动预解锁 `html-render` 能力，`novapath_render_html_to_image` 首轮直接可用，无需额外调用 `lobster_enable_tools`，也不增加调用轮次。
 
 ### 场景 3: 主 Agent 偶发需要 HTML 离屏出图或换肤
 **Given** 用户在主 Agent 普通会话中要求“帮我把这个 HTML 渲染成长图海报”（或触发换肤 Kit / 选用 `skin-creator` 技能）
@@ -94,18 +94,18 @@
 ### P0 功能需求（框架层静态瘦身）
 
 #### FR-1: DSH 子代理配置精简
-- 从 `preset-lobsterai` 中移除 `tool-subagent-fork`（`subagent_fork` 工具）。
+- 从 `preset-novapath` 中移除 `tool-subagent-fork`（`subagent_fork` 工具）。
 - `tool-subagent`（`subagent` 工具）配置 `modelSelection: false`、`modelDiscovery: false`，不再注册 `list_subagent_models` 工具。
 - 保留 `subagent`（继承父模型）与 `delegate_agent`（走目标专家独立模型与人设）完整能力；历史会话中的 `subagent_fork` 消息渲染与统计解析继续兼容。
 
 #### FR-2: 专属宿主工具渐进披露与 Schema 去重
-- 扩展 `DshProgressiveCapability`（[hostConstants.ts](file:///Users/wangning/Dev/lobsterai/src/shared/dshEngine/hostConstants.ts)）与 `PROGRESSIVE_TOOL_GROUPS`（[tool-disclosure-helpers.mjs](file:///Users/wangning/Dev/lobsterai/dsh-bundles/lobsterai-host/plugins/tool-disclosure-helpers.mjs)），支持按精确工具名 `toolNames`（而不限于 `mcp__` 前缀）管控宿主工具：
-  - 新增 `html-render` 分组：管控 `lobsterai_render_html_to_image`，默认隐藏；支持通过专家配置自动预解锁，同时纳入 `lobster_enable_tools` 可选枚举，使主 Agent 在需要时可按需唤起。
-  - 新增 `skin-manage` 分组：管控 `lobsterai_skin_manage`，默认隐藏；仅当会话存在 `SkinWorkflowKind`（换肤 Kit）或选中/加载 `skin-creator` Skill 时自动预解锁，亦可通过 `lobster_enable_tools` 兜底解锁。
+- 扩展 `DshProgressiveCapability`（[hostConstants.ts](file:///Users/wangning/Dev/novapath/src/shared/dshEngine/hostConstants.ts)）与 `PROGRESSIVE_TOOL_GROUPS`（[tool-disclosure-helpers.mjs](file:///Users/wangning/Dev/novapath/dsh-bundles/novapath-host/plugins/tool-disclosure-helpers.mjs)），支持按精确工具名 `toolNames`（而不限于 `mcp__` 前缀）管控宿主工具：
+  - 新增 `html-render` 分组：管控 `novapath_render_html_to_image`，默认隐藏；支持通过专家配置自动预解锁，同时纳入 `lobster_enable_tools` 可选枚举，使主 Agent 在需要时可按需唤起。
+  - 新增 `skin-manage` 分组：管控 `novapath_skin_manage`，默认隐藏；仅当会话存在 `SkinWorkflowKind`（换肤 Kit）或选中/加载 `skin-creator` Skill 时自动预解锁，亦可通过 `lobster_enable_tools` 兜底解锁。
 - 专家能力绑定：
   - 在 `PresetAgent` 与 `agents` 同步结构中支持可选 `hostCapabilities?: DshProgressiveCapability[]`（云端专家目录未来可直接声明）。
   - 兼容尚未升级的云端目录与存量已安装专家：对内置已知 `presetId`（如 `'xiaohongshu-editor'`）提供默认映射 `['html-render']`。
-- `lobsterai_render_html_to_image` Schema 去重：
+- `novapath_render_html_to_image` Schema 去重：
   - 对模型暴露的 `inputSchema` 仅保留 `items` 数组（支持 1–20 个渲染项，单文件即传 1 元素数组），移除顶层重复平铺的 8 个同名属性定义。
   - `parseHtmlRenderJobs` 运行时解析继续兼容顶层 `htmlPath` / `outputPath` 参数，避免历史提示词或旧专家指令调用失败。
 
@@ -126,7 +126,7 @@
   1. `skill`：已启用的全局 Skills（来自 `skillManager`）；
   2. `mcp_server`：已启用的用户/市场 MCP 连接器（来自 `mcpStore`，排除由 `tool-disclosure` 管控的内置重型 MCP）；
   3. `decision_model`：Jev 判断模型（`decision_model_config`）；
-  4. `dsh_plugin`：已安装的第三方 DSH 插件（来自用户 profile `package.json`，排除 `@deepseek-ai/*` 与 `@lobsterai/*`）。
+  4. `dsh_plugin`：已安装的第三方 DSH 插件（来自用户 profile `package.json`，排除 `@deepseek-ai/*` 与 `@novapath/*`）。
 - 首次启用该功能时执行一次后台冷启动回填，从近 30 天 DSH 会话投影缓存（`contextTimeline.totals.skills` / `timing.tools`）填充 `last_used_at` 与 `use_count`；历史已安装项以目录/配置创建时间作为 `first_seen_at`，避免升级后被迫再等 14 天。
 - 日常运行时异步增量更新 `last_used_at` 与 `use_count`，写入采用防抖合并，不阻塞消息流。
 
@@ -146,9 +146,9 @@
   3. 核心基础内置技能白名单（`web-search`、`docx`、`xlsx`、`pptx`、`pdf`）。
 
 #### FR-6: 低打扰 UI 提醒与一键关闭 / 撤销闭环
-- **入口 1 — 上下文弹窗**（[ContextUsageIndicator.tsx](file:///Users/wangning/Dev/lobsterai/src/renderer/components/cowork/ContextUsageIndicator.tsx)）：
+- **入口 1 — 上下文弹窗**（[ContextUsageIndicator.tsx](file:///Users/wangning/Dev/novapath/src/renderer/components/cowork/ContextUsageIndicator.tsx)）：
   - 当扫描存在可省 ≥ 1,500 tokens 的闲置项时，在弹窗内展示一行紧凑提示与「一键精简」按钮（不受管理页“暂不提醒”冷却影响，用户主动点击圆环时随时可用）。
-- **入口 2 — 「套件·技能·连接器」管理页顶部轻 Banner**（[SkillsManager.tsx](file:///Users/wangning/Dev/lobsterai/src/renderer/components/skills/SkillsManager.tsx) 与 MCP 管理页）：
+- **入口 2 — 「套件·技能·连接器」管理页顶部轻 Banner**（[SkillsManager.tsx](file:///Users/wangning/Dev/novapath/src/renderer/components/skills/SkillsManager.tsx) 与 MCP 管理页）：
   - 当可省 ≥ 1,500 tokens 且未处于 30 天冷却期时展示顶部轻 Banner，提供「一键整理」与「暂不提醒（30 天）」两个操作。
 - **「上下文瘦身」弹窗（`ContextCleanupModal`）**：
   - 支持按分组展示（技能 / MCP 连接器 / 实验功能 / 第三方插件），每组按可省 Token 降序排列。
@@ -161,15 +161,15 @@
 ### P2 功能需求（深度底噪压缩与超量兜底）
 
 #### FR-7: 协作 Agent 名单精简
-- 压缩 [agent-delegation-helpers.mjs](file:///Users/wangning/Dev/lobsterai/dsh-bundles/lobsterai-host/plugins/agent-delegation-helpers.mjs) 的 `formatCollaboratorRosterPrompt` 引导说明，去除冗余英文段落，控制在 2–3 行内。
+- 压缩 [agent-delegation-helpers.mjs](file:///Users/wangning/Dev/novapath/dsh-bundles/novapath-host/plugins/agent-delegation-helpers.mjs) 的 `formatCollaboratorRosterPrompt` 引导说明，去除冗余英文段落，控制在 2–3 行内。
 - `MAX_INLINE_COLLABORATORS` 从 `20` 下调至 `10`，`MAX_DESC_CHARS` 压缩至 `60` 字符以内；超过 10 个协作者时保持由已有的 `list_collaborator_agents` 工具按需展开。
 
 #### FR-8: 低频宿主工具与媒体工具 Schema 精简
-- 精简 [dshMediaGenerationTool.ts](file:///Users/wangning/Dev/lobsterai/src/main/libs/dsh/dshMediaGenerationTool.ts) 暴露给模型的重复别名字段（如去除 `count` 保留 `n`、去除 `output_format` 保留 `outputFormat`、精简重复描述），运行时参数解析保持对旧别名的完全向后兼容。
+- 精简 [dshMediaGenerationTool.ts](file:///Users/wangning/Dev/novapath/src/main/libs/dsh/dshMediaGenerationTool.ts) 暴露给模型的重复别名字段（如去除 `count` 保留 `n`、去除 `output_format` 保留 `outputFormat`、精简重复描述），运行时参数解析保持对旧别名的完全向后兼容。
 - 压缩 `lobster_schedule`、`lobster_agent_rules`、`lobster_skill_install` 的参数描述冗余示例文案，保持语义准确的同时降低 20%–35% Schema 字节数。
 
 #### FR-9: 超量技能目录防爆仓兜底
-- 将 [cordis.patch.yml](file:///Users/wangning/Dev/lobsterai/dsh-bundles/lobsterai-host/cordis.patch.yml#L149) 的 `catalogDescriptionMaxLength` 从 `160` 调整为 `100`（配合已有的技能简介清洗逻辑，100+ 技能场景可直接减少 ~1.5k–2k tokens 且不影响核心意图匹配）。
+- 将 [cordis.patch.yml](file:///Users/wangning/Dev/novapath/dsh-bundles/novapath-host/cordis.patch.yml#L149) 的 `catalogDescriptionMaxLength` 从 `160` 调整为 `100`（配合已有的技能简介清洗逻辑，100+ 技能场景可直接减少 ~1.5k–2k tokens 且不影响核心意图匹配）。
 - 预留技能数超阈值（如 > 50 个）的分层检索扩展点（二期可选：内联常用 Top 20 + 内置核心，其余走 `lobster_skill_search`）。
 
 ---
@@ -203,7 +203,7 @@ flowchart TB
     DRA -->|"异步防抖 upsert"| CUS
   end
 
-  subgraph DSH["DSH Host (@lobsterai/dsh-bundle)"]
+  subgraph DSH["DSH Host (@novapath/dsh-bundle)"]
     PATCH["cordis.patch.yml<br/>移除 subagent_fork / modelDiscovery<br/>catalogDescriptionMaxLength: 100"]
     TD["tool-disclosure.mjs<br/>按会话 deny: html-render / skin-manage / *_goal"]
     HT["host-tools.mjs & agent-delegation-helpers.mjs"]
@@ -213,7 +213,7 @@ flowchart TB
 
 ### 4.2 P0-1：DSH Preset 精简（`cordis.patch.yml`）
 
-修改 [cordis.patch.yml](file:///Users/wangning/Dev/lobsterai/dsh-bundles/lobsterai-host/cordis.patch.yml#L146-L189)：
+修改 [cordis.patch.yml](file:///Users/wangning/Dev/novapath/dsh-bundles/novapath-host/cordis.patch.yml#L146-L189)：
 
 ```yaml
 - id: tool-skill
@@ -236,7 +236,7 @@ flowchart TB
 
 ### 4.3 P0-2：宿主工具纳入渐进披露与专家预解锁
 
-1. **共享常量**（[src/shared/dshEngine/hostConstants.ts](file:///Users/wangning/Dev/lobsterai/src/shared/dshEngine/hostConstants.ts#L206)）：
+1. **共享常量**（[src/shared/dshEngine/hostConstants.ts](file:///Users/wangning/Dev/novapath/src/shared/dshEngine/hostConstants.ts#L206)）：
    ```ts
    export const DshProgressiveCapability = {
      ComputerUse: 'computer-use',
@@ -248,45 +248,45 @@ flowchart TB
      SkinManage: 'skin-manage',
    } as const;
    ```
-2. **宿主包规则扩展**（[dsh-bundles/lobsterai-host/plugins/tool-disclosure-helpers.mjs](file:///Users/wangning/Dev/lobsterai/dsh-bundles/lobsterai-host/plugins/tool-disclosure-helpers.mjs)）：
+2. **宿主包规则扩展**（[dsh-bundles/novapath-host/plugins/tool-disclosure-helpers.mjs](file:///Users/wangning/Dev/novapath/dsh-bundles/novapath-host/plugins/tool-disclosure-helpers.mjs)）：
    - `PROGRESSIVE_TOOL_GROUPS` 每项支持可选 `prefix?: string` 与 `toolNames?: readonly string[]`：
      ```js
      {
        id: 'html-render',
-       toolNames: ['lobsterai_render_html_to_image'],
+       toolNames: ['novapath_render_html_to_image'],
        skills: [],
        label: '离屏 HTML 渲染为 PNG/JPEG 图片（封面、海报、社媒图文卡片）',
      },
      {
        id: 'skin-manage',
-       toolNames: ['lobsterai_skin_manage'],
+       toolNames: ['novapath_skin_manage'],
        skills: ['skin-creator'],
-       label: 'LobsterAI 皮肤草稿创建、资源注册与应用',
+       label: 'Novapath 皮肤草稿创建、资源注册与应用',
      },
      ```
    - 更新 `resolveCapabilityForToolName(toolName)` 与 `listMountedToolsForCapability(restrictableNames, capabilityId)`：同时匹配 `group.prefix` 与 `group.toolNames`（不再硬性要求 `toolName.startsWith('mcp__')`）。
-   - 保留 `collectAdmittedCapabilitiesFromTools(headerTools)`：若恢复的老会话 `requestHeader().tools` 中已包含 `lobsterai_render_html_to_image` 或 `lobsterai_skin_manage`，自动视为已解锁以保持 KV Cache 稳定。
+   - 保留 `collectAdmittedCapabilitiesFromTools(headerTools)`：若恢复的老会话 `requestHeader().tools` 中已包含 `novapath_render_html_to_image` 或 `novapath_skin_manage`，自动视为已解锁以保持 KV Cache 稳定。
 3. **专家配置与预解锁逻辑**：
-   - [src/shared/agent/presets.ts](file:///Users/wangning/Dev/lobsterai/src/shared/agent/presets.ts)：`PresetAgent` 新增可选字段 `hostCapabilities?: DshProgressiveCapability[]`。
-   - [src/main/libs/agentEngine/dshRuntimeAdapter.ts](file:///Users/wangning/Dev/lobsterai/src/main/libs/agentEngine/dshRuntimeAdapter.ts)：在 `resolveInitialUnlockedCapabilities()` 中新增：
+   - [src/shared/agent/presets.ts](file:///Users/wangning/Dev/novapath/src/shared/agent/presets.ts)：`PresetAgent` 新增可选字段 `hostCapabilities?: DshProgressiveCapability[]`。
+   - [src/main/libs/agentEngine/dshRuntimeAdapter.ts](file:///Users/wangning/Dev/novapath/src/main/libs/agentEngine/dshRuntimeAdapter.ts)：在 `resolveInitialUnlockedCapabilities()` 中新增：
      - 若当前会话的 Agent 声明了 `hostCapabilities`（或 `presetId` 命中内置兼容映射 `EXPERT_PRESET_DEFAULT_CAPABILITIES = { 'xiaohongshu-editor': [DshProgressiveCapability.HtmlRender] }`），自动加入 `unlocked`；
      - 若本轮激活了 `skinWorkflow`（`SkinWorkflowKind`）或选中的 Skill 含 `skin-creator`，自动加入 `DshProgressiveCapability.SkinManage`。
-4. **HTML 渲染工具 Schema 去重**（[src/main/libs/dsh/dshHtmlRenderTool.ts](file:///Users/wangning/Dev/lobsterai/src/main/libs/dsh/dshHtmlRenderTool.ts#L199-L242)）：
+4. **HTML 渲染工具 Schema 去重**（[src/main/libs/dsh/dshHtmlRenderTool.ts](file:///Users/wangning/Dev/novapath/src/main/libs/dsh/dshHtmlRenderTool.ts#L199-L242)）：
    - `dshHtmlRenderToolDescriptor.inputSchema` 仅暴露 `required: ['items']` 与 `properties: { items }`（同时去掉无效的 `deferLoading: true` 以免误导维护者）；
    - `parseHtmlRenderJobs` 保持对顶层单文件入参的兼容回退，并通过单测覆盖两种入参格式。
 
 ### 4.4 P0-3：非 Goal 会话隐藏 Goal 工具组
 
-1. **常量定义**（[dsh-bundles/lobsterai-host/plugins/tool-disclosure-helpers.mjs](file:///Users/wangning/Dev/lobsterai/dsh-bundles/lobsterai-host/plugins/tool-disclosure-helpers.mjs)）：
+1. **常量定义**（[dsh-bundles/novapath-host/plugins/tool-disclosure-helpers.mjs](file:///Users/wangning/Dev/novapath/dsh-bundles/novapath-host/plugins/tool-disclosure-helpers.mjs)）：
    ```js
    export const GOAL_TOOL_NAMES = Object.freeze(['create_goal', 'update_goal', 'get_goal']);
    ```
 2. **上下文透传**：
-   - [src/main/libs/dsh/dshHostManager.ts](file:///Users/wangning/Dev/lobsterai/src/main/libs/dsh/dshHostManager.ts) 的 `DshHostSessionContext` 与 [ops-rpc-helpers.mjs](file:///Users/wangning/Dev/lobsterai/dsh-bundles/lobsterai-host/plugins/ops-rpc-helpers.mjs) 增加 `goalToolsEnabled?: boolean`（合并策略：单调或按显式布尔更新，同一会话一旦启用或历史 header 含 Goal 工具则保持开启）。
-   - [src/main/libs/agentEngine/dshRuntimeAdapter.ts](file:///Users/wangning/Dev/lobsterai/src/main/libs/agentEngine/dshRuntimeAdapter.ts)：
+   - [src/main/libs/dsh/dshHostManager.ts](file:///Users/wangning/Dev/novapath/src/main/libs/dsh/dshHostManager.ts) 的 `DshHostSessionContext` 与 [ops-rpc-helpers.mjs](file:///Users/wangning/Dev/novapath/dsh-bundles/novapath-host/plugins/ops-rpc-helpers.mjs) 增加 `goalToolsEnabled?: boolean`（合并策略：单调或按显式布尔更新，同一会话一旦启用或历史 header 含 Goal 工具则保持开启）。
+   - [src/main/libs/agentEngine/dshRuntimeAdapter.ts](file:///Users/wangning/Dev/novapath/src/main/libs/agentEngine/dshRuntimeAdapter.ts)：
      - 新建会话 / 普通续聊时：`goalToolsEnabled = Boolean(session.goal || isGoalCommandPrompt(prompt) || turnTriggeredViaGoalUi)`；
      - 在 `runGoalCommand(sessionId, command)` 执行前先通过 `bindSessionContext({ sessionId: dshSessionId, goalToolsEnabled: true })` 放行工具再执行 `/goal` 命令。
-3. **拦截与限制**（[dsh-bundles/lobsterai-host/plugins/tool-disclosure.mjs](file:///Users/wangning/Dev/lobsterai/dsh-bundles/lobsterai-host/plugins/tool-disclosure.mjs)）：
+3. **拦截与限制**（[dsh-bundles/novapath-host/plugins/tool-disclosure.mjs](file:///Users/wangning/Dev/novapath/dsh-bundles/novapath-host/plugins/tool-disclosure.mjs)）：
    - 在 `reconcileAgent` 中，若 `!bound?.goalToolsEnabled` 且会话历史 `requestHeader().tools` 中未包含任一 `GOAL_TOOL_NAMES`，将存在的 `GOAL_TOOL_NAMES` 全部加入 `denyList`。
    - 同时在 `ctx.tools.guard` 中做兜底拦截（防止模型幻觉直接点名调用被隐藏的 `create_goal`）。
 
@@ -363,7 +363,7 @@ export const CONTEXT_CLEANUP_DEFAULTS = {
   - `shouldPromptInPopover`: `recommendedSavableTokens >= 1_500`；
   - `shouldShowBanner`: `recommendedSavableTokens >= 1_500 && !isDismissedWithinCooldown`。
 - **Token 估算函数**（独立纯函数文件 `tokenEstimator.ts`，便于 Vitest 单元测试）：
-  - `estimateTextTokensCjkAware(text: string): number`：复用 [mcpToolDiscovery.ts](file:///Users/wangning/Dev/lobsterai/src/main/mcp/mcpToolDiscovery.ts#L118) 的中英文加权公式（CJK 字符与 ASCII 区分权重）；
+  - `estimateTextTokensCjkAware(text: string): number`：复用 [mcpToolDiscovery.ts](file:///Users/wangning/Dev/novapath/src/main/mcp/mcpToolDiscovery.ts#L118) 的中英文加权公式（CJK 字符与 ASCII 区分权重）；
   - Skill：按 `- \`${id}\`: ${truncatedDesc}\n` 计算；
   - MCP：读取缓存工具列表汇总 `estimatedTokens`（无缓存时标注“占用未知”）；
   - Jev：常量 `estimateMcpToolTokens(DECISION_EVALUATE_TOOL_DESCRIPTOR)`。
@@ -378,10 +378,10 @@ export const CONTEXT_CLEANUP_DEFAULTS = {
 #### 4.5.4 Renderer 交互集成
 
 1. **Preload & IPC**：按 `src/main/AGENTS.md` 六步规范在 `src/main/ipcHandlers/contextCleanup/handlers.ts`、`src/main/main.ts`、`src/main/preload.ts`（`window.electron.contextCleanup`）、`src/renderer/types/electron.d.ts`、`src/renderer/services/contextCleanup.ts` 注册。
-2. **上下文圆环 Popover**（[ContextUsageIndicator.tsx](file:///Users/wangning/Dev/lobsterai/src/renderer/components/cowork/ContextUsageIndicator.tsx)）：
+2. **上下文圆环 Popover**（[ContextUsageIndicator.tsx](file:///Users/wangning/Dev/novapath/src/renderer/components/cowork/ContextUsageIndicator.tsx)）：
    - 当 Popover 打开时（懒查询，不阻塞主对话渲染），调用 `contextCleanupService.scan()`；
    - 若 `shouldPromptInPopover === true`，在构成明细与「压缩上下文」按钮之间展示紧凑提示条（文案含数量、预计节省 Token 与「一键精简」按钮）。
-3. **管理页顶部轻 Banner**（[SkillsManager.tsx](file:///Users/wangning/Dev/lobsterai/src/renderer/components/skills/SkillsManager.tsx) 与 MCP 管理页）：
+3. **管理页顶部轻 Banner**（[SkillsManager.tsx](file:///Users/wangning/Dev/novapath/src/renderer/components/skills/SkillsManager.tsx) 与 MCP 管理页）：
    - 进入页面时调用 `contextCleanupService.scan()`，若 `shouldShowBanner === true` 渲染顶部可忽略提示卡片；点击「暂不提醒」调用 `contextCleanup.dismiss()` 写入 `kv['context_cleanup_dismissed_at']`。
 4. **「一键精简」弹窗**（`src/renderer/components/cowork/ContextCleanupModal.tsx`）：
    - 复用项目现有 Modal / Checkbox / Badge Tailwind 样式；
@@ -389,19 +389,19 @@ export const CONTEXT_CLEANUP_DEFAULTS = {
 
 ### 4.6 P2：深度底噪压缩实现要点
 
-1. **[agent-delegation-helpers.mjs](file:///Users/wangning/Dev/lobsterai/dsh-bundles/lobsterai-host/plugins/agent-delegation-helpers.mjs)**：
+1. **[agent-delegation-helpers.mjs](file:///Users/wangning/Dev/novapath/dsh-bundles/novapath-host/plugins/agent-delegation-helpers.mjs)**：
    - `MAX_INLINE_COLLABORATORS`：`20 → 10`；
    - `MAX_DESC_CHARS`：`→ 60`；
    - 压缩 `formatCollaboratorRosterPrompt` 头部引导说明至 2 行（保留 `delegate_agent`、`send_message` 与自包含 prompt 关键语义）。
-2. **[dshMediaGenerationTool.ts](file:///Users/wangning/Dev/lobsterai/src/main/libs/dsh/dshMediaGenerationTool.ts)**：
+2. **[dshMediaGenerationTool.ts](file:///Users/wangning/Dev/novapath/src/main/libs/dsh/dshMediaGenerationTool.ts)**：
    - 移除 `imageTool.inputSchema.properties` 中的冗余别名键 `count`、`output_format`（保留 `n`、`outputFormat`），内部执行层继续兼容模型偶发传入的别名字段。
-3. **[host-tools.mjs](file:///Users/wangning/Dev/lobsterai/dsh-bundles/lobsterai-host/plugins/host-tools.mjs) & [cordis.patch.yml](file:///Users/wangning/Dev/lobsterai/dsh-bundles/lobsterai-host/cordis.patch.yml)**：
+3. **[host-tools.mjs](file:///Users/wangning/Dev/novapath/dsh-bundles/novapath-host/plugins/host-tools.mjs) & [cordis.patch.yml](file:///Users/wangning/Dev/novapath/dsh-bundles/novapath-host/cordis.patch.yml)**：
    - 精简 `lobster_schedule` / `lobster_memory_*` 参数描述中的重复括号示例；
    - 将 `tool-skill.config.catalogDescriptionMaxLength` 从 `160` 调至 `100`。
 
 ### 4.7 国际化（i18n）
 
-所有新增用户可见文案在 [src/renderer/services/i18n.ts](file:///Users/wangning/Dev/lobsterai/src/renderer/services/i18n.ts) 同时补充 `zh` 与 `en` 键，包含但不限于：
+所有新增用户可见文案在 [src/renderer/services/i18n.ts](file:///Users/wangning/Dev/novapath/src/renderer/services/i18n.ts) 同时补充 `zh` 与 `en` 键，包含但不限于：
 - `contextCleanupPopoverHint` / `contextCleanupPopoverAction`
 - `contextCleanupBannerText` / `contextCleanupBannerAction` / `contextCleanupDismiss`
 - `contextCleanupModalTitle` / `contextCleanupModalSubtitle` / `contextCleanupModalSummary` / `contextCleanupModalConfirm` / `contextCleanupSafeNote`
@@ -415,7 +415,7 @@ export const CONTEXT_CLEANUP_DEFAULTS = {
 
 | 场景 | 处理方式 |
 |---|---|
-| 历史老会话恢复，其 `requestHeader().tools` 已包含 `lobsterai_render_html_to_image`、`lobsterai_skin_manage` 或 `create_goal` | `collectAdmittedCapabilitiesFromTools` 与 Goal 检查自动识别历史 header 工具并继续放行，不破坏既有会话的工具列表与 Prompt Cache |
+| 历史老会话恢复，其 `requestHeader().tools` 已包含 `novapath_render_html_to_image`、`novapath_skin_manage` 或 `create_goal` | `collectAdmittedCapabilitiesFromTools` 与 Goal 检查自动识别历史 header 工具并继续放行，不破坏既有会话的工具列表与 Prompt Cache |
 | 云端专家目录尚未添加 `hostCapabilities` 字段，或用户此前已安装旧版小红书专家 | 内置 `EXPERT_PRESET_DEFAULT_CAPABILITIES` 按 `presetId === 'xiaohongshu-editor'` 自动兜底预解锁 `html-render`，用户无需重新安装专家 |
 | 用户在小红书专家会话里切换模型或继续多轮对话 | `unlockedCapabilities` 在会话生命周期内单调保留，不会因续聊重新被 `deny` |
 | 用户在普通会话中途点击 UI Goal 按钮或输入 `/goal` | `runGoalCommand` 与普通提交分支都会先调用 `bindSessionContext({ goalToolsEnabled: true })` 再触发本轮，确保 `create_goal`/`update_goal`/`get_goal` 立即生效 |
@@ -436,16 +436,16 @@ export const CONTEXT_CLEANUP_DEFAULTS = {
 ### P0 涉及文件
 | 文件 | 变更说明 |
 |---|---|
-| [dsh-bundles/lobsterai-host/cordis.patch.yml](file:///Users/wangning/Dev/lobsterai/dsh-bundles/lobsterai-host/cordis.patch.yml) | 移除 `tool-subagent-fork`，设置 `tool-subagent` 的 `modelSelection: false`、`modelDiscovery: false` |
-| [src/shared/dshEngine/hostConstants.ts](file:///Users/wangning/Dev/lobsterai/src/shared/dshEngine/hostConstants.ts) | `DshProgressiveCapability` 新增 `HtmlRender`、`SkinManage` |
-| [src/shared/agent/presets.ts](file:///Users/wangning/Dev/lobsterai/src/shared/agent/presets.ts) | `PresetAgent` 新增可选 `hostCapabilities?: DshProgressiveCapability[]` |
-| [dsh-bundles/lobsterai-host/plugins/tool-disclosure-helpers.mjs](file:///Users/wangning/Dev/lobsterai/dsh-bundles/lobsterai-host/plugins/tool-disclosure-helpers.mjs) | 支持 `toolNames` 匹配，新增 `html-render`、`skin-manage` 分组与 `GOAL_TOOL_NAMES` |
-| [dsh-bundles/lobsterai-host/plugins/tool-disclosure.mjs](file:///Users/wangning/Dev/lobsterai/dsh-bundles/lobsterai-host/plugins/tool-disclosure.mjs) | 依据 `bound.goalToolsEnabled` 隐藏/放行 Goal 工具组并补充 `tools.guard` 兜底 |
-| [dsh-bundles/lobsterai-host/plugins/ops-rpc-helpers.mjs](file:///Users/wangning/Dev/lobsterai/dsh-bundles/lobsterai-host/plugins/ops-rpc-helpers.mjs) | `mergeSessionContext` 透传并单调合并 `goalToolsEnabled` |
-| [src/main/libs/dsh/dshHostManager.ts](file:///Users/wangning/Dev/lobsterai/src/main/libs/dsh/dshHostManager.ts) | `DshHostSessionContext` 新增 `goalToolsEnabled?: boolean` |
-| [src/main/libs/dsh/dshHtmlRenderTool.ts](file:///Users/wangning/Dev/lobsterai/src/main/libs/dsh/dshHtmlRenderTool.ts) | 去重公开 `inputSchema`（仅保留 `items`），保留 `parseHtmlRenderJobs` 单文件向后兼容，移除无效 `deferLoading: true` |
-| [src/main/libs/agentEngine/dshRuntimeAdapter.ts](file:///Users/wangning/Dev/lobsterai/src/main/libs/agentEngine/dshRuntimeAdapter.ts) | 预解锁专家 `html-render` 与换肤 `skin-manage`，并按 Goal 状态计算 `goalToolsEnabled` |
-| [src/main/libs/dsh/dshHtmlRenderTool.test.ts](file:///Users/wangning/Dev/lobsterai/src/main/libs/dsh/dshHtmlRenderTool.test.ts) & [src/main/libs/agentEngine/dshRuntimeAdapter.test.ts](file:///Users/wangning/Dev/lobsterai/src/main/libs/agentEngine/dshRuntimeAdapter.test.ts) | 补充与更新单元测试 |
+| [dsh-bundles/novapath-host/cordis.patch.yml](file:///Users/wangning/Dev/novapath/dsh-bundles/novapath-host/cordis.patch.yml) | 移除 `tool-subagent-fork`，设置 `tool-subagent` 的 `modelSelection: false`、`modelDiscovery: false` |
+| [src/shared/dshEngine/hostConstants.ts](file:///Users/wangning/Dev/novapath/src/shared/dshEngine/hostConstants.ts) | `DshProgressiveCapability` 新增 `HtmlRender`、`SkinManage` |
+| [src/shared/agent/presets.ts](file:///Users/wangning/Dev/novapath/src/shared/agent/presets.ts) | `PresetAgent` 新增可选 `hostCapabilities?: DshProgressiveCapability[]` |
+| [dsh-bundles/novapath-host/plugins/tool-disclosure-helpers.mjs](file:///Users/wangning/Dev/novapath/dsh-bundles/novapath-host/plugins/tool-disclosure-helpers.mjs) | 支持 `toolNames` 匹配，新增 `html-render`、`skin-manage` 分组与 `GOAL_TOOL_NAMES` |
+| [dsh-bundles/novapath-host/plugins/tool-disclosure.mjs](file:///Users/wangning/Dev/novapath/dsh-bundles/novapath-host/plugins/tool-disclosure.mjs) | 依据 `bound.goalToolsEnabled` 隐藏/放行 Goal 工具组并补充 `tools.guard` 兜底 |
+| [dsh-bundles/novapath-host/plugins/ops-rpc-helpers.mjs](file:///Users/wangning/Dev/novapath/dsh-bundles/novapath-host/plugins/ops-rpc-helpers.mjs) | `mergeSessionContext` 透传并单调合并 `goalToolsEnabled` |
+| [src/main/libs/dsh/dshHostManager.ts](file:///Users/wangning/Dev/novapath/src/main/libs/dsh/dshHostManager.ts) | `DshHostSessionContext` 新增 `goalToolsEnabled?: boolean` |
+| [src/main/libs/dsh/dshHtmlRenderTool.ts](file:///Users/wangning/Dev/novapath/src/main/libs/dsh/dshHtmlRenderTool.ts) | 去重公开 `inputSchema`（仅保留 `items`），保留 `parseHtmlRenderJobs` 单文件向后兼容，移除无效 `deferLoading: true` |
+| [src/main/libs/agentEngine/dshRuntimeAdapter.ts](file:///Users/wangning/Dev/novapath/src/main/libs/agentEngine/dshRuntimeAdapter.ts) | 预解锁专家 `html-render` 与换肤 `skin-manage`，并按 Goal 状态计算 `goalToolsEnabled` |
+| [src/main/libs/dsh/dshHtmlRenderTool.test.ts](file:///Users/wangning/Dev/novapath/src/main/libs/dsh/dshHtmlRenderTool.test.ts) & [src/main/libs/agentEngine/dshRuntimeAdapter.test.ts](file:///Users/wangning/Dev/novapath/src/main/libs/agentEngine/dshRuntimeAdapter.test.ts) | 补充与更新单元测试 |
 
 ### P1 涉及文件
 | 文件 | 变更说明 |
@@ -456,35 +456,35 @@ export const CONTEXT_CLEANUP_DEFAULTS = {
 | `src/main/contextCleanup/tokenEstimator.ts` *(新增)* | 统一的 Skill / MCP / Jev 首轮 Token 估算纯函数 |
 | `src/main/contextCleanup/contextCleanupService.ts` *(新增)* | 扫描闲置能力、依赖护栏判定、批量热关闭与撤销快照 |
 | `src/main/ipcHandlers/contextCleanup/handlers.ts` & `index.ts` *(新增)* | 注册 `contextCleanup:*` IPC 处理器 |
-| [src/main/skills/skillManager.ts](file:///Users/wangning/Dev/lobsterai/src/main/skills/skillManager.ts) | 新增 `setSkillsEnabledBatch()` 避免批量关闭反复同步 DSH |
-| [src/main/main.ts](file:///Users/wangning/Dev/lobsterai/src/main/main.ts) & [src/main/preload.ts](file:///Users/wangning/Dev/lobsterai/src/main/preload.ts) & [src/renderer/types/electron.d.ts](file:///Users/wangning/Dev/lobsterai/src/renderer/types/electron.d.ts) | 装配 `ContextCleanupService`、注册 IPC 与暴露 `window.electron.contextCleanup` |
-| [src/main/libs/agentEngine/dshRuntimeAdapter.ts](file:///Users/wangning/Dev/lobsterai/src/main/libs/agentEngine/dshRuntimeAdapter.ts) | 注入轻量 `onCapabilityUsed` 回调记录工具/技能/专家使用事件 |
+| [src/main/skills/skillManager.ts](file:///Users/wangning/Dev/novapath/src/main/skills/skillManager.ts) | 新增 `setSkillsEnabledBatch()` 避免批量关闭反复同步 DSH |
+| [src/main/main.ts](file:///Users/wangning/Dev/novapath/src/main/main.ts) & [src/main/preload.ts](file:///Users/wangning/Dev/novapath/src/main/preload.ts) & [src/renderer/types/electron.d.ts](file:///Users/wangning/Dev/novapath/src/renderer/types/electron.d.ts) | 装配 `ContextCleanupService`、注册 IPC 与暴露 `window.electron.contextCleanup` |
+| [src/main/libs/agentEngine/dshRuntimeAdapter.ts](file:///Users/wangning/Dev/novapath/src/main/libs/agentEngine/dshRuntimeAdapter.ts) | 注入轻量 `onCapabilityUsed` 回调记录工具/技能/专家使用事件 |
 | `src/renderer/services/contextCleanup.ts` *(新增)* | Renderer 侧服务封装 |
 | `src/renderer/components/cowork/ContextCleanupModal.tsx` *(新增)* | 「一键精简」弹窗与撤销 Toast |
-| [src/renderer/components/cowork/ContextUsageIndicator.tsx](file:///Users/wangning/Dev/lobsterai/src/renderer/components/cowork/ContextUsageIndicator.tsx) | Popover 内新增闲置能力轻提示与入口 |
-| [src/renderer/components/skills/SkillsManager.tsx](file:///Users/wangning/Dev/lobsterai/src/renderer/components/skills/SkillsManager.tsx) & MCP 管理页组件 | 页面顶部新增可忽略的闲置能力轻 Banner |
-| [src/renderer/services/i18n.ts](file:///Users/wangning/Dev/lobsterai/src/renderer/services/i18n.ts) | 新增中英文文案 |
+| [src/renderer/components/cowork/ContextUsageIndicator.tsx](file:///Users/wangning/Dev/novapath/src/renderer/components/cowork/ContextUsageIndicator.tsx) | Popover 内新增闲置能力轻提示与入口 |
+| [src/renderer/components/skills/SkillsManager.tsx](file:///Users/wangning/Dev/novapath/src/renderer/components/skills/SkillsManager.tsx) & MCP 管理页组件 | 页面顶部新增可忽略的闲置能力轻 Banner |
+| [src/renderer/services/i18n.ts](file:///Users/wangning/Dev/novapath/src/renderer/services/i18n.ts) | 新增中英文文案 |
 
 ### P2 涉及文件
 | 文件 | 变更说明 |
 |---|---|
-| [dsh-bundles/lobsterai-host/plugins/agent-delegation-helpers.mjs](file:///Users/wangning/Dev/lobsterai/dsh-bundles/lobsterai-host/plugins/agent-delegation-helpers.mjs) | 精简协作名单引导文案，收紧 `MAX_INLINE_COLLABORATORS`（10）与 `MAX_DESC_CHARS`（60） |
-| [src/main/libs/dsh/dshMediaGenerationTool.ts](file:///Users/wangning/Dev/lobsterai/src/main/libs/dsh/dshMediaGenerationTool.ts) | 精简公开 Schema 冗余别名字段，保留解析向后兼容 |
-| [dsh-bundles/lobsterai-host/plugins/host-tools.mjs](file:///Users/wangning/Dev/lobsterai/dsh-bundles/lobsterai-host/plugins/host-tools.mjs) | 精简 `lobster_schedule` / `lobster_memory_*` 参数描述文案 |
-| [dsh-bundles/lobsterai-host/cordis.patch.yml](file:///Users/wangning/Dev/lobsterai/dsh-bundles/lobsterai-host/cordis.patch.yml) | 将 `catalogDescriptionMaxLength` 从 `160` 调整为 `100` |
+| [dsh-bundles/novapath-host/plugins/agent-delegation-helpers.mjs](file:///Users/wangning/Dev/novapath/dsh-bundles/novapath-host/plugins/agent-delegation-helpers.mjs) | 精简协作名单引导文案，收紧 `MAX_INLINE_COLLABORATORS`（10）与 `MAX_DESC_CHARS`（60） |
+| [src/main/libs/dsh/dshMediaGenerationTool.ts](file:///Users/wangning/Dev/novapath/src/main/libs/dsh/dshMediaGenerationTool.ts) | 精简公开 Schema 冗余别名字段，保留解析向后兼容 |
+| [dsh-bundles/novapath-host/plugins/host-tools.mjs](file:///Users/wangning/Dev/novapath/dsh-bundles/novapath-host/plugins/host-tools.mjs) | 精简 `lobster_schedule` / `lobster_memory_*` 参数描述文案 |
+| [dsh-bundles/novapath-host/cordis.patch.yml](file:///Users/wangning/Dev/novapath/dsh-bundles/novapath-host/cordis.patch.yml) | 将 `catalogDescriptionMaxLength` 从 `160` 调整为 `100` |
 
 ---
 
 ## 7. 验收标准
 
 ### 量化验收指标
-1. **P0 落地后**：主 Agent 新建普通会话仅发 `"hi"`，对比改造前工具数减少 **7 个**（移除 `subagent_fork`、`list_subagent_models`，默认隐藏 `create_goal`、`update_goal`、`get_goal`、`lobsterai_render_html_to_image`、`lobsterai_skin_manage`），首轮实际 `promptTokens` 下降 **≥ 2,100 tokens**。
+1. **P0 落地后**：主 Agent 新建普通会话仅发 `"hi"`，对比改造前工具数减少 **7 个**（移除 `subagent_fork`、`list_subagent_models`，默认隐藏 `create_goal`、`update_goal`、`get_goal`、`novapath_render_html_to_image`、`novapath_skin_manage`），首轮实际 `promptTokens` 下降 **≥ 2,100 tokens**。
 2. **P1 落地后**：在启用 100+ 技能（其中 90+ 超过 30 天未用）的环境下，上下文弹窗与技能管理页准确展示可节省 Token 数，一键关闭全部安全闲置项后不重启引擎，新开任务首轮 `promptTokens` 实降 **≥ 4,500 tokens**，点击撤销可完整恢复。
 3. **P2 落地后**：全新默认配置（0 自定义技能、0 专家）新会话首轮固定底噪降至 **≤ 7,500 tokens**。
 
 ### 功能与工程验收项
-- [ ] **小红书专家**：进入小红书专家会话首轮 `request/header` 直接包含精简后的 `lobsterai_render_html_to_image`（仅 `items` Schema），正常离屏渲染 PNG/JPEG。
-- [ ] **主 Agent 按需唤起**：主 Agent 新会话首轮不含 `lobsterai_render_html_to_image` 与 `lobsterai_skin_manage`；调用 `lobster_enable_tools({ capabilities: ['html-render'] })` 后下一步可直接渲染 HTML；启动换肤 Kit 或选中 `skin-creator` 技能时首轮自动可用 `lobsterai_skin_manage`。
+- [ ] **小红书专家**：进入小红书专家会话首轮 `request/header` 直接包含精简后的 `novapath_render_html_to_image`（仅 `items` Schema），正常离屏渲染 PNG/JPEG。
+- [ ] **主 Agent 按需唤起**：主 Agent 新会话首轮不含 `novapath_render_html_to_image` 与 `novapath_skin_manage`；调用 `lobster_enable_tools({ capabilities: ['html-render'] })` 后下一步可直接渲染 HTML；启动换肤 Kit 或选中 `skin-creator` 技能时首轮自动可用 `novapath_skin_manage`。
 - [ ] **Goal 模式**：普通会话不含任何 `*_goal` 工具；通过 `/goal` 或 UI Goal 按钮进入后正常创建、推进、暂停、完成 Goal。
 - [ ] **依赖保护**：被定时任务、启用中专家 `skillIds`、IM 频道绑定或启用不满 14 天的能力在精简弹窗中不被默认勾选并正确标注原因。
 - [ ] **构建与测试通过**：

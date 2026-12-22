@@ -12,7 +12,7 @@
 
 8.1 已有基于安装根目录的插件隔离机制，却仅豁免部分 payload smoke warning。其他修复 warning、缺安装路径的 active record 仍阻断启动。`plugins.load.paths` 检查失败还可能使校验与 Doctor 将暂时无法检查的配置误判为过期。配置修复 hook 若直接修改输入后抛异常，也没有事务式隔离。
 
-LobsterAI 停止重启是在响应网关的明确拒绝；只取消宿主的重启抑制不能恢复服务。因此在固定版本的上游运行时边界回移策略，宿主继续遵守实际 ready 状态。
+Novapath 停止重启是在响应网关的明确拒绝；只取消宿主的重启抑制不能恢复服务。因此在固定版本的上游运行时边界回移策略，宿主继续遵守实际 ready 状态。
 
 ## 2. 用户场景
 
@@ -101,7 +101,7 @@ LobsterAI 停止重启是在响应网关的明确拒绝；只取消宿主的重�
 
 原始包 SHA-256：`f4d5c764bd991bdd4827590416bace144c273d6f1b9ce9da52e9e6a5c1d0af46`。该包通过安装记录参与真实启动收敛与 payload smoke check，不 mock 网关、IPC、模型服务或会话存储。
 
-本机证据目录：`%TEMP%/lobster-plugin-degraded-e2e-20260923`。隔离主日志与网关日志在该目录的 `appdata/LobsterAI/` 下。原始配置、登录凭据及完整日志不提交；提交的截图只包含本次合成验收会话，JSON 仅包含选定的诊断与断言结果。
+本机证据目录：`%TEMP%/lobster-plugin-degraded-e2e-20260923`。隔离主日志与网关日志在该目录的 `appdata/Novapath/` 下。原始配置、登录凭据及完整日志不提交；提交的截图只包含本次合成验收会话，JSON 仅包含选定的诊断与断言结果。
 
 17:02 最终经 preload IPC 重新读取四个会话：全部为 completed，九条验收回复均已持久化，模型元数据均为 `deepseek-flash-YoudaoInner`。详细结果见 [脱敏验收记录](evidence/acceptance.json)。
 
@@ -115,16 +115,16 @@ LobsterAI 停止重启是在响应网关的明确拒绝；只取消宿主的重�
 
 [插件恢复后的续聊截图](evidence/plugins-restored.png) · [核心配置恢复后的原会话截图](evidence/core-recovered.png)
 
-缺失配置路径用例在运行中的隔离客户端修改 OpenClaw 配置，再通过正常 `restartGateway` IPC 重启。它验证上游的读取、诊断与保护策略；LobsterAI 全量 config sync 仍会管理 `plugins.load.paths`，不能据此推断客户端冷启动会永久保留任意手工添加的路径。
+缺失配置路径用例在运行中的隔离客户端修改 OpenClaw 配置，再通过正常 `restartGateway` IPC 重启。它验证上游的读取、诊断与保护策略；Novapath 全量 config sync 仍会管理 `plugins.load.paths`，不能据此推断客户端冷启动会永久保留任意手工添加的路径。
 
 ### 6.2 构建与回归
 
-- LobsterAI `npm run compile:electron`、`npm run build` 已通过。
+- Novapath `npm run compile:electron`、`npm run build` 已通过。
 - OpenClaw `OPENCLAW_RUN_NODE_SKIP_DTS_BUILD=1 pnpm build` 已通过；重新生成 Gateway bundle 与四个启动/修复 helper。验收复用已有运行时的未变更生产依赖；未制作安装包。
 - 全新 `v2026.8.1` checkout 上完整 57 个版本补丁已重复应用成功；最终补丁输出与开发源树的 47 个修改文件逐一一致。
-- 修改的上游文件通过 `oxlint`、`oxfmt --check` 和核心 `tsgo`。`tsgo:prod` 的扩展阶段仍有既有 `extensions/openai/openai-provider.ts:170` 的 `lobsterai-model-compat` 类型错误；本补丁不修改该接口。
+- 修改的上游文件通过 `oxlint`、`oxfmt --check` 和核心 `tsgo`。`tsgo:prod` 的扩展阶段仍有既有 `extensions/openai/openai-provider.ts:170` 的 `novapath-model-compat` 类型错误；本补丁不修改该接口。
 - 启动 checkpoint、迁移拒绝边界、插件修复 warning、Doctor 配置保护、纯配置 hook 回滚、Doctor 检查注册隔离及索引诊断持久化的定向测试已通过。Doctor lint 25 例已完整重跑通过；插件路径/索引定向测试 12 例通过，1 例 POSIX 权限测试在 Windows 跳过。两例 chmod-000 Doctor 测试同样在 Windows 跳过。
-- 配置校验相关 150 例通过、1 例跳过；LobsterAI 补丁登记测试 19 例及其改动文件 ESLint 通过。真实权限拒绝未在 Windows 端侧模拟，错误码分流由定向测试覆盖。
+- 配置校验相关 150 例通过、1 例跳过；Novapath 补丁登记测试 19 例及其改动文件 ESLint 通过。真实权限拒绝未在 Windows 端侧模拟，错误码分流由定向测试覆盖。
 - [PR #2754](https://github.com/netease-youdao/LobsterAI/pull/2754) 的 `44d2fa3c3` 提交已通过 [GitHub CI](https://github.com/netease-youdao/LobsterAI/actions/runs/35839220721)：全量测试 5550 例通过、163 例跳过，主进程构建、lint、安全及补丁校验通过。运行时补丁路径已纳入 main CI 条件，避免仅文档/脚本分类导致主进程测试跳过。
 
 ### 6.3 复验入口
@@ -143,7 +143,7 @@ node scripts/e2e-openclaw-plugin-degraded.cjs stop --port 19534
 
 复现注入方法（只对隔离 profile 操作，修改安装索引时先停止客户端）：
 
-1. 原始包：下载并解包 `@tencentdb-agent-memory/memory-tencentdb@0.2.2`，校对上述 SHA-256；保留原始 `index.ts`，不生成 `dist/index.js`。在 LobsterAI `user_plugins` 和 OpenClaw canonical installed index 登记启用的插件，在 `plugins.entries` 和 allowlist 中保留同一 ID。
+1. 原始包：下载并解包 `@tencentdb-agent-memory/memory-tencentdb@0.2.2`，校对上述 SHA-256；保留原始 `index.ts`，不生成 `dist/index.js`。在 Novapath `user_plugins` 和 OpenClaw canonical installed index 登记启用的插件，在 `plugins.entries` 和 allowlist 中保留同一 ID。
 2. 无安装路径：canonical 安装记录使用 `{ source: 'npm', version: '0.0.1' }`，不提供 spec 或 installPath，避免自动下载掩盖缺失路径故障。
 3. 模块加载异常：创建含 `type: 'module'`、`openclaw.extensions: ['./index.js']` 的包；manifest 设置 `activation: { onStartup: true }` 和允许测试配置的 schema。入口在顶层抛错。恢复时保留插件 ID、enabled 和配置，仅将入口替换为可正常 register 的插件，并为无路径记录补齐 installPath。
 4. 缺失配置路径：追加一个不存在的路径及未知插件的 enabled/allow/config 标记；重启和真实续聊后读取配置核对。完成后只移除本次注入的路径及未知条目。

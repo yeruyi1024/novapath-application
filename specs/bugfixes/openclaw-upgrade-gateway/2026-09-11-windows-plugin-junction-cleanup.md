@@ -2,14 +2,14 @@
 
 ## 基线与结论
 
-- LobsterAI：`feat/openclaw-v2026.8.1`，`18c54e8ccf045579be001ed1e3c1f2bbdeb5de8f`。
+- Novapath：`feat/openclaw-v2026.8.1`，`18c54e8ccf045579be001ed1e3c1f2bbdeb5de8f`。
 - 修复分支：`fix/openclaw-junction-safe-plugin-cleanup`。
 - OpenClaw：`v2026.8.1`，`ea806575e6450e4d1efdfc72c19f04be982a1b9b`。
 - 原生验证环境：Windows，Electron 43.5.0 / 内嵌 Node 24.19.0；另用相同版本的普通 Node 对照。
 
 新日志中，内存库已成功归档为 `.migrated.2`。随后旧 npm Discord 插件清理报 `ENOTEMPTY`，下一轮启动才出现全部 12 个 dist worker 入口缺失。这与之前的损坏 attestation、内存归档命名冲突不同。
 
-OpenClaw 的合法插件 peer link 可以将插件的 `node_modules/openclaw` junction 指向宿主运行时。上游 `doctor-plugin-registry.ts` 使用同步递归 `fs.rmSync` 退休旧插件。当前 Electron 下，这个操作会穿过 junction 删除宿主文件；LobsterAI 的旧扩展清理入口有相同风险。普通 Node 不复现，因此只运行默认 Vitest 或普通 Node 文件系统测试会漏掉问题。
+OpenClaw 的合法插件 peer link 可以将插件的 `node_modules/openclaw` junction 指向宿主运行时。上游 `doctor-plugin-registry.ts` 使用同步递归 `fs.rmSync` 退休旧插件。当前 Electron 下，这个操作会穿过 junction 删除宿主文件；Novapath 的旧扩展清理入口有相同风险。普通 Node 不复现，因此只运行默认 Vitest 或普通 Node 文件系统测试会漏掉问题。
 
 本机已证明破坏机制，尚未取得故障 QA 机器事发前的完整 npm 目录和 junction 元数据；不能将本机模拟等同于该机器的逐字节复现。原 workspace 数据包不包含 npm 插件目录、相关安装记录或宿主运行时，无法覆盖这个触发条件。
 
@@ -27,7 +27,7 @@ OpenClaw 的合法插件 peer link 可以将插件的 `node_modules/openclaw` ju
 
 这是进程内异常回滚，不是跨文件系统与 SQLite 的崩溃事务。后续安装索引 SQLite 持久化仍由原调用方负责；强杀进程或回滚失败可能需要根据隔离目录人工恢复。
 
-### LobsterAI 集成
+### Novapath 集成
 
 - 旧扩展清理使用 `removeTreeNoFollowSync`，覆盖嵌套链接、根链接和 dangling junction；失败记录具体路径。
 - `OpenClawEngineManager` 启动 bundled gateway 前检查 12 个必需 dist 入口。缺失时返回 `runtime_files_missing`，停止五次无效重试，并保留具体诊断日志。
@@ -46,8 +46,8 @@ OpenClaw 的合法插件 peer link 可以将插件的 `node_modules/openclaw` ju
 | 操作 | Electron 43.5.0 保留的 worker | 普通 Node 24.19.0 保留的 worker |
 | --- | --- | --- |
 | 原始同步递归 rm | 0 / 12 | 12 / 12 |
-| 原 LobsterAI 旧扩展清理入口 | 0 / 12 | 12 / 12 |
-| 修复后 LobsterAI 旧扩展清理入口 | 12 / 12 | 12 / 12 |
+| 原 Novapath 旧扩展清理入口 | 0 / 12 | 12 / 12 |
+| 修复后 Novapath 旧扩展清理入口 | 12 / 12 | 12 / 12 |
 | 原生异步 `fs.promises.rm` | 12 / 12 | 12 / 12 |
 
 没有因同步入口的证据扩大修改异步删除入口。
@@ -80,13 +80,13 @@ OpenClaw 修复 helper 在真实 Electron 下的补充验证：
 
 ## 自动化检查
 
-- LobsterAI 定向 Vitest：8 个文件，75 / 75 通过，包括 Windows 原生 Electron 回归、运行时阻断、错误界面和补丁清单。
+- Novapath 定向 Vitest：8 个文件，75 / 75 通过，包括 Windows 原生 Electron 回归、运行时阻断、错误界面和补丁清单。
 - 修改的 TypeScript 文件严格 ESLint：通过。
 - `npm run compile:electron`：通过。
 - OpenClaw 定向测试：27 / 27 通过，其中新增 8 个真实 registry 边界用例，覆盖批量隔离失败、清单破坏性发布失败、回滚失败、链接保护和清理残留。
 - OpenClaw core tsgo、type-aware oxlint、格式检查：通过。
 - 从 pristine pinned checkout 应用完整 31 个补丁及强校验：通过；应用后的三个上游修改文件与构建源码逐文件哈希一致。
-- OpenClaw `qaRuntime` 构建及两个 LobsterAI bundle 构建：通过。
+- OpenClaw `qaRuntime` 构建及两个 Novapath bundle 构建：通过。
 - 邻近 `doctor-plugin-host-links` 测试在旧源码与修复源码中均有相同的 Windows 临时目录清理失败（7 个 EPERM，2 个跳过），未将该组报告为通过。
 
 本地逐步日志、fixture、哈希与结果保存在 `.work/junction-fix/`，不将 QA 私有数据提交到仓库。

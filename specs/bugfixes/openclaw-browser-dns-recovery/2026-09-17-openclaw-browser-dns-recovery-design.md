@@ -5,7 +5,7 @@
 ### 1.1 问题
 
 浏览器工具执行 `navigate` 时，页面文档请求的 DNS 解析可能返回 `ENOTFOUND`。
-OpenClaw 未接收导航拦截回调的 rejection，导致网关以 code 1 退出；LobsterAI 随后
+OpenClaw 未接收导航拦截回调的 rejection，导致网关以 code 1 退出；Novapath 随后
 执行自动重启。网关中的其他任务及 IM 连接也因此中断。网络请求失败应限制在受影响的
 浏览器操作内，不应结束承载所有任务的网关进程。
 
@@ -73,7 +73,7 @@ Playwright 或 DNS 实现，未连接个人浏览器 profile。
 | --- | --- | --- |
 | 外置托管 Chrome，`profile=openclaw` | OpenClaw → Playwright → `gotoPageWithNavigationGuard` | 直接覆盖；故障现场属于此模式。 |
 | 用户 Chrome 经 extension relay 或直接 CDP 接管 | `/navigate` → `navigateViaPlaywright` | 共享修复路径，需做相应接管模式回归。 |
-| LobsterAI 内置浏览器，`profile=lobster-in-app` | `existing-session` → Lobster MCP bridge → Electron `webContents.loadURL` | 默认不经过该 route 回调；作为不受行为改变的对照。 |
+| Novapath 内置浏览器，`profile=lobster-in-app` | `existing-session` → Lobster MCP bridge → Electron `webContents.loadURL` | 默认不经过该 route 回调；作为不受行为改变的对照。 |
 | 用户 Chrome 经 `existing-session` / Chrome DevTools MCP 接管 | OpenClaw → MCP 导航 | 不经过该 route 回调；前后置 DNS 检查仍可能返回正常工具错误。 |
 | 用户手动打开普通浏览器页面 | 不调用 OpenClaw browser 工具 | 不因手动浏览触发该网关缺陷。 |
 
@@ -100,7 +100,7 @@ profile 和 driver。以上结论仅限定本次定位的路径，不表示某�
 
 ### 4.1 在上游行为所属模块修复
 
-LobsterAI 主进程的 RPC `catch` 无法接收另一进程中 Playwright 回调的 rejection。
+Novapath 主进程的 RPC `catch` 无法接收另一进程中 Playwright 回调的 rejection。
 在 launcher 注入全局兜底只能止血，不能结束悬挂 route，并会引入对上游私有导出和
 生成文件名的依赖。因此在 OpenClaw 的启动、导航和 CDP 所属模块分别维护小补丁。
 
@@ -195,7 +195,7 @@ runtime；未被上游覆盖的测试语义必须保留。
   在途 drain 的总清理期限不超过独立的 1000ms，错误优先级符合第 4.3 节。
 - CDP 同步和异步 dispatch 失败都关闭受影响连接，正常消息仍分发且不产生重复关闭。
 - 使用仓库应用流程验证补丁可应用及重复执行，补丁清单和有效性检查覆盖三份补丁；
-  涉及的 LobsterAI TypeScript 通过定向测试、严格 lint 和相应编译检查。
+  涉及的 Novapath TypeScript 通过定向测试、严格 lint 和相应编译检查。
 
 ### 6.2 runtime 与产品回归要求
 
@@ -227,8 +227,8 @@ runtime；未被上游覆盖的测试语义必须保留。
 | 检查 | 实际结果与范围 |
 | --- | --- |
 | 完整版本补丁重应用 | 42 份 patch 完整重应用两次，每次均为 `Applied 42 / Skipped 0`。 |
-| LobsterAI patch suite | 20 个测试文件，共 70 项：69 项通过、1 项跳过。 |
-| LobsterAI 变更文件严格 ESLint | 通过。 |
+| Novapath patch suite | 20 个测试文件，共 70 项：69 项通过、1 项跳过。 |
+| Novapath 变更文件严格 ESLint | 通过。 |
 | `node --check scripts/apply-openclaw-patches.cjs` | 通过。 |
 | Electron TypeScript 编译 `compile:electron` | 通过。 |
 | OpenClaw browser 定向回归 | 3 个文件、65 项全部通过，包含当前 13 个新增导航用例、CDP 及原导航守卫回归。 |
@@ -258,7 +258,7 @@ oxlint（warnings 为错误）及 oxfmt 检查已单独通过；全图 type-awar
 
 最终真实验证于 2026-09-17 12:20–12:22（Asia/Shanghai）完成，运行编号为
 `gateway-dns-2026-09-17T04-20-48-388Z-a8e01780`。使用独立 stateDir、随机端口、
-全新托管 headless Chrome profile；测试配置与 LobsterAI 默认 `ProxyCompatible`
+全新托管 headless Chrome profile；测试配置与 Novapath 默认 `ProxyCompatible`
 模式一致，使用 `dangerouslyAllowPrivateNetwork: true` 并保留 `blockedHostnames`。
 没有更改产品配置或关闭导航守卫。
 
@@ -283,20 +283,20 @@ Gateway、Chrome、browser control、extension relay 四个监听均已关闭，
 本次实测覆盖 Windows 源码 QA runtime 和托管 Chrome；实际用户 extension/attached
 profile、内置 MCP、Electron 安装包、真实 IM 及 macOS/Linux 尚未手工验收。CDP
 同步/异步回调另由真实 WebSocket 单元回归覆盖，不能据此声称完成所有 driver 的
-端到端回归。源码测试和 LobsterAI 编译通过不替代这些验证。
+端到端回归。源码测试和 Novapath 编译通过不替代这些验证。
 
 本次真实网关验证使用隔离 OpenClaw worktree 中的源码构建，命令如下；复用已有依赖，
 不执行依赖安装，也不改动原工作区的 runtime：
 
 ```powershell
-# 在已应用 LobsterAI 全部版本补丁的 OpenClaw v2026.8.1 worktree 中执行
+# 在已应用 Novapath 全部版本补丁的 OpenClaw v2026.8.1 worktree 中执行
 $env:OPENCLAW_BUILD_ALL_NO_PNPM = '1'
 $env:OPENCLAW_RUN_NODE_SKIP_DTS_BUILD = '1'
 node --import ./scripts/tsx.mjs scripts/build-all.mts qaRuntime
 ```
 
 QA 入口为该 worktree 的 `dist/entry.js`，不是旧的 `vendor/openclaw-runtime`。
-该命令验证可运行源码构建；分发安装包仍须走 LobsterAI 标准 runtime 构建和打包流程，
+该命令验证可运行源码构建；分发安装包仍须走 Novapath 标准 runtime 构建和打包流程，
 不能直接交付 QA 产物。发布时保留 `package.json` 中当前 pin，应用三个版本补丁后
 重建 runtime；不要手改生成的 bundle。
 

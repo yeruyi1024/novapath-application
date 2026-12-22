@@ -17,7 +17,7 @@ Base: release/2026.10.19, febf529d1
 
 ## Analytics contract
 
-Action remains `lobsterai_media_lifecycle`. `schemaVersion=3` distinguishes this implementation from v2 even when app_version is unchanged. This identifies the event contract/feature, not an exact Git build.
+Action remains `novapath_media_lifecycle`. `schemaVersion=3` distinguishes this implementation from v2 even when app_version is unchanged. This identifies the event contract/feature, not an exact Git build.
 
 **No new warehouse fields are required.** New local IPC metadata (revision, sequence, expiry) is not sent as new analytics columns.
 
@@ -82,7 +82,7 @@ WITH e AS (
   FROM hive.dso.wisdom
   WHERE day BETWEEN '2026-10-22' AND '2026-10-25'
     AND environment = 'production'
-    AND action = 'lobsterai_media_lifecycle'
+    AND action = 'novapath_media_lifecycle'
     AND mediatype = 'video'
     AND schemaversion = '3'
 )

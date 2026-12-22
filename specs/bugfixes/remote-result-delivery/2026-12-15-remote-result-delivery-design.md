@@ -29,7 +29,7 @@
 1. [任务准备](../../../src/main/main.ts#L5851)传入工作目录和系统桌面。[目录扫描](../../../src/main/remote/remoteDeliveredFiles.ts#L37)限制每个根目录 256 项，共用 1 秒预算。第 257 项使整个根目录丢失，包括已经验证过的根目录身份。这个限制防止把没扫描到的旧文件误认作新文件。
 2. [检查交付文件](../../../src/main/remote/remoteDeliveredFiles.ts#L111)要求能找到已采集的根目录。最终回复里的链接有效，也有成功的生成工具，但 5 个文件都不在唯一保留的根目录下。[收集器](../../../src/main/remote/remoteDeliveredFileSync.ts#L275)收到空结果后跳过，随后删除内存任务。这里没有上传请求，文件重试按钮也没有可重试的作业。
 3. [常规文件发现](../../../src/main/remote/remoteFileSync.ts#L853)只选择创建或修改的文件。打开会话后新增的 5 个关系均为 `referenced`，只会产生[本地文件占位](../../../src/main/remote/remoteStore.ts#L2049)。允许所有引用自动上传会误传用户的历史文件。
-4. [iOS 状态判定](../../../apps/ios/LobsterAI/Remote/RemoteMathPlaceholderProcessor.swift#L284)在 `desktop_only` 缺少 `reason` 和 `syncState` 时返回 `notSynced`。这能同时代表“尚未登记”和“已跳过”。反复拉清单无法生成电脑端缺失的作业。
+4. [iOS 状态判定](../../../apps/ios/Novapath/Remote/RemoteMathPlaceholderProcessor.swift#L284)在 `desktop_only` 缺少 `reason` 和 `syncState` 时返回 `notSynced`。这能同时代表“尚未登记”和“已跳过”。反复拉清单无法生成电脑端缺失的作业。
 
 ### 1.3 正文为什么晚到
 
@@ -95,11 +95,11 @@
 
 `RemoteArtifactProjection.validate` 限制文件块字段与原因枚举。首版不向消息块添加 `syncState` 或自定义原因。使用清单中的同步状态和消息已有的允许原因。发布成功后清除旧原因，补发对应消息更新，防止失败占位阻止升级。若将来需要让手机主动请求电脑补传，单独协商能力，按受权的消息与文件 ID 请求，禁止接受本机路径。
 
-iOS 已有[事件刷新](../../../apps/ios/LobsterAI/Remote/RemoteSessionsViewModel.swift#L7899)和[按服务端或本地文件 ID 匹配清单](../../../apps/ios/LobsterAI/Remote/RemoteSessionModels.swift#L907)。保留消息归属与版本检查。针对[只核对一次的缺失清单](../../../apps/ios/LobsterAI/Remote/RemoteSessionsViewModel.swift#L3592)，在完成、恢复前台、连接重建时合并同会话请求，当前会话前台可追加少量限次核对。按版本忽略迟到响应，切换账号或会话即取消。避免对所有历史会话持续轮询。
+iOS 已有[事件刷新](../../../apps/ios/Novapath/Remote/RemoteSessionsViewModel.swift#L7899)和[按服务端或本地文件 ID 匹配清单](../../../apps/ios/Novapath/Remote/RemoteSessionModels.swift#L907)。保留消息归属与版本检查。针对[只核对一次的缺失清单](../../../apps/ios/Novapath/Remote/RemoteSessionsViewModel.swift#L3592)，在完成、恢复前台、连接重建时合并同会话请求，当前会话前台可追加少量限次核对。按版本忽略迟到响应，切换账号或会话即取消。避免对所有历史会话持续轮询。
 
 ### 4.4 Cursor 的可借鉴部分
 
-本机 Cursor 3.34.23 的工作台包可以看到 `listArtifactsCached`、`invalidateArtifactListing`、`fetchArtifactBytes` 等独立操作。清单复用进行中的请求，变更时让旧清单失效，对正在查看的内容重新读取。Agent Host 中还可看到单文件上传元数据和逐路径错误类型。这些是安装包中的观察，无法证明 Cursor 手机远控的服务端实现或实际耗时。这里采用清单与内容分离、按变更刷新和单文件反馈，继续使用 LobsterAI 已有的鉴权下载与版本协议。
+本机 Cursor 3.34.23 的工作台包可以看到 `listArtifactsCached`、`invalidateArtifactListing`、`fetchArtifactBytes` 等独立操作。清单复用进行中的请求，变更时让旧清单失效，对正在查看的内容重新读取。Agent Host 中还可看到单文件上传元数据和逐路径错误类型。这些是安装包中的观察，无法证明 Cursor 手机远控的服务端实现或实际耗时。这里采用清单与内容分离、按变更刷新和单文件反馈，继续使用 Novapath 已有的鉴权下载与版本协议。
 
 ## 5. 旧任务恢复与发布顺序
 

@@ -7,16 +7,16 @@
 
 ### 1.1 问题与背景
 
-LobsterAI 已将 Cowork 底层引擎切换为 DSH，Profile 加载栈为 `@deepseek-ai/dsh-base` → `@deepseek-ai/dsh-web-app` → `@lobsterai/dsh-bundle`（`src/main/libs/dsh/dshProfileManager.ts`）。DSH `0.3.0-rc.3` 已经内建完整的 Goal 与 Plan Mode 领域能力，其中 `dsh-web-app` 将 `command-goal`、`tool-goal`、`plan-mode` 在 host 层禁用，交由各 agent preset 自行挂载。
+Novapath 已将 Cowork 底层引擎切换为 DSH，Profile 加载栈为 `@deepseek-ai/dsh-base` → `@deepseek-ai/dsh-web-app` → `@novapath/dsh-bundle`（`src/main/libs/dsh/dshProfileManager.ts`）。DSH `0.3.0-rc.3` 已经内建完整的 Goal 与 Plan Mode 领域能力，其中 `dsh-web-app` 将 `command-goal`、`tool-goal`、`plan-mode` 在 host 层禁用，交由各 agent preset 自行挂载。
 
 当前两个模式的接入现状明显割裂：
 
 1. **`/goal` 已复用底层，但外层存在较重二次封装与协议漂移**
-   - `preset-lobsterai` 已挂载 `@deepseek-ai/dsh-command-goal` 与 `@deepseek-ai/dsh-tool-goal`，但完全未调用 DSH 暴露的 7 个带 CAS 校验的 `goals/*` Typert RPC；状态栏按钮也拼成 `/goal ...` 文本走 `commands/execute`，并在 `dshRuntimeAdapter.ts` 的 `executeGoalCommand` 与 `runTurn` 中维护了两套重复分发路径。
+   - `preset-novapath` 已挂载 `@deepseek-ai/dsh-command-goal` 与 `@deepseek-ai/dsh-tool-goal`，但完全未调用 DSH 暴露的 7 个带 CAS 校验的 `goals/*` Typert RPC；状态栏按钮也拼成 `/goal ...` 文本走 `commands/execute`，并在 `dshRuntimeAdapter.ts` 的 `executeGoalCommand` 与 `runTurn` 中维护了两套重复分发路径。
    - `translateLobsterGoalCommandToDsh` 只处理 `status`/`pause`/`resume`/`clear`/`start|create|set|edit`，而前端乐观更新 `src/renderer/utils/goalCommand.ts` 仍识别 `complete`/`done`/`block`/`blocked`，导致这些输入被当成目标文本提交（如 `/goal edit complete`）；`/goal` 与 `/goal status` 的返回文本在桌面端也被静默丢弃。
    - `CoworkGoal` 丢弃了 DSH 的 `revision`、`maxGoalRounds` 和进程内激活态 `activation`（`armed` / `disarmed`），且 `applyProjectionControlFrame` 未消费控制流的 `goal` 投影增量。应用重启或 idle agent 被回收后，`phase` 仍为 `active` 但 `activation` 已变为 `disarmed`，UI 仍显示为运行中并提供 `/goal pause` 而非 `/goal resume`。
 2. **`/plan` 完全未接入 DSH，属于独立的上层 Prompt 封装**
-   - `preset-lobsterai` 未挂载 `@deepseek-ai/dsh-plan-mode`；若用户切到 DSH 内置 preset（`standard`/`ptc`/`cordis`），`plan-mode` 反而会被加载但未被 LobsterAI UI 接管。
+   - `preset-novapath` 未挂载 `@deepseek-ai/dsh-plan-mode`；若用户切到 DSH 内置 preset（`standard`/`ptc`/`cordis`），`plan-mode` 反而会被加载但未被 Novapath UI 接管。
    - 桌面端与 IM 均无 `/plan` 斜杠命令；`CoworkCollaborationMode.Plan` 仅存于 Redux 内存态 `draftCollaborationModes`，不进入 DSH 会话日志，无法随 resume / fork 恢复。
    - 规划规则由前端 `buildPlanModeSystemPrompt()` 生成 `# Plan Mode` 塞入 `customSystemPrompt`（影响 prompt 前缀稳定性，主进程还需靠正则 `containsPlanModePrompt` 拦截落库并在关闭时显式传空字符串清理）。
    - 方案产出依赖普通文本里的 `<proposed_plan>` 标签，退出依赖点击确认后另起一轮或 `isPlanImplementationApproval()` 自然语言正则，与 DSH「口头同意不结束 plan mode，必须经 `exit_plan_mode` 审批或 `/plan off` 退出」的语义相反。
@@ -27,7 +27,7 @@ LobsterAI 已将 Cowork 底层引擎切换为 DSH，Profile 加载栈为 `@deeps
 - **单一事实源**：以 DSH 会话日志与投影（`goal`、`plan`）及实时激活态（`goal/activation-changed`、`goals/get`）作为 Goal 与 Plan 的权威状态，SQLite `cowork_sessions.goal_json` 仅保留作冷启动列表展示缓存，不再把 Plan 状态写入 `customSystemPrompt` 或 SQLite。
 - **直接复用 DSH 原生能力**：
   - `/goal`：结构化 UI 操作（含编辑轮次上限、暂停、恢复、完成、清除）与活会话激活态查询直接使用 `goals/*` Typert RPC（带 CAS `{ id, revision }`）；斜杠命令及带附件的创建/编辑直接走 `commands/execute`；收口 `executeGoalCommand` 与 `runTurn` 的重复逻辑，消除前后端语法漂移。
-  - `/plan`：在 `preset-lobsterai` 挂载 `@deepseek-ai/dsh-plan-mode`，支持 `/plan`、`/plan <message>`、`/plan off` 命令与 `plan` 投影同步，通过 `user-questions/request` 原生承接 `exit_plan_mode` 审批流，并复用 `ProposedPlanBlock` 视觉展示。
+  - `/plan`：在 `preset-novapath` 挂载 `@deepseek-ai/dsh-plan-mode`，支持 `/plan`、`/plan <message>`、`/plan off` 命令与 `plan` 投影同步，通过 `user-questions/request` 原生承接 `exit_plan_mode` 审批流，并复用 `ProposedPlanBlock` 视觉展示。
 - **兼容与不回退**：
   - 零 DSH 源码补丁（不新增 `scripts/dsh-patches/` 文件），全部通过公开 Cordis 配置、Typert RPC、投影与事件完成。
   - 保留旧 OpenClaw SQLite goal 的延迟迁移，以及历史消息中 `<proposed_plan>` 标签的只读渲染、搜索与摘要能力。
@@ -94,9 +94,9 @@ LobsterAI 已将 Cowork 底层引擎切换为 DSH，Profile 加载栈为 `@deeps
 ## 3. 功能需求
 
 ### FR-1：DSH Preset 挂载与配置守卫
-- 在 `dsh-bundles/lobsterai-host/cordis.patch.yml` 的 `preset-lobsterai.config.plugins` 中挂载 `@deepseek-ai/dsh-plan-mode`，与 DSH 内置 preset 保持完全一致的隔离结构（`cordis:group` + `group: true` + `isolate: { planMode: true }`），并配置非空 `config.section`。
+- 在 `dsh-bundles/novapath-host/cordis.patch.yml` 的 `preset-novapath.config.plugins` 中挂载 `@deepseek-ai/dsh-plan-mode`，与 DSH 内置 preset 保持完全一致的隔离结构（`cordis:group` + `group: true` + `isolate: { planMode: true }`），并配置非空 `config.section`。
 - `config.section` 须保留 DSH 核心契约：不改文件/不写配置、不调用 `todo_write` 追踪规划阶段、工具目录不变以保 KV-cache、口头同意不结束 plan mode、通过 `exit_plan_mode` 提交以 `# ` 标题开头的完整 Markdown（且作为该条回复唯一且最后一个工具调用）。
-- 在 `scripts/dsh-upgrade-check.cjs` 中增加检查，确保 `preset-lobsterai` 已启用 `command-goal`、`tool-goal` 与 `planning` 组内的 `plan-mode`。
+- 在 `scripts/dsh-upgrade-check.cjs` 中增加检查，确保 `preset-novapath` 已启用 `command-goal`、`tool-goal` 与 `planning` 组内的 `plan-mode`。
 - `approval-guard` 在工具预检和实际执行前分别核对 DSH 的 `plan.active`。激活期间只允许读取、搜索、查询目标、提问和提交计划。禁止写入、命令行、委派和其他通用工具，已有子任务也检查活跃父会话。待退出状态仍受限制，同一批调用中的批准不能放行该批次的写入。
 - 批准后的下一步提醒模型执行获批内容，写入后提醒兑现方案中的验证要求。自动目标每轮保留工具限制，结束时使用 DSH 的 `roundsStarted` 及近期中断记录提示模型区分实际轮次。
 
@@ -131,7 +131,7 @@ LobsterAI 已将 Cowork 底层引擎切换为 DSH，Profile 加载栈为 `@deeps
   - 规范语法对齐 DSH：`[<objective>|clear|edit <objective>|pause|resume]`；保留 `start`/`create`/`set`/`status` 作为兼容别名（UI 按钮和菜单不再拼 `/goal start`）。
   - 移除前端乐观更新对 `complete`/`done`/`block`/`blocked` 的伪解析分支；在 `src/renderer/utils/goalCommand.ts` 与 `CoworkPromptInput` 中，带 CAS 的结构化操作采用 single-flight 防重入，以主进程返回的权威 `CoworkGoal` 更新 Redux。
   - 若用户输入 `/goal` 或 `/goal status`，IPC 返回 `message`（`execution.result.text`），桌面端以 Toast 展示（不静默丢弃）。
-- **保留 Goal 工具门控**：继续在 `dsh-bundles/lobsterai-host/plugins/tool-disclosure.mjs` 保持 `create_goal`/`update_goal`/`get_goal` 的显式门控（仅在已有 goal 或本轮通过 `/goal`/Goal 入口激活时放行），并在 `CoworkSession` 存在 `goal` 时自动随 `bindSessionContext` 放行。*(见第 8 节待确认项)*
+- **保留 Goal 工具门控**：继续在 `dsh-bundles/novapath-host/plugins/tool-disclosure.mjs` 保持 `create_goal`/`update_goal`/`get_goal` 的显式门控（仅在已有 goal 或本轮通过 `/goal`/Goal 入口激活时放行），并在 `CoworkSession` 存在 `goal` 时自动随 `bindSessionContext` 放行。*(见第 8 节待确认项)*
 - **收口重复代码**：将 `dshRuntimeAdapter.ts` 中 `executeGoalCommand` 与 `runTurn` 的 goal 分支合并到新模块 `src/main/libs/agentEngine/dshGoalController.ts`，统一负责会话绑定、模型同步、旧 SQLite goal 桥接、`followSession` 启动与 `GOAL_STALE_REVISION` 回刷。
 
 ### FR-4：Plan Mode 状态、命令与投影对齐
@@ -180,8 +180,8 @@ LobsterAI 已将 Cowork 底层引擎切换为 DSH，Profile 加载栈为 `@deeps
 ### FR-6：PPT 大纲衔接与 `userQuestionsDisabled` / 远控防护
 - **PPT 大纲衔接（推荐方案）**：保留 `src/shared/pptCreation/outline.ts` 的 PPT 领域约束，但一期与通用 Plan Mode **解耦为独立提示词分支**（不破坏刚落地的 PPT 创作流程与 `<proposed_plan>` 逐页大纲契约）；当 `pptOutline === true` 且未显式调用 DSH `/plan` 时，仍走 `PPT_OUTLINE_PROMPT_MARKER` 与 `ProposedPlanBlock` 确认流，或在二期再统一迁移到 `exit_plan_mode`。*(若确认希望一期直接统一，见第 8 节待确认项)*
 - **远控与无交互渠道防护**：
-  - `dsh-bundles/lobsterai-host/plugins/remote-tool-scope.mjs` 的 `localOnly` 新增 `'exit_plan_mode'`。
-  - `dsh-bundles/lobsterai-host/plugins/tool-disclosure.mjs` 在 `bound?.userQuestionsDisabled === true` 时，将 `'exit_plan_mode'` 同时加入 `denyList` 并在 `before-execute` 中拦截（因为 `dsh-plan-mode` 直接调用 `ctx.get('userQuestions')` 而不经 `ask_user_question` 工具）。
+  - `dsh-bundles/novapath-host/plugins/remote-tool-scope.mjs` 的 `localOnly` 新增 `'exit_plan_mode'`。
+  - `dsh-bundles/novapath-host/plugins/tool-disclosure.mjs` 在 `bound?.userQuestionsDisabled === true` 时，将 `'exit_plan_mode'` 同时加入 `denyList` 并在 `before-execute` 中拦截（因为 `dsh-plan-mode` 直接调用 `ctx.get('userQuestions')` 而不经 `ask_user_question` 工具）。
   - `dshRuntimeAdapter.ts` 的远控准入检查（当前 `L3845`）同步拦截 `isPlanCommandPrompt(prompt)`，返回与 `/goal` 一致的“需桌面端处理”提示。
 
 ---
@@ -213,7 +213,7 @@ flowchart LR
     Adapter --> PlanCtrl --> Client
   end
 
-  subgraph DSH["DSH 0.3.0-rc.3 Host + preset-lobsterai"]
+  subgraph DSH["DSH 0.3.0-rc.3 Host + preset-novapath"]
     GoalSvc["dsh-goal (goals/* RPC + goal proj)"]
     GoalCmd["dsh-command-goal (/goal)"]
     GoalDrv["dsh-goal-round-driver"]
@@ -234,7 +234,7 @@ flowchart LR
 
 ### 4.2 DSH Host Bundle 配置
 
-在 `dsh-bundles/lobsterai-host/cordis.patch.yml` 的 `preset-lobsterai.config.plugins` 中（紧随 `tool-goal` 后）插入：
+在 `dsh-bundles/novapath-host/cordis.patch.yml` 的 `preset-novapath.config.plugins` 中（紧随 `tool-goal` 后）插入：
 
 ```yaml
 - id: planning
@@ -378,10 +378,10 @@ sequenceDiagram
 ## 6. 涉及文件
 
 ### DSH Bundle 与脚本
-- `dsh-bundles/lobsterai-host/cordis.patch.yml`：在 `preset-lobsterai` 挂载 `planning`（`@deepseek-ai/dsh-plan-mode`）。
-- `dsh-bundles/lobsterai-host/plugins/tool-disclosure.mjs`：在 `userQuestionsDisabled` 时拦截 `exit_plan_mode`（保留 `create_goal`/`update_goal`/`get_goal` 门控）。
-- `dsh-bundles/lobsterai-host/plugins/remote-tool-scope.mjs`：`localOnly` 新增 `'exit_plan_mode'`。
-- `scripts/dsh-upgrade-check.cjs`：校验 `preset-lobsterai` 已启用 `command-goal`、`tool-goal` 与 `plan-mode`。
+- `dsh-bundles/novapath-host/cordis.patch.yml`：在 `preset-novapath` 挂载 `planning`（`@deepseek-ai/dsh-plan-mode`）。
+- `dsh-bundles/novapath-host/plugins/tool-disclosure.mjs`：在 `userQuestionsDisabled` 时拦截 `exit_plan_mode`（保留 `create_goal`/`update_goal`/`get_goal` 门控）。
+- `dsh-bundles/novapath-host/plugins/remote-tool-scope.mjs`：`localOnly` 新增 `'exit_plan_mode'`。
+- `scripts/dsh-upgrade-check.cjs`：校验 `preset-novapath` 已启用 `command-goal`、`tool-goal` 与 `plan-mode`。
 
 ### 跨进程共享 (`src/shared/`)
 - `src/shared/cowork/constants.ts`：新增 `GoalAction`、`SetPlanMode`、`HydrateSessionModes`、`StreamPlan` 常量。
@@ -426,7 +426,7 @@ sequenceDiagram
    - `questionDockModel.test.ts`：覆盖 `detail` 与 `intent.kind === 'plan-review'` 透传、批准时不含 `custom`。
    - `modes.test.ts`（`ipcHandlers/cowork/`）：覆盖账号/远控/删除态校验。
 4. **DSH 集成校验**：
-   - `npm run dsh:upgrade-check` 通过（含 `preset-lobsterai` 挂载 `plan-mode`、`command-goal`、`tool-goal` 且隐私禁用项不变）。
+   - `npm run dsh:upgrade-check` 通过（含 `preset-novapath` 挂载 `plan-mode`、`command-goal`、`tool-goal` 且隐私禁用项不变）。
    - `npm run dsh:e2e`（或针对 `dshToolDisclosureE2e.test.ts` 与新增真实 DSH Goal/Plan 集成测试）验证 `exit_plan_mode` 在 `userQuestionsDisabled` 与远控场景被拦截。
 
 ### 手工验证（`npm run electron:dev:dsh`）

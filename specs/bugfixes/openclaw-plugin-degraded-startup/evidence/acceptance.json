@@ -92,7 +92,7 @@
         "ask-user-question",
         "browser",
         "lobster-media-generation",
-        "lobsterai-model-compat",
+        "novapath-model-compat",
         "memory-core",
         "xai"
       ],
@@ -128,7 +128,7 @@
         "e2e-pathless",
         "e2e-returning",
         "lobster-media-generation",
-        "lobsterai-model-compat",
+        "novapath-model-compat",
         "memory-core",
         "xai"
       ],
@@ -155,7 +155,7 @@
         "e2e-pathless",
         "e2e-returning",
         "lobster-media-generation",
-        "lobsterai-model-compat",
+        "novapath-model-compat",
         "memory-core",
         "xai"
       ],
@@ -277,7 +277,7 @@
   "finalHistoryMarker": "HISTORY-PRESERVE-20260923",
   "logExcerpts": [
     "|  - Failed to update memory-tencentdb: package install requires compiled  |\n|    runtime output for TypeScript entry ./index.ts: expected              |\n|    ./dist/index.js, ./dist/index.mjs, ./dist/index.cjs, ./index.js,      |\n|    ./index.mjs, ./index.cjs. This is a plugin packaging issue, not a     |\n|    local config problem; update or reinstall the plugin after the        |\n|    publisher ships compiled JavaScript, or disable/uninstall the plugin  |\n|    until then. TypeScript source fallback is only supported for source   |\n|    checkouts and local development paths. Run `openclaw update repair`   |\n|    to retry plugin repair.                                               |",
-    "[2026-09-23T08:44:15.284Z] [stderr] 2026-09-23T16:44:15.283+08:00 [plugins] e2e-returning failed to load from %USERPROFILE%\\AppData\\Local\\Temp\\lobster-plugin-degraded-e2e-20260923\\appdata\\LobsterAI\\openclaw\\state\\extensions\\e2e-returning\\index.js: Error: E2E_PLUGIN_MODULE_THROW",
+    "[2026-09-23T08:44:15.284Z] [stderr] 2026-09-23T16:44:15.283+08:00 [plugins] e2e-returning failed to load from %USERPROFILE%\\AppData\\Local\\Temp\\lobster-plugin-degraded-e2e-20260923\\appdata\\Novapath\\openclaw\\state\\extensions\\e2e-returning\\index.js: Error: E2E_PLUGIN_MODULE_THROW",
     "[2026-09-23T08:54:42.719Z] [stdout] 2026-09-23T16:54:42.718+08:00 [plugins] E2E_RECOVERED_e2e-pathless",
     "[2026-09-23T08:54:42.748Z] [stdout] 2026-09-23T16:54:42.746+08:00 [plugins] E2E_RECOVERED_e2e-returning",
     "[2026-09-23T08:56:01.433Z] [stderr] [plugins/doctor-contracts] Configured plugin load path is unavailable: %USERPROFILE%\\AppData\\Local\\Temp\\lobster-plugin-degraded-e2e-20260923\\temporarily-unmounted-plugin-root. Uninspected plugin configuration is preserved. Restore access to the path, then run `openclaw doctor --fix`."

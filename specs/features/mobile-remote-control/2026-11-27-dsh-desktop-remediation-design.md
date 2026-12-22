@@ -1,6 +1,6 @@
 # 手机远控从 OpenClaw 迁移到 DSH：桌面修复与接入方案
 
-2026-11-27 修订。本次改动范围是 LobsterAI 桌面客户端，包括 Electron、Cowork 本地存储、DSH 适配器及随桌面分发的 Host bundle。桌面负责实际接入现有远控服务。验收目标是用现有手机 App 发现电脑、创建和接续任务、处理获准的交互，并在断网重启后看到同一任务的结果。
+2026-11-27 修订。本次改动范围是 Novapath 桌面客户端，包括 Electron、Cowork 本地存储、DSH 适配器及随桌面分发的 Host bundle。桌面负责实际接入现有远控服务。验收目标是用现有手机 App 发现电脑、创建和接续任务、处理获准的交互，并在断网重启后看到同一任务的结果。
 
 当前桌面分支为 `feat/dsh-remote-connect@1ed6bdd8`，锁定 `@deepseek-ai/dsh@0.2.2-rc.5`。旧桌面行为以 `feat/oc2026.8.1-remote-connect@5d54cecf` 为基线。设备连接、命令账本、同步 worker 和 DSH 提交入口已存在。本轮从这些实现修正恢复、权限和协议适配。下列 D1–D6 在当前桌面工作区实施，验证记录见第 4 节。首版设计及当时的构建和测试记录见[迁移设计与实施记录](2026-11-26-dsh-remote-control-migration-design.md)。
 
@@ -60,7 +60,7 @@
 ## 3. 验证、联调与回退
 
 1. **桌面回归。** D1/D2 先通过真实 SQLite 与双账号样本。随后覆盖 `remoteBridge.registrationRetry`、`remoteBridge.settings`、`dshRemoteTurnEvidence`、`dshRemoteInteractions`、`browserCredentialApprovalService`、`postRestoreSanitizer`、`remoteDeliveredFileSync` 等定向 Vitest。对变更文件运行 CI ESLint，再运行 `npm run compile:electron`、`npx tsc`、`npm test` 和 `npm run build`。涉及 Host bundle 或固定版本补丁时运行 `npm run dsh:upgrade-check`、`npm run dsh:runtime:verify` 和 `npm run dsh:e2e`。
-2. **真实接入。** 将 `LOBSTERAI_DEV_USER_DATA_DIR` 指向独立的绝对路径，用 `npm run electron:dev:dsh` 启动桌面。先核对既有测试服务实际公告的能力和目标。用现有手机 App 登录同一测试账号，从发现电脑开始，完成创建、续发、停止、审批或提问、设置读取、断网及重启恢复。分别以旧 OpenClaw 桌面和当前 DSH 桌面对照相同操作的可见结果；记录版本、原操作 ID、最终状态及重复次数。用 macOS 和 Windows 安装包复核 8 个 worker、系统安全存储及唤醒重连。缺少实机条件的项目保留待验状态。
+2. **真实接入。** 将 `NOVAPATH_DEV_USER_DATA_DIR` 指向独立的绝对路径，用 `npm run electron:dev:dsh` 启动桌面。先核对既有测试服务实际公告的能力和目标。用现有手机 App 登录同一测试账号，从发现电脑开始，完成创建、续发、停止、审批或提问、设置读取、断网及重启恢复。分别以旧 OpenClaw 桌面和当前 DSH 桌面对照相同操作的可见结果；记录版本、原操作 ID、最终状态及重复次数。用 macOS 和 Windows 安装包复核 8 个 worker、系统安全存储及唤醒重连。缺少实机条件的项目保留待验状态。
 3. **放行与回退。** D1/D2 通过后联调历史读取，再开放通过 D3/D4 的基本控制，最后逐项开放已通过 D5/D6 的扩展能力。若出现归属错误、重复副作用或原操作无法核对，桌面停止相应新命令准入，保留当前用户的本地任务、原账本和历史读取。重连先核对旧操作；需回退客户端版本时，先用副本验证 SQLite、安装身份和安全日志能配对恢复。
 
 ## 4. 桌面实施记录

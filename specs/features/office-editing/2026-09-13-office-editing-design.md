@@ -1,20 +1,20 @@
-# LobsterAI 本地 Office 实时编辑方案：商业发行与 MIT 开源
+# Novapath 本地 Office 实时编辑方案：商业发行与 MIT 开源
 
 日期：2026-09-13。本文保留最初设计与许可审查基线；后续已实施 Word 第一阶段，实际依赖、功能范围和验证情况见 [Word 编辑第一阶段实现记录](./2026-09-13-word-editing-stage1.md)；Excel 第一阶段改用 Univer 1.0.2 并自研 XLSX 读写，见 [Excel 编辑第一阶段实现记录](./2026-09-27-excel-editing-stage1.md)，结构编辑、条件格式、图片、图表、数据验证、超链接、筛选和批注见[第二阶段实现记录](./2026-09-27-excel-editing-stage2.md)。以下设计阶段记录不应视为三种格式均已实现。
 
-最初审查核对了当时 LobsterAI 源码、此前安装包分析、官方许可条款，并在临时目录解析候选依赖树、检查 183 个锁定依赖的 npm 发布包及许可材料；当时没有把依赖安装到 LobsterAI，也没有进行 Office 文件往返实测。许可判断用于技术选型，不能代替实际发行物料和剩余例外的最终复核。
+最初审查核对了当时 Novapath 源码、此前安装包分析、官方许可条款，并在临时目录解析候选依赖树、检查 183 个锁定依赖的 npm 发布包及许可材料；当时没有把依赖安装到 Novapath，也没有进行 Office 文件往返实测。许可判断用于技术选型，不能代替实际发行物料和剩余例外的最终复核。
 
 ## 1. 推荐决策与适用前提
 
-采用 **LobsterAI 自有文档会话、保存恢复和 Agent 编辑协议，加上按格式选择的开源内核**。三个格式共用操作和生命周期接口，保留各自的数据模型；不把 Word、Excel、PPT 强行转成一种通用 JSON。
+采用 **Novapath 自有文档会话、保存恢复和 Agent 编辑协议，加上按格式选择的开源内核**。三个格式共用操作和生命周期接口，保留各自的数据模型；不把 Word、Excel、PPT 强行转成一种通用 JSON。
 
-确定的产品约束是：**LobsterAI 要商业发行，同时自有代码继续以 MIT 开源。** 排除腾讯、飞书内部 SDK。默认采用 MIT、Apache-2.0、BSD、ISC 等允许商业分发的组件，第三方代码继续保留原许可证及 notices；不能把整个安装包声称为只有 MIT 许可。
+确定的产品约束是：**Novapath 要商业发行，同时自有代码继续以 MIT 开源。** 排除腾讯、飞书内部 SDK。默认采用 MIT、Apache-2.0、BSD、ISC 等允许商业分发的组件，第三方代码继续保留原许可证及 notices；不能把整个安装包声称为只有 MIT 许可。
 
 工程上同时以本地编辑为目标：文件打开、人工编辑和保存可以离线完成；不要求用户安装 Microsoft Office、WPS、Docker 或部署文档服务器。开源版应能构建并使用基础 Office 编辑，不依赖厂商商业 license key。AI 模型调用是否联网由当前模型配置决定。这是推荐的产品边界，不是 MIT 强制要求所有依赖都必须免费或离线。
 
 建议的首版产品定位是：在右侧直接编辑常见 DOCX、XLSX、PPTX，AI 能修改同一份正在显示的文档，自动保存并能恢复，明确限制尚不能安全往返的操作。任意复杂 Office 文件与 Microsoft Office 完全一致，是另一档长期工程目标，不能用“接入三个前端组件”作为承诺。
 
-| 格式 | 推荐技术方向 | LobsterAI 自研重点 |
+| 格式 | 推荐技术方向 | Novapath 自研重点 |
 | --- | --- | --- |
 | DOCX | 优先验证 EigenPal `core/react/i18n` 2.17.0 的 Apache-2.0 部分，明确排除 `pro/editor-api` | 本地宿主、字体服务、持久化恢复、版本化编辑工具、兼容性判定；按验证结果补充开源核心 |
 | XLSX | Univer 0.25.1 的 Apache-2.0 Sheets 核心和基础公式组件；逐包选择 | 本地 OOXML 导入、操作到原文件的增量写回、公式及引用处理、兼容性保护 |
@@ -22,19 +22,19 @@
 | 字体 | 独立管理经过核对的 OFL 字体，如 Noto CJK；字体保持 OFL | 本地字体解析、替代字体度量、中文排版、字体许可随包交付 |
 | 公共层 | TypeScript、现有 Electron IPC、SQLite、Worker | 文档注册表、命令事务、保存协调、恢复日志、文件变更仲裁、Agent 接口 |
 
-表中的版本是本次审查基线，不是已经通过运行验收的生产依赖。架构可以确定，具体内核在许可材料补全、兼容性原型通过后定版。MIT 与商业发行并不要求把文字排版、表格网格和公式计算全部自研；优先自研对 LobsterAI 价值最大的公共层与缺失的文件适配。PPT 是自研量最大的部分，应在早期验证其格式与布局风险，按功能边界逐步发布。
+表中的版本是本次审查基线，不是已经通过运行验收的生产依赖。架构可以确定，具体内核在许可材料补全、兼容性原型通过后定版。MIT 与商业发行并不要求把文字排版、表格网格和公式计算全部自研；优先自研对 Novapath 价值最大的公共层与缺失的文件适配。PPT 是自研量最大的部分，应在早期验证其格式与布局风险，按功能边界逐步发布。
 
 ## 2. 商业使用、MIT 范围与具体组件结论
 
 ### 2.1 MIT 主仓库与第三方许可如何共存
 
-MIT 允许使用、修改、分发及销售软件副本，并要求保留版权及许可声明。Apache-2.0 也允许商业使用和分发，要求附带许可证、保留适用声明、标记修改，并按条件保留 NOTICE。使用 Apache 组件，不会仅因调用其接口就要求 LobsterAI 自有代码全部改成 Apache；但原组件的义务也不会因为主仓库写了 MIT 而消失。来源：[MIT 正文](https://opensource.org/license/mit)、[Apache-2.0 正文](https://www.apache.org/licenses/LICENSE-2.0)、[Apache 官方 FAQ](https://www.apache.org/foundation/license-faq.html)。
+MIT 允许使用、修改、分发及销售软件副本，并要求保留版权及许可声明。Apache-2.0 也允许商业使用和分发，要求附带许可证、保留适用声明、标记修改，并按条件保留 NOTICE。使用 Apache 组件，不会仅因调用其接口就要求 Novapath 自有代码全部改成 Apache；但原组件的义务也不会因为主仓库写了 MIT 而消失。来源：[MIT 正文](https://opensource.org/license/mit)、[Apache-2.0 正文](https://www.apache.org/licenses/LICENSE-2.0)、[Apache 官方 FAQ](https://www.apache.org/foundation/license-faq.html)。
 
 建议采用明确的许可范围：
 
 | 内容 | 许可与交付方式 |
 | --- | --- |
-| LobsterAI 自己编写的会话、保存、工具、文件适配和产品 UI | 继续 MIT；保留现有根 LICENSE 和明确的适用范围说明 |
+| Novapath 自己编写的会话、保存、工具、文件适配和产品 UI | 继续 MIT；保留现有根 LICENSE 和明确的适用范围说明 |
 | 调用的第三方组件 | 各自保留 MIT、Apache-2.0 等许可，随源码或安装包提供适用声明 |
 | 对 Apache 内核做的补丁或裁剪源码 | 默认在该第三方目录继续保留 Apache-2.0、版权与修改说明；不一键改为只有 MIT |
 | 字体、WASM、图标、模板及其他资源 | 单独登记来源、版本、许可与分发条件，不由 npm 包的顶层许可推定 |
@@ -62,7 +62,7 @@ MIT 也允许下游商业使用和再分发已经开源的代码。商业化可�
 
 ### 2.3 技术能力仍须独立验证
 
-**Word。** EigenPal 开源核心声明提供 OOXML 解析、序列化、文档树和排版；React 接口有文档 revision、保存回调、导出及 typed command 入口，因此比从通用富文本编辑器开始补齐 DOCX 更值得优先验证。但 Apache 部分允许商用，不等于该部分已经覆盖全部需求。LobsterAI 应基于公开的开源核心接口独立编写自己的 Agent facade，不复制受限目录的实现。来源：[核心包定义](https://raw.githubusercontent.com/eigenpal/docx-editor/main/packages/core/package.json)、[React 接口](https://www.docx-editor.dev/docs/2.x/react/props)。
+**Word。** EigenPal 开源核心声明提供 OOXML 解析、序列化、文档树和排版；React 接口有文档 revision、保存回调、导出及 typed command 入口，因此比从通用富文本编辑器开始补齐 DOCX 更值得优先验证。但 Apache 部分允许商用，不等于该部分已经覆盖全部需求。Novapath 应基于公开的开源核心接口独立编写自己的 Agent facade，不复制受限目录的实现。来源：[核心包定义](https://raw.githubusercontent.com/eigenpal/docx-editor/main/packages/core/package.json)、[React 接口](https://www.docx-editor.dev/docs/2.x/react/props)。
 
 第一轮必须证明：中文输入和撤销正常、真实 DOCX 往返、操作可定位到稳定对象、能恢复编辑状态、保存可以对应确定 revision、无 Pro 包时所需功能成立。官方关于保真和分页的描述只能作为测试线索。其文档说明，无 Pro 模块时可以保留已有修订和批注，但管理这些内容需要对应模块；首版不把这项能力列为已经具备。字体加载还可能引发重新分页及撤销历史变化，因此应在允许输入前完成关键字体准备。来源：[模块与字体说明](https://www.docx-editor.dev/docs/2.x/react/props)。
 
@@ -91,7 +91,7 @@ MIT 也允许下游商业使用和再分发已经开源的代码。商业化可�
 
 本轮在 `/private/tmp/lobster-office-license-immnaro9` 生成了独立的候选依赖锁文件，没有创建该目录下的 `node_modules`。锁定 183 个包，下载并校验了 183 个发布包的完整性，提取 LICENSE、NOTICE、README 许可片段和二进制资源清单；另外检查了字体包等可选候选。
 
-声明统计包括 MIT、Apache-2.0、BSD-3-Clause、ISC、0BSD、`MIT OR GPL-3.0-or-later`、`MIT AND Zlib`，以及一项缺失的元数据许可。这个统计是候选集的包元数据分布，不是对 LobsterAI 全仓库或实际安装包的“全部合规”结论。
+声明统计包括 MIT、Apache-2.0、BSD-3-Clause、ISC、0BSD、`MIT OR GPL-3.0-or-later`、`MIT AND Zlib`，以及一项缺失的元数据许可。这个统计是候选集的包元数据分布，不是对 Novapath 全仓库或实际安装包的“全部合规”结论。
 
 需要写入依赖准入记录的具体发现：
 
@@ -109,9 +109,9 @@ MIT 也允许下游商业使用和再分发已经开源的代码。商业化可�
 
 审查结果支持主技术路线，但尚有上述发行声明例外。没有对每一行源码的来源、所有潜在专利、实际平台构建产物做全面核验，也没有把完整性哈希当成安全或权属保证。
 
-机器可读证据：[183 个候选包与例外记录](/Users/wangning/Dev/test3/LobsterAI/specs/features/office-editing/2026-09-13-office-license-review.json)。其中记录候选根依赖、确切版本、完整性值、tarball SHA-256、许可文件位置和后续动作；它不是正式发行 SBOM。
+机器可读证据：[183 个候选包与例外记录](/Users/wangning/Dev/test3/Novapath/specs/features/office-editing/2026-09-13-office-license-review.json)。其中记录候选根依赖、确切版本、完整性值、tarball SHA-256、许可文件位置和后续动作；它不是正式发行 SBOM。
 
-## 3. 当前 LobsterAI 的基础与缺口
+## 3. 当前 Novapath 的基础与缺口
 
 | 现有入口 | 核对结论 | 本方案中的处理 |
 | --- | --- | --- |
@@ -120,9 +120,9 @@ MIT 也允许下游商业使用和再分发已经开源的代码。商业化可�
 | `markdownDocument.ts` | 已有组件外的文档状态、草稿、自动保存和冲突处理 | 沿用生命周期原则；Office 不复用文本草稿的存储格式 |
 | `markdownFileEditing.ts` | 已有版本校验、串行写入、同目录临时文件与替换 | 按二进制快照和保存收据设计 Office 写回服务 |
 | `ArtifactPanel.tsx` | 监听到文件变化后调用刷新；Office 刷新会读取 data URL | 编辑中的 Office 改由会话仲裁；正文和二进制不反复塞入 Redux |
-| `openclawConfigSync.ts` | 已把 MCP 服务配置写入 OpenClaw 原生 `mcp.servers` | 通过 LobsterAI 管理的 Office MCP 入口接入，优先不修改 OpenClaw 内核 |
+| `openclawConfigSync.ts` | 已把 MCP 服务配置写入 OpenClaw 原生 `mcp.servers` | 通过 Novapath 管理的 Office MCP 入口接入，优先不修改 OpenClaw 内核 |
 
-源码：[文档渲染](/Users/wangning/Dev/test3/LobsterAI/src/renderer/components/artifacts/renderers/DocumentRenderer.tsx)、[表格显示模型](/Users/wangning/Dev/test3/LobsterAI/src/renderer/components/artifacts/renderers/sheet/SheetFallbackRenderer.tsx:94)、[Markdown 会话](/Users/wangning/Dev/test3/LobsterAI/src/renderer/services/markdownDocument.ts)、[Markdown 写回](/Users/wangning/Dev/test3/LobsterAI/src/main/libs/markdownFileEditing.ts:92)、[文件变化刷新](/Users/wangning/Dev/test3/LobsterAI/src/renderer/components/artifacts/ArtifactPanel.tsx:1689)、[MCP 配置](/Users/wangning/Dev/test3/LobsterAI/src/main/libs/openclawConfigSync.ts:2667)。
+源码：[文档渲染](/Users/wangning/Dev/test3/Novapath/src/renderer/components/artifacts/renderers/DocumentRenderer.tsx)、[表格显示模型](/Users/wangning/Dev/test3/Novapath/src/renderer/components/artifacts/renderers/sheet/SheetFallbackRenderer.tsx:94)、[Markdown 会话](/Users/wangning/Dev/test3/Novapath/src/renderer/services/markdownDocument.ts)、[Markdown 写回](/Users/wangning/Dev/test3/Novapath/src/main/libs/markdownFileEditing.ts:92)、[文件变化刷新](/Users/wangning/Dev/test3/Novapath/src/renderer/components/artifacts/ArtifactPanel.tsx:1689)、[MCP 配置](/Users/wangning/Dev/test3/Novapath/src/main/libs/openclawConfigSync.ts:2667)。
 
 WorkBuddy 值得借鉴的是同一文档句柄串联 UI、Agent、保存和实例生命周期；豆包值得借鉴的是编辑模型与磁盘文件分离、保存快照绑定 revision，以及结构化修改进入当前文档。两者的内部代码和 SDK 不进入本方案依赖。此前证据：[WorkBuddy 分析](/private/tmp/workbuddy-office-analysis-9NosBF/report.md)、[豆包分析](/private/tmp/doubao-office-analysis-kwHIoD/report.md)。这两份分析是静态检查，不能视作运行验收。
 
@@ -279,7 +279,7 @@ Office 输入视作不可信文件：设置 ZIP 解压大小/条目数/超时限
 
 ### 10.1 保持明确的源码许可范围
 
-保留根目录 MIT LICENSE。README 和第三方声明中说明：MIT 适用于 LobsterAI 自有代码；随项目分发的第三方组件和资源以各自许可为准。自己写的 Office 公共模块、适配器和 UI 保持 MIT。第三方源码及补丁放在有明确来源、版本和许可的目录，修改文件按上游许可要求标记。
+保留根目录 MIT LICENSE。README 和第三方声明中说明：MIT 适用于 Novapath 自有代码；随项目分发的第三方组件和资源以各自许可为准。自己写的 Office 公共模块、适配器和 UI 保持 MIT。第三方源码及补丁放在有明确来源、版本和许可的目录，修改文件按上游许可要求标记。
 
 如果需要维护 EigenPal 等项目的源码版本，只镜像确认可分发的开源部分。不能把带有非分发条款的 Pro 目录随整个 monorepo 一起发布，也不能把其实现改名后放入 MIT 模块。自研使用开源核心接口和公开文件标准，安装包分析仅用于理解架构，不复用腾讯/飞书专有实现、资源或字体。
 
@@ -287,7 +287,7 @@ Office 输入视作不可信文件：设置 ZIP 解压大小/条目数/超时限
 
 ### 10.2 安装包必须实际携带声明
 
-当前 [electron-builder.json](/Users/wangning/Dev/test3/LobsterAI/electron-builder.json:33) 包含 `!**/LICENSE`、`!**/LICENSE.md`、`!**/LICENSE.txt` 排除项，部分 extraResources 也有相同模式。在本次检查的源码范围中，没有定位到完整的应用级第三方声明聚合流程。这是需要处理的发行工程事项；尚未检查现有正式安装包，不能据此直接断定每个历史发行包的许可状态。
+当前 [electron-builder.json](/Users/wangning/Dev/test3/Novapath/electron-builder.json:33) 包含 `!**/LICENSE`、`!**/LICENSE.md`、`!**/LICENSE.txt` 排除项，部分 extraResources 也有相同模式。在本次检查的源码范围中，没有定位到完整的应用级第三方声明聚合流程。这是需要处理的发行工程事项；尚未检查现有正式安装包，不能据此直接断定每个历史发行包的许可状态。
 
 推荐在打包前汇总实际将分发的依赖和资源，并通过明确的 extraResources 配置交付到独立 `licenses/` 目录：
 

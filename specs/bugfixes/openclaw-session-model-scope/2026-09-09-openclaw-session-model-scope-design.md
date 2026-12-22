@@ -4,13 +4,13 @@
 
 ### 1.1 问题
 
-LobsterAI 升级到 OpenClaw `v2026.8.1` 后，多会话切换模型回测发现：已有会话通过
+Novapath 升级到 OpenClaw `v2026.8.1` 后，多会话切换模型回测发现：已有会话通过
 `sessions.patch` 选择模型时，OpenClaw 还可能把该选择写成 agent 默认模型，或写入
 共享默认模型。用户只是想在当前对话尝试另一个模型，却影响了后续继承默认配置的请求。
 
-LobsterAI 已有独立的会话模型与 agent 偏好。OpenClaw 的额外写入只修改其配置文件，
-不会同时更新 LobsterAI 保存的 agent 偏好，可能造成界面偏好与运行时默认值不一致；
-下一次 LobsterAI 配置同步又会按本地偏好重建默认值。
+Novapath 已有独立的会话模型与 agent 偏好。OpenClaw 的额外写入只修改其配置文件，
+不会同时更新 Novapath 保存的 agent 偏好，可能造成界面偏好与运行时默认值不一致；
+下一次 Novapath 配置同步又会按本地偏好重建默认值。
 
 本次显式同步 `agents.defaults.modelSelectionScope = "session"`，恢复普通会话模型
 切换只影响当前会话的语义。主动修改 agent 或共享默认模型的原有入口继续生效。
@@ -22,7 +22,7 @@ LobsterAI 已有独立的会话模型与 agent 偏好。OpenClaw 的额外写入
 | `v2026.6.1` | `sessions.patch(model)` 更新会话模型 override，没有随后把选择持久化到默认模型的逻辑，也没有 `modelSelectionScope` 配置。 |
 | 2026-07-29，[上游提交 eee5e029e36 / PR #115717](https://github.com/openclaw/openclaw/commit/eee5e029e36dada3f35204ec464cd1096a22fab5) | 引入 sticky model：满足授权等条件的会话模型选择可写入生效的默认配置层。 |
 | 2026-08-27，[上游提交 ce4a680544a / PR #127813](https://github.com/openclaw/openclaw/commit/ce4a680544a3502f98d3c9dc49ab9b9e77e7c43b) | 引入 `session`、`agent`、`global` 三种 scope；省略配置仍走兼容用的 `effective` 行为。 |
-| 本项目固定的 `v2026.8.1` | 已包含上述两项变更；配置缺省并不等于 `session`，需要在 LobsterAI 配置同步中明确选择。 |
+| 本项目固定的 `v2026.8.1` | 已包含上述两项变更；配置缺省并不等于 `session`，需要在 Novapath 配置同步中明确选择。 |
 
 当前上游 `sessions.patch` 的默认值写入要求调用方具有 `operator.admin`，且 patch
 包含字符串模型。缺省 scope 下，还要求会话保留用户选择的 provider/model override。
@@ -31,7 +31,7 @@ LobsterAI 已有独立的会话模型与 agent 偏好。OpenClaw 的额外写入
 
 上游依据是固定版本中的 `src/gateway/server-methods/sessions-patch-model-selection.ts`、
 `src/agents/sticky-model-selection.ts` 和 `src/agents/agent-scope.ts`。
-`session` 由上游原生支持，LobsterAI 无需新增版本补丁。
+`session` 由上游原生支持，Novapath 无需新增版本补丁。
 
 ### 1.3 与 system 缓存修复的关系
 
@@ -52,7 +52,7 @@ LobsterAI 已有独立的会话模型与 agent 偏好。OpenClaw 的额外写入
 | agent 默认模型为 A，在已有会话 S1 中选择 B | S1 后续请求使用 B；agent 与共享默认模型保持原值。 |
 | 同一 agent 的 S2 使用 A，S1、S2 交替发消息或重复同步模型 | 两个会话各自按其模型选择运行，不因另一会话的 patch 改写默认值。 |
 | 另一 agent 的会话切换到 B | 该会话可以使用 B，两个 agent 的默认模型和共享默认模型均不因此被改写。 |
-| 在没有当前会话的新对话页面选择 C | 继续通过 LobsterAI 保存当前 agent 的模型偏好，后续新会话可以使用 C。 |
+| 在没有当前会话的新对话页面选择 C | 继续通过 Novapath 保存当前 agent 的模型偏好，后续新会话可以使用 C。 |
 | 主动修改 agent 或共享默认模型 | 配置正常同步；没有固定 override 的请求按原有规则继承新默认值，固定为 B 的会话仍可使用 B。 |
 | Gateway 重新连接 | 已落盘的会话模型选择仍可恢复，不需要把它写成默认模型。 |
 
@@ -62,7 +62,7 @@ LobsterAI 已有独立的会话模型与 agent 偏好。OpenClaw 的额外写入
 2. 已有配置缺省或原为 `agent`、`global` 时，下一次正常配置同步统一为 `session`；
    相同输入重复同步不产生额外配置变更。
 3. 保留现有会话 patch、模型校验、override 持久化和请求路由，不迁移或清空会话记录。
-4. 保留 LobsterAI 主动保存 agent 偏好、修改共享默认模型及修复无效 agent 模型的路径。
+4. 保留 Novapath 主动保存 agent 偏好、修改共享默认模型及修复无效 agent 模型的路径。
 5. 沿用现有配置投递、热加载和重启处理，不增加 IPC、UI 开关或新的 Gateway 重启策略。
 
 ## 4. 实现方案
@@ -84,7 +84,7 @@ LobsterAI 已有独立的会话模型与 agent 偏好。OpenClaw 的额外写入
 `persistSessionPatchModelSelection()` 在 `session` scope 下直接跳过默认值写入。
 用户选择不再额外触发这类 sticky config 写入。
 
-模型偏好仍由 LobsterAI 按现有路径同步到 `agents.entries.<agentId>.model` 和
+模型偏好仍由 Novapath 按现有路径同步到 `agents.entries.<agentId>.model` 和
 `agents.defaults.model`。新对话页面的 `usePersistAgentModelSelection()` 继续调用
 `agentService.updateAgent()`；已有会话继续走 `coworkService.patchSession()`。
 
@@ -105,7 +105,7 @@ LobsterAI 已有独立的会话模型与 agent 偏好。OpenClaw 的额外写入
 | 已有会话选择模型时，原 agent 模型已经无效 | UI 原有修复分支仍可能主动调用 `agentService.updateAgent()`；本次只禁止 OpenClaw 的隐式 sticky 写入。 |
 | 原生 `/model --agent` 或 `/model --global` | 上游显式命令 scope 优先于配置偏好，且仍须通过 owner/admin 授权；本配置不是禁止一切默认模型修改的权限规则。 |
 | IM、cron 或原生请求 | 已指定模型的请求继续使用自己的选择；继承默认值的请求仍会受主动默认配置变更影响。本次不改这些入口的选模策略。 |
-| 旧 sticky 写入已使默认配置与 LobsterAI 偏好不一致 | 正常同步按 LobsterAI 当前保存的偏好重建默认值，不把旧 sticky 结果反向导入本地偏好，不清理会话 override。 |
+| 旧 sticky 写入已使默认配置与 Novapath 偏好不一致 | 正常同步按 Novapath 当前保存的偏好重建默认值，不把旧 sticky 结果反向导入本地偏好，不清理会话 override。 |
 | 退出登录或暂时没有可用模型配置 | 保留现有最小配置流程：已有非 provider 配置继续保留；全新最小配置不额外注入该字段。恢复正常模型配置同步后再写入 `session`。 |
 | 模型不可用、权限不足、模型锁定或 fallback | 继续遵守已有校验与路由规则；本次不放宽这些限制。 |
 | 升级或回滚 OpenClaw | 升级时复核 schema、普通 session patch 和显式 scope 命令。若回退到不支持该字段的旧版，应同时回退本改动，并在启动旧 Gateway 前重新生成兼容配置。 |
@@ -118,7 +118,7 @@ LobsterAI 已有独立的会话模型与 agent 偏好。OpenClaw 的额外写入
 用例先因配置缺少 `session` 而失败，加入配置字段后通过。覆盖：
 
 - 首次生成配置时使用 `session`。
-- 将缺省、`agent`、`global` 三种旧配置统一为 `session`，并按 LobsterAI 偏好恢复默认模型。
+- 将缺省、`agent`、`global` 三种旧配置统一为 `session`，并按 Novapath 偏好恢复默认模型。
 - 显式修改 main agent 模型时，worker 和共享默认模型保持各自原值。
 - 显式修改共享默认模型时正确同步新值，worker 模型不受影响。
 - 上述状态重复同步均返回 `changed: false`。
@@ -127,7 +127,7 @@ LobsterAI 已有独立的会话模型与 agent 偏好。OpenClaw 的额外写入
 原因是新 worktree 没有 `vendor/openclaw-runtime/current/openclaw.mjs`。
 两份修改文件的严格 ESLint 和 Electron TypeScript 编译通过。
 
-复现命令，在 LobsterAI 工作区执行：
+复现命令，在 Novapath 工作区执行：
 
 ```sh
 node node_modules/vitest/vitest.mjs run src/main/libs/openclawConfigSync.runtime.test.ts src/main/libs/openclawAgentModels.test.ts src/renderer/components/cowork/agentModelSelection.test.ts --reporter=dot --silent
@@ -140,7 +140,7 @@ npm run --ignore-scripts compile:electron
 
 ### 6.2 已完成的源码 Gateway 冒烟
 
-使用已应用 LobsterAI 版本补丁的 OpenClaw `v2026.8.1` 源码 Gateway、独立临时状态目录、
+使用已应用 Novapath 版本补丁的 OpenClaw `v2026.8.1` 源码 Gateway、独立临时状态目录、
 具有 `operator.admin` 的真实 Gateway 客户端和本地模拟 OpenAI Completions 服务。
 外部通道和插件关闭，模型调用只发往本地模拟服务。
 

@@ -190,13 +190,13 @@ flowchart TD
 ### 4.2 关键模块与改动清单
 
 1. **共享契约**：
-   - [src/shared/ownership/constants.ts](file:///Users/wangning/Dev/test3/LobsterAI/src/shared/ownership/constants.ts)：`OwnershipBatchScope` 新增 `AgentsOnly: 'agents_only'`。
-   - [src/shared/ownership/types.ts](file:///Users/wangning/Dev/test3/LobsterAI/src/shared/ownership/types.ts)：扩展 `LegacyOwnershipSummary` 与 `OwnershipBatchPreviewRequest`。
+   - [src/shared/ownership/constants.ts](file:///Users/wangning/Dev/test3/Novapath/src/shared/ownership/constants.ts)：`OwnershipBatchScope` 新增 `AgentsOnly: 'agents_only'`。
+   - [src/shared/ownership/types.ts](file:///Users/wangning/Dev/test3/Novapath/src/shared/ownership/types.ts)：扩展 `LegacyOwnershipSummary` 与 `OwnershipBatchPreviewRequest`。
 2. **归属解析与批量引擎**：
-   - [src/main/ownershipScopeResolver.ts](file:///Users/wangning/Dev/test3/LobsterAI/src/main/ownershipScopeResolver.ts)：
+   - [src/main/ownershipScopeResolver.ts](file:///Users/wangning/Dev/test3/Novapath/src/main/ownershipScopeResolver.ts)：
      - `resolveOwnershipComponent` 支持 `allowSyncedOwnedAgent?: boolean`（用于 `commitBatch` 对刚恢复的同主 `local-only owned` Agent 幂等提交其会话）；
      - 修正 `assertOwnershipResourcesIdle` / `assertOwnershipResourcesIdleFromSnapshot` 在 `scopedSessionIds` 场景下对非选中旧会话的非活跃历史僵尸记录豁免。
-   - [src/main/ownershipBatchAssociation.ts](file:///Users/wangning/Dev/test3/LobsterAI/src/main/ownershipBatchAssociation.ts)：
+   - [src/main/ownershipBatchAssociation.ts](file:///Users/wangning/Dev/test3/Novapath/src/main/ownershipBatchAssociation.ts)：
      - `getLegacySummary()` 统计并返回 `syncableLocalOnlyOwnedAgentCount` 与 `syncableAnonymousAgentCount`；
      - `previewBatch()` 支持 `OwnershipBatchScope.AgentsOnly` 与 `includeAnonymousAgents`，并按 FR-1 表格更新 `Recent7Days` / `Recent30Days` 的 `candidateAgentIds`；
      - `BatchUnit` 记录 `originallyLocalOnlyOwned`、`BatchPlan` 记录 `createdAt`，`commitBatch()` 对刚同步的同主 `local-only owned` Agent 保持幂等并正确输出 `committedAgentIds`；
@@ -205,20 +205,20 @@ flowchart TD
    - `src/main/libs/cowork/agentCloudSyncOptIn.ts`：
      - `ensureNewSessionAgentCloudSync(deps, agentId, owner)`
      - `enableLocalOnlyOwnedAgentsForCloudSync(deps, owner)`
-   - [src/main/remote/sessionCommandService.ts](file:///Users/wangning/Dev/test3/LobsterAI/src/main/remote/sessionCommandService.ts)：`ExecutionContext` 增加可选 `refreshAgentVersions?(agentIds: string[])`，在 `!inherited?.commandId` 本地执行上下文内允许刷新已提升 Agent 的版本快照。
-   - [src/main/ipcHandlers/remote/handlers.ts](file:///Users/wangning/Dev/test3/LobsterAI/src/main/ipcHandlers/remote/handlers.ts)：`registerRemoteHandlers` 依赖增加可选 `onCloudSyncEnabled?(owner: RemoteOwner): void`，在 `cloudSyncEnabled` 由 `false → true` 且非 `recoveryNewTasksOnly` 且账号未切换时触发。
-   - [src/main/main.ts](file:///Users/wangning/Dev/test3/LobsterAI/src/main/main.ts)：仅做轻量装配——`submitStart` 前调用 `ensureNewSessionAgentCloudSync`，`continueCoworkSession` 回调调用 `execution?.refreshAgentVersions`，`registerRemoteHandlers` 传入 `onCloudSyncEnabled`。
+   - [src/main/remote/sessionCommandService.ts](file:///Users/wangning/Dev/test3/Novapath/src/main/remote/sessionCommandService.ts)：`ExecutionContext` 增加可选 `refreshAgentVersions?(agentIds: string[])`，在 `!inherited?.commandId` 本地执行上下文内允许刷新已提升 Agent 的版本快照。
+   - [src/main/ipcHandlers/remote/handlers.ts](file:///Users/wangning/Dev/test3/Novapath/src/main/ipcHandlers/remote/handlers.ts)：`registerRemoteHandlers` 依赖增加可选 `onCloudSyncEnabled?(owner: RemoteOwner): void`，在 `cloudSyncEnabled` 由 `false → true` 且非 `recoveryNewTasksOnly` 且账号未切换时触发。
+   - [src/main/main.ts](file:///Users/wangning/Dev/test3/Novapath/src/main/main.ts)：仅做轻量装配——`submitStart` 前调用 `ensureNewSessionAgentCloudSync`，`continueCoworkSession` 回调调用 `execution?.refreshAgentVersions`，`registerRemoteHandlers` 传入 `onCloudSyncEnabled`。
 4. **渲染层服务、弹窗与国际化**：
-   - [src/renderer/services/ownershipBatch.ts](file:///Users/wangning/Dev/test3/LobsterAI/src/renderer/services/ownershipBatch.ts)：
+   - [src/renderer/services/ownershipBatch.ts](file:///Users/wangning/Dev/test3/Novapath/src/renderer/services/ownershipBatch.ts)：
      - `BatchOwnershipPanelState` 增加 `includeAnonymousAgents: boolean`（默认：个人空间 `true`，企业空间 `false`）及 `setIncludeAnonymousAgents(value: boolean)`；
      - 预览缓存 key 纳入 `includeAnonymousAgents`；
      - `resolveDefaultBatchScope()` 考虑当前空间默认可同步 Agent 数；
      - `enableWithoutHistory()` 在开启云同步后自动提交 `AgentsOnly` 批次（若当前空间策略有待同步 Agent）再记录 `dismissLegacyPrompt`；
      - `dismissOrClose()` 在 `AutoPrompt` 下仅调用 `dismissLegacyPrompt()`，不触碰 Agent。
-   - [src/renderer/components/ownership/LegacyHistorySyncModal.tsx](file:///Users/wangning/Dev/test3/LobsterAI/src/renderer/components/ownership/LegacyHistorySyncModal.tsx)：
+   - [src/renderer/components/ownership/LegacyHistorySyncModal.tsx](file:///Users/wangning/Dev/test3/Novapath/src/renderer/components/ownership/LegacyHistorySyncModal.tsx)：
      - 根据空间与待同步 Agent 数量展示清晰次按钮文案；
      - 企业空间且存在可同步匿名 Agent（非自定义模式）时展示默认不勾选的显式复选框。
-   - [src/renderer/services/i18n.ts](file:///Users/wangning/Dev/test3/LobsterAI/src/renderer/services/i18n.ts)：补齐中英文双语词条。
+   - [src/renderer/services/i18n.ts](file:///Users/wangning/Dev/test3/Novapath/src/renderer/services/i18n.ts)：补齐中英文双语词条。
 
 ---
 

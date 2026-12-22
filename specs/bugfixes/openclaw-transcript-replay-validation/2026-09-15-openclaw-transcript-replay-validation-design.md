@@ -7,7 +7,7 @@
 旧任务连续出现 `Cannot read properties of undefined (reading 'trim')`，切换模型后仍然失败，
 新建任务可暂时恢复。反馈日志中的失败发生在模型请求发出之前，说明异常位于本地请求准备阶段。
 
-排查基于 LobsterAI 固定的 OpenClaw `v2026.8.1`。现有界面会话导出包含消息正文、工具名称、
+排查基于 Novapath 固定的 OpenClaw `v2026.8.1`。现有界面会话导出包含消息正文、工具名称、
 工具输入和时间戳，但缺少原始内容块、工具调用 ID 和停止原因，无法据此确定用户旧任务中
 具体哪条记录异常。需要原始 OpenClaw 会话 JSONL 或对应 agent 的 SQLite 数据库继续定位。
 
@@ -84,7 +84,7 @@
 扫描范围是指定会话的已存储记录，包含历史分支，结果用于提供候选位置；需结合当前请求日志
 确认实际回放范围。严格扫描报告的旧版结果 ID，仍可能由部分传输的配对器恢复。
 
-在 LobsterAI 源码目录中使用 Node 24 和已应用补丁的 OpenClaw 源码运行：
+在 Novapath 源码目录中使用 Node 24 和已应用补丁的 OpenClaw 源码运行：
 
 ```powershell
 $env:OPENCLAW_SRC = 'D:\path\to\patched-openclaw'
@@ -98,7 +98,7 @@ agent 数据库通常位于 `<OpenClaw state>/agents/<agent ID>/agent/openclaw-a
 
 ### 4.4 集成与涉及文件
 
-问题位于 OpenClaw 内部的模型消息转换边界，LobsterAI 配置同步无法直接替代这些转换，
+问题位于 OpenClaw 内部的模型消息转换边界，Novapath 配置同步无法直接替代这些转换，
 因此使用 `v2026.8.1` 版本补丁。上游在两个入口提供等价校验并通过相关兼容性用例后，移除补丁。
 
 | 文件 | 职责 |
@@ -134,7 +134,7 @@ agent 数据库通常位于 `<OpenClaw state>/agents/<agent ID>/agent/openclaw-a
 验证命令：
 
 ```powershell
-# LobsterAI 目录
+# Novapath 目录
 npm test -- openclawReplayDiagnostics v20260801UpgradeDecisions
 npx eslint --ext ts,tsx --report-unused-disable-directives --max-warnings 0 src/main/libs/openclawPatches/v20260801UpgradeDecisions.test.ts tests/openclawReplayDiagnostics.test.ts
 npm run compile:electron

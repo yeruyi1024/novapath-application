@@ -1,6 +1,6 @@
 # macOS runtime payload
 
-The macOS `afterPack` hook trims `LobsterAI.app/Contents/Resources/cfmind`
+The macOS `afterPack` hook trims `Novapath.app/Contents/Resources/cfmind`
 before electron-builder signs the application and creates the DMG.
 `scripts/openclaw-mac-payload.cjs` applies the guarded policy shared with
 Windows in `scripts/openclaw-runtime-payload.cjs`.

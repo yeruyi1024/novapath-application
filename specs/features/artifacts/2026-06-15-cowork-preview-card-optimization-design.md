@@ -22,7 +22,7 @@
 3. HTML 网页卡片使用页面标题作为主标题，展示为“网页”和紫色代码文件图标，打开行为沿用当前内置浏览器链路。
 4. 文件多于 3 个时默认折叠，只展示 3 个卡片和“显示另外 N 个”的展开入口。
 5. 非 HTML 文件的“打开方式”下拉菜单内容保持与当前实现一致：展示系统默认应用、系统可打开应用和打开所在文件夹。
-6. HTML 文件的打开方式菜单中，第一项固定展示内置浏览器入口；中文文案为“有道龙虾浏览器”，英文文案为“LobsterAI Browser”，后续系统应用只展示浏览器类应用；系统应用最多展示 5 个。
+6. HTML 文件的打开方式菜单中，第一项固定展示内置浏览器入口；中文文案为“有道龙虾浏览器”，英文文案为“Novapath Browser”，后续系统应用只展示浏览器类应用；系统应用最多展示 5 个。
 7. 对右边栏浏览器预览做信息展示优化：浏览器 tab 标题展示页面标题，地址栏展示文件地址并去掉左侧文件/网站 icon，地址栏聚焦时默认全选当前地址。
 8. 不修改右侧 ArtifactPanel 的预览渲染、文件列表、分享、注释、设备工具栏等功能能力。
 9. 卡片点击、打开方式和本地文件打开行为保持现有语义。
@@ -47,7 +47,7 @@
 | 图标 | icon 优先使用文件格式默认图标，也可使用“文件格式 + 颜色” | 使用现有 `FileTypeIcon` 作为默认文件图标来源；HTML 网页使用紫色代码文件图标，本地服务使用地球图标。 |
 | 标题 | HTML 为页面标题，普通文件为文件名 | HTML 特殊处理，其他类型用文件名。 |
 | 副标题 | HTML 为“网页”，本地服务为“本地服务”，普通文件为“文件类型 · 扩展名” | 扩展名使用大写，文件名保留原大小写。 |
-| 操作区 | 右侧展示“打开”或“打开方式” | 沿用当前交互语义；非 HTML 打开方式菜单只展示系统应用和打开所在文件夹；HTML 额外把内置浏览器入口放在第一项，中文显示“有道龙虾浏览器”、英文显示“LobsterAI Browser”，后续系统应用只展示浏览器类应用；系统应用最多展示 5 个。 |
+| 操作区 | 右侧展示“打开”或“打开方式” | 沿用当前交互语义；非 HTML 打开方式菜单只展示系统应用和打开所在文件夹；HTML 额外把内置浏览器入口放在第一项，中文显示“有道龙虾浏览器”、英文显示“Novapath Browser”，后续系统应用只展示浏览器类应用；系统应用最多展示 5 个。 |
 
 ### 2.2 多卡片展示
 
@@ -67,7 +67,7 @@ HTML 是 PRD 中的特殊类型：
 2. 副标题固定为“网页”。
 3. 文件可能仍叫 `index.html`，但对话窗卡片不应展示 `index.html` 作为主标题。
 4. 点击卡片时继续沿用当前内置浏览器打开链路。
-5. 对话窗 HTML 卡片的“打开方式”菜单中，第一项展示内置浏览器入口（中文“有道龙虾浏览器”，英文“LobsterAI Browser”），然后才是系统浏览器应用和打开所在文件夹。
+5. 对话窗 HTML 卡片的“打开方式”菜单中，第一项展示内置浏览器入口（中文“有道龙虾浏览器”，英文“Novapath Browser”），然后才是系统浏览器应用和打开所在文件夹。
 6. 右边栏浏览器预览同步做展示优化：tab 标题显示页面标题，地址栏显示文件地址且不展示左侧 icon；不改变浏览器预览加载逻辑。
 7. HTML 网页文件不是部署网站；只有 `local-service` 或明确的部署网站实体才使用地球图标。
 
@@ -172,7 +172,7 @@ PRD 图片中标注的其他类型可作为后续展示范围参考，但本次�
 
 **Given** 用户看到 `pond-frog.html` 这类 HTML 网页卡片。
 **When** 用户点击“打开方式”。
-**Then** 第一项展示“有道龙虾浏览器”或英文环境的 “LobsterAI Browser”；后续系统应用只展示浏览器类应用，最多 5 个，不展示 Code、Cursor、Sublime Text、TextEdit 等文本编辑器。
+**Then** 第一项展示“有道龙虾浏览器”或英文环境的 “Novapath Browser”；后续系统应用只展示浏览器类应用，最多 5 个，不展示 Code、Cursor、Sublime Text、TextEdit 等文本编辑器。
 
 ### 场景 10: Office/PDF 预览顶部按钮保持不变
 
@@ -219,7 +219,7 @@ interface PreviewCardDescriptor {
 
 | 类型 | 主标题 | 副标题 | Hover 副标题 |
 | --- | --- | --- | --- |
-| HTML | 页面标题 | 网页 | 在有道龙虾浏览器中打开 / Open in LobsterAI Browser |
+| HTML | 页面标题 | 网页 | 在有道龙虾浏览器中打开 / Open in Novapath Browser |
 | MD | 文件名 | 文档 · MD | 打开预览 |
 | PDF | 文件名 | 文档 · PDF | 打开预览 |
 | DOCX | 文件名 | 文档 · DOCX | 打开预览 |
@@ -236,7 +236,7 @@ interface PreviewCardDescriptor {
 | Mermaid | 文件名或标题 | 图表 | 打开预览 |
 | Code | 文件名 | 代码 · 扩展名 | 打开预览 |
 | Text/Log | 文件名 | 文本 · 扩展名 | 打开预览 |
-| Local service | 服务名或 URL | 本地服务 | 在有道龙虾浏览器中打开 / Open in LobsterAI Browser |
+| Local service | 服务名或 URL | 本地服务 | 在有道龙虾浏览器中打开 / Open in Novapath Browser |
 
 HTML 页面标题来源优先级：
 
@@ -301,7 +301,7 @@ HTML 页面标题来源优先级：
 
 “打开方式”下拉菜单不因为本次优化新增右侧预览、分享或其他功能项。非 HTML 文件保持当前系统应用内容；HTML 文件只展示浏览器类系统应用。参考 Codex 预览卡片逻辑，系统应用最多展示 5 个；“在文件夹中打开”等固定功能项不计入 5 个系统应用名额。菜单排序：
 
-1. HTML 文件：第一项固定展示内置浏览器入口，中文为“有道龙虾浏览器”，英文为“LobsterAI Browser”。
+1. HTML 文件：第一项固定展示内置浏览器入口，中文为“有道龙虾浏览器”，英文为“Novapath Browser”。
 2. HTML 文件：系统默认浏览器。
 3. HTML 文件：系统返回的其他浏览器应用。
 4. 非 HTML 文件：系统默认应用、系统返回的已安装推荐应用和其他系统可打开应用，沿用当前菜单。
@@ -311,7 +311,7 @@ HTML 页面标题来源优先级：
 
 | 菜单项 | 行为 |
 | --- | --- |
-| 有道龙虾浏览器 / LobsterAI Browser | 打开 HTML 文件对应的内置浏览器标签 |
+| 有道龙虾浏览器 / Novapath Browser | 打开 HTML 文件对应的内置浏览器标签 |
 | 系统默认应用 | 调用 `shell.openPath` |
 | 指定应用 | 调用 `shell.openPathWithApp` |
 | 在文件夹中打开 | 调用 reveal local path |
@@ -369,8 +369,8 @@ HTML 页面标题来源优先级：
 | `artifactPreviewCardShowLess` | 收起 | Show less |
 | `artifactPreviewCardOpenPreview` | 打开预览 | Open preview |
 | `artifactPreviewCardOpenWith` | 打开方式 | Open with |
-| `artifactPreviewCardLobsterBrowser` | 有道龙虾浏览器 | LobsterAI Browser |
-| `artifactPreviewCardOpenInLobsterBrowser` | 在有道龙虾浏览器中打开 | Open in LobsterAI Browser |
+| `artifactPreviewCardLobsterBrowser` | 有道龙虾浏览器 | Novapath Browser |
+| `artifactPreviewCardOpenInLobsterBrowser` | 在有道龙虾浏览器中打开 | Open in Novapath Browser |
 | `artifactTypeHtml` | 网页 | Web page |
 | `artifactTypeLocalService` | 本地服务 | Local service |
 | `artifactFileKindWebsite` | 网站 | Website |
@@ -432,7 +432,7 @@ export const PreviewCardIconKind = {
 3. 使用 descriptor 的 `subtitle` 和 `hoverSubtitle` 切换悬停文案；普通文件 hover 显示“打开预览”，HTML 网页和本地服务 hover 显示“在有道龙虾浏览器中打开”。
 4. 将卡片主体和操作按钮拆开，避免按钮嵌套和点击冒泡问题。
 5. 非 HTML “打开方式”菜单沿用当前系统应用和打开所在文件夹内容。
-6. HTML 文件在系统应用列表第一项插入内置浏览器入口，中文显示“有道龙虾浏览器”、英文显示“LobsterAI Browser”，后续只展示浏览器类应用，系统浏览器最多展示 5 个。
+6. HTML 文件在系统应用列表第一项插入内置浏览器入口，中文显示“有道龙虾浏览器”、英文显示“Novapath Browser”，后续只展示浏览器类应用，系统浏览器最多展示 5 个。
 7. `supportsOpenMenu` 依赖本地 `filePath`；没有本地路径的内容型 artifact 仍可点击默认预览，但不展示系统应用打开项。
 8. 菜单定位沿用 portal，但需要支持卡片在页面底部时向上展开。
 9. 加入键盘可访问性：Enter 打开默认预览，Escape 关闭菜单。
@@ -468,7 +468,7 @@ export const PreviewCardIconKind = {
 1. 读取系统应用列表。
 2. 去重相同 app path。
 3. 非 HTML 文件标记默认应用，保持当前系统应用展示内容。
-4. HTML 文件在列表第一项插入内置浏览器入口，中文显示“有道龙虾浏览器”、英文显示“LobsterAI Browser”。
+4. HTML 文件在列表第一项插入内置浏览器入口，中文显示“有道龙虾浏览器”、英文显示“Novapath Browser”。
 5. HTML 文件对系统应用结果做浏览器过滤，只保留 Chrome、Safari、Firefox、Edge、Arc、Brave、Chromium 等浏览器类应用，不展示 Code、Cursor、Sublime Text、TextEdit 等文本编辑器。
 6. 非 HTML 文件不插入内置浏览器预览或其他新增功能项，系统应用最多展示 5 个，仍保留原有文档、Office、图片等文件的系统应用排序和过滤策略。
 7. 固定追加“在文件夹中打开”。
@@ -515,12 +515,12 @@ export const PreviewCardIconKind = {
 | 文件扩展名大写 | 归一化为小写判断，展示副标题时转大写 |
 | CSV 被识别为 `text` | 只要扩展名是 `.csv`，仍使用电子表格卡片规则 |
 | 图片只有 data URL 没有 filePath | 沿用当前卡片点击打开预览；没有本地文件路径时不展示系统应用打开项 |
-| `getAppsForFile` 返回空 | 显示“在文件夹中打开”；HTML 文件仍显示“有道龙虾浏览器”/“LobsterAI Browser” |
+| `getAppsForFile` 返回空 | 显示“在文件夹中打开”；HTML 文件仍显示“有道龙虾浏览器”/“Novapath Browser” |
 | 文件已经删除 | 卡片主体打开预览时展示现有错误态，菜单中系统打开项禁用或失败 toast |
 | 文件很多 | 默认折叠，展开后允许换行，不影响消息正文阅读 |
 | 连续回复更新同一文件 | 每个回复后都展示该文件卡片；同一回复内重复路径只保留一张；点击任一卡片都打开右侧面板保留的 canonical 预览 |
 | HTML 系统应用返回文本编辑器 | `shellApps.ts` 对 `.html`/`.htm` 只保留浏览器类应用，过滤 Code、Cursor、Sublime Text、TextEdit 等编辑器 |
-| Local service 卡片 hover | 作为本地服务卡片，使用地球图标，hover 副标题显示“在有道龙虾浏览器中打开”/“Open in LobsterAI Browser” |
+| Local service 卡片 hover | 作为本地服务卡片，使用地球图标，hover 副标题显示“在有道龙虾浏览器中打开”/“Open in Novapath Browser” |
 | 地址栏按钮显示后焦点离开 | 点击地址栏外、焦点移出地址栏或窗口失焦时隐藏外部浏览器打开按钮 |
 | Office/PDF 顶部系统应用打开按钮 | 保持原有通用外部打开 icon 和系统应用打开行为，不复用浏览器地址栏专用 icon |
 | 窄屏或小窗口 | 卡片宽度跟随容器，标题截断，操作区不挤压标题到不可读 |
@@ -553,7 +553,7 @@ export const PreviewCardIconKind = {
 5. 文件图标能按扩展名区分颜色和样式，不再全部使用通用 icon。
 6. 同一 turn 超过 3 个卡片时默认折叠，展开入口文案显示正确数量，点击后展示全部。
 7. 非 HTML 文件的“打开方式”菜单内容与当前菜单一致，只展示系统应用和打开所在文件夹。
-8. HTML 文件的“打开方式”菜单第一项中文展示“有道龙虾浏览器”、英文展示“LobsterAI Browser”，后续只展示浏览器类系统应用并可正常打开，浏览器类系统应用最多 5 个。
+8. HTML 文件的“打开方式”菜单第一项中文展示“有道龙虾浏览器”、英文展示“Novapath Browser”，后续只展示浏览器类系统应用并可正常打开，浏览器类系统应用最多 5 个。
 9. HTML 文件的系统应用列表不展示 Code、Cursor、Sublime Text、TextEdit 等文本编辑器。
 10. 普通文件卡片 hover 时副标题显示“打开预览”；HTML 网页和本地服务卡片 hover 时副标题显示“在有道龙虾浏览器中打开”。
 11. 没有 filePath 的内容型 artifact 仍可按当前卡片主体行为打开预览，系统应用项不出现或不可用。

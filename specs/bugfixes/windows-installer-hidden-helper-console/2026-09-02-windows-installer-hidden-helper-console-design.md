@@ -65,7 +65,7 @@
 
 - 解压后的 Defender "trim" 与 "permanent add" 两次 PowerShell 合并为一次
   `defender-exclusion-rebalance-complete`；`/NoDefenderExclusion` 通过子进程环境变量
-  `LOBSTERAI_DEFENDER_ADD_PERMANENT` 传入，只跳过添加、不跳过移除，语义与之前一致。
+  `NOVAPATH_DEFENDER_ADD_PERMANENT` 传入，只跳过添加、不跳过移除，语义与之前一致。
 - `DetectFreshOrPossibleExisting` 改为 System 插件枚举（`FindFirstFileW` /
   `FindNextFileW` 带 `?e`），在同一次调用里拿到结束枚举的 Win32 错误码：`ERROR_NO_MORE_FILES`
   (18) 判定为空；`FindFirstFileW` 失败时 2/3/18 判定为不存在或为空。真正的全新安装从此走

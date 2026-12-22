@@ -1,6 +1,6 @@
 # PPT 编辑第一阶段实现记录
 
-日期：2026-09-28。在 [Office 模块结构](./2026-09-28-office-module-architecture.md) 的格式表上加入第三种格式 `.pptx`。定位与 Word、Excel 相同（用户确认）：在 LobsterAI 里让 AI 实时修改演示文稿，以及需要小改动时直接改，不替代 PowerPoint，只做高频功能。写回原则不变：以原始文件包为准，只改写变化的部件，编辑器表达不了的内容原样保留。本阶段没有生成安装包，也没有在 Windows、Linux 或 Microsoft PowerPoint 上人工比对（在 macOS 上用 WPS 打开核对过）。
+日期：2026-09-28。在 [Office 模块结构](./2026-09-28-office-module-architecture.md) 的格式表上加入第三种格式 `.pptx`。定位与 Word、Excel 相同（用户确认）：在 Novapath 里让 AI 实时修改演示文稿，以及需要小改动时直接改，不替代 PowerPoint，只做高频功能。写回原则不变：以原始文件包为准，只改写变化的部件，编辑器表达不了的内容原样保留。本阶段没有生成安装包，也没有在 Windows、Linux 或 Microsoft PowerPoint 上人工比对（在 macOS 上用 WPS 打开核对过）。
 
 ## 用户可见的变化
 

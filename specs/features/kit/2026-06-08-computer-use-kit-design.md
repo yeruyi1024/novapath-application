@@ -4,7 +4,7 @@
 
 ### 1.1 问题/背景
 
-Computer Use MVP 阶段为了快速验证能力，LobsterAI 直接内置并启用了 `computer-use` skill，并在 OpenClaw 配置同步时自动注入对应 MCP server。这个方式能快速跑通本地桌面控制能力，但存在几个问题：
+Computer Use MVP 阶段为了快速验证能力，Novapath 直接内置并启用了 `computer-use` skill，并在 OpenClaw 配置同步时自动注入对应 MCP server。这个方式能快速跑通本地桌面控制能力，但存在几个问题：
 
 1. 用户没有明确的启用/关闭入口，无法通过产品 UI 管理 Computer Use。
 2. `computer-use` skill 如果默认出现在 `SKILLs/` 目录下，会被 OpenClaw 的 skill 发现逻辑扫描到，导致未安装状态仍可能被模型感知。
@@ -24,7 +24,7 @@ Computer Use MVP 阶段为了快速验证能力，LobsterAI 直接内置并启�
 
 ### 1.3 非目标
 
-- 不把内部上传接口或临时转换接口写入 LobsterAI 代码或文档。
+- 不把内部上传接口或临时转换接口写入 Novapath 代码或文档。
 - 不把 Computer Use 实现为远端市场下发的普通 kit；它仍由客户端内置 catalog entry。
 - 不在本次设计中改造通用 MCP 市场安装能力；Computer Use 的 MCP 注入走内置逻辑。
 - 不改变 Kit 在对话中的 capability reference 展示设计。
@@ -33,7 +33,7 @@ Computer Use MVP 阶段为了快速验证能力，LobsterAI 直接内置并启�
 
 ### 场景 1: 默认未安装
 
-**Given** 用户首次安装或启动 LobsterAI  
+**Given** 用户首次安装或启动 Novapath\
 **When** OpenClaw 或 SkillManager 扫描 skill 目录  
 **Then** 不应发现 `computer-use` skill，Computer Use MCP server 也不应写入 OpenClaw 配置。
 
@@ -41,7 +41,7 @@ Computer Use MVP 阶段为了快速验证能力，LobsterAI 直接内置并启�
 
 **Given** 用户进入专家套件市场  
 **When** 用户选择 Computer Use 并点击安装  
-**Then** LobsterAI 下载 Computer Use skill bundle，安装本地 helper runtime/exe，拷贝并启用 `computer-use` skill，写入 kit 安装记录，最后同步 OpenClaw 配置并按需重启网关。
+**Then** Novapath 下载 Computer Use skill bundle，安装本地 helper runtime/exe，拷贝并启用 `computer-use` skill，写入 kit 安装记录，最后同步 OpenClaw 配置并按需重启网关。
 
 ### 场景 3: 安装过程中避免提前重启网关
 
@@ -53,7 +53,7 @@ Computer Use MVP 阶段为了快速验证能力，LobsterAI 直接内置并启�
 
 **Given** 用户已安装 Computer Use kit  
 **When** 用户点击卸载  
-**Then** LobsterAI 删除用户目录中的 `computer-use` skill，清理 `skills_state`，移除 kit 安装记录，删除 Computer Use runtime/exe，最后同步 OpenClaw 配置并按需重启网关。
+**Then** Novapath 删除用户目录中的 `computer-use` skill，清理 `skills_state`，移除 kit 安装记录，删除 Computer Use runtime/exe，最后同步 OpenClaw 配置并按需重启网关。
 
 ### 场景 5: 安装记录残留或目录残留
 
@@ -264,7 +264,7 @@ runtime descriptor 按 `process.platform`、`process.arch` 和 descriptor 的 `m
 
 ### 4.6 macOS clean-room runtime source
 
-macOS Computer Use runtime 不从第三方安装包或 app bundle 中抽取，而是由独立源码项目（`lobsterai-computer-use-runtime`）构建 LobsterAI 自有 runtime archive：
+macOS Computer Use runtime 不从第三方安装包或 app bundle 中抽取，而是由独立源码项目（`novapath-computer-use-runtime`）构建 Novapath 自有 runtime archive：
 
 ```text
 runtime.json
@@ -280,7 +280,7 @@ skill/computer-use/SKILL.md
 - Swift helper 只使用 Apple 公开的 Accessibility、Screen Capture、CoreGraphics、AppKit 与 Text Input Source API。
 - TypeScript client 通过 JSON line 协议包装 helper，向 MCP bridge 暴露与 Windows helper 对齐的方法，并把 bridge 的回合元信息（`_meta`）透传给 helper；诊断日志写入 `LOBSTER_COMPUTER_USE_LOG_DIR`（不记录输入的文本）。
 - 构建脚本产出 runtime zip 和 skill zip，并生成 size/sha256；runtime zip 内同时携带 `skill/computer-use`，用于 runtime 升级时刷新已安装 kit 的 skill。
-- 构建脚本按 `--target mac-arm64|mac-x64` 出包：x64 helper 用 `--arch x86_64` 交叉编译，链接器不会给 x86_64 产物签名，构建时补 ad-hoc 签名，与 arm64 一致；`runtime.json` 的 `arch` 写 Node 的 `process.arch` 值（`arm64` / `x64`），LobsterAI 安装时按它校验。skill zip 在两个 target 间逐字节一致。
+- 构建脚本按 `--target mac-arm64|mac-x64` 出包：x64 helper 用 `--arch x86_64` 交叉编译，链接器不会给 x86_64 产物签名，构建时补 ad-hoc 签名，与 arm64 一致；`runtime.json` 的 `arch` 写 Node 的 `process.arch` 值（`arm64` / `x64`），Novapath 安装时按它校验。skill zip 在两个 target 间逐字节一致。
 - `SKILL.md` 必须带 YAML frontmatter（`name: computer-use` 与 `description`），否则 OpenClaw 会以 `description is required` 跳过该 skill。
 
 交互与投递策略（`delivery`）：
@@ -294,9 +294,9 @@ skill/computer-use/SKILL.md
 授权、停止与权限：
 
 - 应用授权：macOS client 不调用 `nodeRepl.createElicitation`，因此由 MCP bridge 在 `get_window_state`、各类输入动作和 `launch_app` 前统一做按应用授权（按应用名与 bundle id 记忆，会话内只问一次）。授权文案跟随应用语言（`LOBSTER_COMPUTER_USE_LOCALE`）。`launch_app` 先 `resolve_app` 解析出真实（本地化）应用名再弹窗，不存在的应用直接报错不弹窗。
-- 黑名单在授权前生效：终端类、密码管理器、钥匙串、系统认证弹窗、活动监视器等直接拒绝；LobsterAI 自身窗口（`LOBSTER_COMPUTER_USE_SELF_PID` / `LOBSTER_COMPUTER_USE_SELF_APP`）不出现在窗口列表中且不可操作，避免 agent 操作自己的授权卡片。
-- 停止：helper 在操作期间显示「LobsterAI正在使用你的电脑 · 按 Esc 取消」HUD；HUD 可见期间按下物理 Esc，helper 写入 bridge 约定的中断标记，下一次工具调用返回停止信息并开启新回合。合成事件带标记，不会误触发。
-- 权限：helper 继承 LobsterAI.app 的 TCC 身份。Kit 安装完成后主进程请求「辅助功能」权限；首次截图时 helper 请求「屏幕录制」权限；`check_permissions` 返回缺失项与修复指引，`request_permissions` 打开对应的系统设置面板；缺少辅助功能时输入类动作明确报错，而不是报告成功。
+- 黑名单在授权前生效：终端类、密码管理器、钥匙串、系统认证弹窗、活动监视器等直接拒绝；Novapath 自身窗口（`LOBSTER_COMPUTER_USE_SELF_PID` / `LOBSTER_COMPUTER_USE_SELF_APP`）不出现在窗口列表中且不可操作，避免 agent 操作自己的授权卡片。
+- 停止：helper 在操作期间显示「Novapath正在使用你的电脑 · 按 Esc 取消」HUD；HUD 可见期间按下物理 Esc，helper 写入 bridge 约定的中断标记，下一次工具调用返回停止信息并开启新回合。合成事件带标记，不会误触发。
+- 权限：helper 继承 Novapath.app 的 TCC 身份。Kit 安装完成后主进程请求「辅助功能」权限；首次截图时 helper 请求「屏幕录制」权限；`check_permissions` 返回缺失项与修复指引，`request_permissions` 打开对应的系统设置面板；缺少辅助功能时输入类动作明确报错，而不是报告成功。
 
 运维：
 
@@ -359,7 +359,7 @@ Computer Use kit 写入 `kits_installed` 的结构与普通 kit 保持一致：
 |------|----------|
 | 平台不是 Windows x64、macOS arm64 或 macOS x64 | Kit 市场不追加 Computer Use built-in entry；MCP resolver 也不返回 Computer Use server |
 | macOS 低于 13 | 与不支持的平台相同；旧版本留下的安装记录保留但不生效，系统升级到 macOS 13 后自动恢复 |
-| Apple 芯片上运行 x64 版 LobsterAI（Rosetta） | `process.arch` 为 `x64`，使用 mac-x64 runtime，helper 同样经 Rosetta 运行 |
+| Apple 芯片上运行 x64 版 Novapath（Rosetta） | `process.arch` 为 `x64`，使用 mac-x64 runtime，helper 同样经 Rosetta 运行 |
 | macOS 未授予辅助功能/屏幕录制 | 工具返回缺失项和系统设置路径；`request_permissions` 打开对应面板；授权后新的 helper 进程生效 |
 | 用户拒绝某个应用的授权 | 该应用的动作直接失败并提示模型不要重试；本会话不再询问 |
 | macOS 后台无法投递的输入 | 默认短暂前台接管并恢复鼠标；`delivery: "background"` 时直接失败 |

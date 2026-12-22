@@ -1,6 +1,6 @@
 # Windows runtime payload
 
-LobsterAI's Windows installer carries OpenClaw in `win-resources.tar` under
+Novapath's Windows installer carries OpenClaw in `win-resources.tar` under
 `cfmind/`. `scripts/openclaw-windows-payload.cjs` filters this source in both
 electron-builder's `beforePack` and the `pack-openclaw-tar.cjs --win-combined`
 command. Other tar sources keep their existing filters.
@@ -23,7 +23,7 @@ applying assumptions from the old version.
 | `@anthropic-ai/claude-agent-sdk-*` native packages | SDK version is the reviewed `0.3.239`; package names come from its optional dependencies. The SDK JavaScript remains. |
 | Other platforms under both fs-safe `dist/native/` trees | The build target is win-x64 and both `win32-x64-msvc/fs-safe-native.node` files exist. |
 | `@trycua/cua-driver` and its optional native packages | The `cua-computer` owner is absent from bundled and third-party extensions. |
-| `@koromix/koffi-*` | Both Koffi entry points carry the existing LobsterAI stub marker. |
+| `@koromix/koffi-*` | Both Koffi entry points carry the existing Novapath stub marker. |
 | Control UI `.br` and `.gz` siblings | The corresponding original file exists. Compressed-only files remain. |
 
 These are distribution filters, not deletions from `vendor`. In particular,

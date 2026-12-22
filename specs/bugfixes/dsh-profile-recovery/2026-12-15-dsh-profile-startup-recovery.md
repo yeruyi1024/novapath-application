@@ -4,8 +4,8 @@
 
 ### 1.1 问题
 
-Windows 用户使用 LobsterAI 2026.12.11 和 DSH 0.2.2-rc.5 时，日志中 40 次启动都在就绪前退出。DSH 解析
-`dsh-profile/profiles/lobsterai/cordis.patch.yml` 时在首字符报错
+Windows 用户使用 Novapath 2026.12.11 和 DSH 0.2.2-rc.5 时，日志中 40 次启动都在就绪前退出。DSH 解析
+`dsh-profile/profiles/novapath/cordis.patch.yml` 时在首字符报错
 `null byte is not allowed in input (1:1)`。重装程序仍会读取用户目录里的同一文件。
 
 ### 1.2 根因
@@ -24,8 +24,8 @@ DSH 允许省略该文件，但遇到不可解析的文件会终止启动。旧�
 
 ## 3. 功能需求
 
-只处理应用专用的 `dsh-profile` 下三个固定文件，分别为 `profiles/lobsterai/package.json`、
-`profiles/lobsterai/cordis.patch.yml` 和 `cordis.patch.yml`。不重置整个目录，不重装第三方插件，
+只处理应用专用的 `dsh-profile` 下三个固定文件，分别为 `profiles/novapath/package.json`、
+`profiles/novapath/cordis.patch.yml` 和 `cordis.patch.yml`。不重置整个目录，不重装第三方插件，
 不回滚凭据、聊天、记忆、工作区或数据库。恢复过程不弹出失败框，修复不得打断运行中的任务。
 
 ## 4. 实现方案
@@ -36,7 +36,7 @@ DSH 允许省略该文件，但遇到不可解析的文件会终止启动。旧�
    只将 `!!js` 视作数据。恢复前短暂等待，按 DSH 约定依次获取清单和共享补丁文件锁，
    复核文件身份与原始内容。遇到活跃或归属不明的锁、文件变化或重定向路径时停止修改。
 3. **记录可用版本。** 正常配置通过 Host 健康检查、审批插件检查、插件验证和权限同步后，
-   若启动期间内容未变，保存一份 `profiles/lobsterai/.lobsterai-recovery/last-good.json`。
+   若启动期间内容未变，保存一份 `profiles/novapath/.novapath-recovery/last-good.json`。
    还原时要求 DSH 版本、SHA-256 校验、文件结构以及未损坏的其他配置全部匹配。
    备份可能含用户自定义配置，仅保存在本机，日志不记录其内容。
 4. **按证据选择恢复方式。** 原件保存在上述目录的独立 `.bak` 中。已有可用版本时只恢复坏文件。

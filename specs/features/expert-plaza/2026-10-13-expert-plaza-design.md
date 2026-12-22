@@ -57,7 +57,7 @@
 
 ### 4.1 内容协议与维护
 
-原始内容位于私有 `lobsterai-expert-store` 仓库：
+原始内容位于私有 `novapath-expert-store` 仓库：
 
 | 内容 | 作用 |
 |------|------|
@@ -125,7 +125,7 @@ Excel 验收发现 Windows 旧重算脚本依赖错误宏目录且缺少有效�
 
 ### 4.6 开发体验实例的登录回跳
 
-独立资料目录验证时，Windows 协议启动不会继承原终端环境变量，可能用默认 userData 启动另一实例。开发协议注册因此携带绝对目录 `--lobsterai-dev-user-data-dir`，使用开发服务器时另携带 `--lobsterai-dev-start-url`；`developmentProtocolContext.ts` 在设置 userData 和获取单实例锁前恢复上下文，使回调交给原实例，冷启动也使用对应渲染页面。
+独立资料目录验证时，Windows 协议启动不会继承原终端环境变量，可能用默认 userData 启动另一实例。开发协议注册因此携带绝对目录 `--novapath-dev-user-data-dir`，使用开发服务器时另携带 `--novapath-dev-start-url`；`developmentProtocolContext.ts` 在设置 userData 和获取单实例锁前恢复上下文，使回调交给原实例，冷启动也使用对应渲染页面。
 
 目录参数优先于开发环境变量，相对路径无效；渲染地址仅接受无凭据、查询、片段且为根路径的本地 HTTP(S) 地址，主机限 localhost、127.0.0.1 和 IPv6 loopback。参数使用独立 argv，不拼接 shell。生产 bundle 的未打包应用只记录目录；已打包应用忽略开发参数。授权码交换、账户存储和本地 HTTP 回调流程保持不变。
 
@@ -155,7 +155,7 @@ Excel 验收发现 Windows 旧重算脚本依赖错误宏目录且缺少有效�
 | 配置加载、安装与存储 | `src/main/libs/expertStore.ts`、`endpoints.ts`、`src/main/agentManager.ts`、`coworkStore.ts`、`sqliteStore.ts`、Agent IPC handlers 和 preload |
 | 页面、草稿与侧栏 | Renderer 的 experts、cowork、agent、agentSidebar 组件，`expertOnboarding.ts`、`agentSlice.ts`、`App.tsx` 及 i18n |
 | 开发登录与表格重算 | `developmentProtocolContext.ts`、`src/main/main.ts`、`SKILLs/xlsx/SKILL.md`、`SKILLs/xlsx/recalc.py` |
-| 内容与验收材料 | 独立 `lobsterai-expert-store` 仓库及内部验收报告；不提交线上请求样本、登录资料或临时端到端驱动 |
+| 内容与验收材料 | 独立 `novapath-expert-store` 仓库及内部验收报告；不提交线上请求样本、登录资料或临时端到端驱动 |
 
 ## 7. 验收标准与记录
 

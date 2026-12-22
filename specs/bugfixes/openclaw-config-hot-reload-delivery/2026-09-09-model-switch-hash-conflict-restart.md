@@ -14,13 +14,13 @@
 
 ## 原因
 
-LobsterAI 先写 `openclaw.json`，随后通过 `config.get → config.set` 提交配置。上游 `src/gateway/config-get-response.ts` 在 watcher 激活时缓存读取结果，只有配置接受、运行时版本或插件注册版本变化才会使缓存失效；缓存命中不会重新读取文件。
+Novapath 先写 `openclaw.json`，随后通过 `config.get → config.set` 提交配置。上游 `src/gateway/config-get-response.ts` 在 watcher 激活时缓存读取结果，只有配置接受、运行时版本或插件注册版本变化才会使缓存失效；缓存命中不会重新读取文件。
 
 因此，文件已变更但 watcher 尚未处理完成时，`config.get` 仍提供旧 hash，而 `config.set` 按最新磁盘内容校验并拒绝请求。旧实现立即重试一次，仍可能命中相同的旧 hash，随后直接排队重启。排队后没有再次确认 RPC 下发是否恢复。
 
 ## 修复范围
 
-修复在 LobsterAI 集成层完成，不修改上游源码或运行时补丁。
+修复在 Novapath 集成层完成，不修改上游源码或运行时补丁。
 
 - hash 冲突采用有界退避：500ms、1000ms、2000ms、4000ms、4000ms；RPC 自身仍沿用原有超时。等待总计最多 11.5 秒，不含 RPC 耗时。
 - 每次尝试重新读取 Gateway hash 和最新文件内容，保留 watcher 迁移或其他写入者在等待期间产生的配置变更；继续使用 `baseHash` 乐观锁。
@@ -32,7 +32,7 @@ LobsterAI 先写 `openclaw.json`，随后通过 `config.get → config.set` 提�
 
 ## QA 回归步骤
 
-1. 完全退出再启动 LobsterAI，等待启动同步完成，主 Agent 使用模型 A。
+1. 完全退出再启动 Novapath，等待启动同步完成，主 Agent 使用模型 A。
 2. 在任务中要求调用 `gateway`，参数为 `{"action":"config.get","path":"agents.defaults.model"}`，只读配置。确认实际执行了该工具调用。
 3. 等任务结束，回到主 Agent 首页的空白任务输入框，将默认模型改为同一服务商下另一个可用模型 B。
 4. 等待配置完成同步。预期即使出现短暂 hash 冲突，也最终出现 `mode=rpc`、`restartScheduled=false`，Gateway PID 和客户端连接保持不变。

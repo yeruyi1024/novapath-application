@@ -4,7 +4,7 @@
 
 ### 1.1 问题
 
-用户在使用 LobsterAI 套餐模型（如 `deepseek-flash`，对应 DeepSeek V4.1 Flash，套餐目录默认上下文窗口 400K、可选滑块最高 1M）进行长对话或提交较大材料时，出现以下异常体验：
+用户在使用 Novapath 套餐模型（如 `deepseek-flash`，对应 DeepSeek V4.1 Flash，套餐目录默认上下文窗口 400K、可选滑块最高 1M）进行长对话或提交较大材料时，出现以下异常体验：
 
 1. 对话耗时数分钟并消耗积分后，界面直接弹出裸英文报错：`pi-ai detected context overflow for model "deepseek-flash"`；
 2. 用户在原会话继续追问简短问题（如“出了什么问题”），依然耗时超过 1 分钟、消耗数积分，并再次报完全相同的错误，会话进入死循环；
@@ -13,10 +13,10 @@
 
 ### 1.2 根因
 
-基于 `dsh-bundles/lobsterai-host` 与内嵌 DSH 运行时（`0.2.2-rc.5` / `@earendil-works/pi-ai@1.7.0`）的源码排查与本地实机复现，问题由以下 5 个相互作用的缺陷导致：
+基于 `dsh-bundles/novapath-host` 与内嵌 DSH 运行时（`0.2.2-rc.5` / `@earendil-works/pi-ai@1.7.0`）的源码排查与本地实机复现，问题由以下 5 个相互作用的缺陷导致：
 
 1. **会话级动态窗口在适配器内部分裂**：
-   - `dsh-bundles/lobsterai-host/plugins/model-bridge.mjs` 仅在 `piProvider.streamSimple` 内部按会话覆盖 `effectiveModel.contextWindow`；
+   - `dsh-bundles/novapath-host/plugins/model-bridge.mjs` 仅在 `piProvider.streamSimple` 内部按会话覆盖 `effectiveModel.contextWindow`；
    - `PiAiAdapter.resolveModel`、`PiAiAdapter.prepareCall` 与 `PiAiAdapter.streamWithSnapshot` 中传给 `toStreamChunks(events, model.contextWindow, ...)` 的窗口均读取静态目录值（如 400K）；
    - 结果：当会话通过滑块选择了 1M（或大于目录默认值的档位）时，上游正常返回 HTTP 200 `stop` 与完整正文（例如 410K 输入），客户端仍按 400K 触发 `pi-ai` 的 `isContextOverflow` 静默溢出判定，将已扣费的完整回复直接丢弃，随后的自动压缩摘要也被同一规则判死；反之，会话切小窗口时，步前压缩也无法按更小窗口及时触发。
 2. **`agent/pre-step` 无法看到完整待发请求，且整包超窗缺乏发送前拦截至损**：
@@ -38,7 +38,7 @@
 
 #### 目标
 
-- **零 DSH 运行时补丁**：首版全部通过 DSH 原生 Cordis 扩展点落地于 `dsh-bundles/lobsterai-host/`、主进程与渲染层，不新增 `scripts/dsh-patches/`，保持 DSH 升级低成本；
+- **零 DSH 运行时补丁**：首版全部通过 DSH 原生 Cordis 扩展点落地于 `dsh-bundles/novapath-host/`、主进程与渲染层，不新增 `scripts/dsh-patches/`，保持 DSH 升级低成本；
 - **窗口单一事实来源**：以“服务端授权的路由能力 + 当前会话有效选择”为准，统一驱动请求发送、步前压缩、溢出恢复、手动 `/compact` 与界面进度展示；
 - **发送前整包预检与防死锁恢复**：在发出上游 HTTP 前核算完整请求，阻断必败请求与无效重试；通过继承 `BasicCompactionEngine` 统一自动/手动摘要入口并支持分段摘要；
 - **摘要降思考提速控费**：按模型声明的思考能力为 `purpose: 'compaction'` 选择最低可用思考档位；
@@ -115,7 +115,7 @@
 
 ### FR-3：继承 `BasicCompactionEngine` 统一自动与手动摘要入口
 
-- 在 `dsh-bundles/lobsterai-host/` 中实现 `LobsterCompactionEngine extends BasicCompactionEngine`，替换 `preset-lobsterai` 隔离 `compaction` 组内的 `@deepseek-ai/dsh-compaction-basic`。
+- 在 `dsh-bundles/novapath-host/` 中实现 `LobsterCompactionEngine extends BasicCompactionEngine`，替换 `preset-novapath` 隔离 `compaction` 组内的 `@deepseek-ai/dsh-compaction-basic`。
 - 在统一入口中使用显式 `agent.session.id`（不依赖手动 `/compact` 时为空的 `currentInitiator()`）解析当前会话的 `sessionWindow` 与模型上下文。
 - 覆写 `summarize(input, agent, signal)`：
   - **分段摘要（Map-Reduce）**：当待摘要 `input`（含 system + tools + 选中历史 + 压缩指令）估算超过单次摘要安全输入预算（如 `sessionWindow` 扣除摘要输出与安全余量）时，自动按工具配对边界将消息切分为多个安全片段（若单条文本消息本身超长，则在保留首尾关键上下文的前提下按段落/字符块切分），逐段滚动生成合并检查点，并返回符合 `SummaryResult` 契约的最终摘要（多步合并时省略 `llmStreamCall: true`）；
@@ -151,7 +151,7 @@
 
 ### 4.1 统一会话窗口与授权上限解析（`model-bridge`）
 
-涉及文件：`dsh-bundles/lobsterai-host/plugins/model-bridge.mjs`、`dsh-bundles/lobsterai-host/plugins/model-bridge-helpers.mjs`。
+涉及文件：`dsh-bundles/novapath-host/plugins/model-bridge.mjs`、`dsh-bundles/novapath-host/plugins/model-bridge-helpers.mjs`。
 
 1. **新增纯辅助函数 `resolveAuthorizedContextCeiling(rawModel, defaultContextWindow)`**：
    - 计算模型默认窗口 `baseContextWindow`（同现有逻辑，缺省回退 `DEFAULT_CONTEXT_WINDOW`）；
@@ -172,7 +172,7 @@
 
 ### 4.2 `llm/stream` 整包发送前预检（0 HTTP 止损）
 
-涉及文件：`dsh-bundles/lobsterai-host/plugins/model-bridge.mjs`、`dsh-bundles/lobsterai-host/plugins/model-bridge-helpers.mjs`。
+涉及文件：`dsh-bundles/novapath-host/plugins/model-bridge.mjs`、`dsh-bundles/novapath-host/plugins/model-bridge-helpers.mjs`。
 
 1. **新增纯估算与预检模块（`model-bridge-helpers.mjs` 或独立 `context-preflight-helpers.mjs`）**：
    - **Token 估算 `estimateRequestTokens(options, mode)`**：
@@ -191,10 +191,10 @@
 ### 4.3 共享压缩引擎子类（`compaction-engine.mjs`）
 
 涉及文件：
-- 新增 `dsh-bundles/lobsterai-host/plugins/compaction-engine.mjs`（Cordis 插件，导出 `LobsterCompactionEngine extends BasicCompactionEngine`）；
-- 新增 `dsh-bundles/lobsterai-host/plugins/compaction-helpers.mjs`（零 DSH peer 导入的纯逻辑模块，便于 Vitest 直接单测）；
-- 修改 `dsh-bundles/lobsterai-host/package.json`：在 `peerDependencies` 中声明 `"@deepseek-ai/dsh-compaction": "*"` 与 `"@deepseek-ai/dsh-compaction-basic": "*"`；
-- 修改 `dsh-bundles/lobsterai-host/cordis.patch.yml`：将 `preset-lobsterai` 隔离 `compaction` 组内的 `compaction-basic` 替换为 `./plugins/compaction-engine.mjs`（保留 `headroomTokens: 8192`，暂不改全局 `maxTokens` 与 `maxOverflowRetries`）。
+- 新增 `dsh-bundles/novapath-host/plugins/compaction-engine.mjs`（Cordis 插件，导出 `LobsterCompactionEngine extends BasicCompactionEngine`）；
+- 新增 `dsh-bundles/novapath-host/plugins/compaction-helpers.mjs`（零 DSH peer 导入的纯逻辑模块，便于 Vitest 直接单测）；
+- 修改 `dsh-bundles/novapath-host/package.json`：在 `peerDependencies` 中声明 `"@deepseek-ai/dsh-compaction": "*"` 与 `"@deepseek-ai/dsh-compaction-basic": "*"`；
+- 修改 `dsh-bundles/novapath-host/cordis.patch.yml`：将 `preset-novapath` 隔离 `compaction` 组内的 `compaction-basic` 替换为 `./plugins/compaction-engine.mjs`（保留 `headroomTokens: 8192`，暂不改全局 `maxTokens` 与 `maxOverflowRetries`）。
 
 关键设计：
 
@@ -260,7 +260,7 @@
 | 未知第三方代理（无服务端 `contextWindows` 授权档位）返回 `stop` 且 `usage > contextWindow` | `authorizedCeiling === model.contextWindow`，保持原 `pi-ai` 严格溢出判定，绝不放行可能被截断的正文或摘要 |
 | 用户在分段摘要中途点击停止/取消 | 每段 LLM 调用均透传 `AbortSignal`，立即中止且不提交半成品检查点，由 `BasicCompactionEngine` 事务正常闭合 `compaction/end` |
 | 小窗口或高 `maxTokens` 自定义模型（如 4K / 8K / 16K / 32K / 64K/64K / 128K/64K） | 压力预算沿用 DSH `floor(min(W * 0.8, W - O - B))` 公式，对小窗口和高 `maxTokens` 分别按 `min(headroom, max(256, floor(W * 0.1)))` 与 `min(O, floor(W * 0.15))` 比例封顶，使 4K–1M 全区间稳定在 ~75%–80% 触发压缩，既不因 `TargetPressureConfigError` 失灵，也不在 25%–45% 过早压缩 |
-| 从套餐模型（带 1M 滑块或预设）切到自定义模型（如 64K） | `DshRuntimeAdapter` 在无覆盖时显式下发 `contextWindowSelection: null` / `contextWindowOverride: null` 并清理 `sessionResolvedContextTokens`，`main.ts` 仅对 `lobsterai-server` 应用 `session.contextWindowOverride`，避免旧 1M 窗口残留泄漏 |
+| 从套餐模型（带 1M 滑块或预设）切到自定义模型（如 64K） | `DshRuntimeAdapter` 在无覆盖时显式下发 `contextWindowSelection: null` / `contextWindowOverride: null` 并清理 `sessionResolvedContextTokens`，`main.ts` 仅对 `novapath-server` 应用 `session.contextWindowOverride`，避免旧 1M 窗口残留泄漏 |
 
 ---
 
@@ -268,12 +268,12 @@
 
 | 文件 / 模块 | 改动内容 |
 | --- | --- |
-| `dsh-bundles/lobsterai-host/package.json` | 补充 `@deepseek-ai/dsh-compaction`、`@deepseek-ai/dsh-compaction-basic` peerDependencies |
-| `dsh-bundles/lobsterai-host/cordis.patch.yml` | `preset-lobsterai` 的 `compaction` 隔离组挂载 `./plugins/compaction-engine.mjs` 替换默认 `compaction-basic` |
-| `dsh-bundles/lobsterai-host/plugins/model-bridge.mjs` | 统一会话窗口与授权上限解析、`resolveModel`/`prepareCall` 透传会话窗口、`llm/stream` 整包预检 |
-| `dsh-bundles/lobsterai-host/plugins/model-bridge-helpers.mjs` | `resolveAuthorizedContextCeiling`、`resolveCompactionThinkingLevel`、CJK 感知估算与预检判定 |
-| `dsh-bundles/lobsterai-host/plugins/compaction-engine.mjs` | 新增：继承 `BasicCompactionEngine`，统一自动/手动摘要入口、显式 `sessionId`、分段摘要与模型切换路由 |
-| `dsh-bundles/lobsterai-host/plugins/compaction-helpers.mjs` | 新增：纯函数（安全分段切分、超长单消息切片、摘要模型选择、压后重试判断） |
+| `dsh-bundles/novapath-host/package.json` | 补充 `@deepseek-ai/dsh-compaction`、`@deepseek-ai/dsh-compaction-basic` peerDependencies |
+| `dsh-bundles/novapath-host/cordis.patch.yml` | `preset-novapath` 的 `compaction` 隔离组挂载 `./plugins/compaction-engine.mjs` 替换默认 `compaction-basic` |
+| `dsh-bundles/novapath-host/plugins/model-bridge.mjs` | 统一会话窗口与授权上限解析、`resolveModel`/`prepareCall` 透传会话窗口、`llm/stream` 整包预检 |
+| `dsh-bundles/novapath-host/plugins/model-bridge-helpers.mjs` | `resolveAuthorizedContextCeiling`、`resolveCompactionThinkingLevel`、CJK 感知估算与预检判定 |
+| `dsh-bundles/novapath-host/plugins/compaction-engine.mjs` | 新增：继承 `BasicCompactionEngine`，统一自动/手动摘要入口、显式 `sessionId`、分段摘要与模型切换路由 |
+| `dsh-bundles/novapath-host/plugins/compaction-helpers.mjs` | 新增：纯函数（安全分段切分、超长单消息切片、摘要模型选择、压后重试判断） |
 | `src/main/libs/agentEngine/dshRuntimeAdapter.ts` | 保留 `turn/end` 错误码 `CONTEXT_WINDOW_EXCEEDED`、关联本轮压缩结果生成结构化错误元信息 |
 | `src/common/coworkErrorClassify.ts` | 新增上下文超限子分类（摘要失败 / 已压缩但本轮仍超窗）并覆盖 `context overflow` 匹配 |
 | `src/shared/cowork/errorDetail.ts` | 按需扩展上下文恢复诊断字段并保持向后兼容 |

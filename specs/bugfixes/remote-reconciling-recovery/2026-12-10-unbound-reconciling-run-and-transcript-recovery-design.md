@@ -19,7 +19,7 @@
        hasSyncTarget: false, runStatus: 'reconciling', gatewayBootId: null
      }
      ```
-   - `lobsterai.sqlite` 的 `remote_state` 中 `run:<sid>` 与 `runHistory:<sid>:<runId>` 停留在 `status: "reconciling"`、`finishedAt: null`，但没有对应的 `gatewayRun:<sid>` 绑定记录；`cowork_sessions.status` 已为 `idle`，DSH 侧也无活跃回合；
+   - `novapath.sqlite` 的 `remote_state` 中 `run:<sid>` 与 `runHistory:<sid>:<runId>` 停留在 `status: "reconciling"`、`finishedAt: null`，但没有对应的 `gatewayRun:<sid>` 绑定记录；`cowork_sessions.status` 已为 `idle`，DSH 侧也无活跃回合；
    - 重启客户端、等待启动恢复、甚至尝试删除该会话均无法摆脱锁死（删除会因无法确认停止而报 `sessionDeletionStopUnconfirmed`），只能手动改库或放弃原会话。
 2. **实时流停滞后由恢复机制强行结算终态时，已生成的助手回复从 `cowork_messages` 丢失**：
    - DSH 侧实际已完成 `turn/end`（`reason.kind === 'completed'`）并将助手回复持久化在 DSH 原生会话日志中；
@@ -62,7 +62,7 @@
 - **根治上游漏绑**：桌面端发起/续聊/编辑无论宿主是否瞬时就绪，均稳定携带 `localTurnEvidence`；消除 `beforeDispatch` 之前所有停止、报错与跨进程崩溃窗口。
 - **Fail-closed 证据化自愈**：为存量及偶发产生的无 `gatewayRun` 绑定非手机 `reconciling` 回合提供严格证据化的自动/按需结算路径（覆盖开机恢复、提交前对账、改配置前对账与删除前核验），不引入盲目时间超时、不破坏手机远控与旧版 OpenClaw 保护契约。
 - **不丢助手回复**：停滞活跃回合在写入终态前先中止失活流并按游标回放缺失的 DSH journal 记录，且不覆盖已回放正文、不产生重复气泡。
-- **零上游运行时补丁**：全部落地于 `src/shared/`、`src/main/` 与 `dsh-bundles/lobsterai-host/`，不新增 `scripts/dsh-patches/`，不修改 `vendor/dsh-runtime/`。
+- **零上游运行时补丁**：全部落地于 `src/shared/`、`src/main/` 与 `dsh-bundles/novapath-host/`，不新增 `scripts/dsh-patches/`，不修改 `vendor/dsh-runtime/`。
 
 #### 非目标
 
@@ -160,7 +160,7 @@
 ### FR-4：DSH Host 只读空闲取证与无绑定 `reconciling` 结算（Tier 2）
 
 - 在 `src/shared/dshEngine/hostConstants.ts` 的 `DshOpsAction` 新增 `InspectSessionIdle: 'inspectSessionIdle'`，并在共享或主进程模块定义 `DshSessionIdleReason` 常量对象（`as const`）。
-- 在 `dsh-bundles/lobsterai-host/plugins/remote-turn.mjs` 新增 `inspectSessionIdle(ctx, payload)`，并在 `ops-rpc.mjs` 注册 `case 'inspectSessionIdle':`：
+- 在 `dsh-bundles/novapath-host/plugins/remote-turn.mjs` 新增 `inspectSessionIdle(ctx, payload)`，并在 `ops-rpc.mjs` 注册 `case 'inspectSessionIdle':`：
   - **严格只读、绝不激活 agent、绝不修改 journal**；
   - **活态路径**（`ctx.get('agents')?.get(sessionId)` 存在）：
     - 若 `agent.status === 'running' || agent.inbox?.hasPending` → `{ idle: false, reason: 'agent_active' }`；
@@ -313,7 +313,7 @@ flowchart TD
 
 #### 4.3.3 DSH Host 只读空闲取证：`remote-turn.mjs` & `ops-rpc.mjs`
 
-涉及文件：`src/shared/dshEngine/hostConstants.ts`、`dsh-bundles/lobsterai-host/plugins/remote-turn.mjs`、`dsh-bundles/lobsterai-host/plugins/ops-rpc.mjs`。
+涉及文件：`src/shared/dshEngine/hostConstants.ts`、`dsh-bundles/novapath-host/plugins/remote-turn.mjs`、`dsh-bundles/novapath-host/plugins/ops-rpc.mjs`。
 
 1. 在 `remote-turn.mjs` 实现纯扫描函数 `analyzeSessionEventsIdle(events)`：
    - 校验每条事件的 `seq === index`（若 `events.length > 0`），否则返回 `{ valid: false, reason: 'journal_invalid' }`；
@@ -394,7 +394,7 @@ flowchart TD
 遵循仓库大文件约定：
 - `src/main/main.ts` 仅改动 4 行（3 处 `supportsLocalTurnEvidence()` + 1 处向 `SessionDeletionService` 透传 `reconcileSession`），不引入新业务逻辑；
 - `src/main/libs/agentEngine/dshRuntimeAdapter.ts` 仅作定向局部修改（三态 `turnEvidenceCapable`、`notDispatched` 转发、`querySessionIdle` 转发与 `settlingTurns` 补回放），不增加新的复杂逻辑块；
-- DSH 空闲分析纯逻辑集中在 `dsh-bundles/lobsterai-host/plugins/remote-turn.mjs`，便于直接在 `tests/dshRemoteTurnEvidence.test.ts` 进行纯函数与集成单测。
+- DSH 空闲分析纯逻辑集中在 `dsh-bundles/novapath-host/plugins/remote-turn.mjs`，便于直接在 `tests/dshRemoteTurnEvidence.test.ts` 进行纯函数与集成单测。
 
 ---
 
@@ -423,8 +423,8 @@ flowchart TD
 | 文件 | 变更内容 |
 |---|---|
 | `src/shared/dshEngine/hostConstants.ts` | 在 `DshOpsAction` 新增 `InspectSessionIdle: 'inspectSessionIdle'`，并导出 `DshSessionIdleReason` 常量对象 |
-| `dsh-bundles/lobsterai-host/plugins/remote-turn.mjs` | 新增 `analyzeSessionEventsIdle` 与 `inspectSessionIdle(ctx, payload)` |
-| `dsh-bundles/lobsterai-host/plugins/ops-rpc.mjs` | 注册 `case 'inspectSessionIdle'` 路由到 `inspectSessionIdle` |
+| `dsh-bundles/novapath-host/plugins/remote-turn.mjs` | 新增 `analyzeSessionEventsIdle` 与 `inspectSessionIdle(ctx, payload)` |
+| `dsh-bundles/novapath-host/plugins/ops-rpc.mjs` | 注册 `case 'inspectSessionIdle'` 路由到 `inspectSessionIdle` |
 | `src/main/libs/agentEngine/types.ts` | 在 `CoworkRuntime` 新增 `supportsLocalTurnEvidence`、`querySessionIdle` 及 `CoworkSessionIdleProof` 类型 |
 | `src/main/libs/agentEngine/dshRuntimeAdapter.ts` | 三态 `turnEvidenceCapable`、`supportsLocalTurnEvidence`、`ActiveTurnState.notDispatched`、`querySessionIdle`、`settlingTurns` 及 `releaseSettledActiveTurn` 补回放 |
 | `src/main/libs/agentEngine/coworkEngineRouter.ts` | 透传 `supportsLocalTurnEvidence` 与 `querySessionIdle` |
@@ -449,7 +449,7 @@ flowchart TD
    - `npm run compile:electron`
    - `npx tsc`
    - `npm run build`
-3. **DSH Bundle 与升级守卫检查**（因涉及 `dsh-bundles/lobsterai-host/`）：
+3. **DSH Bundle 与升级守卫检查**（因涉及 `dsh-bundles/novapath-host/`）：
    - `npm run dsh:upgrade-check`
    - `npm run dsh:runtime:verify`
 4. **变更文件 CI ESLint**：

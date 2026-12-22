@@ -10,10 +10,10 @@
 
 ### 1.1 背景与问题
 
-LobsterAI 现行附件系统沿袭自早期 OpenClaw 时代的设计，在迁入 DeepSeek Harness（`DSH`）后出现两类核心问题：
+Novapath 现行附件系统沿袭自早期 OpenClaw 时代的设计，在迁入 DeepSeek Harness（`DSH`）后出现两类核心问题：
 
 1. **macOS 微信等沙盒应用复制图片粘贴失效（直接触发点）**
-   - 在 macOS 上从微信（`com.tencent.xinWeChat`）复制图片后粘贴到 LobsterAI 输入框，微信往系统剪贴板 `NSPasteboard` 同时写入了**文件路径引用**（`public.file-url`，指向微信沙盒缓存 `~/Library/Containers/com.tencent.xinWeChat/Data/.../RWTemp/...png`）与**内存图像位图**（`public.tiff` / `public.png`）。
+   - 在 macOS 上从微信（`com.tencent.xinWeChat`）复制图片后粘贴到 Novapath 输入框，微信往系统剪贴板 `NSPasteboard` 同时写入了**文件路径引用**（`public.file-url`，指向微信沙盒缓存 `~/Library/Containers/com.tencent.xinWeChat/Data/.../RWTemp/...png`）与**内存图像位图**（`public.tiff` / `public.png`）。
    - Electron 的 `webUtils.getPathForFile(file)` 将微信容器路径暴露给渲染进程；`CoworkPromptInput.tsx` 与 `SideChatPanelContent.tsx` 看到 `nativePath` 非空后，绕过剪贴板位图直接调用 `dialog:readFileAsDataUrl(nativePath)`，主进程执行 `fs.promises.readFile()` 时被 macOS 系统级 TCC 隐私保护拦截并抛出 `EPERM: operation not permitted`（注：前置的 `fs.promises.stat()` 在 macOS TCC 下仍可能成功，真正报错的是 `open()`）。
    - `readFileAsDataUrl` 失败后，渲染进程**未回退**到浏览器 `File`/Electron 剪贴板内存位图，而是静默执行 `addAttachment(nativePath)` 降级为“无 `isImage`、无 `dataUrl` 的纯路径普通文件”。结果 UI 退化为文件卡片，提交时 `imageAttachments = 0`，Prompt 被拼入 `输入文件: /Users/.../Library/Containers/com.tencent.xinWeChat/...`，导致即便切换为「完全权限（`danger-full-access`）」也无法读取（DSH 权限预设不能绕过 macOS 内核 TCC），白白消耗整轮调用与积分。
 
@@ -22,7 +22,7 @@ LobsterAI 现行附件系统沿袭自早期 OpenClaw 时代的设计，在迁入
      1. `<cwd>/.cowork-temp/attachments/manual/`（`dialog:saveInlineFile`）：仅服务无 `nativePath` 的剪贴板/网页拖入文件，污染用户工作区且需单独维护 `.gitignore`。
      2. `userData/cowork-image-originals/<sha256(sessionId)>/`（`CoworkImageOriginalStore`）：仅服务大尺寸无路径图片的重新编辑原图保留。
      3. SQLite `cowork_messages.metadata`（`imageAttachmentPreviews` / 历史 `imageAttachments`）：存放缩略图或整张图片 base64。
-     4. `userData/dsh-profile/profiles/lobsterai/attachments/v1/`（DSH `LocalAttachmentStore`）：DSH 在 `admitPromptContent()` 时**已经**把所有图片按 `sha256` 归一化并持久化存了一份。
+     4. `userData/dsh-profile/profiles/novapath/attachments/v1/`（DSH `LocalAttachmentStore`）：DSH 在 `admitPromptContent()` 时**已经**把所有图片按 `sha256` 归一化并持久化存了一份。
    - **前端重复造轮子**：渲染进程 `coworkPromptPayload.ts` 仍用 Canvas 将图片压到 OpenClaw 时代的 6 MB 阈值，再转 base64 经 Electron IPC → Typert JSON RPC 发送；而 DSH 侧本身已具备原生 sharp 归一化、50 MB 接收上限、按模型路由动态派生缓存（`readImageRequest`）与多图 offload。
    - **模型能力判断前置耦合**：粘贴瞬间就根据当时选中的 `modelSupportsImage` 决定是读图片还是退化为纯路径，导致在纯文本模型下粘贴图片时丢失图片载荷，中途切换为视觉模型也无法自动恢复。
    - **双端重复实现**：主对话 `CoworkPromptInput.tsx` 与侧边对话 `SideChatPanelContent.tsx` 复制了几乎相同的 `handleIncomingFiles` / `handlePaste` 逻辑，且都存在静默降级 bug。
@@ -44,14 +44,14 @@ LobsterAI 现行附件系统沿袭自早期 OpenClaw 时代的设计，在迁入
 
 ## 2. 现状分析与 DSH 原生能力对照
 
-经过核查当前绑定的 `@deepseek-ai/dsh@0.2.2-rc.5` 运行时源码，以下 DSH 原生附件能力**已经完备就绪**，仅需在 LobsterAI 客户端/适配层接通：
+经过核查当前绑定的 `@deepseek-ai/dsh@0.2.2-rc.5` 运行时源码，以下 DSH 原生附件能力**已经完备就绪**，仅需在 Novapath 客户端/适配层接通：
 
 | DSH 能力模块 | 源码位置 / 协议 | 实际行为与约束（已源码核实） |
 | --- | --- | --- |
 | **二进制流上传** | `POST /api/session/uploadFileBinary?sessionId=...&name=...[&mediaType=...]`（`dsh-client-file-upload`） | `content-type: application/octet-stream`，携带 `cookie`（Peer 会话 Cookie）；带 `mediaType` 时走 `uploadImageStream` 返回 `{ receiptId, image: ImageAttachmentRef }`，不带 `mediaType` 时走 `uploadStream` 返回 `{ receiptId, file: FileAttachmentRef }`。 |
 | **内容寻址存储** | `LocalAttachmentStore`（`dsh-attachment-local`） | 落盘在 `DSH_HOME/attachments/v1/`，按 `sha256` 不可变去重。图片支持 `image/png`、`image/jpeg`、`image/webp`、`image/gif`，默认单图上限 50 MiB / 64M 像素，sharp 归一化后约 ≤ 4 MiB；通用文件原样保存至 `files/<sha256[0:2]>/<sha256>/<name>`。 |
 | **Prompt 收据准入** | `session/prompt` 支持 `{ type: 'file', receiptId }`（`dsh-api-session-controller/src/commands.ts`） | Host 将 `receiptId` 还原为 `ImageAttachmentRef` 或 `FileAttachmentRef`，写入会话日志并退休收据。**关键约束 1**：收据按 `WeakMap<Session, Map<receiptId, ...>>` 存在内存，依赖已存在的普通 `sessionId`（`subagent` 会抛出 `SUBAGENT_FILE_UNSUPPORTED`），Host 重启或 Session 销毁后收据失效（抛出 `FILE_NOT_STAGED`）。**关键约束 2**：若当前模型不含 `image` 输入模态，提交 `ImageAttachmentRef` 收据会在 `session/prompt` 被拒（`MODEL_DOES_NOT_SUPPORT_IMAGES`）；而提交无 `mediaType` 的 `FileAttachmentRef` 收据会被任意文本模型接受。 |
-| **模型与工具视图** | `dsh-llm/src/content.ts` + `dsh-bundles/lobsterai-host/plugins/model-bridge.mjs` | `model-bridge.mjs` **已接通** `resolveAttachments` 与 `resolveImageAccess`。视觉模型收到图片块时，DSH 自动附带 `requestImageHandleText`（指向只读托管路径）；通用文件由 `fileHandleText` 自动注入 `[File "name" (...): verbatim read-only copy saved at "<path>"...]`。DSH 的 macOS Seatbelt / Linux Landlock 沙箱默认允许只读访问 `DSH_HOME/attachments/v1/`，在 `read-only` 与 `workspace-write` 下工具均可直接读取。 |
+| **模型与工具视图** | `dsh-llm/src/content.ts` + `dsh-bundles/novapath-host/plugins/model-bridge.mjs` | `model-bridge.mjs` **已接通** `resolveAttachments` 与 `resolveImageAccess`。视觉模型收到图片块时，DSH 自动附带 `requestImageHandleText`（指向只读托管路径）；通用文件由 `fileHandleText` 自动注入 `[File "name" (...): verbatim read-only copy saved at "<path>"...]`。DSH 的 macOS Seatbelt / Linux Landlock 沙箱默认允许只读访问 `DSH_HOME/attachments/v1/`，在 `read-only` 与 `workspace-write` 下工具均可直接读取。 |
 | **持久化图片读取** | `session/attachment` RPC（`DshTypertClient.readSessionAttachment` **已实现**） | 传入 `{ sessionId, attachment: ImageAttachmentRef }` 返回 `{ attachment, data: base64 }`，`dshExternalSessionSync.ts` 已在生产路径调用。 |
 | **Slash / Goal 命令** | `commands/execute`（`dsh-commands`） | 命令只接受通用文件收据 `{ type: 'file', receiptId }`，图片需传内联 `{ type: 'image', mediaType, data }`（与 DSH `service.ts:473` 保持一致）。 |
 
@@ -60,7 +60,7 @@ LobsterAI 现行附件系统沿袭自早期 OpenClaw 时代的设计，在迁入
 ## 3. 用户场景
 
 ### 场景 1: macOS 微信复制图片粘贴到主对话（视觉模型，工作区权限 / 完全权限）
-- **Given** 用户在 macOS 微信中右键复制他人发送的图片，LobsterAI 当前处于「工作区权限」或「完全权限」，未授予系统「完全磁盘访问权限」，当前模型支持视觉（如 `yd-fast`）。
+- **Given** 用户在 macOS 微信中右键复制他人发送的图片，Novapath 当前处于「工作区权限」或「完全权限」，未授予系统「完全磁盘访问权限」，当前模型支持视觉（如 `yd-fast`）。
 - **When** 用户在主输入框按 `Cmd+V` 粘贴并发送“帮我分析一下这个数据”。
 - **Then** 粘贴过程不触发 macOS TCC 权限弹窗也不报 `EPERM`；输入框立即显示图片缩略图卡片；发送后图片以 DSH 原生附件收据送达，模型直接通过视觉理解图片内容，同时后续轮次工具可通过 DSH 托管只读路径读取该图，会话标题保持干净（不出现 `输入文` 截断）。
 
@@ -80,7 +80,7 @@ LobsterAI 现行附件系统沿袭自早期 OpenClaw 时代的设计，在迁入
 - **Then** 复用与主对话完全一致的取数与托管链路，正确显示缩略图并送达模型，不再降级为微信容器路径文本。
 
 ### 场景 5: 从微信复制/拖入不可读的非图片文件（如 `.pdf` / `.xlsx`）
-- **Given** 用户在 macOS 微信中复制一个位于 `~/Library/Containers/com.tencent.xinWeChat/...` 的 `.xlsx` 文件，粘贴或拖入 LobsterAI，当前进程无 TCC 权限。
+- **Given** 用户在 macOS 微信中复制一个位于 `~/Library/Containers/com.tencent.xinWeChat/...` 的 `.xlsx` 文件，粘贴或拖入 Novapath，当前进程无 TCC 权限。
 - **When** 附件接入层检测文件真实可读性（`open('r')`）返回 `EPERM`。
 - **Then** 立即拒绝添加该附件并弹出明确 Toast 提示（说明受 macOS 应用沙盒限制无法读取，建议另存为后拖入或开启系统权限），既不会误把 Finder/系统图标当图片塞入，也不会静默塞入坏路径消耗模型调用。
 
@@ -183,7 +183,7 @@ sequenceDiagram
 
 1. **受保护容器路径判定**（纯函数，放 `src/main/libs/attachments/pathAccess.ts`）：
    - macOS 下识别以下路径为受 TCC 保护或易失沙盒路径：
-     - `/Users/<user>/Library/Containers/<bundleId>/...`（排除 LobsterAI 自身容器）
+     - `/Users/<user>/Library/Containers/<bundleId>/...`（排除 Novapath 自身容器）
      - `/Users/<user>/Library/Group Containers/<groupId>/...`
    - 当 `source === 'paste'` 且附件判定为**图片**且 `nativePath` 命中上述路径时，**主动跳过 `fs.promises.readFile(nativePath)`**，直接进入剪贴板内存读图，同时规避 `EPERM` 错误与 macOS 的「想访问来自其他 App 的数据」系统弹窗。
 
@@ -266,7 +266,7 @@ sequenceDiagram
      | DshSessionPromptImagePart
      | DshSessionPromptFileReceiptPart;
    ```
-4. **复用已存在的 `readSessionAttachment(sessionId, attachment)`**（[dshTypertClient.ts:925](file:///Users/wangning/Dev/test3/LobsterAI/src/main/libs/dsh/dshTypertClient.ts#L925)），用于大图预览按需拉取与消息重编辑原图恢复。
+4. **复用已存在的 `readSessionAttachment(sessionId, attachment)`**（[dshTypertClient.ts:925](file:///Users/wangning/Dev/test3/Novapath/src/main/libs/dsh/dshTypertClient.ts#L925)），用于大图预览按需拉取与消息重编辑原图恢复。
 
 #### 4.2.3 取消前端 6 MB 强压，对齐 DSH 限额
 

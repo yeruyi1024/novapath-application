@@ -1,12 +1,12 @@
 # Markdown/Mermaid 分享预览设计文档
 
-> 后续设计（2026-09-03，待实施）：[Markdown 文件分享渲染一致性](./2026-09-03-markdown-share-rendering-parity-design.md)；[跨系统详细方案](../../../../lobsterai-server/docs/specs/html-share/feature-2026-09-03-markdown-share-rendering-parity.md)。
+> 后续设计（2026-09-03，待实施）：[Markdown 文件分享渲染一致性](./2026-09-03-markdown-share-rendering-parity-design.md)；[跨系统详细方案](../../../../novapath-server/docs/specs/html-share/feature-2026-09-03-markdown-share-rendering-parity.md)。
 >
 > 本文保留 2026-06-17 历史基线。后续方案实施后，Markdown 内核、全文展示、图片快照与构建交付按新版执行；独立 Mermaid、分享访问和审核仍遵循现有链路。远程图片扩展仅发生在发布时打包，公开页不直接加载远程图片。
 
 ## 1. 背景
 
-LobsterAI 已经基于 `lobsterai-server` 的 HTML 分享系统支持 HTML、图片、SVG、Office/PDF 文件分享。现有链路为：
+Novapath 已经基于 `novapath-server` 的 HTML 分享系统支持 HTML、图片、SVG、Office/PDF 文件分享。现有链路为：
 
 - 客户端把待分享内容打成 zip，通过 `POST /api/html-shares` 或 `PUT /api/html-shares/{shareId}` 上传。
 - 服务端保存 `html_shares` / `html_share_files`，文件上传到 NOS。
@@ -45,7 +45,7 @@ LobsterAI 已经基于 `lobsterai-server` 的 HTML 分享系统支持 HTML、图
 
 ## 4. 现状快照
 
-### 4.1 LobsterAI 客户端
+### 4.1 Novapath 客户端
 
 | 文件 | 现状 |
 | --- | --- |
@@ -56,7 +56,7 @@ LobsterAI 已经基于 `lobsterai-server` 的 HTML 分享系统支持 HTML、图
 | `MarkdownRenderer.tsx` | 复用 `MarkdownContent`，支持本地相对链接解析 |
 | `MermaidRenderer.tsx` | 直接用 `mermaid.render` 生成 SVG，提供缩放控制 |
 
-### 4.2 lobsterai-server
+### 4.2 novapath-server
 
 | 文件 | 现状 |
 | --- | --- |
@@ -66,7 +66,7 @@ LobsterAI 已经基于 `lobsterai-server` 的 HTML 分享系统支持 HTML、图
 | `HtmlShareProperties.java` | 已有通用上传限制和 document preview 配置，缺少 text preview 配置 |
 | `html_shares.source_type` | `VARCHAR(32)`，不是 enum，新增 source type 不需要改列类型 |
 
-### 4.3 lobsterai-admin
+### 4.3 novapath-admin
 
 | 文件 | 现状 |
 | --- | --- |
@@ -449,14 +449,14 @@ src/main/share-preview/text-preview.tsx
 - 如果不能跨仓库直接 import 客户端源码，需要在 server 仓库 vendored 一份同名渲染核心，并在文件头记录同步来源和客户端 commit；后续客户端渲染逻辑变更时必须同步公共页 renderer。
 - 公共页只允许做环境适配：去掉 Electron IPC、本地文件打开、Finder reveal、toast 等客户端专属能力；Markdown AST 解析、插件、URL 分类、代码块展示、图片展示、Mermaid 初始化、缩放和错误展示逻辑保持一致。
 
-构建方式参考 `src/main/share-preview/README.md` 中 Office bundle 的方式，使用 LobsterAI 客户端已有依赖打包：
+构建方式参考 `src/main/share-preview/README.md` 中 Office bundle 的方式，使用 Novapath 客户端已有依赖打包：
 
 ```bash
-./node_modules/.bin/esbuild ../lobsterai-server/src/main/share-preview/text-preview.tsx \
+./node_modules/.bin/esbuild ../novapath-server/src/main/share-preview/text-preview.tsx \
   --bundle --format=esm --target=es2020 \
   --alias:react=./node_modules/react/index.js \
   --alias:react-dom/client=./node_modules/react-dom/client.js \
-  --outfile=../lobsterai-server/src/main/resources/static/html-share/text-preview/text-preview.js
+  --outfile=../novapath-server/src/main/resources/static/html-share/text-preview/text-preview.js
 ```
 
 需要 bundle 的运行时依赖：

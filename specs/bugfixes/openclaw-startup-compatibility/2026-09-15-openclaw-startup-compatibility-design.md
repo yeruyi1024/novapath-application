@@ -2,14 +2,14 @@
 
 ## 1. 概述
 
-初始基线：远端 `release/2026.9.15`，提交 `fe96376e3a2662ceb5d27d0531822d44a2bd2d3f`；实现分支 `fix/openclaw-startup-compat-recovery`。创建 PR 前同步到该 release 的 `b17e821097618e38b681f4bb58d5d851e9d6e3c7`，保留新合入的 xAI 凭据 helper，与本次兼容 helper 分别生成独立入口。LobsterAI 2026.9.14，固定 OpenClaw v2026.8.1。
+初始基线：远端 `release/2026.9.15`，提交 `fe96376e3a2662ceb5d27d0531822d44a2bd2d3f`；实现分支 `fix/openclaw-startup-compat-recovery`。创建 PR 前同步到该 release 的 `b17e821097618e38b681f4bb58d5d851e9d6e3c7`，保留新合入的 xAI 凭据 helper，与本次兼容 helper 分别生成独立入口。Novapath 2026.9.14，固定 OpenClaw v2026.8.1。
 
 ### 1.1 问题
 
 现场为 macOS arm64，2026.9.4 升级至 2026.9.14 后无法启动 AI 网关。[962b61 日志包](https://ydhardwarecommon.nosdn.127.net/962b61bbb6331763195ebe090f920ab3.zip)记录了两个先后发生的阻断：
 
 1. 启动前的 session doctor 拒绝旧字段 `plugins.bundledDiscovery`。
-2. 一键修复重建配置后，shared-state 数据库报 `column definitions differ for current_conversation_bindings`，doctor 退出 code 1，尚未 fork 网关。数据库相对路径为 `openclaw/state/state/openclaw.sqlite`，不是应用主库 `lobsterai.sqlite`。
+2. 一键修复重建配置后，shared-state 数据库报 `column definitions differ for current_conversation_bindings`，doctor 退出 code 1，尚未 fork 网关。数据库相对路径为 `openclaw/state/state/openclaw.sqlite`，不是应用主库 `novapath.sqlite`。
 
 08:49–08:53 共 17 次迁移失败（4 次配置错误、13 次数据库错误），9 次一键修复未恢复。截图中的微信重复插件和 acpx 未安装是 warning，错误摘要错误地优先选中了它们。
 
@@ -80,7 +80,7 @@
 
 该版本已有 `importConfigMachineState()` 和 `repairOpenClawStateDatabaseSchema()`。前者可以直接复用。后者仍依据 schema 版本决定执行退役列迁移。已直接在人工复现库调用后者，结果为 `changes: []`，warnings 仍是同一 binding 列定义错误；现有 API 不覆盖该样例。
 
-本次采用 LobsterAI 按失败触发的数据兼容入口，严格限制已验证结构，复用上游锁、机器状态 owner 和 schema 校验器。**没有新增或修改 OpenClaw patch**，也没有伪造旧版本参数强行调用旧迁移。helper 必须随当前 runtime 重新打包；开发环境不能只替换 Electron JS 而继续使用缺少 helper 的旧包。
+本次采用 Novapath 按失败触发的数据兼容入口，严格限制已验证结构，复用上游锁、机器状态 owner 和 schema 校验器。**没有新增或修改 OpenClaw patch**，也没有伪造旧版本参数强行调用旧迁移。helper 必须随当前 runtime 重新打包；开发环境不能只替换 Electron JS 而继续使用缺少 helper 的旧包。
 
 若现场实际差异超出上述范围，必须先补充事实与数据样例再调整恢复规则；不能放宽通用 schema 校验来“让启动通过”。
 

@@ -6,7 +6,7 @@
 
 ### 1.1 问题/背景与最新代码现状
 
-LobsterAI 的 IM 通道由 `@lobsterai/dsh-channels`（覆盖飞书、微信 iLink、钉钉、企业微信、QQ、Telegram、Discord、POPO 共 8 个平台）经 `/dsh-bridge/channel-event` 转发至主进程 `DshImInboundHandler`（`src/main/im/dshImInboundHandler.ts`），统一路由到 `CoworkStore` + `IMStore` + `DshRuntimeAdapter` 执行。
+Novapath 的 IM 通道由 `@novapath/dsh-channels`（覆盖飞书、微信 iLink、钉钉、企业微信、QQ、Telegram、Discord、POPO 共 8 个平台）经 `/dsh-bridge/channel-event` 转发至主进程 `DshImInboundHandler`（`src/main/im/dshImInboundHandler.ts`），统一路由到 `CoworkStore` + `IMStore` + `DshRuntimeAdapter` 执行。
 
 在近期提交（`67ede2f04`、`0d9dbbf37`、`c2a3b2e46`、`262d54a7f`）后，各平台基础消息与原生文件/图片收发已全部打通（8 平台均已实现 `sendFile` 与 `FILE_PLATFORMS` 覆盖），但 **IM 斜杠指令目前仅在微信私聊做了最小硬编码实现，其余 7 个平台仍完全缺失**，且指令覆盖面与鲁棒性均不完整：
 
@@ -39,7 +39,7 @@ LobsterAI 的 IM 通道由 `@lobsterai/dsh-channels`（覆盖飞书、微信 iLi
    - **驱动层文本归一化不足**：`telegram.mjs`、`wecom.mjs`、`dingtalk.mjs` 会将引用内容拼为 `[引用: ...]\n正文` 写入 `text`，`telegram.mjs` 保留 `/cmd@bot_username`，直接匹配 `event.text` 会在引用回复或 Telegram 群聊场景误判/漏判。
    - **缺少群聊权限门禁与重启幂等**：缺少类似 DSH 的 `allow: 'all' | 'admins'` 管理员限制，且内存去重在重启后无法防止飞书/企微重投导致的二次 `/new`。
 
-参考 DeepSeek Harness `0.2.3-alpha.3` 的 `@deepseek-ai/dsh-im` + `@deepseek-ai/dsh-im-session-commands` + `@deepseek-ai/dsh-commands` 实现，结合 LobsterAI 现有微信命令基础与 8 平台 Cowork 双向同步架构，需要将当前的微信局部逻辑重构升级为全平台统一的前置斜杠指令子系统。
+参考 DeepSeek Harness `0.2.3-alpha.3` 的 `@deepseek-ai/dsh-im` + `@deepseek-ai/dsh-im-session-commands` + `@deepseek-ai/dsh-commands` 实现，结合 Novapath 现有微信命令基础与 8 平台 Cowork 双向同步架构，需要将当前的微信局部逻辑重构升级为全平台统一的前置斜杠指令子系统。
 
 ### 1.2 目标
 
@@ -55,12 +55,12 @@ LobsterAI 的 IM 通道由 `@lobsterai/dsh-channels`（覆盖飞书、微信 iLi
    - 同步将已有 `/goal` 空回复兜底回显（`dshImInboundHandler.ts:1102`）从仅限微信推广至全 8 平台。
 3. **对齐 DSH 治理能力**：
    - 在 `IMSettings` 新增 `commandPolicy`（默认 `allow: 'all'`，预留 `admins` 管理员白名单与按实例覆盖）；`/status`、`/help`、无参 `/model`、无参 `/permission` 始终保持只读非特权。
-   - 基于 `lobsterai.sqlite` 新增 `im_command_receipts` 两阶段持久化回执（`pending → done`，7 天过期清理），防止平台重投或进程重启导致重复重置。
+   - 基于 `novapath.sqlite` 新增 `im_command_receipts` 两阶段持久化回执（`pending → done`，7 天过期清理），防止平台重投或进程重启导致重复重置。
 4. **保持既有行为零回归**：完整保留 `dshImInboundHandler.test.ts` 中现有微信 `/new`、`/reset`、`/stop`、`/help`、`/goal` 的队列顺序与防抖取消语义，保留 `c2a3b2e46` + `262d54a7f` 的直聊/群聊/话题标题保护规则与 `automationOwnership` 账号隔离。
 
 ### 1.3 非目标（本次不做，留待后续迭代）
 
-- 不替换为 `@deepseek-ai/dsh-im-bundle`（保留 LobsterAI 8 平台驱动与 Cowork 会话体系）。
+- 不替换为 `@deepseek-ai/dsh-im-bundle`（保留 Novapath 8 平台驱动与 Cowork 会话体系）。
 - 本期不新增 `/think`、`/btw`、`/agent`、`/cwd`（路由架构支持后续直接增量注册；`/goal` 继续沿用现有 DSH 原生透传链路并解除微信平台限制）。
 - 本期不改造普通非指令消息的运行期投递模式（`interrupt → steer/followup` 单独迭代）。
 - 本期不改造桌面端 IM 设置页 UI（`IMSettings.tsx` 管理员白名单可视化表单留待 Phase 2，本期仅落后端类型、存储与权限校验，默认 `allow: 'all'` 开箱可用）。
@@ -72,19 +72,19 @@ LobsterAI 的 IM 通道由 `@lobsterai/dsh-channels`（覆盖飞书、微信 iLi
 
 ### 2.1 DSH 0.2.3-alpha.3 IM 实现要点与差异取舍
 
-| 维度 | DSH 0.2.3-alpha.3（`dsh-im` + `dsh-im-session-commands`） | LobsterAI 方案设计 |
+| 维度 | DSH 0.2.3-alpha.3（`dsh-im` + `dsh-im-session-commands`） | Novapath 方案设计 |
 |---|---|---|
 | **指令拦截时机** | `im/message` 瀑布链头部（`{ prepend: true }`），命中即返回 `handled` | `DshImInboundHandler.enqueue()` 最前端，早于 `ImApprovalRelay` 与普通消息入队；其中 `/new` 复用队列栅栏保证与后续消息严格有序 |
 | **指令词法解析** | Intake 层剥离前导 `@bot` 后用 `/^\/([A-Za-z0-9][A-Za-z0-9_.-]*)(?=$|\s)/` 提取 `{ name, rawInput }` | 驱动层补充未拼引用前缀的 `commandText` 与 `addressed`；主进程解析器支持英/中文别名及 Telegram `/cmd@bot` 语法，过滤 `/new/project` 等路径 |
 | **支持指令** | 内置 `/stop`、`/clear`、`/new`、`/status`、`/help` + `passthrough: ['compact']`；**尚未支持 `/model`** | 覆盖以上全部，并**补齐 `/model`（含智能预设、官方模型、自定义模型）与 `/permission`**，且兼容现有原生 `/goal` 全平台透传 |
 | **会话重置机制** | 递增 `generation` 派生新 `sessionId`，保留原会话 `composition`（模型/工作目录/预设）与唯一 `ImSessionRecord` | 与 DSH/OpenClaw 两层模型一致：**外层 `CoworkSession` 唯一不变**（侧边栏 1 聊天 = 1 条目，保留 IM 图标、置顶、模型/预设、权限预设与完整聊天记录），仅通过 `DshRuntimeAdapter.resetSessionContext()` **原地轮换底层 DSH `claudeSessionId`**、清理旧 DSH 磁盘线程并插入 `CoworkSystemMessageKind.SessionReset` 分割线 |
 | **权限策略** | `allow: 'all' \| 'admins'`，`admins` 支持 `userId` 或 `botId\|userId`；`/status`、`/help` 免权 | 完全对齐该模型，挂载在 `IMSettings.commandPolicy`，同时兼容 `platform:instanceId\|senderId`、`platform\|senderId` 与裸 `senderId` |
-| **幂等与防重跑** | `im_session_commands` 存储域两阶段回执（`pending → done`），7 天清理 | 复用 `lobsterai.sqlite` 新增 `im_command_receipts` 表，同样采用 `pending → done` 两阶段回执，默认保留 7 天 |
+| **幂等与防重跑** | `im_session_commands` 存储域两阶段回执（`pending → done`），7 天清理 | 复用 `novapath.sqlite` 新增 `im_command_receipts` 表，同样采用 `pending → done` 两阶段回执，默认保留 7 天 |
 
-### 2.2 为什么指令路由放在 Electron 主进程而非 `@lobsterai/dsh-channels`
+### 2.2 为什么指令路由放在 Electron 主进程而非 `@novapath/dsh-channels`
 
 1. `/new` 需要在同一条 `CoworkSession` 上调用 `DshRuntimeAdapter.resetSessionContext()` 原地轮换底层 DSH 会话、清理退役 DSH 文件、清空旧目标与临时权限、写入 `SessionReset` 分割线消息并刷新桌面端上下文占用。
-2. `/model` 需要汇总 LobsterAI 主进程掌握的三类模型（智能预设 `ModelPresetId`、服务端套餐模型、`AppConfig.providers` 自定义模型），并经 `remoteSessionCommands.patchConfiguration` + `recordSessionModelChange` 保证桌面端与 DSH 运行时双向同步。
+2. `/model` 需要汇总 Novapath 主进程掌握的三类模型（智能预设 `ModelPresetId`、服务端套餐模型、`AppConfig.providers` 自定义模型），并经 `remoteSessionCommands.patchConfiguration` + `recordSessionModelChange` 保证桌面端与 DSH 运行时双向同步。
 3. `/permission` 需要经 `DshBootstrap.setPermissionPreset(preset, sessionId)` 修改单会话权限而不污染全局默认。
 4. `automationOwnership` 账号权限校验、`ImApprovalRelay` 审批状态与 `DshImInboundHandler` 队列栅栏均位于主进程。
 
@@ -253,10 +253,10 @@ export interface ImCommandPolicyConfig {
      - 停止当前会话残留轮次与观察器，清理会话级临时运行态（`sessionAllowedScopes`、`sessionUnlockedCapabilities`、`sessionResolvedContextTokens`、`sessionBoundModels`、`lastCancelledTurnBySession`）；
      - 若 DSH Host 就绪，立即创建全新空 DSH 会话并写入 `cowork_sessions.claude_session_id = dsh:<newId>` 及 `local_dsh_session_bindings`；否则将 `claude_session_id` 置 `null` 延迟建会话；
      - 同步清空 `goal = null` 与 `continuity_capsule`，并在 `cowork_messages` 插入系统分割线消息（`kind: CoworkSystemMessageKind.SessionReset`），经 `'message'` 与归零的 `'contextUsageUpdate'` 事件实时推送到桌面端 UI；
-     - 调用 `hostManager.deleteSessionFiles(previousDshSessionId)` 清理退役的 DSH 磁盘文件（完整历史已由 LobsterAI 本地 `cowork_messages` 保存），防止重启后 `dshExternalSessionSync` 把旧 DSH 线程重新扫回侧边栏；
+     - 调用 `hostManager.deleteSessionFiles(previousDshSessionId)` 清理退役的 DSH 磁盘文件（完整历史已由 Novapath 本地 `cowork_messages` 保存），防止重启后 `dshExternalSessionSync` 把旧 DSH 线程重新扫回侧边栏；
      - **Lazy Context Bridge 防回灌保护**：在 `dshRuntimeAdapter.ts` 计算 `hasLegacyHistory` / `buildLazyContextBridgePrefix` 时，通过 `sliceMessagesAfterLastReset(priorMessages)` 仅取最后一条 `SessionReset` 分割线之后的消息，确保即使在 DSH 离线状态下重置，后续首轮也不会把旧历史回灌进新模型上下文。
 3. **聊天流内分割线渲染**：
-   - 桌面端在 [AssistantTurnBlock.tsx](file:///Users/wangning/Dev/test3/LobsterAI/src/renderer/components/cowork/AssistantTurnBlock.tsx) 与 [messageDisplayUtils.ts](file:///Users/wangning/Dev/test3/LobsterAI/src/renderer/components/cowork/messageDisplayUtils.ts) 中将 `CoworkSystemMessageKind.SessionReset` 渲染为独立居中分割线（与 `ModelChangeDivider` / `ContextCompactionDivider` 风格一致），展示 `coworkSessionContextResetDivider`（`已开启新会话，上下文已重置` / `Started a new session — context reset`）。
+   - 桌面端在 [AssistantTurnBlock.tsx](file:///Users/wangning/Dev/test3/Novapath/src/renderer/components/cowork/AssistantTurnBlock.tsx) 与 [messageDisplayUtils.ts](file:///Users/wangning/Dev/test3/Novapath/src/renderer/components/cowork/messageDisplayUtils.ts) 中将 `CoworkSystemMessageKind.SessionReset` 渲染为独立居中分割线（与 `ModelChangeDivider` / `ContextCompactionDivider` 风格一致），展示 `coworkSessionContextResetDivider`（`已开启新会话，上下文已重置` / `Started a new session — context reset`）。
 4. 触发 `notifySessionsChanged(existingSession.id)` 并回复 `imCommandNewSessionCreated`（若沿用了显式模型/预设则回复 `imCommandNewSessionCreatedWithModel` 并提示可用 `/model default` 恢复默认）。
 5. **带参数 `/new <首条消息>`**：完成原地重置并回复后，将剥离 `/new` 后的剩余文本（及随附附件）推入队列最前端，在全新的底层上下文中直接开始首轮对话。
 
@@ -265,7 +265,7 @@ export interface ImCommandPolicyConfig {
 1. **统一模型目录服务（`imModelCatalog.ts`）**：
    从主进程实时聚合当前账号可见的可用模型，按固定顺序分组编号（`1, 2, 3...`）：
    - **分组 1：智能预设（Presets）** — 当账号已登录且服务端模型可用时，列出可访问的 `ModelPresetId.Balanced`（`yd-fast`）与 `ModelPresetId.Ultimate`（`yd-ultra`）；
-   - **分组 2：官方/套餐模型（Server Models）** — 来自 `lobsterai-server` 已加载且 `accessible !== false` 的模型（剔除与预设重复的虚拟模型 ID）；
+   - **分组 2：官方/套餐模型（Server Models）** — 来自 `novapath-server` 已加载且 `accessible !== false` 的模型（剔除与预设重复的虚拟模型 ID）；
    - **分组 3：自定义/第三方模型（Custom Providers）** — 来自 `app_config.providers` 中 `enabled !== false` 且具备有效凭据或本地 loopback 地址的 Provider 下的模型。
 2. **无参 `/model`（查看与列举）**：
    - 解析当前会话实际生效模型与来源（会话覆盖 / Agent 默认 / 全局默认），以及 `thinkingLevel`；
@@ -279,7 +279,7 @@ export interface ImCommandPolicyConfig {
      3. 唯一子串模糊匹配（忽略大小写，匹配 `modelId`、`label`、`provider/modelId`）：命中唯一项直接切换；命中多项则列出前 8 个匹配项及编号并刷新编号缓存，要求用户选择，不执行切换；未命中则报错提示。
    - **会话准备**：若当前聊天尚无关联 `CoworkSession`，先按规范路由创建新会话并建立映射，再执行写入。
    - **权威写入路径（与桌面端 `main.ts:12902-12935` 一致）**：
-     - 命中智能预设：调用与桌面端一致的预设选择入口（设置 `modelPresetId` + `modelOverride = lobsterai-server/yd-fast|yd-ultra` + `patchConfiguration`）；
+     - 命中智能预设：调用与桌面端一致的预设选择入口（设置 `modelPresetId` + `modelOverride = novapath-server/yd-fast|yd-ultra` + `patchConfiguration`）；
      - 命中普通/自定义模型：规范化 ref 后调用 `patchConfiguration(sessionId, patch, { modelPresetId: null, contextWindowOverride, contextWindowOwnerKey })` + `recordSessionModelChange()` + `notifySessionsChanged(sessionId)`。
    - **运行中提示**：若目标会话正处于活跃运行态，仍写入配置（DSH 在下一步/下一轮生效），回复中明确说明“当前任务继续使用原模型，下一轮对话将切换为 `<新模型>`”。
 
@@ -325,7 +325,7 @@ export interface ImCommandPolicyConfig {
 
 ### FR-10：两阶段持久化回执与幂等保障（`imCommandReceiptStore.ts`）
 
-借鉴 DSH `dsh-im-session-commands` 的 `im_session_commands` 设计，在 `lobsterai.sqlite` 新增表 `im_command_receipts`：
+借鉴 DSH `dsh-im-session-commands` 的 `im_session_commands` 设计，在 `novapath.sqlite` 新增表 `im_command_receipts`：
 
 ```sql
 CREATE TABLE IF NOT EXISTS im_command_receipts (
@@ -353,7 +353,7 @@ CREATE INDEX IF NOT EXISTS idx_im_command_receipts_created_at
 
 ### FR-11：驱动层 `commandText` 与 `addressed` 透传
 
-在 `@lobsterai/dsh-channels` 的 8 个驱动中以最小非破坏性改动补充可选字段：
+在 `@novapath/dsh-channels` 的 8 个驱动中以最小非破坏性改动补充可选字段：
 - `telegram.mjs`：传递 `commandText`（拼接 `[引用: ...]` 之前的原始 `rawText`）、`addressed`（私聊为 `true`，群聊为现有 mention/bot_command 判定结果）、`botUsername`（来自 `this.botInfo?.username`）。
 - `wecom.mjs`、`dingtalk.mjs`：传递 `commandText`（拼接引用前缀之前的 `mainText` / `rawText`）。
 - `feishu.mjs`、`discord.mjs`、`qq.mjs`、`popo.mjs`、`weixin.mjs`：传递 `commandText`（清理 `@bot` 后的用户原始输入）与 `addressed`（已通过群聊 `@bot` 过滤的为 `true`；仅当群聊开启 `requireMention: false` 且未 `@bot` 时为 `false`）。
@@ -367,7 +367,7 @@ CREATE INDEX IF NOT EXISTS idx_im_command_receipts_created_at
 
 ```mermaid
 flowchart TD
-    A["IM 平台驱动 (@lobsterai/dsh-channels)"] -->|"POST /dsh-bridge/channel-event (text, commandText, addressed)"| B["DshImInboundHandler.enqueue()"]
+    A["IM 平台驱动 (@novapath/dsh-channels)"] -->|"POST /dsh-bridge/channel-event (text, commandText, addressed)"| B["DshImInboundHandler.enqueue()"]
     B --> C{"账号归属校验 & 内存去重"}
     C -->|"未通过/重复"| X1["忽略"]
     C -->|"通过"| D["parseImSlashCommand(event)"]
@@ -467,7 +467,7 @@ export type ImModelEntryKind = typeof ImModelEntryKind[keyof typeof ImModelEntry
 
 export interface ImModelCatalogEntry {
   kind: ImModelEntryKind;
-  /** 规范引用，如 'lobsterai-server/yd-fast' 或 'deepseek/deepseek-chat' */
+  /** 规范引用，如 'novapath-server/yd-fast' 或 'deepseek/deepseek-chat' */
   ref: string;
   /** 展示名，如 '均衡模式 (yd-fast)' 或 'DeepSeek Chat' */
   label: string;
@@ -544,7 +544,7 @@ export interface ImModelCatalogEntry {
 - `src/main/im/dshImInboundHandler.ts` — 移除微信硬编码分支、复用 `imConversationRoute`、透传 `commandText`/`addressed`/`botUsername`、接入 `ImCommandRouter` 与通用 `/new` 队列栅栏、推广 `/goal` 空回复兜底至全 8 平台
 - `src/main/im/dshImInboundHandler.test.ts` — 保持并扩展既有微信命令回归测试至全平台
 - `src/main/main.ts` — 在 `DshImInboundHandler` 构造处注入 `ImCommandRouter` 依赖（最小胶水，不写业务逻辑）
-- `dsh-bundles/lobsterai-channels/plugins/drivers/{dingtalk,discord,telegram,wecom,weixin}.mjs` — 透传去引用/去提及后的 `commandText`（及 Telegram `botUsername`）
+- `dsh-bundles/novapath-channels/plugins/drivers/{dingtalk,discord,telegram,wecom,weixin}.mjs` — 透传去引用/去提及后的 `commandText`（及 Telegram `botUsername`）
 
 ---
 

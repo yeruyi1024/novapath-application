@@ -4,7 +4,7 @@
 
 ## 1. 范围、优先级及用户可见结果
 
-实施范围为 LobsterAI 桌面的 Electron 主进程、preload、renderer、本机 SQLite、随包 DSH Host bundle，以及确有需要的固定版本 DSH 补丁和桌面打包测试。手机 App、服务端、用户后台、管理员后台继续使用现行版本。沿用现有设备、认证、目标、命令、错误码、能力字段和回复协议，数据库兼容基线为 MySQL 5.7。方案无需云端表结构变更、数据订正或部署配合。
+实施范围为 Novapath 桌面的 Electron 主进程、preload、renderer、本机 SQLite、随包 DSH Host bundle，以及确有需要的固定版本 DSH 补丁和桌面打包测试。手机 App、服务端、用户后台、管理员后台继续使用现行版本。沿用现有设备、认证、目标、命令、错误码、能力字段和回复协议，数据库兼容基线为 MySQL 5.7。方案无需云端表结构变更、数据订正或部署配合。
 
 | 优先级 | 需要解决的问题 | 用户可见的通过条件 |
 | --- | --- | --- |
@@ -28,7 +28,7 @@
 
 ### 2.2 Host 对原轮次的判定同时服务于实时和恢复
 
-一次手机提交已经有 Cowork 会话、run、DSH 原生会话、requestId 和本地命令记录。继续使用这些关联。现有 `remote-turn.mjs` 会把部分 DSH 内置上下文算作外来输入，从而使已接受的请求失去可核对的结束、审批和取消证据。[Host 轮次判定](../../../dsh-bundles/lobsterai-host/plugins/remote-turn.mjs) · [桌面查询与回放](../../../src/main/libs/dsh/dshRemoteTurnEvidence.ts)
+一次手机提交已经有 Cowork 会话、run、DSH 原生会话、requestId 和本地命令记录。继续使用这些关联。现有 `remote-turn.mjs` 会把部分 DSH 内置上下文算作外来输入，从而使已接受的请求失去可核对的结束、审批和取消证据。[Host 轮次判定](../../../dsh-bundles/novapath-host/plugins/remote-turn.mjs) · [桌面查询与回放](../../../src/main/libs/dsh/dshRemoteTurnEvidence.ts)
 
 | Host 观察到的事件 | 如何归属 | 允许的动作 |
 | --- | --- | --- |
@@ -43,7 +43,7 @@
 
 ### 2.3 桌面停止是针对原轮次的本机操作
 
-在桌面点击停止时，由主进程把原 Cowork 会话、run、原生会话、原请求及可证明的本地 Steer 关联保存为本机停止意图。沿用现有事务与运行账本，独立于远控开关、设备注册和云端连接。UI 可立即进入“正在停止”；确认原轮次终结后才解除其运行状态。[桌面停止入口](../../../src/main/main.ts) · [DSH 适配器](../../../src/main/libs/agentEngine/dshRuntimeAdapter.ts) · [Host 操作](../../../dsh-bundles/lobsterai-host/plugins/ops-rpc.mjs)
+在桌面点击停止时，由主进程把原 Cowork 会话、run、原生会话、原请求及可证明的本地 Steer 关联保存为本机停止意图。沿用现有事务与运行账本，独立于远控开关、设备注册和云端连接。UI 可立即进入“正在停止”；确认原轮次终结后才解除其运行状态。[桌面停止入口](../../../src/main/main.ts) · [DSH 适配器](../../../src/main/libs/agentEngine/dshRuntimeAdapter.ts) · [Host 操作](../../../dsh-bundles/novapath-host/plugins/ops-rpc.mjs)
 
 | 当前可证明的状态 | 桌面/Host 动作 | 最终显示 |
 | --- | --- | --- |
@@ -100,7 +100,7 @@
 | 调用可能已越过生效点，进程崩溃、flush 失败或应答丢失 | 本机记待核，恢复只查原操作。如果找不到原操作级证据，维持不确定，禁止自动再次执行。当前模型恰好相同、进程不存在或 UI 超时均不足以推断原操作结果。 |
 | 已有终态或原命令再次投递 | 在原目标下返回已知结果。每页消息与游标、最终 run 与会话状态分别在原 Cowork 事务内一起提交，提交后通知；迟到旧轮不能覆盖新轮。 |
 
-统一按目标写入和读取 inbox，覆盖 `sync_target_v1`、审批、问答以及暂停同步时的 `approval_response`。旧无目标键只在 owner、路由、设备及原命令能唯一匹配时读回。模型 `dshPendingModelBinding` 补充原操作归属和待核原因；已证明未应用或绑定退役时释放相应屏障，可查到已应用则完成本地提交。无法证明时只限制有关联的会话或操作，给原账号展示核对及从历史新建入口。 [命令恢复](../../../src/main/remote/sessionCommandService.ts) · [模型操作回执](../../../dsh-bundles/lobsterai-host/plugins/remote-model.mjs) · [暂存模型绑定](../../../src/main/libs/dsh/dshPendingModelBinding.ts)
+统一按目标写入和读取 inbox，覆盖 `sync_target_v1`、审批、问答以及暂停同步时的 `approval_response`。旧无目标键只在 owner、路由、设备及原命令能唯一匹配时读回。模型 `dshPendingModelBinding` 补充原操作归属和待核原因；已证明未应用或绑定退役时释放相应屏障，可查到已应用则完成本地提交。无法证明时只限制有关联的会话或操作，给原账号展示核对及从历史新建入口。 [命令恢复](../../../src/main/remote/sessionCommandService.ts) · [模型操作回执](../../../dsh-bundles/novapath-host/plugins/remote-model.mjs) · [暂存模型绑定](../../../src/main/libs/dsh/dshPendingModelBinding.ts)
 
 ### 5.2 旧 OpenClaw 数据、换机和本地关闭
 

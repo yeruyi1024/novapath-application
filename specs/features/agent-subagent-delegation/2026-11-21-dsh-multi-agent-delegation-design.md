@@ -4,14 +4,14 @@
 
 ### 1.1 问题/背景
 
-LobsterAI 将底层 Agent 运行时从 OpenClaw 迁移至 DeepSeek Harness（`@deepseek-ai/dsh@0.2.2-rc.5`）后，原有的「多 Agent 协作（跨专家委派）」功能出现断链：在一个 Agent 会话（例如「翻译专家」）中要求把任务委派给另一个已配置的 Agent（例如「博客自动发布」）时，当前 Agent 看不到目标 Agent，也无法以目标 Agent 的身份、记忆与技能执行任务。
+Novapath 将底层 Agent 运行时从 OpenClaw 迁移至 DeepSeek Harness（`@deepseek-ai/dsh@0.2.2-rc.5`）后，原有的「多 Agent 协作（跨专家委派）」功能出现断链：在一个 Agent 会话（例如「翻译专家」）中要求把任务委派给另一个已配置的 Agent（例如「博客自动发布」）时，当前 Agent 看不到目标 Agent，也无法以目标 Agent 的身份、记忆与技能执行任务。
 
 代码核查确认了三层根因：
 
-1. **旧协作配置未接入 DSH**：前端 Agent 设置页/创建页的「协作」Tab 与 SQLite `agents.subagent_allow_agent_ids` 字段仍保留，但迁移后仅有废弃的 `openclawAgentModels.ts` 读取它，整个 DSH 运行时栈（`src/main/libs/dsh/`、`dshRuntimeAdapter.ts`、`dsh-bundles/lobsterai-host/`）均未消费该配置，也没有将 LobsterAI 的 Agent 名册同步至 DSH。
-2. **DSH 原生 `subagent` / `list_agents` 与 LobsterAI 多 Agent 语义不重合**：
-   - 当前 `preset-lobsterai` 中挂载的 `list_agents`（`@deepseek-ai/dsh-tool-subagent-control`）只枚举当前会话树内**已启动**的子会话，看不到侧边栏「我的 Agent」中未激活的其他专家。
-   - `dsh-bundles/lobsterai-host/plugins/shared-state.mjs` 中的 `resolveSessionContext` 会沿 `header.parentSession` 回溯，把所有原生子会话绑定为**父会话的 `agentId`**，导致子会话只能继承父 Agent 自己的人设、长期记忆（`MEMORY.md`）和技能白名单。
+1. **旧协作配置未接入 DSH**：前端 Agent 设置页/创建页的「协作」Tab 与 SQLite `agents.subagent_allow_agent_ids` 字段仍保留，但迁移后仅有废弃的 `openclawAgentModels.ts` 读取它，整个 DSH 运行时栈（`src/main/libs/dsh/`、`dshRuntimeAdapter.ts`、`dsh-bundles/novapath-host/`）均未消费该配置，也没有将 Novapath 的 Agent 名册同步至 DSH。
+2. **DSH 原生 `subagent` / `list_agents` 与 Novapath 多 Agent 语义不重合**：
+   - 当前 `preset-novapath` 中挂载的 `list_agents`（`@deepseek-ai/dsh-tool-subagent-control`）只枚举当前会话树内**已启动**的子会话，看不到侧边栏「我的 Agent」中未激活的其他专家。
+   - `dsh-bundles/novapath-host/plugins/shared-state.mjs` 中的 `resolveSessionContext` 会沿 `header.parentSession` 回溯，把所有原生子会话绑定为**父会话的 `agentId`**，导致子会话只能继承父 Agent 自己的人设、长期记忆（`MEMORY.md`）和技能白名单。
    - `DshSubagentSessions` 记录 `subagent_runs` 时也硬编码了 `agentId = parent.agentId`。
 3. **默认白名单门禁过严**：旧 OpenClaw 设计要求每个 Agent 手动勾选 `subagentAllowAgentIds` 才开放委派（默认空），导致用户在专家 Agent 中自然提及另一位已配置专家时无法开箱协作。
 
@@ -21,10 +21,10 @@ LobsterAI 将底层 Agent 运行时从 OpenClaw 迁移至 DeepSeek Harness（`@d
 
 | 候选路线 | 评估结论 |
 |---|---|
-| **A. 每个 LobsterAI Agent 1:1 映射为 DSH `AgentPreset`**（`dsh-agent-preset-registry` + `tool-subagent.allowedAgentPresets`） | **不采用**。每个 `AgentPreset` 会实例化整棵 Cordis 插件树（bash/fs/compaction/web 等），多 Agent 开销大；`allowedAgentPresets` 是静态 enum，无法按当前 Agent 权限动态裁剪或热更新；且不包含中文名称、职责描述、独立模型与 `workingDirectory`。 |
+| **A. 每个 Novapath Agent 1:1 映射为 DSH `AgentPreset`**（`dsh-agent-preset-registry` + `tool-subagent.allowedAgentPresets`） | **不采用**。每个 `AgentPreset` 会实例化整棵 Cordis 插件树（bash/fs/compaction/web 等），多 Agent 开销大；`allowedAgentPresets` 是静态 enum，无法按当前 Agent 权限动态裁剪或热更新；且不包含中文名称、职责描述、独立模型与 `workingDirectory`。 |
 | **B. 仅启用 DSH `AgentTeam`**（`dsh-agent-team` + `dsh-tool-agent-team`） | **正交能力，非根因解法**。`AgentTeam` 是在已有 subagent 树之上提供持久化共享任务板（认领/依赖 DAG/写冲突提示），本身不管理预配置专家名册。可作为二期能力平滑叠加。 |
 | **C. 主进程另起独立 DSH 根会话同步等待** | **不采用**。绕过 DSH `ctx.subagents` 会丧失异步并发、自动完成通知（`subagent-settled`）、`send_message` 双向多轮沟通、`drainDescendants` 级联停止、冷恢复与 `subagentCatalog` 持久化，且极易触发工具超时。 |
-| **D. 复用 DSH 原生 `ctx.subagents.startActivation` + `@lobsterai/dsh-bundle` 薄宿主插件（本方案）** | **采用**。零侵入 DSH 源码，保持单一 `preset-lobsterai` 轻量化；通过热同步 Agent 名册与 `delegate_agent` 工具，在启动前预分配 `childId` 并绑定目标 Agent 上下文，完整继承 DSH 原生多智能体调度、通信、生命周期与未来 `AgentTeam` 扩展能力。 |
+| **D. 复用 DSH 原生 `ctx.subagents.startActivation` + `@novapath/dsh-bundle` 薄宿主插件（本方案）** | **采用**。零侵入 DSH 源码，保持单一 `preset-novapath` 轻量化；通过热同步 Agent 名册与 `delegate_agent` 工具，在启动前预分配 `childId` 并绑定目标 Agent 上下文，完整继承 DSH 原生多智能体调度、通信、生命周期与未来 `AgentTeam` 扩展能力。 |
 
 ### 1.2 目标
 
@@ -38,7 +38,7 @@ LobsterAI 将底层 Agent 运行时从 OpenClaw 迁移至 DeepSeek Harness（`@d
 3. **100% 复用 DSH 原生 subagent 运行时**：支持非阻塞并行委派、完成后自动唤醒父会话汇总、通过 `send_message` 进行双向多轮追问、通过 `list_agents` / `wait_agent` 观测树内成员，以及应用重启后的冷恢复（Cold Resume）。
 4. **支持 2 层链式委派与防循环**：允许如「主 Agent → 翻译专家 → 博客自动发布」的 2 层跨 Agent 委派（`maxDepth = 2`），并严格拦截循环委派（如 `A → B → A` 或 `A → A`）。
 5. **收敛简洁的 UI 呈现**：委派子任务统一在父会话右侧「子任务面板」展示（含目标 Agent 名称/头像标识与完整执行轨迹，支持 2 层后代历史查看），**不向左侧栏目标 Agent 下额外物化独立会话**（避免与 DSH subagent 树状态双写冲突；预留二期「Fork 为独立会话继续对话」扩展点）。
-6. **零魔改 DSH 源码**：所有运行时扩展全部收敛在 `@lobsterai/dsh-bundle` 与主进程平台层，保持 `npm run dsh:upgrade-check` 兼容。
+6. **零魔改 DSH 源码**：所有运行时扩展全部收敛在 `@novapath/dsh-bundle` 与主进程平台层，保持 `npm run dsh:upgrade-check` 兼容。
 
 ### 1.3 非目标（Out of Scope）
 
@@ -78,9 +78,9 @@ LobsterAI 将底层 Agent 运行时从 OpenClaw 迁移至 DeepSeek Harness（`@d
 
 **Given** 「翻译专家」刚通过 `delegate_agent` 完成了对「博客自动发布」的一次委派，用户随后补充要求：「顺便把封面图也更新一下」。
 
-**When** 「翻译专家」调用 DSH 原生 `send_message` 给该子会话（无论是否刚刚重启过 LobsterAI）。
+**When** 「翻译专家」调用 DSH 原生 `send_message` 给该子会话（无论是否刚刚重启过 Novapath）。
 
-**Then** DSH 冷恢复该子会话时，LobsterAI 仍准确还原该子会话为「博客自动发布」的身份、人设、记忆和技能白名单，不会退化回父会话「翻译专家」的身份。
+**Then** DSH 冷恢复该子会话时，Novapath 仍准确还原该子会话为「博客自动发布」的身份、人设、记忆和技能白名单，不会退化回父会话「翻译专家」的身份。
 
 ### 场景 5：按需收紧协作权限（白名单 / 禁用）
 
@@ -139,7 +139,7 @@ LobsterAI 将底层 Agent 运行时从 OpenClaw 迁移至 DeepSeek Harness（`@d
 2. 所有新增文案必须通过 `i18nService.t(...)` 提供完整 `zh` 与 `en` 词条。
 3. 创建页应用预设模板或重置弹窗时，默认重置为 `SubagentCollaborationMode.All` 与 `subagentAllowAgentIds = []`。
 
-### FR-3：LobsterAI Agent 名册热同步至 DSH
+### FR-3：Novapath Agent 名册热同步至 DSH
 
 1. 在 `src/shared/dshEngine/hostConstants.ts` 的 `DshOpsAction` 新增：
    - `SyncAgents: 'syncAgents'`
@@ -173,13 +173,13 @@ LobsterAI 将底层 Agent 运行时从 OpenClaw 迁移至 DeepSeek Harness（`@d
 
 ### FR-4：可协作 Agent 名册的动态计算与 Prompt 注入
 
-1. 在 `@lobsterai/dsh-bundle` 中新增纯函数模块 `agent-delegation-helpers.mjs` 与 Cordis 插件 `agent-delegation.mjs`（`inject: ['tools', 'subagents', 'systemPrompt', 'agents']`）。
+1. 在 `@novapath/dsh-bundle` 中新增纯函数模块 `agent-delegation-helpers.mjs` 与 Cordis 插件 `agent-delegation.mjs`（`inject: ['tools', 'subagents', 'systemPrompt', 'agents']`）。
 2. 对给定调用方会话，按以下规则计算当前可委派目标列表 `resolveCollaborators(state, currentAgentId, ancestorAgentIds)`：
    - 若当前 Agent 的 `collaborationMode === 'disabled'`，返回空数组；
    - 若 `collaborationMode === 'allowlist'`，从 `state.agents` 中筛选 `enabled === true` 且 `id ∈ allowAgentIds` 的条目；
    - 若 `collaborationMode === 'all'`（默认），从 `state.agents` 中筛选全部 `enabled === true` 的条目；
    - 统一排除 `id === currentAgentId` 以及已在祖先链 `ancestorAgentIds` 中的 Agent（防止自调用与 `A → B → A` 环路）。
-3. 通过 `ctx.systemPrompt.context(...)` 注册紧凑的运行时上下文段落 `lobsterai:collaborators`：
+3. 通过 `ctx.systemPrompt.context(...)` 注册紧凑的运行时上下文段落 `novapath:collaborators`：
    - 当可委派列表为空，或当前会话委派深度已达到 `maxDepth`（`depth >= 2`）时，返回空字符串（零 token 浪费）。
    - 非空时输出简洁结构化名册，明确告知模型：
      - 可用的专家 Agent 列表（每行：`agent_id` | 名称 | 简述 | 关键技能摘要，最多截断至合理长度避免膨胀）；
@@ -213,7 +213,7 @@ LobsterAI 将底层 Agent 运行时从 OpenClaw 迁移至 DeepSeek Harness（`@d
 
 1. `DELEGATE_MAX_DEPTH = 2`（常量定义）：
    - 根会话（depth = 0）→ 专家 1（depth = 1）→ 专家 2（depth = 2）允许；
-   - 专家 2（depth = 2）尝试再委派（depth = 3）被 `resolveChildDepth` 拒绝，同时 `lobsterai:collaborators` 在 `depth >= 2` 时不再注入协作名册并输出深度上限提示。
+   - 专家 2（depth = 2）尝试再委派（depth = 3）被 `resolveChildDepth` 拒绝，同时 `novapath:collaborators` 在 `depth >= 2` 时不再注入协作名册并输出深度上限提示。
 2. 祖先防环算法：
    - 从 `exec.agent.id` 沿 `session.header.parentSession` 向上追溯至根会话，收集每层的 `agentId`（通过 `resolveSessionContext`）；
    - 目标 `targetAgent.id` 若已存在于该集合中（包括自调用 `A → A` 与间接环路 `A → B → A`），立即拒绝并返回清晰的模型可读错误（建议直接完成任务或通过 `send_message` 联系祖先节点）。
@@ -272,13 +272,13 @@ LobsterAI 将底层 Agent 运行时从 OpenClaw 迁移至 DeepSeek Harness（`@d
 sequenceDiagram
   participant User as 用户（翻译专家会话）
   participant Main as Electron Main (DshRuntimeAdapter / Bridge / SQLite)
-  participant DSH as DSH Host (@lobsterai/dsh-bundle)
+  participant DSH as DSH Host (@novapath/dsh-bundle)
   participant SubMgr as DSH ctx.subagents (spawn)
   participant Target as 目标专家子会话（博客自动发布）
 
   Note over Main,DSH: 启动及每次 Agent CRUD 时热同步
-  Main->>DSH: POST /api/lobsterai/ops { action: syncAgents, agents }
-  Main->>DSH: POST /api/lobsterai/ops { action: syncSubagentBindings, bindings }
+  Main->>DSH: POST /api/novapath/ops { action: syncAgents, agents }
+  Main->>DSH: POST /api/novapath/ops { action: syncSubagentBindings, bindings }
 
   User->>Main: 把这篇文章通过博客自动发布 agent 发布到我的博客
   Main->>DSH: session/prompt (翻译专家)
@@ -340,7 +340,7 @@ sequenceDiagram
    - `syncOpenClawConfig` 汇总 `getAgentManager().listAgents()`，结合 `resolveModelSelectionForAgent`（解析每个显式配置模型的 Agent 为 `{ provider, model, reasoningEffort }`）、全局启用技能列表（计算 `skillSummaries`）组装 `agents: DshHostAgentSpec[]` 传入 `bootstrap.syncAllConfig(...)`。
    - 保持 `main.ts` 变更最小化：将 Agent → `DshHostAgentSpec` 的转换逻辑抽离到纯函数模块 `src/main/libs/dsh/dshAgentSync.ts`（便于单测）。
 
-### 4.5 DSH 宿主插件层（`dsh-bundles/lobsterai-host/`）
+### 4.5 DSH 宿主插件层（`dsh-bundles/novapath-host/`）
 
 1. `plugins/shared-state.mjs`：
    - `state` 增加：
@@ -358,7 +358,7 @@ sequenceDiagram
    - `collectAncestorAgentIds(ctx, state, agent)`
 4. 新增 `plugins/agent-delegation.mjs`：
    - 注册 `delegate_agent`（及可选在超过 20 个协作对象时暴露 `list_collaborator_agents`）；
-   - 注册 `ctx.systemPrompt.context({ name: 'lobsterai:collaborators', ... })`；
+   - 注册 `ctx.systemPrompt.context({ name: 'novapath:collaborators', ... })`；
    - 在 `execute` 中完成深度/权限/防环校验、模型路由预检（失败降级继承父模型）、`childId` 预分配与上下文绑定、Bridge 持久化、调用 `ctx.subagents.startActivation(...)` 与异常回滚。
 5. `cordis.patch.yml`：
    - 在底部宿主插件列表插入 `- id: lobster-agent-delegation` / `name: './plugins/agent-delegation.mjs'`。
@@ -416,12 +416,12 @@ sequenceDiagram
 11. `src/main/libs/agentEngine/dshRuntimeAdapter.ts`（消费 `tool/result` `meta.agentId` 兜底写入）
 12. `src/main/main.ts`（`syncOpenClawConfig` 汇总并传入 `agents`）
 
-### DSH 宿主插件（`@lobsterai/dsh-bundle`）
-13. `dsh-bundles/lobsterai-host/cordis.patch.yml`（挂载 `lobster-agent-delegation`）
-14. `dsh-bundles/lobsterai-host/plugins/shared-state.mjs`（新增 `agents` / `delegatedChildAgents` 与冷恢复上下文合成）
-15. `dsh-bundles/lobsterai-host/plugins/ops-rpc.mjs`（新增 `syncAgents` / `syncSubagentBindings`）
-16. `dsh-bundles/lobsterai-host/plugins/agent-delegation-helpers.mjs`（新增纯函数：权限过滤、名称规范化、防环、名册渲染）
-17. `dsh-bundles/lobsterai-host/plugins/agent-delegation.mjs`（新增 `delegate_agent` 工具与名册上下文注入）
+### DSH 宿主插件（`@novapath/dsh-bundle`）
+13. `dsh-bundles/novapath-host/cordis.patch.yml`（挂载 `lobster-agent-delegation`）
+14. `dsh-bundles/novapath-host/plugins/shared-state.mjs`（新增 `agents` / `delegatedChildAgents` 与冷恢复上下文合成）
+15. `dsh-bundles/novapath-host/plugins/ops-rpc.mjs`（新增 `syncAgents` / `syncSubagentBindings`）
+16. `dsh-bundles/novapath-host/plugins/agent-delegation-helpers.mjs`（新增纯函数：权限过滤、名称规范化、防环、名册渲染）
+17. `dsh-bundles/novapath-host/plugins/agent-delegation.mjs`（新增 `delegate_agent` 工具与名册上下文注入）
 
 ### 渲染层 UI 与 i18n
 18. `src/renderer/types/agent.ts`、`src/renderer/types/electron.d.ts`、`src/renderer/store/slices/agentSlice.ts`、`src/renderer/services/agent.ts`

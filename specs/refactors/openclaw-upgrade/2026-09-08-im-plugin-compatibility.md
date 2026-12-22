@@ -150,7 +150,7 @@
 
 ### 本地日志与原因
 
-2026-09-08 18:11（UTC+8）的 `%APPDATA%/LobsterAI/openclaw/logs/gateway-2026-09-08.log`
+2026-09-08 18:11（UTC+8）的 `%APPDATA%/Novapath/openclaw/logs/gateway-2026-09-08.log`
 表明两个插件已经成功加载并收到消息，后续处理仍失败：
 
 | 时间 | 插件 | 异常 | 原因 |

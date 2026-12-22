@@ -1,6 +1,6 @@
 # DSH 插件检查更新与热更新设计文档
 
-> 本文档为 LobsterAI 全面切换至 DeepSeek Harness（DSH）引擎后的插件更新方案设计，承接 [2026-11-20-openclaw-to-dsh-migration-design.md](../../refactors/deepseek-harness-migration/2026-11-20-openclaw-to-dsh-migration-design.md) 与 DSH 插件生态管理（commit `7e219ecb3`），替代旧 OpenClaw 时代的 [2026-05-28-plugin-update-check-design.md](./2026-05-28-plugin-update-check-design.md)。
+> 本文档为 Novapath 全面切换至 DeepSeek Harness（DSH）引擎后的插件更新方案设计，承接 [2026-11-20-openclaw-to-dsh-migration-design.md](../../refactors/deepseek-harness-migration/2026-11-20-openclaw-to-dsh-migration-design.md) 与 DSH 插件生态管理（commit `7e219ecb3`），替代旧 OpenClaw 时代的 [2026-05-28-plugin-update-check-design.md](./2026-05-28-plugin-update-check-design.md)。
 
 ---
 
@@ -8,29 +8,29 @@
 
 ### 1.1 问题/背景
 
-LobsterAI 已完成 DSH 插件生态基础能力（列表展示、包预检、多源安装、取消安装、启停热切换、卸载、表面分类及侧边栏内嵌面板），但**尚未提供插件版本检查与更新能力**：
+Novapath 已完成 DSH 插件生态基础能力（列表展示、包预检、多源安装、取消安装、启停热切换、卸载、表面分类及侧边栏内嵌面板），但**尚未提供插件版本检查与更新能力**：
 
-1. 用户通过 npm Registry 安装第三方 DSH 插件后，无法在 LobsterAI 原生界面得知是否有新版本发布，也无法得知新版本是否兼容当前内置 DSH 运行时版本（如 `0.2.2-rc.5`）。
+1. 用户通过 npm Registry 安装第三方 DSH 插件后，无法在 Novapath 原生界面得知是否有新版本发布，也无法得知新版本是否兼容当前内置 DSH 运行时版本（如 `0.2.2-rc.5`）。
 2. 在启用 HMR 的 DSH Profile 中，直接原地覆盖安装已装插件会触发 `already-installed` 拒绝；若用户手动「先卸载再重装」，一旦新版安装失败或网络中断，旧版已丢失且无法自动恢复。
-3. 用户在内置 `dsh` CLI 或「DSH 高级 Web 视图」中完成插件更新/变更后，LobsterAI 主窗口插件列表与侧边栏不会自动感知刷新。
+3. 用户在内置 `dsh` CLI 或「DSH 高级 Web 视图」中完成插件更新/变更后，Novapath 主窗口插件列表与侧边栏不会自动感知刷新。
 
-另一方面，内置的 `@deepseek-ai/dsh@0.2.2-rc.5` 后端（`@deepseek-ai/dsh-plugin-manager`）已经原生提供 `pluginManager/listVersions` 与 `pluginManager/updateBundle` 两个 Typert RPC，以及 `plugin-manager/update-state`、`plugin-manager/changed` 实时推送事件；DSH 官方客户端（`@deepseek-ai/dsh-client-ui-plugin-manager`）亦沉淀了成熟的候选版本筛选、步骤状态机与失败回滚反馈交互。LobsterAI 无需重复造轮子（如自己拼 `npm view` 或手写卸载重装），只需在宿主侧补齐 RPC/事件桥接、完整性保护与原生 UI 即可。
+另一方面，内置的 `@deepseek-ai/dsh@0.2.2-rc.5` 后端（`@deepseek-ai/dsh-plugin-manager`）已经原生提供 `pluginManager/listVersions` 与 `pluginManager/updateBundle` 两个 Typert RPC，以及 `plugin-manager/update-state`、`plugin-manager/changed` 实时推送事件；DSH 官方客户端（`@deepseek-ai/dsh-client-ui-plugin-manager`）亦沉淀了成熟的候选版本筛选、步骤状态机与失败回滚反馈交互。Novapath 无需重复造轮子（如自己拼 `npm view` 或手写卸载重装），只需在宿主侧补齐 RPC/事件桥接、完整性保护与原生 UI 即可。
 
 ### 1.2 目标与范围
 
 **本期目标**：
 
-- **聚焦第三方 npm Registry 插件**：仅针对用户通过 npm Registry 安装的第三方 DSH 插件提供版本检查与热更新；DSH 官方内置组件与 16 个随 `dsh-runtime` 打包的可选官方扩展随 LobsterAI 客户端升级自动更新，不在插件管理页提供单独更新入口。
+- **聚焦第三方 npm Registry 插件**：仅针对用户通过 npm Registry 安装的第三方 DSH 插件提供版本检查与热更新；DSH 官方内置组件与 16 个随 `dsh-runtime` 打包的可选官方扩展随 Novapath 客户端升级自动更新，不在插件管理页提供单独更新入口。
 - **手动触发版本检查**：支持在插件设置页一键批量检查所有可更新的第三方插件，以及对单个插件按需展开「版本」抽屉查看可用高版本列表与重新检查；不做后台静默轮询，避免无预期网络请求。
 - **兼容性与稳定性过滤**：直接消费 DSH `pluginManager/listVersions` 的语义化版本、标签、`dsh.bundle` 声明、废弃标记与 `engines.dsh` / peer 兼容性评估结果，默认推荐最新兼容稳定版，并清晰说明被拦截版本的具体原因。
 - **HMR 热更新与自动回滚**：通过 DSH `pluginManager/updateBundle` 实现「前置校验 → 卸载旧版 → 精确安装新版 → 失败自动回滚旧版」四步原子更新，全程实时推送步骤状态，多数场景免重启热生效；需要重启时给出明确原因与一键重启入口。
-- **跨端变更联动与宿主保护**：订阅 DSH Host 的 `plugin-manager/changed` 事件，自动同步列表、失效过期版本缓存并刷新侧边栏内嵌入口；每次更新结算后确保 LobsterAI 托管层（`@lobsterai/dsh-bundle`、`@lobsterai/dsh-channels`）完整性。
+- **跨端变更联动与宿主保护**：订阅 DSH Host 的 `plugin-manager/changed` 事件，自动同步列表、失效过期版本缓存并刷新侧边栏内嵌入口；每次更新结算后确保 Novapath 托管层（`@novapath/dsh-bundle`、`@novapath/dsh-channels`）完整性。
 
 **本期非目标**：
 
 - 不修改 `@deepseek-ai/dsh` 源码，不新增运行时补丁。
 - 不做定时/启动自动后台轮询检查。
-- 本期不实现 DSH 官方包（含 2 个未随安装包内置的按需官方包 `@deepseek-ai/dsh-subagent-claude-code` / `@deepseek-ai/dsh-subagent-codex`）的独立更新分支：随 `dsh-runtime` 打包的官方组件随 LobsterAI 客户端升级自动更新；少数用户手动安装的按需官方包若后续版本滞后，可通过卸载重装或 DSH 高级 Web 视图处理，避免本期引入额外无回滚路径。
+- 本期不实现 DSH 官方包（含 2 个未随安装包内置的按需官方包 `@deepseek-ai/dsh-subagent-claude-code` / `@deepseek-ai/dsh-subagent-codex`）的独立更新分支：随 `dsh-runtime` 打包的官方组件随 Novapath 客户端升级自动更新；少数用户手动安装的按需官方包若后续版本滞后，可通过卸载重装或 DSH 高级 Web 视图处理，避免本期引入额外无回滚路径。
 - 本期不引入 DSH 插件市场 Discover 页面（`pluginMarket`）及不兼容版本强行豁免（`setVersionExemption`）UI；但后端与 IPC 契约为后续 Git Pinned Commit 更新预留 `spec` 参数。
 - 不支持 DSH Host 离线时通过外部 CLI 拼接离线更新（避免丢失前置兼容校验与自动回滚保障）。
 
@@ -38,7 +38,7 @@ LobsterAI 已完成 DSH 插件生态基础能力（列表展示、包预检、�
 
 | 插件类别 | 判定依据（`DshPluginBundleInfo`） | 检查更新机制 | 更新执行方式 |
 |---|---|---|---|
-| **LobsterAI 托管核心组件与随包官方扩展**（`dsh-base` / `dsh-web-app` / `@lobsterai/*` / `availability === 'installation'`） | `managed === true \|\| availability === 'installation'` | 随 LobsterAI 客户端发版自动更新 | 客户端升级后由 `ensureAppOwnedProfile` 自动刷新链接，不在插件页单独更新 |
+| **Novapath 托管核心组件与随包官方扩展**（`dsh-base` / `dsh-web-app` / `@novapath/*` / `availability === 'installation'`） | `managed === true \|\| availability === 'installation'` | 随 Novapath 客户端发版自动更新 | 客户端升级后由 `ensureAppOwnedProfile` 自动刷新链接，不在插件页单独更新 |
 | **npm Registry 第三方插件（本期核心）** | `!managed && !official && update === 'registry'` | 调用 `pluginManager/listVersions`（支持主源 + fallback 降级） | 调用 `pluginManager/updateBundle(name, version, { registry, requestId })`，HMR 四步热替换 + 失败自动回滚 |
 | **DSH 官方按需包**（`dsh-subagent-claude-code` / `codex`） | `!managed && official && availability === 'profile'` | 本期不纳入检查更新 | 暂通过卸载重装或高级 Web 视图升级，视后续用量决定是否接入 `installTarget` 自动同步 |
 | **Pinned Git 插件**（40 位完整 commit hash） | `!managed && !official && update === 'git'` | `listVersions` 不支持；需由未来市场索引提供目标 commit spec | 契约预留 `spec` 字段直通 `updateBundle`；本期不参与自动版本检测 |
@@ -92,7 +92,7 @@ LobsterAI 已完成 DSH 插件生态基础能力（列表展示、包预检、�
 
 **Given** 用户在设置页停留，同时在终端使用内置 `dsh` CLI 或在「DSH 高级 Web 视图」更新/卸载了某个插件  
 **When** DSH Host 发出 `plugin-manager/changed` 事件  
-**Then** LobsterAI 主进程将该事件广播至渲染层，插件列表自动重新拉取，已变化或已卸载插件的旧版本检查缓存立即清除，侧边栏面板入口同步更新。
+**Then** Novapath 主进程将该事件广播至渲染层，插件列表自动重新拉取，已变化或已卸载插件的旧版本检查缓存立即清除，侧边栏面板入口同步更新。
 
 ---
 
@@ -145,7 +145,7 @@ LobsterAI 已完成 DSH 插件生态基础能力（列表展示、包预检、�
 
 ### FR-5: 跨端事件联动与宿主完整性保护
 
-- 每次 `UpdatePlugin` 结束后（无论成功、失败或回滚），主进程必须调用 `manager.ensureProfileIntegrity?.()` 守护 `@lobsterai/dsh-bundle` / `@lobsterai/dsh-channels` 依赖与符号链接。
+- 每次 `UpdatePlugin` 结束后（无论成功、失败或回滚），主进程必须调用 `manager.ensureProfileIntegrity?.()` 守护 `@novapath/dsh-bundle` / `@novapath/dsh-channels` 依赖与符号链接。
 - 更新后通过 `listEnrichedPlugins` 重算 `surface`、`isThemePlugin`、`panelId`、`panelLabel`，并在渲染层派发 `dispatchDshPluginsChanged(plugins)`，确保侧边栏内嵌入口实时更新。
 - 主进程桥接 DSH Host 的 `remote:plugin-manager/changed` 到渲染层 `DshHostIpc.PluginsChanged`：`DshPluginEcosystemView` 与 `Sidebar.tsx` 在收到外部变更时自动触发列表刷新（带防抖/去重，避免自身操作重复拉取）。
 
@@ -410,7 +410,7 @@ updatePluginBundle(
 
 #### 3. 新建组件：`src/renderer/components/dsh/DshPluginUpdateModal.tsx`
 
-参考 DSH [versions.tsx](file:///Users/wangning/Dev/test3/LobsterAI/vendor/dsh-runtime/mac-arm64/node_modules/@deepseek-ai/dsh-client-ui-plugin-manager/src/client/versions.tsx#L389-L471) 的三阶段交互，贴合 LobsterAI 现有 `Modal` 组件视觉规范：
+参考 DSH [versions.tsx](file:///Users/wangning/Dev/test3/Novapath/vendor/dsh-runtime/mac-arm64/node_modules/@deepseek-ai/dsh-client-ui-plugin-manager/src/client/versions.tsx#L389-L471) 的三阶段交互，贴合 Novapath 现有 `Modal` 组件视觉规范：
 
 1. **确认阶段（`confirm`）**：
    - 显示插件名、`v1.0.0 → v1.2.0` 版本变化、更新来源（如「npmmirror 镜像」「npm 官方源」）。
@@ -434,8 +434,8 @@ updatePluginBundle(
 | `dropStaleVersions` 过期缓存清理 | **直接沿用** | 防止外部操作或升级后残留假更新状态 |
 | `UpdateDialog` 4 步进度 + `settledSteps` 合并 + `outcomeOf` 结局分类 | **直接沿用** | 对 HMR 失败回滚的反馈极清晰，容忍事件丢帧 |
 | `plugin-manager/changed` 自动刷新 | **直接沿用** | 打通 CLI / 高级 Web 视图 / 原生 UI 三端一致性 |
-| `dsh-client-ui-slots` / `productAnalytics` / 全量官方实验扩展展示 | **不引入** | 不符合 LobsterAI 原生 React 架构与遥测禁用合规红线 |
-| `ensureProfileIntegrity` + `classifyBundleSurface` 重算 | **LobsterAI 专属增强** | 保护 `@lobsterai/*` 托管层并同步侧边栏内嵌面板 |
+| `dsh-client-ui-slots` / `productAnalytics` / 全量官方实验扩展展示 | **不引入** | 不符合 Novapath 原生 React 架构与遥测禁用合规红线 |
+| `ensureProfileIntegrity` + `classifyBundleSurface` 重算 | **Novapath 专属增强** | 保护 `@novapath/*` 托管层并同步侧边栏内嵌面板 |
 
 ---
 
@@ -501,5 +501,5 @@ updatePluginBundle(
 - [ ] 模拟安装失败场景（如断网或无效目标），确认 DSH 自动进入 `restoring` 并恢复原版本，弹窗明确提示「已自动恢复至原版本」且可展开原始日志。
 - [ ] 当更新返回 `restart-required` 时，弹窗与页面横幅正确提示并支持一键重启引擎。
 - [ ] 当插件包含前端面板且更新后发生变化时，侧边栏嵌入入口自动同步。
-- [ ] 在内置 `dsh` CLI 或「DSH 高级 Web 视图」更新/卸载插件后，LobsterAI 插件列表与侧边栏自动刷新，旧版本检查缓存被清除。
+- [ ] 在内置 `dsh` CLI 或「DSH 高级 Web 视图」更新/卸载插件后，Novapath 插件列表与侧边栏自动刷新，旧版本检查缓存被清除。
 - [ ] 中英文界面切换下所有新增文案完整无缺失。

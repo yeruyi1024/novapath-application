@@ -37,7 +37,7 @@ process 工具指引。对应上游 v2026.9.3 的 `#140799`。
   新增用例：注册一个后台进程后，system prompt 保持 `Base system prompt` 不变，
   载体消息包含快照，无 process 工具、raw probe、其他 scope 均不输出。
   另外四个直接构造 prompt 阶段输入的测试补上新字段。
-- LobsterAI 侧：补丁应用脚本增加强校验（新模块存在、system prompt 不再引用
+- Novapath 侧：补丁应用脚本增加强校验（新模块存在、system prompt 不再引用
   `activeProcessSessions`、prepare 阶段不再收集、build 与 settle 阶段的接线）；
   `v20260801UpgradeDecisions.test.ts` 登记补丁并断言关键 diff 行。顺带登记了
   今天 PR #2743 加入但未登记的 `openclaw-windows-private-directory-native.patch`，
@@ -59,7 +59,7 @@ process 工具指引。对应上游 v2026.9.3 的 `#140799`。
   `system-prompt-default-model.test.ts`、`compaction-runtime-context.test.ts`），
   `pnpm tsgo:core` 退出码 0。
 - 触碰的 14 个上游文件逐个通过 `oxfmt --check`。
-- LobsterAI：`npm test -- v20260801UpgradeDecisions` 19 项通过；改动的测试文件
+- Novapath：`npm test -- v20260801UpgradeDecisions` 19 项通过；改动的测试文件
   通过 CI 同规则的 ESLint。
 
 未执行：运行时重建与 Electron 客户端回归。验收方法：开启 openclaw DEBUG 日志，

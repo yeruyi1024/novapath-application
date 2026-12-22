@@ -4,12 +4,12 @@
 
 ### 1.1 背景与问题
 
-当前 LobsterAI 在 `SKILLs/` 中默认内置了 20 个技能（见 `SKILLs/skills.config.json`），并在每次应用启动时通过 `SkillManager.syncBundledSkillsToUserData()` 将其全部复制到 `<userData>/SKILLs/` 与用户自行安装/市场安装的技能混居。这一模式存在以下问题：
+当前 Novapath 在 `SKILLs/` 中默认内置了 20 个技能（见 `SKILLs/skills.config.json`），并在每次应用启动时通过 `SkillManager.syncBundledSkillsToUserData()` 将其全部复制到 `<userData>/SKILLs/` 与用户自行安装/市场安装的技能混居。这一模式存在以下问题：
 
 1. **默认上下文开销过大、模型路由易受干扰**：大量垂直或外部生态技能（股票分析、公众号策划、每日热搜、Remotion、有道云笔记、天气、系统日历等）默认随应用启用，每轮均将其描述注入 DSH `<available_skills>`，挤占上下文窗口并降低通用对话路由准确率。
 2. **核心内置能力可被误关**：`web-search`、`docx`、`xlsx`、`pptx`、`pdf` 等与桌面实时编辑器/宿主工具深度绑定的底座能力可被用户手动或在「上下文清理」中误关，导致产品核心体验静默失效。
 3. **内置与用户目录混居，生命周期耦合重**：内置技能复制到 `userData/SKILLs/` 既额外占用磁盘空间（如 `pptx` 39MB、`imap-smtp-email` 7.1MB），又增加了升级拷贝、损坏修复与归属判定的复杂度；且 `imap-smtp-email` 将用户凭据（`accounts.json` / `.env`）直接存放在技能代码目录内。
-4. **DSH 原生调用策略未启用**：DSH 底层（`@deepseek-ai/dsh-tool-skill`）已支持 `invocation: { modelInvocable, userInvocable }`，但 `@lobsterai/dsh-bundle` 目前硬编码为 `{ modelInvocable: true, userInvocable: true }`，导致如 `skill-creator`、`lobsterai-image-processing`、未配置邮箱时的 `imap-smtp-email` 等无法做到按需曝光与零冗余 Token。
+4. **DSH 原生调用策略未启用**：DSH 底层（`@deepseek-ai/dsh-tool-skill`）已支持 `invocation: { modelInvocable, userInvocable }`，但 `@novapath/dsh-bundle` 目前硬编码为 `{ modelInvocable: true, userInvocable: true }`，导致如 `skill-creator`、`novapath-image-processing`、未配置邮箱时的 `imap-smtp-email` 等无法做到按需曝光与零冗余 Token。
 5. **Kit 托管技能与常驻内置混淆**：`skin-creator` 实际归属内置 Kit `ai-skin-designer`（默认 `enabled: false`），与常驻内置技能语义冲突。
 
 ### 1.2 核心决策总览
@@ -18,12 +18,12 @@
 
 | 决策项 | 确定方案 |
 |---|---|
-| **保留的核心内置技能（9 个，不可关闭、不可删除）** | `web-search`、`docx`、`xlsx`、`pptx`、`pdf`、`lobsterai-image-processing`、`frontend-design`、`skill-creator`、`imap-smtp-email` |
+| **保留的核心内置技能（9 个，不可关闭、不可删除）** | `web-search`、`docx`、`xlsx`、`pptx`、`pdf`、`novapath-image-processing`、`frontend-design`、`skill-creator`、`imap-smtp-email` |
 | **迁出到市场的垂直技能（10 个）** | `article-writer`、`content-planner`、`daily-trending`、`stock-analyzer`、`stock-announcements`、`stock-explorer`、`remotion`、`local-tools`、`weather`、`youdaonote` |
 | **`skin-creator` 归属** | 对齐 `computer-use` 改造为 **Kit 托管模式**：移出 `SKILLs/` 放入 `resources/skin-pack/skin-creator/`，仅在安装「外观定制」Kit 时释放，卸载 Kit 时清理 |
 | **内置技能存储架构** | **一期一步到位改为只读挂载**：不再向 `userData/SKILLs/` 复制这 9 个核心内置技能，直接通过 DSH `skillsPolicy` 只读加载 `Resources/SKILLs/`；将 `imap-smtp-email` 用户凭据迁至 `<userData>/email-skill/`，并清理老用户在 `userData/SKILLs/` 中的 9 个旧内置副本 |
 | **核心内置 ID 保护** | 9 个核心内置 ID 为保留名：加载优先级 `核心内置 > 用户目录`；用户导入同名技能时自动加后缀（如 `docx-1`），确保核心底座不可被覆盖或绕过 |
-| **调用与可见性策略** | 打通 DSH 原生 `disable-model-invocation` / `user-invocable`：`skill-creator` 默认不进模型目录（仅显式触发）；`lobsterai-image-processing` 不进输入框技能选择器；`imap-smtp-email` 未配置已启用邮箱账号时不注入模型目录 |
+| **调用与可见性策略** | 打通 DSH 原生 `disable-model-invocation` / `user-invocable`：`skill-creator` 默认不进模型目录（仅显式触发）；`novapath-image-processing` 不进输入框技能选择器；`imap-smtp-email` 未配置已启用邮箱账号时不注入模型目录 |
 | **「不可关闭」的 UI 形态** | 保留「内置技能」Tab，对不可关闭技能隐藏开关与删除按钮，替换为只读「始终启用」标签；在「上下文清理」中彻底排除 |
 | **老用户迁移策略（10 个迁出技能）** | **软保留 + 维持原启停状态**（绝不加入 `RETIRED_BUNDLED_SKILL_IDS`），本地副本自动转入「我的技能」可自由开关/卸载；离线中文名移入 `LEGACY_BUNDLED_SKILL_DISPLAY_NAMES`；后续交由现有 30 天「上下文清理」自然瘦身 |
 | **老用户无版本号旧副本升级** | 保持现有版本比较（无 `version` 按 `0.0.0`），允许老用户通过「更新全部」平滑升级为带版本号的市场正式版；同时补齐 `isBuiltIn` 不参与市场版本对比的保护 |
@@ -41,13 +41,13 @@
 ## 2. 用户场景
 
 ### 场景 1: 新用户首次安装与日常使用
-- **Given** 新用户首次安装新版 LobsterAI
+- **Given** 新用户首次安装新版 Novapath
 - **When** 打开「技能管理 > 内置技能」与对话输入框「使用技能」选择器
 - **Then**
   - `<userData>/SKILLs/` 初始为空（不再复制 47MB 内置文件）
   - 「内置技能」Tab 展示 9 个核心内置技能，卡片与详情弹窗不显示启停开关和删除按钮，仅展示「始终启用」只读标签与「使用」操作
   - 对话系统提示词的 `<available_skills>` 中仅注入必要且当前可见的技能（`web-search` 走原生工具、`skill-creator` 未显式选中不注入、`imap-smtp-email` 未配账号不注入），大幅降低默认上下文 Token 占用
-  - 输入框技能选择器中不展示 `lobsterai-image-processing`（`user-invocable: false`），但用户发送图片并要求去水印/抠图时模型仍自动调用
+  - 输入框技能选择器中不展示 `novapath-image-processing`（`user-invocable: false`），但用户发送图片并要求去水印/抠图时模型仍自动调用
 
 ### 场景 2: 老用户升级后，迁出市场的 10 个技能平滑保留
 - **Given** 老用户此前版本已在 `<userData>/SKILLs/` 同步了全部 20 个旧内置技能，其中部分技能已被用户关闭，部分被绑定在自定义 Agent / 定时任务中
@@ -74,7 +74,7 @@
   - 设置页「邮箱设置」、连通性测试、DSH 对话收发邮件以及跨设备备份恢复均无缝切换至 `<userData>/email-skill/`
 
 ### 场景 5: `skin-creator` 随「外观定制」Kit 按需托管
-- **Given** 用户未安装「LobsterAI 外观定制」Kit（或老用户旧版存在默认禁用的 `<userData>/SKILLs/skin-creator/`）
+- **Given** 用户未安装「Novapath 外观定制」Kit（或老用户旧版存在默认禁用的 `<userData>/SKILLs/skin-creator/`）
 - **When** 升级启动、安装 Kit、卸载 Kit
 - **Then**
   - 未安装 Kit 时：不显示 `skin-creator`，老用户无用的旧副本会被安全清理
@@ -127,7 +127,7 @@
   - 只读内置根 `bundledRoot`（仅按 `skills.config.json` 白名单读取 9 个核心内置技能，优先级高于 `userRoot` 中的同名核心 ID）
   - 用户/市场根 `userRoot`（`<userData>/SKILLs/`），自动忽略已被核心内置保留的同名目录（防护手工拷贝覆盖）
 - `resolveInstallTarget()`（及 Kit 安装拷贝目录逻辑）将当前核心内置保留 ID 集合视为已占用，导入同名技能时自动递增后缀（`-1`、`-2`）。
-- DSH 同步配置时，将 `bundledSkillsDir`（及保留内置 ID 列表）透传给 `@lobsterai/dsh-bundle`，由 DSH 按「核心内置只读根 > 用户目录 > 项目目录」或显式保留规则解析，确保运行期与 UI 视图完全一致。
+- DSH 同步配置时，将 `bundledSkillsDir`（及保留内置 ID 列表）透传给 `@novapath/dsh-bundle`，由 DSH 按「核心内置只读根 > 用户目录 > 项目目录」或显式保留规则解析，确保运行期与 UI 视图完全一致。
 
 ### FR-3: 邮箱凭据目录独立化（`<userData>/email-skill/`）
 - `SkillManager` 读写 `imap-smtp-email` 的 `accounts.json` 与 `.env` 改为读写 `<userData>/email-skill/`（若读取时新目录尚无文件但旧目录残留，则自动触发一次兜底迁移）。
@@ -153,7 +153,7 @@
 - `SkillManager.listSkills()` 增加与 `computer-use` 一致的可见性守卫：若未安装 `ai-skin-designer` Kit，则过滤 `skin-creator`。
 
 ### FR-6: DSH 调用策略与动态可见性
-- 扩展 `dsh-bundles/lobsterai-host/plugins/persona-helpers.mjs` 的 frontmatter 解析与技能发现逻辑：
+- 扩展 `dsh-bundles/novapath-host/plugins/persona-helpers.mjs` 的 frontmatter 解析与技能发现逻辑：
   - 解析 `disable-model-invocation`（boolean，默认 `false`）与 `user-invocable`（boolean，默认 `true`），映射为 DSH 标准的 `invocation: { modelInvocable, userInvocable }`；
   - 同样在 `SkillManager.parseSkillDir()` 中解析这两个字段输出给前端（输入框 `SkillsPopover` 过滤 `skill.userInvocable !== false`，但不影响「技能管理 > 内置技能」Tab 的展示）。
 - **显式选技能透传**：
@@ -162,7 +162,7 @@
   - 修复 `src/renderer/App.tsx` 的 `handleCreateSkillByChat()`：同步设置 `setActiveSkillIds(['skill-creator'])` 和 `setDraftSkillIds({ draftKey: '__home__', skillIds: ['skill-creator'] })`。
 - **3 个核心技能的具体策略**：
   - `SKILLs/skill-creator/SKILL.md`：添加 `disable-model-invocation: true`（平时 0 Token，仅显式选择/通过对话创建/`/skill-creator` 时加载）；
-  - `SKILLs/lobsterai-image-processing/SKILL.md`：添加 `user-invocable: false`（模型处理图片自动路由，不出现在输入框技能选择器）；
+  - `SKILLs/novapath-image-processing/SKILL.md`：添加 `user-invocable: false`（模型处理图片自动路由，不出现在输入框技能选择器）；
   - `imap-smtp-email` 动态可见性：`main.ts` 构建 `skillsPolicy` 时检查 `hasEnabledEmailAccount()`；当无任何已启用邮箱账号时，通过 `skillsPolicy.modelHiddenIds`（如 `['imap-smtp-email']`）通知 DSH 将其 `modelInvocable` 置为 `false`；用户在「设置 > 邮箱」保存/启用/停用账号后触发一次轻量 `syncSkillsPolicy()` 实时生效。
 
 ### FR-7: 技能管理 UI 与「上下文清理」改造
@@ -218,14 +218,14 @@
 ```json
 {
   "version": 2,
-  "description": "Default skill configuration for LobsterAI",
+  "description": "Default skill configuration for Novapath",
   "defaults": {
     "docx": { "order": 10, "enabled": true, "alwaysEnabled": true },
     "web-search": { "order": 15, "enabled": true, "alwaysEnabled": true },
     "xlsx": { "order": 20, "enabled": true, "alwaysEnabled": true },
     "pptx": { "order": 30, "enabled": true, "alwaysEnabled": true },
     "pdf": { "order": 40, "enabled": true, "alwaysEnabled": true },
-    "lobsterai-image-processing": { "order": 45, "enabled": true, "alwaysEnabled": true },
+    "novapath-image-processing": { "order": 45, "enabled": true, "alwaysEnabled": true },
     "frontend-design": { "order": 100, "enabled": true, "alwaysEnabled": true },
     "imap-smtp-email": { "order": 211, "enabled": true, "alwaysEnabled": true },
     "skill-creator": { "order": 300, "enabled": true, "alwaysEnabled": true }
@@ -284,9 +284,9 @@
   - `uninstallIfHandled()`：删除 `<userData>/SKILLs/skin-creator/`，清理 `skills_state['skin-creator']` 与 `kits_installed`。
 - `SkillManager.listSkills()` 隐藏守卫：当 `skillId === SkinPackSkillId.BuiltIn && !isSkinPackKitInstalled(store)` 时直接跳过。
 
-### 4.4 DSH 宿主插件改动（`@lobsterai/dsh-bundle`）
+### 4.4 DSH 宿主插件改动（`@novapath/dsh-bundle`）
 
-修改 `dsh-bundles/lobsterai-host/plugins/` 下的 4 个文件（纯增量、保持向后兼容）：
+修改 `dsh-bundles/novapath-host/plugins/` 下的 4 个文件（纯增量、保持向后兼容）：
 
 1. **`shared-state.mjs` & `ops-rpc.mjs`**：
    - `state.skillsPolicy` 扩展字段：
@@ -357,7 +357,7 @@
 ### 阶段 1: 基础设施、只读加载与邮箱凭据迁出
 - `SKILLs/skills.config.json` — 精简为 9 项，补充 `alwaysEnabled: true`
 - `SKILLs/skill-creator/SKILL.md` — 添加 `disable-model-invocation: true`
-- `SKILLs/lobsterai-image-processing/SKILL.md` — 添加 `user-invocable: false`
+- `SKILLs/novapath-image-processing/SKILL.md` — 添加 `user-invocable: false`
 - `SKILLs/imap-smtp-email/SKILL.md` — 更新凭据托管说明
 - 移除 10 个迁出技能目录：`SKILLs/{article-writer,content-planner,daily-trending,stock-analyzer,stock-announcements,stock-explorer,remotion,local-tools,weather,youdaonote}/`
 - 迁移 `SKILLs/skin-creator/` → `resources/skin-pack/skin-creator/`
@@ -370,10 +370,10 @@
 - `electron-builder.json` — mac & win `extraResources` 新增 `resources/skin-pack`
 
 ### 阶段 2: DSH 运行时对接与调用策略透传
-- `dsh-bundles/lobsterai-host/plugins/shared-state.mjs` — `skillsPolicy` 新增 `bundledDir`、`bundledIds`、`modelHiddenIds`
-- `dsh-bundles/lobsterai-host/plugins/ops-rpc.mjs` — `syncSkillsPolicy` 接收并应用新字段
-- `dsh-bundles/lobsterai-host/plugins/persona-helpers.mjs` — 只读内置优先发现 + `disable-model-invocation` / `user-invocable` / `modelHiddenIds` / `selectedSkillIds` 放行逻辑
-- `dsh-bundles/lobsterai-host/plugins/persona-scope.mjs` — 透传 `selectedSkillIds` 与 `bundledDir`
+- `dsh-bundles/novapath-host/plugins/shared-state.mjs` — `skillsPolicy` 新增 `bundledDir`、`bundledIds`、`modelHiddenIds`
+- `dsh-bundles/novapath-host/plugins/ops-rpc.mjs` — `syncSkillsPolicy` 接收并应用新字段
+- `dsh-bundles/novapath-host/plugins/persona-helpers.mjs` — 只读内置优先发现 + `disable-model-invocation` / `user-invocable` / `modelHiddenIds` / `selectedSkillIds` 放行逻辑
+- `dsh-bundles/novapath-host/plugins/persona-scope.mjs` — 透传 `selectedSkillIds` 与 `bundledDir`
 - `src/main/libs/dsh/dshHostManager.ts` & `dshBootstrap.ts` — 注入 `EMAIL_ACCOUNTS_PATH` / `EMAIL_ENV_PATH`、扩展 `syncSkillsPolicy` 类型
 - `src/main/libs/agentEngine/dshRuntimeAdapter.ts` — 每轮透传 `selectedSkillIds`
 - `src/main/main.ts` — 组装 `bundledDir` / `bundledIds` / `modelHiddenIds`，邮箱账号变更时触发 `syncSkillsPolicy()`
@@ -409,7 +409,7 @@
 3. **只读保护**：外部导入名为 `docx` 的技能自动安装为 `docx-1`；手工在 `userData/SKILLs/docx` 建目录不影响只读内置加载。
 4. **调用策略生效**：
    - 普通对话中 `<available_skills>` 不包含 `web-search`、`skill-creator`，未配邮箱时不包含 `imap-smtp-email`；
-   - 输入框选择器不显示 `lobsterai-image-processing`，但图片去水印/抠图自动命中；
+   - 输入框选择器不显示 `novapath-image-processing`，但图片去水印/抠图自动命中；
    - 点击「通过对话创建」可正常加载并执行 `skill-creator`；
    - 在「设置 > 邮箱」添加并启用邮箱后，`imap-smtp-email` 立即对模型可见并可收发邮件，重启后凭据持久化在 `<userData>/email-skill/`。
 5. **`skin-creator` Kit 化**：未安装外观定制 Kit 时不可见；安装后可用、卸载后彻底清理；已安装老用户升级无感保留并刷新到最新模板。

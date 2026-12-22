@@ -2,7 +2,7 @@
 
 > 状态：Implemented（待生产发布）
 >
-> 适用范围：LobsterAI Electron、`lobsterai-server` 与 OpenClaw runtime
+> 适用范围：Novapath Electron、`novapath-server` 与 OpenClaw runtime
 >
 > 目标版本：`2026.8.10`
 
@@ -14,7 +14,7 @@
 
 以 DeepSeek V4 Flash/Pro 为例，产品希望提供 `off`、`high`、`max` 三档，但 OpenClaw 会话控制不接受 `max`，需要以 `xhigh` 通过运行时校验。与此同时，关闭思考可能表现为“不发送 `reasoning_effort`”，server 无法区分旧客户端没有设置与新客户端明确选择 `off`。
 
-本功能因此采用 server 下发模型级配置、LobsterAI 持久化产品等级、OpenClaw 使用运行时别名、server 在最终代理边界消费版本化选项的方案。
+本功能因此采用 server 下发模型级配置、Novapath 持久化产品等级、OpenClaw 使用运行时别名、server 在最终代理边界消费版本化选项的方案。
 
 ### 1.2 目标
 
@@ -69,7 +69,7 @@
 | `supportsThinking` | 模型是否具备思考能力 |
 | `thinkingConfig` | 用户可选产品等级、OpenClaw 映射和默认值 |
 | `runtimeProfile` | 模型 transport/replay 等完整运行档案 |
-| `requestCapabilities` | 当前模型接受的 LobsterAI 内部请求协议 |
+| `requestCapabilities` | 当前模型接受的 Novapath 内部请求协议 |
 
 只有 `supportsThinking=true` 且 `thinkingConfig` 合法时，客户端才把模型视为可调整思考强度。`thinkingConfig` 不代表套餐授权，访问控制仍使用既有字段。
 
@@ -134,7 +134,7 @@ Capability 只表示协议能力，不是鉴权凭据，也不替代模型可访
 }
 ```
 
-`lobsterai_options` 是 LobsterAI 与 server 之间的内部协议，不属于上游 OpenAI 请求。server 的处理约定为：
+`lobsterai_options` 是 Novapath 与 server 之间的内部协议，不属于上游 OpenAI 请求。server 的处理约定为：
 
 1. 先从待转发请求中移除整个字段。
 2. 校验版本、结构、客户端 capability、模型配置和等级 allowlist。
@@ -168,12 +168,12 @@ lobsterai_options.thinking.level
 
 ```text
 server 下发 thinkingConfig + requestCapabilities
-  → LobsterAI 校验并缓存模型元数据
+  → Novapath 校验并缓存模型元数据
   → Renderer 动态展示产品等级
   → 产品等级持久化到 Agent/Session
   → sessions.patch 前映射为 openclawLevel
   → OpenClaw 执行当前 turn
-  → lobsterai-model-compat 反向还原产品等级
+  → novapath-model-compat 反向还原产品等级
   → 注入 lobsterai_options
   → server 消费、剥离并转换上游参数
 ```
@@ -217,7 +217,7 @@ SQLite: max
 
 ### 4.6 本地兼容扩展边界
 
-`lobsterai-model-compat` 使用完整 `provider/modelId` 精确匹配 `thinkingProfiles`，只负责等级反向映射和 v1 参数注入。它不负责鉴权、额度、Provider 路由、模型 ID 归一化或任意请求字段透传；未匹配模型保持 passthrough。
+`novapath-model-compat` 使用完整 `provider/modelId` 精确匹配 `thinkingProfiles`，只负责等级反向映射和 v1 参数注入。它不负责鉴权、额度、Provider 路由、模型 ID 归一化或任意请求字段透传；未匹配模型保持 passthrough。
 
 该链路不依赖全局插件 registry、`activation.onStartup` 或 OpenClaw 源码 patch。
 
@@ -239,7 +239,7 @@ SQLite: max
 
 ### 5.2 发布约束
 
-1. server 必须先支持并消费 v1 参数，再发布 LobsterAI。
+1. server 必须先支持并消费 v1 参数，再发布 Novapath。
 2. 客户端发布前必须完成所有 server 实例升级并排空旧实例，避免先从新实例获取 capability、再请求旧实例。
 3. server 准备好模型配置后，先用内部账号验证 `off`、`high`、`max` 和 `max → xhigh → max`。
 4. 客户端按小流量灰度，观察参数错误率和 Gateway 重启次数后扩大发布。
@@ -255,11 +255,11 @@ SQLite: max
 
 | 模块 | 关键入口 |
 |---|---|
-| 共享协议 | `src/shared/providers/modelThinking.ts`、`lobsterAIRequestOptions.ts`、`modelRuntimeProfiles.ts` |
+| 共享协议 | `src/shared/providers/modelThinking.ts`、`novapathRequestOptions.ts`、`modelRuntimeProfiles.ts` |
 | 模型元数据 | `src/main/libs/claudeSettings.ts`、`startupCacheWarmup.ts`、`openclawConfigSync.ts` |
 | 会话与持久化 | `src/main/coworkStore.ts`、`sqliteStore.ts`、`openclawRuntimeAdapter.ts` |
 | Renderer | `src/renderer/components/ModelSelector.tsx`、`modelSelector/ModelThinkingMenu.tsx`、`cowork/agentModelSelection.ts` |
-| 本地扩展 | `openclaw-extensions/lobsterai-model-compat/` |
+| 本地扩展 | `openclaw-extensions/novapath-model-compat/` |
 
 ## 7. 验收标准
 

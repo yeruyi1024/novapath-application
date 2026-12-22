@@ -100,7 +100,7 @@ accessForm.addEventListener('submit', (event) => {
 document.querySelectorAll('[data-demo-link]').forEach((link) => {
   link.addEventListener('click', (event) => {
     event.preventDefault();
-    showToast('正式页面会打开 LobsterAI 官网');
+    showToast('正式页面会打开 Novapath 官网');
   });
 });
 

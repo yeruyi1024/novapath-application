@@ -14,7 +14,7 @@ ESM 产物内的 esbuild `__require` 没有绑定原生 `require`：
   在内嵌 SQL.js 中访问缺失的 `__dirname` / `__filename`。未处理的 rejection
   会使刚进入 ready 的网关退出；不能以插件注册成功或首次 ready 作为验收结果。
 
-LobsterAI 在配置同步开始时、调用 OpenClaw 迁移 CLI 之前，检查已启用的用户插件，
+Novapath 在配置同步开始时、调用 OpenClaw 迁移 CLI 之前，检查已启用的用户插件，
 将该插件已知的 `__require` helper 替换为 `createRequire(import.meta.url)`，
 并由 `fileURLToPath(import.meta.url)` 和 `dirname()` 补齐模块内的 CommonJS 路径。
 路径按文件 URL 解码，支持 Windows 盘符、空格和中文。兼容原始包及上一版只补齐
@@ -66,16 +66,16 @@ contracts 或权限授权字段，不覆盖自定义 manifest。
 - `stateDir/extensions/nsp-clawguard`
 
 不扫描其他目录，不修改随包 OpenClaw 文件，不跟随插件目录、入口目录或入口文件的
-符号链接。仅由外部配置引用、尚未同步到 LobsterAI 插件管理记录的安装不在本次范围内。
+符号链接。仅由外部配置引用、尚未同步到 Novapath 插件管理记录的安装不在本次范围内。
 
 原文件备份位于入口旁，格式为
-`index.mjs.lobsterai-native-module-v2.<修改前文件 SHA-256>.bak`。
+`index.mjs.novapath-native-module-v2.<修改前文件 SHA-256>.bak`。
 重复遇到同一原文件时验证并复用备份，不覆盖已有备份。写入复用项目的安全文件替换
 逻辑，支持 Windows 的 rename 限制和失败恢复。备份或替换失败会记录错误，不继续
 强制改写，不修改其他插件。此时本插件的启动问题可能仍然存在。
 
 2.4.13 的启动声明修改另存
-`openclaw.plugin.json.lobsterai-startup-manifest-v1.<原文件 SHA-256>.bak`。
+`openclaw.plugin.json.novapath-startup-manifest-v1.<原文件 SHA-256>.bak`。
 两个文件分别备份和安全替换；入口修复成功而 manifest 写入失败时保留已完成进度，
 下次同步继续补齐。manifest 不会在入口仍不兼容时提前激活。
 
@@ -84,7 +84,7 @@ contracts 或权限授权字段，不覆盖自定义 manifest。
 
 ## 2026-09-22：旧安装记录导致的启动阻断
 
-本次 macOS 日志中，LobsterAI 已给 `third-party-extensions/nsp-clawguard` 下的
+本次 macOS 日志中，Novapath 已给 `third-party-extensions/nsp-clawguard` 下的
 `2.5.0` 打过 v2 补丁，但 OpenClaw 仍在验证缺失的
 `openclaw/state/extensions/nsp-clawguard`，随后报告
 `Failed to update nsp-clawguard: npm package not found for nsp-clawguard@2.4.13`，
@@ -103,7 +103,7 @@ contracts 或权限授权字段，不覆盖自定义 manifest。
 包含 WAL 的原数据库，再通过 OpenClaw 官方安装索引接口，将该条旧 npm 记录改为
 指向当前已有目录的本地 path 记录，版本取自实际 package.json。旧 npm spec、哈希
 不再冒充当前包的下载凭据；已有能力授权字段原样保留，不自动接受新能力。
-其他插件记录及当前配置不变。实际安装和更新仍由 LobsterAI 的插件管理入口负责。
+其他插件记录及当前配置不变。实际安装和更新仍由 Novapath 的插件管理入口负责。
 
 备份位于 `stateDir/startup-recovery-backups/nsp-clawguard-*/openclaw.sqlite`。
 备份、校验或写入失败时报告启动兼容错误。修复后再次启动不会重复改写或备份。

@@ -9,7 +9,7 @@
 ## 完整生成提示
 
 Use case: stylized-concept / logo-brand.
-Create ONE original adorable desktop AI robot mascot icon for LobsterAI. This is an avatar concept for a small floating desktop companion, shown as a complete character, NOT a lobster-shaped character. The user specifically wants a friendly robot with a MUCH BIGGER HEAD and a tiny body, with a small lobster emblem on its chest, evoking the simplicity and friendliness of a ChatGPT-style companion without copying an existing character.
+Create ONE original adorable desktop AI robot mascot icon for Novapath. This is an avatar concept for a small floating desktop companion, shown as a complete character, NOT a lobster-shaped character. The user specifically wants a friendly robot with a MUCH BIGGER HEAD and a tiny body, with a small lobster emblem on its chest, evoking the simplicity and friendliness of a ChatGPT-style companion without copying an existing character.
 
 Subject and proportions: a large softly rounded, slightly wide head takes about 64% of the character height; very small compact torso, short pill-shaped arms and two tiny rounded feet; no visible neck. The head is roughly 1.8 times the width of the torso. Full body, nearly front-facing with a very subtle 3/4 turn and an inquisitive tiny head tilt, warm and approachable. A small gentle wave with one arm, kept close to the body so the silhouette stays compact.
 Face: dark charcoal rounded screen inset into an ivory-white head, two large simple warm-white oval LED eyes and a tiny understated smile, lots of friendly character through the spacing of the eyes. No human facial features.

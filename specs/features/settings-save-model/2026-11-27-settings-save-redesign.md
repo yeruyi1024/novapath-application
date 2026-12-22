@@ -32,7 +32,7 @@
 | **OpenAI Codex Desktop** | 无全局 `[取消] [保存]` | 常规偏好、权限、开关全部**即改即生效** | 长文本与多字段配置块在**卡片内部**提供局部「Save」 |
 | **DeepSeek Harness（DSH）** | `SettingsRoot` 无全局底栏，仅右上角关闭 | `DeveloperToolsRow` 开关、`Shortcuts` 录制均**即改即落盘**，失败原地报错 | 模型提供商（`ProviderEditor` / `CustomProviderCard`）与插件配置（`WebSearchCard` / `ShellCard` / `AgentLoopCard`）统一使用**局部暂存表单 `<SettingsForm>`**（`dirty / invalid / saving / failed` + 局部 `[取消/放弃] [保存]`），避免密钥误覆盖、支持多字段原子校验及草稿探测 |
 
-三者共识高度一致：**取消全局保存底栏，用“即改即生效”消除偏好操作的心智负担，用“对象内局部保存”兜底含密钥/多字段联动的连接配置。** 这也与 LobsterAI 现有 `EmailSkillConfig` 的成熟交互完全同构。
+三者共识高度一致：**取消全局保存底栏，用“即改即生效”消除偏好操作的心智负担，用“对象内局部保存”兜底含密钥/多字段联动的连接配置。** 这也与 Novapath 现有 `EmailSkillConfig` 的成熟交互完全同构。
 
 ### 1.3 目标与非目标
 

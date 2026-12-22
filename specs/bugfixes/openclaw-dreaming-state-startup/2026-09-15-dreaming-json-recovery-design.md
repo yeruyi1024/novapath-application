@@ -14,7 +14,7 @@
 旧 memory/.dreams JSON 解析失败
 → Memory Core 迁移报告 warning，损坏源仍在
 → 启动检查拒绝 ready，进程退出码 1
-→ LobsterAI 重复启动 5 次
+→ Novapath 重复启动 5 次
 → 通用启动失败提示；一键修复重建配置仍无法消除坏源
 ```
 

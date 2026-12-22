@@ -85,7 +85,7 @@
 
 ### 场景 1：全新安装的新用户，默认开启账号数据云端同步
 
-**Given** 用户首次全新安装 LobsterAI，系统初始化 `AuthAccessPolicy.LoginRequired`。
+**Given** 用户首次全新安装 Novapath，系统初始化 `AuthAccessPolicy.LoginRequired`。
 **When** 用户完成登录进入主界面并创建新任务。
 **Then** 「账号数据云端同步」默认已开启（`cloudSyncEnabled = true`，`remoteControlEnabled = false`）；因本机无任何旧历史，不弹出历史迁移弹窗；用户创建的所有任务与自定义 Agent 自动写入当前账号归属并静默同步至云端。用户可在「设置 → 数据与隐私」随时查看同步状态或手动关闭。
 
@@ -223,7 +223,7 @@
 
 ### 5.1 配置与偏好存储演进
 
-在 [src/main/remote/remoteStartupPreference.ts](file:///Users/wangning/Dev/lobsterai/src/main/remote/remoteStartupPreference.ts) 和 [src/main/libs/mobileRemoteStartup.ts](file:///Users/wangning/Dev/lobsterai/src/main/libs/mobileRemoteStartup.ts) 中将原布尔偏好升级为结构化双开关偏好（向后兼容旧布尔格式）：
+在 [src/main/remote/remoteStartupPreference.ts](file:///Users/wangning/Dev/novapath/src/main/remote/remoteStartupPreference.ts) 和 [src/main/libs/mobileRemoteStartup.ts](file:///Users/wangning/Dev/novapath/src/main/libs/mobileRemoteStartup.ts) 中将原布尔偏好升级为结构化双开关偏好（向后兼容旧布尔格式）：
 
 ```ts
 export interface CloudSyncAndRemotePreference {
@@ -240,7 +240,7 @@ export interface CloudSyncAndRemotePreference {
     - 否则按 `authAccessPolicy`：
       - `AuthAccessPolicy.LoginRequired` → `{ cloudSyncEnabled: true, remoteControlEnabled: false }`；
       - `AuthAccessPolicy.LegacyOptional` → `{ cloudSyncEnabled: false, remoteControlEnabled: false }`。
-- `RemoteSettingsState` 与 `RemoteConfigureRequest`（[src/shared/remote/constants.ts](file:///Users/wangning/Dev/lobsterai/src/shared/remote/constants.ts)）扩展可选字段：
+- `RemoteSettingsState` 与 `RemoteConfigureRequest`（[src/shared/remote/constants.ts](file:///Users/wangning/Dev/novapath/src/shared/remote/constants.ts)）扩展可选字段：
   - `cloudSyncEnabled: boolean`、`remoteControlEnabled: boolean`（`enabled` 保留作为向后兼容别名映射 `cloudSyncEnabled`，避免破坏既有远控测试与组件）；
   - `RemoteConfigureRequest` 增加 `cloudSyncEnabled?: boolean`、`remoteControlEnabled?: boolean`，服务端写入前在主进程强校验不变式：
     - 请求 `{ cloudSyncEnabled: false }` 时自动归一化 `remoteControlEnabled = false`；
@@ -248,7 +248,7 @@ export interface CloudSyncAndRemotePreference {
 
 ### 5.2 `RemoteBridge` 纯云端同步模式适配与服务端边界
 
-1. **桌面端能力门控**（[src/main/remote/remoteBridge.ts](file:///Users/wangning/Dev/lobsterai/src/main/remote/remoteBridge.ts) 与 [src/main/main.ts](file:///Users/wangning/Dev/lobsterai/src/main/main.ts)）：
+1. **桌面端能力门控**（[src/main/remote/remoteBridge.ts](file:///Users/wangning/Dev/novapath/src/main/remote/remoteBridge.ts) 与 [src/main/main.ts](file:///Users/wangning/Dev/novapath/src/main/main.ts)）：
    - `RemoteBridge` 启停由 `cloudSyncEnabled` 驱动；
    - 远程控制能力由 `isRemoteControlActive = cloudSyncEnabled && remoteControlEnabled && featureEnabled` 驱动：
      - `supportsCommand(type)` 前置校验 `isRemoteControlActive`；
@@ -265,7 +265,7 @@ export interface CloudSyncAndRemotePreference {
 
 ### 5.3 批量归属共享契约、表结构与模块拆分
 
-1. **共享常量与类型**（[src/shared/ownership/constants.ts](file:///Users/wangning/Dev/lobsterai/src/shared/ownership/constants.ts)、[src/shared/ownership/types.ts](file:///Users/wangning/Dev/lobsterai/src/shared/ownership/types.ts)）：
+1. **共享常量与类型**（[src/shared/ownership/constants.ts](file:///Users/wangning/Dev/novapath/src/shared/ownership/constants.ts)、[src/shared/ownership/types.ts](file:///Users/wangning/Dev/novapath/src/shared/ownership/types.ts)）：
    - 新增 `OWNERSHIP_BATCH_SOURCE = 'legacy_batch_claim'`、`OwnershipBatchScope`（`all_legacy` / `recent_30d` / `agent_tasks` / `selected`）、`OwnershipBatchStatus`（`in_progress` / `completed` / `partial` / `aborted_account_changed`）、`OwnershipLegacyPromptDecision`（`dismissed` / `completed`）；
    - `OwnershipIpc` 新增 `GetLegacySummary`、`PreviewBatch`、`CommitBatch`、`GetBatchResult`、`DismissLegacyPrompt`、`BatchProgress`；
    - `OwnershipDetail` 新增 `unassociatedTaskCount?: number`。
@@ -274,7 +274,7 @@ export interface CloudSyncAndRemotePreference {
    - 若批次包含自定义 Agent 提升，同步写入 `ownership_association_operations` 以完整复用 `prepareRemoteAdmission()` 准入逻辑；
    - 在 `kv` 中以 `ownership_legacy_prompt_state` 按 `payloadHash({ userId, scopeKey })` 记录一次性弹窗决策；
    - 在 `RemoteStore` 初始化补充索引 `idx_cowork_sessions_updated_at ON cowork_sessions(updated_at DESC, id)`；
-   - 在 [ownershipPublication.ts](file:///Users/wangning/Dev/lobsterai/src/main/ownershipPublication.ts) 与 [ownershipAssociation.ts](file:///Users/wangning/Dev/lobsterai/src/main/ownershipAssociation.ts) 中通过 `isClaimedOwnershipSource(source)` 统一识别 `manual_claim` 与 `legacy_batch_claim`。
+   - 在 [ownershipPublication.ts](file:///Users/wangning/Dev/novapath/src/main/ownershipPublication.ts) 与 [ownershipAssociation.ts](file:///Users/wangning/Dev/novapath/src/main/ownershipAssociation.ts) 中通过 `isClaimedOwnershipSource(source)` 统一识别 `manual_claim` 与 `legacy_batch_claim`。
 3. **主进程模块抽取**（避免增大 `main.ts` 和 `ownershipAssociation.ts`）：
    - 新建 `src/main/ownershipScopeResolver.ts`：共享的父子图构建、连通分量校验与空闲检查；
    - 新建 `src/main/ownershipBatchAssociation.ts`：`OwnershipBatchAssociationService`（`getLegacySummary`、`previewBatch`、`commitBatch` 分片事务、`getBatchResult`、`dismissLegacyPrompt`）；
@@ -301,17 +301,17 @@ flowchart TD
 
 ### 5.4 热优先调度改造
 
-1. **[src/main/remote/remoteStore.ts](file:///Users/wangning/Dev/lobsterai/src/main/remote/remoteStore.ts)**：`nextProjectionWork()` 关联 `cowork_sessions c` 按「显式高优/最近决策 > `c.updated_at DESC` > `r.dirty_at`」排序；`associateHistorical()` 支持传入 `source` 参数（默认 `manual_claim`，批量传 `legacy_batch_claim`）。
-2. **[src/main/remote/remoteAvailabilityPublisher.ts](file:///Users/wangning/Dev/lobsterai/src/main/remote/remoteAvailabilityPublisher.ts)**：`candidates(context, lane)` 主扫描改用 `controlBindings(context.owner, 32, offset, 'recent')` 按 `updated_at DESC` 分页推进，同时保留顶部 8 条活跃会话插队槽位与退避防饥饿。
-3. **[src/main/remote/remoteTaskSyncState.ts](file:///Users/wangning/Dev/lobsterai/src/main/remote/remoteTaskSyncState.ts)**：`pendingCandidates()` 关联 `cowork_sessions c`，未服务任务（`COALESCE(t.last_served_at, 0) = 0`）优先按 `c.updated_at DESC` 调度，已服务任务保持 `last_served_at` 公平轮转。
+1. **[src/main/remote/remoteStore.ts](file:///Users/wangning/Dev/novapath/src/main/remote/remoteStore.ts)**：`nextProjectionWork()` 关联 `cowork_sessions c` 按「显式高优/最近决策 > `c.updated_at DESC` > `r.dirty_at`」排序；`associateHistorical()` 支持传入 `source` 参数（默认 `manual_claim`，批量传 `legacy_batch_claim`）。
+2. **[src/main/remote/remoteAvailabilityPublisher.ts](file:///Users/wangning/Dev/novapath/src/main/remote/remoteAvailabilityPublisher.ts)**：`candidates(context, lane)` 主扫描改用 `controlBindings(context.owner, 32, offset, 'recent')` 按 `updated_at DESC` 分页推进，同时保留顶部 8 条活跃会话插队槽位与退避防饥饿。
+3. **[src/main/remote/remoteTaskSyncState.ts](file:///Users/wangning/Dev/novapath/src/main/remote/remoteTaskSyncState.ts)**：`pendingCandidates()` 关联 `cowork_sessions c`，未服务任务（`COALESCE(t.last_served_at, 0) = 0`）优先按 `c.updated_at DESC` 调度，已服务任务保持 `last_served_at` 公平轮转。
 
 ### 5.5 渲染端设置与交互落点
 
 1. **云端同步设置卡片（`src/renderer/components/settings/CloudSyncSettingsCard.tsx`）**：
-   - 挂载于 `DataPrivacySettingsSection`（[src/renderer/components/Settings.tsx](file:///Users/wangning/Dev/lobsterai/src/renderer/components/Settings.tsx)「数据与隐私」页顶部）；
+   - 挂载于 `DataPrivacySettingsSection`（[src/renderer/components/Settings.tsx](file:///Users/wangning/Dev/novapath/src/renderer/components/Settings.tsx)「数据与隐私」页顶部）；
    - 提供「同步任务记录与助手到云端」总开关、当前同步账号/空间、精简同步状态（已开启/同步中/同步暂停及账号或设备级阻断提示）、本机历史数据补同步入口，以及「关闭云端同步将联动关闭手机远程访问」二次确认弹窗；不向普通用户展示单任务/文件失败清单、删除待确认提示或打开诊断日志入口；
    - 仅在发生需要用户介入的账号/设备/版本级硬阻断时，通过 `hasCloudSyncAttention()` 在设置侧栏「数据与隐私」Tab 展示轻量提示点。
-2. **远程设备页与连接手机弹层解耦（[src/renderer/components/remote/RemoteDeviceSettings.tsx](file:///Users/wangning/Dev/lobsterai/src/renderer/components/remote/RemoteDeviceSettings.tsx) 与 [RemoteControlPopover.tsx](file:///Users/wangning/Dev/lobsterai/src/renderer/components/remote/RemoteControlPopover.tsx)）**：
+2. **远程设备页与连接手机弹层解耦（[src/renderer/components/remote/RemoteDeviceSettings.tsx](file:///Users/wangning/Dev/novapath/src/renderer/components/remote/RemoteDeviceSettings.tsx) 与 [RemoteControlPopover.tsx](file:///Users/wangning/Dev/novapath/src/renderer/components/remote/RemoteControlPopover.tsx)）**：
    - 开关明确控制 `remoteControlEnabled`；若 `cloudSyncEnabled === false`，点击开启先引导确认「同时开启云端同步与手机远程访问」；
    - 移除重复的待同步进度、历史同步提醒与任务内容异常列表；设备管理仅保留单向轻量链接跳转至「数据与隐私」。
 3. **批量同步与异常诊断弹窗**：

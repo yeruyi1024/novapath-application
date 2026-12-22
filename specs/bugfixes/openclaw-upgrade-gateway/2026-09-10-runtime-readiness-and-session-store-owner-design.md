@@ -4,15 +4,15 @@
 
 ### 1.1 问题与背景
 
-LobsterAI 升级到 OpenClaw `v2026.8.1` 后，已陆续适配 Agent ownership、旧会话迁移、插件配置和网关恢复。此前修复解决了部分启动失败，但 QA 在 2026-09-10 仍反馈：新建对话并聚焦输入框后出现引擎重启页，几秒后消失；继续输入再次出现；切换模型时又进入重启页。
+Novapath 升级到 OpenClaw `v2026.8.1` 后，已陆续适配 Agent ownership、旧会话迁移、插件配置和网关恢复。此前修复解决了部分启动失败，但 QA 在 2026-09-10 仍反馈：新建对话并聚焦输入框后出现引擎重启页，几秒后消失；继续输入再次出现；切换模型时又进入重启页。
 
 本次排查使用 QA 提供的当日日志，源码分析基线为 `feat/openclaw-v2026.8.1` 的 `d3a691531`。日志没有可确认安装包对应提交的构建哈希，因此源码结论针对该基线，并以日志中的同名调用行为交叉验证。实现提交前已更新到目标分支 `2ba29cecc`。以下时间均为 UTC+8。
 
 需要区分三个已经分开处理的问题：
 
 - 9 月 8 日的 ownership 适配改为输出显式 `agents.entries`，并补齐主 Agent 的兼容归属。当时无条件补入的 `agents.defaults.sessionStore.agentId=main` 是本次配置反复变化的来源。
-- [LobsterAI PR #2635](https://github.com/netease-youdao/LobsterAI/pull/2635) 增加配置 hash 冲突退避和延迟重启前的重新投递。在本次日志中，该逻辑已经成功取消了一次兜底重启，但不负责运行期 Starting 状态，也不解决配置字段反复补写。
-- [LobsterAI PR #2642](https://github.com/netease-youdao/LobsterAI/pull/2642) 修复旧会话迁移被重复 transcript header、可恢复告警阻断的问题。本次以其为最终基线，补充迁移前后 owner 的生成规则，不替代其迁移判断。
+- [Novapath PR #2635](https://github.com/netease-youdao/LobsterAI/pull/2635) 增加配置 hash 冲突退避和延迟重启前的重新投递。在本次日志中，该逻辑已经成功取消了一次兜底重启，但不负责运行期 Starting 状态，也不解决配置字段反复补写。
+- [Novapath PR #2642](https://github.com/netease-youdao/LobsterAI/pull/2642) 修复旧会话迁移被重复 transcript header、可恢复告警阻断的问题。本次以其为最终基线，补充迁移前后 owner 的生成规则，不替代其迁移判断。
 
 QA 日志中的关键事实：
 
@@ -32,7 +32,7 @@ QA 日志中的关键事实：
 
 liveness 包含 TCP 可连接的兜底，不能证明 HTTP 或 RPC 已可用。因此应保留实际就绪等待，只修正已经运行的进程被重新归类为 Starting 的行为。
 
-**配置生成器与上游归属规范化规则冲突。** LobsterAI 默认不设置固定 `session.store`，使用按 Agent 存储的布局，却每次都生成 `agents.defaults.sessionStore={agentId: 'main'}`。上游写配置时将其视为从旧配置复制过来的兼容 owner，普通完整 `config.set` 又不携带 owner 路径的显式赋值语义，因此会移除此值。下次同步再次补入，形成“补字段 → 写入并下发 → 上游移除 → 再次判定变化”的循环。
+**配置生成器与上游归属规范化规则冲突。** Novapath 默认不设置固定 `session.store`，使用按 Agent 存储的布局，却每次都生成 `agents.defaults.sessionStore={agentId: 'main'}`。上游写配置时将其视为从旧配置复制过来的兼容 owner，普通完整 `config.set` 又不携带 owner 路径的显式赋值语义，因此会移除此值。下次同步再次补入，形成“补字段 → 写入并下发 → 上游移除 → 再次判定变化”的循环。
 
 该循环增加了文件写入、热加载和再次探测就绪的次数；现有日志和实验不能量化它对 149 秒等待的贡献。日志还显示事件循环压力，但没有 CPU profile 或阻塞调用栈。本次不将长时间卡顿全部归因于该字段，也不声称已解决其性能根因。
 
@@ -51,7 +51,7 @@ liveness 包含 TCP 可连接的兜底，不能证明 HTTP 或 RPC 已可用。�
 
 包含关系使用官方 Git 历史上的 `git merge-base --is-ancestor <mergeSHA> v2026.8.1` 核实。三个 PR 的 merge SHA 分别为 `f66a2c6a294414a22e4cba3a205cdf27a5eb63ee`、`722e1ff48ea99c3b03d45cdeddbfef88b1aeb111` 和 `ca6bb887b57b416113f5e73a99ec5a8b3b565060`。
 
-#133920 与本次使用同一归属规则，但触发条件是切换存储及父级配置重放，不能据此认定是 QA 的相同根因，也不能认为单独移植它就能解决 LobsterAI 无条件补写字段的问题。本次没有新增 OpenClaw patch。
+#133920 与本次使用同一归属规则，但触发条件是切换存储及父级配置重放，不能据此认定是 QA 的相同根因，也不能认为单独移植它就能解决 Novapath 无条件补写字段的问题。本次没有新增 OpenClaw patch。
 
 ## 2. 用户场景
 
@@ -83,13 +83,13 @@ liveness 包含 TCP 可连接的兜底，不能证明 HTTP 或 RPC 已可用。�
 | 最终配置与磁盘状态 | 处理 |
 | --- | --- |
 | 策略输入已经显式包含 owner | 保留，包括企业为旧 main 迁移指定的 owner；无效显式值仍由上游校验，不静默替换 |
-| 旧共享 `state/sessions/sessions.json` 仍存在 | 优先保留已有配置中的命名 owner，没有记录则延续 LobsterAI 原先的 main 默认 |
+| 旧共享 `state/sessions/sessions.json` 仍存在 | 优先保留已有配置中的命名 owner，没有记录则延续 Novapath 原先的 main 默认 |
 | 未指定 `session.store`，或使用含 `{agentId}` 的模板，且旧共享源已归档 | 不再自动补写 owner |
-| 非空 `session.store` 不含 `{agentId}`，且未指定 owner | 保留 LobsterAI 原先的 main 兼容默认 |
+| 非空 `session.store` 不含 `{agentId}`，且未指定 owner | 保留 Novapath 原先的 main 兼容默认 |
 
 完整配置生成读取既有迁移 owner，并在序列化前应用该策略；模型未加载时的最小配置路径同样补齐必要归属。最小配置原本会保留非模型配置，因此已有 owner 可先保留；后续完整同步或上游规范化移除后，不会在没有旧共享源的情况下再次补写。
 
-企业配置可在普通同步之后覆盖 `session.store`，故 `mergeOpenClawConfigs()` 在合并后再次处理最终布局。显式企业配置优先，不能仅根据普通配置默认布局提前删除企业所需的 owner。这里延续 main 的默认是 LobsterAI 的兼容决策，不是替任意上游部署推断新存储的归属。
+企业配置可在普通同步之后覆盖 `session.store`，故 `mergeOpenClawConfigs()` 在合并后再次处理最终布局。显式企业配置优先，不能仅根据普通配置默认布局提前删除企业所需的 owner。这里延续 main 的默认是 Novapath 的兼容决策，不是替任意上游部署推断新存储的归属。
 
 源文件检查只读。路径不存在才按没有旧共享源处理；权限等检查错误不会被吞掉并误判为迁移完成。策略不操作会话文件、不新建迁移标记，不改变普通会话的 Agent 路由或消息格式。
 
@@ -104,7 +104,7 @@ liveness 包含 TCP 可连接的兜底，不能证明 HTTP 或 RPC 已可用。�
 | 共享源内 main、worker 各一条明确归属记录，加一条 `voice:ambiguous` | 导入 3 条，旧源归档 | 仅导入 2 条，旧源保留 |
 | main、worker 各自目录共 4 条记录 | 导入 4 条，旧源全部归档 | 导入 4 条，旧源全部归档 |
 
-在 explicit 多 Agent roster 下，system agent 不会代替共享源中未限定行所需的兼容 owner。无条件删除会留下未完成导入的历史，LobsterAI 检查到旧存储残留后阻止启动。上游也有对应的[共享存储归属回归测试](https://github.com/openclaw/openclaw/blob/v2026.8.1/src/commands/doctor-session-sqlite.test.ts#L3015)。
+在 explicit 多 Agent roster 下，system agent 不会代替共享源中未限定行所需的兼容 owner。无条件删除会留下未完成导入的历史，Novapath 检查到旧存储残留后阻止启动。上游也有对应的[共享存储归属回归测试](https://github.com/openclaw/openclaw/blob/v2026.8.1/src/commands/doctor-session-sqlite.test.ts#L3015)。
 
 因此，修复目标是停止不必要的补写，同时保留有实际兼容作用的归属，而不是把该字段当作无效配置全局清除。
 
@@ -116,7 +116,7 @@ liveness 包含 TCP 可连接的兜底，不能证明 HTTP 或 RPC 已可用。�
 | 只在界面延迟显示/隐藏启动页 | 无法修正主进程状态语义，仍有重复配置写入；用固定延迟也不能区分真实重启 |
 | 探针超时后直接视为可用 | TCP 存活不代表 RPC 可用，会绕过已有就绪门禁 |
 | 只忽略配置比较中的 sessionStore | 不能明确解决字段何时应保留、何时应移除的问题，并可能漏掉真实迁移归属变更 |
-| 本次直接移植 #133920 | 它修复更换存储时的写入重放，本次普通配置并未更换存储；当前有清晰的 LobsterAI 配置生成/企业合并入口，无需新增上游补丁 |
+| 本次直接移植 #133920 | 它修复更换存储时的写入重放，本次普通配置并未更换存储；当前有清晰的 Novapath 配置生成/企业合并入口，无需新增上游补丁 |
 
 ### 4.5 涉及文件
 
@@ -136,7 +136,7 @@ liveness 包含 TCP 可连接的兜底，不能证明 HTTP 或 RPC 已可用。�
 | Doctor 失败或仅部分迁移 | 旧共享源仍在时保留 owner，不删除源文件以绕过启动保护 |
 | 原先按 Agent 目录保存的旧 JSON/JSONL | 沿用官方按目录归属的迁移，不新增共享归属推断 |
 | 读取旧共享源状态出现权限错误 | 报错，避免将不可检查当作已迁移 |
-| 企业显式 owner，包括按 Agent 存储下的迁移配置 | 尊重显式配置；本次同步稳定性保证针对 LobsterAI 自动补写的普通默认，不擅自清理用户兼容声明 |
+| 企业显式 owner，包括按 Agent 存储下的迁移配置 | 尊重显式配置；本次同步稳定性保证针对 Novapath 自动补写的普通默认，不擅自清理用户兼容声明 |
 | 网关长时间事件循环阻塞、停机慢 | 保留为独立待定位问题，不能用启动页消失或本次冷启动耗时推断性能问题已解决 |
 
 ## 6. 验收标准

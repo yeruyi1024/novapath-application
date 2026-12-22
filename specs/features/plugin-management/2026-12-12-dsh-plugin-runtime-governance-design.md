@@ -1,12 +1,12 @@
 # DSH 插件按需加载、故障恢复与跨端权限计费设计文档
 
-**2026-12-12 · 桌面试点已实现，跨端与结算待联调**　基于 LobsterAI `release/2026.12.14`、`129c2f0e8` 及当前工作台改动，固定 DSH `0.2.2-rc.5`。承接[插件工作台与本机导入](2026-12-12-dsh-plugin-compatibility-design.md)和[插件更新流程](2026-11-26-dsh-plugin-update-design.md)。第 1 至 7 节保留设计时的对照实验与验收目标。第 8 节列出已实现的范围、使用方法与未达成的条件。
+**2026-12-12 · 桌面试点已实现，跨端与结算待联调**　基于 Novapath `release/2026.12.14`、`129c2f0e8` 及当前工作台改动，固定 DSH `0.2.2-rc.5`。承接[插件工作台与本机导入](2026-12-12-dsh-plugin-compatibility-design.md)和[插件更新流程](2026-11-26-dsh-plugin-update-design.md)。第 1 至 7 节保留设计时的对照实验与验收目标。第 8 节列出已实现的范围、使用方法与未达成的条件。
 
 ## 1. 概述
 
 ### 1.1 问题与取舍
 
-**保留 DSH 原生插件和工作台。让 LobsterAI 负责启用哪一版、当前会话向模型展示哪些工具、每次操作由谁授权和承担费用。** 一套插件清单供三处共用，分别决定版本健康、模型可见性和执行权限。打开面板、让模型看见工具、批准一次写文件是三个独立动作。
+**保留 DSH 原生插件和工作台。让 Novapath 负责启用哪一版、当前会话向模型展示哪些工具、每次操作由谁授权和承担费用。** 一套插件清单供三处共用，分别决定版本健康、模型可见性和执行权限。打开面板、让模型看见工具、批准一次写文件是三个独立动作。
 
 **建议先做两件事。** 第一，限制内部请求头的发送范围。本机模拟第三方端点收到了额外的测试消息正文。第二，在插件页显示 DSH 实际运行状态，解决“已启用却不能用”。随后并行做工具按需和离线恢复。跨端操作先在桌面和工作台之间跑通，计费服务与设备身份验证通过后再扩大范围。
 
@@ -39,7 +39,7 @@
 | 同一 ID、不同正文 | 两端均收到接受，只有一个正文落入历史。重启后重用旧 ID 也未新增消息 | 在 DSH 接受前校验意图，明确返回冲突 |
 | 不同 ID、相同正文 | 两条匹配消息，本次有两次带工具的模型请求 | 允许用户主动重复。不能按正文和时间窗口合并 |
 | 一次激活、一次目标调用、一次最终回答 | 三次模型请求共用一个 trace | 计费幂等键必须能区分同一轮内的多次推理 |
-| 用直接接入的 OpenAI 兼容模拟端点接收请求 | 与桌面绑定 ID 匹配时带会话和实例字段。DSH 直发时还收到 `x-lobsterai-external-user-message`，含合成消息正文，另带 DSH 会话字段 | 优先限制内部请求头的目的地。模型正常接收对话内容，额外复制到请求头会扩大记录范围 |
+| 用直接接入的 OpenAI 兼容模拟端点接收请求 | 与桌面绑定 ID 匹配时带会话和实例字段。DSH 直发时还收到 `x-novapath-external-user-message`，含合成消息正文，另带 DSH 会话字段 | 优先限制内部请求头的目的地。模型正常接收对话内容，额外复制到请求头会扩大记录范围 |
 
 并发试验使用同一临时 Host 的两个本机客户端，逐场景核对回执、会话事件与模拟模型收到的请求。没有覆盖真实手机、真实 IM、生产供应商、计费服务或跨设备竞态的全部时序。这里统计的是请求和事件，没有生产扣款证据。
 
@@ -103,7 +103,7 @@
 
 | 数据 | 来源和生命周期 | 决定什么 |
 |---|---|---|
-| 插件环境版本 | 按 LobsterAI profile 保存，含运行时、平台和架构、包名、来源、精确版本、包与依赖内容摘要、补丁摘要、启用集合及构建记录 | 哪套代码可启动，何时可恢复 |
+| 插件环境版本 | 按 Novapath profile 保存，含运行时、平台和架构、包名、来源、精确版本、包与依赖内容摘要、补丁摘要、启用集合及构建记录 | 哪套代码可启动，何时可恢复 |
 | 能力清单 | 按环境版本、Host 启动实例、预设、注册项生成。关联 bundle、入口 ID、工具定义、命令、面板、模型和副作用类型 | 这次实际有哪些能力，哪些可按需展开 |
 | 会话策略 | 按账号、工作区、原生会话、agent 实例和权限版本求交集。账号切换、解绑、权限收紧或插件升级后重算 | 本次请求能展示或执行什么 |
 | 操作记录 | 主进程复用现有存储、审批服务和远程回执，按请求和操作关联会话事件。计费状态以服务端回执为准 | 重试能否复用、是否仍待授权、是否需要对账 |
@@ -116,7 +116,7 @@
 
 1. 用 `pluginManager/listBundles` 获取安装信息，把 `rows[].entryId` 关联到 `pluginInventory/list` 的 `entries` 及 `agentPresets`。在 Host 内对照 `ctx.tools.view(agent)`、实际注册项与预设。`entryId` 只证明条目存在，运行正常依赖 `fiberPhase` 及能力检查。
 2. 当前 `dsh-tools` 的注册记录主要是 `definition` 和 `when`，缺乏可直接信任的包来源。首批为精确包版本和内容摘要制作受审清单，在隔离 Host 中比较有无该包的工具集合、定义摘要与预设差异。运行时校验可见定义、同名覆盖和注册实例。差集用于生成候选，不能单凭差集授权。无法唯一确认时维持原可见性，拒绝赋予敏感权限。需要普遍支持动态插件时，在注册层补充由加载器记录的来源，优先推动上游提供。
-3. 复用 [tool-disclosure.mjs](../../../dsh-bundles/lobsterai-host/plugins/tool-disclosure.mjs) 和辅助函数。只向 `restrictableNames` 中确认属于本组的名字追加限制。仅释放本模块的限制，保留企业策略、MCP、远程和已有工具限制。当前 agent 本地注册可覆盖全局同名工具，`run_code` 也不能直接列入掩码。两者都需在执行层核验真实目标。
+3. 复用 [tool-disclosure.mjs](../../../dsh-bundles/novapath-host/plugins/tool-disclosure.mjs) 和辅助函数。只向 `restrictableNames` 中确认属于本组的名字追加限制。仅释放本模块的限制，保留企业策略、MCP、远程和已有工具限制。当前 agent 本地注册可覆盖全局同名工具，`run_code` 也不能直接列入掩码。两者都需在执行层核验真实目标。
 4. 监听 agent 创建与释放、注册变化、预设变化、技能成功和 Host 重启。按实例维护激活集合。恢复会话时只恢复仍受信任且匹配的选择。子 agent 自己计算可见集，上限受父任务约束。权限撤销立即阻止新执行，已开始的操作单独追踪。
 
 #### 4.2.2 如何让模型找得到工具
@@ -148,7 +148,7 @@ DSH 在每个模型步骤开始时固定获准工具集。激活后需等下一�
 | 阶段 | 处理 |
 |---|---|
 | 准备 | 主进程按真实 profile 路径加跨进程锁，记录变更 ID、旧版、候选、目标、清单摘要和阶段。检查空间、文件锁、使用中的会话、未保存草稿和挂起审批。首次启用时先验证并保存原环境，无法确认健康时只记为“原始备份” |
-| 构建 | 在同卷独立目录组装候选。npm 固定版本和完整性，Git 固定仓库与完整提交，本地目录复制经过检查的代码快照并记录摘要。开发用动态链接单列为不可保证回滚。保留锁文件、实际依赖闭包、平台相关构建产物和必要的脱敏配置版本。受管 bundle 按当前 LobsterAI 版本重新链接 |
+| 构建 | 在同卷独立目录组装候选。npm 固定版本和完整性，Git 固定仓库与完整提交，本地目录复制经过检查的代码快照并记录摘要。开发用动态链接单列为不可保证回滚。保留锁文件、实际依赖闭包、平台相关构建产物和必要的脱敏配置版本。受管 bundle 按当前 Novapath 版本重新链接 |
 | 预检 | 使用候选的副本、独立 DSH home、合成工作区和本机模拟模型。关闭真实账号、IM、定时、外联和外部发布。先静态检查补丁、版本、依赖、脚本和路径，再对获准代码做冷启动及功能探测。未经批准的构建不执行。无法提供所需隔离的机器仅做静态检查 |
 | 切换 | 旧 Host 继续服务到用户可接受的空闲点。停止新写入，等待或明确取消在途动作，持久化回执，停止 Host 并检查文件句柄。核对原环境未被外部改写。固定活动 profile 路径，逐项移动受管安装文件，操作前后持久化日志。多文件替换期间禁止启动。Windows 文件占用时延期，保留原版本 |
 | 确认 | 冷启动真实 Host，重放配置，检查基础服务、受管禁用项、必要运行条目和目标能力。真实环境只做无副作用探测。通过后标记可用并保留上一份可离线恢复的版本。切换后首次正常使用失败时保留诊断与手动恢复入口 |
@@ -178,7 +178,7 @@ DSH 在每个模型步骤开始时固定获准工具集。激活后需等下一�
 | 桌面 IPC、工作台导航和内嵌页 | [工作台 IPC](../../../src/main/ipcHandlers/dshHost/workbenchHandlers.ts)校验窗口、主框架与会话绑定 | 继续按 [Electron 安全指南](https://www.electronjs.org/docs/latest/tutorial/security)验证调用方。导航回执只说明页面命中，独立页面发起的 DSH 请求另行检查 |
 | DSH 客户端和远端连接 | 固定版本 Gateway 对非 owner 调用走 `remoteAccess.decide`，owner 跳过这一步。`session/prompt` 能读取调用主体 | 给工作台及设备发可撤销、限制资源的身份，禁止把 owner 凭据交给远端。会话写入在控制器真正接受前核验，覆盖 owner、非 owner 与 Host 内部调用。未绑定的原生会话先明确归属再进入套餐或受管写入 |
 | 命令、队列、模型和插件管理 | 原生命令和控制器保留 DSH 语义 | 分别覆盖命令执行、插话、队列编辑与删除、重试、切模型、改权限、取消、安装以及后台任务。标识由可信连接或通道派生，拒绝客户端自报管理员或来源 |
-| 工具和审批 | [approval-guard.mjs](../../../dsh-bundles/lobsterai-host/plugins/approval-guard.mjs) 的异步审批与 `ctx.tools.guard` 的执行前同步否决 | 前者取得决策，后者再次核验实际工具、授权、参数与权限版本。当前本地桥不可用时可交回 DSH 原生链。新增受管高风险动作遇到身份不明、桥断开或许可过期一律暂停或拒绝 |
+| 工具和审批 | [approval-guard.mjs](../../../dsh-bundles/novapath-host/plugins/approval-guard.mjs) 的异步审批与 `ctx.tools.guard` 的执行前同步否决 | 前者取得决策，后者再次核验实际工具、授权、参数与权限版本。当前本地桥不可用时可交回 DSH 原生链。新增受管高风险动作遇到身份不明、桥断开或许可过期一律暂停或拒绝 |
 | 插件自有 HTTP、文件、网络与后台代码 | 可能完全不走工具执行器 | 每项能力单独验证访问路径。要求接入受控接口或放入系统隔离进程。未覆盖的能力不得宣称已继承 Cowork 权限。可用入口与未受管入口分别标出 |
 
 优先使用原生服务和第一方 bundle。`session/event` 已在写入后发生，无法承担接收前的拦截。若控制器缺少前置接口，增加版本限定的小补丁，把管理策略接在实际入队、命令或包变更之前。第一步核对工作台和内嵌页的实际连接主体，验证受限身份能否加载会话、面板和历史。避免把受限连接静默升级为 owner。若某入口无法拦截，受管环境中关闭该入口或切换至只读视图。完整 owner 页面不能靠遮挡按钮变成只读。禁止仅在渲染器锁按钮。
@@ -210,13 +210,13 @@ DSH 在每个模型步骤开始时固定获准工具集。激活后需等下一�
 
 #### 4.4.3 路由决定费用，服务端决定结算
 
-已有 [模型同步](../../../src/main/libs/dsh/dshProviderSync.ts) 按配置给套餐和部分 OAuth 模型配置本机认证代理，插件模型从 [DSH 模型目录](../../../src/main/libs/dsh/dshPluginModelCatalog.ts)发现。桌面已有插件模型直通和不可用检查。[模型桥](../../../dsh-bundles/lobsterai-host/plugins/model-bridge.mjs)为外部用户消息派生 trace，[本机代理](../../../src/main/libs/openclawTokenProxy.ts)可补充归因。保留这些能力，补齐从任务准入到最终出站的检查。
+已有 [模型同步](../../../src/main/libs/dsh/dshProviderSync.ts) 按配置给套餐和部分 OAuth 模型配置本机认证代理，插件模型从 [DSH 模型目录](../../../src/main/libs/dsh/dshPluginModelCatalog.ts)发现。桌面已有插件模型直通和不可用检查。[模型桥](../../../dsh-bundles/novapath-host/plugins/model-bridge.mjs)为外部用户消息派生 trace，[本机代理](../../../src/main/libs/openclawTokenProxy.ts)可补充归因。保留这些能力，补齐从任务准入到最终出站的检查。
 
-**第一项改动是缩小请求头范围。** [请求头辅助函数](../../../dsh-bundles/lobsterai-host/plugins/model-bridge-helpers.mjs)目前能把外部消息文本编码到请求头。第一方请求应从本机受信记录查归属，尽量不在 HTTP 头传正文。以可信路由配置、代理实例与实际目标联合判定，不能只看模型名字、`localhost` 或调用方传入的地址。发往自配端点、OAuth 上游和插件直连的请求默认剔除内部会话、实例、消息正文、计费字段、第一方凭据及内部 trace。跨源跳转重新检查。只保留各自协议所需的内容与凭据。用户选择外部模型本身会把必要的对话上下文送给该提供方，切换前应明确告知。
+**第一项改动是缩小请求头范围。** [请求头辅助函数](../../../dsh-bundles/novapath-host/plugins/model-bridge-helpers.mjs)目前能把外部消息文本编码到请求头。第一方请求应从本机受信记录查归属，尽量不在 HTTP 头传正文。以可信路由配置、代理实例与实际目标联合判定，不能只看模型名字、`localhost` 或调用方传入的地址。发往自配端点、OAuth 上游和插件直连的请求默认剔除内部会话、实例、消息正文、计费字段、第一方凭据及内部 trace。跨源跳转重新检查。只保留各自协议所需的内容与凭据。用户选择外部模型本身会把必要的对话上下文送给该提供方，切换前应明确告知。
 
 | 实际路由 | 准入与展示 | 失败策略 |
 |---|---|---|
-| LobsterAI 套餐 | 由主进程关联有效账号、请求、模型、用途与预算。本机代理只接受与该操作绑定的短期许可，服务端校验权益、幂等与用量，展示服务端确认结果 | 权益不足或身份不明时不发起。响应中断进入待核对，避免盲目重放 |
+| Novapath 套餐 | 由主进程关联有效账号、请求、模型、用途与预算。本机代理只接受与该操作绑定的短期许可，服务端校验权益、幂等与用量，展示服务端确认结果 | 权益不足或身份不明时不发起。响应中断进入待核对，避免盲目重放 |
 | 自配 API、OAuth、用户本地模型 | 区分实际提供方及付费主体。走同一个本机代理也可能使用用户自己的 OAuth 账号 | 不自动改走套餐。无法读取外部费用时显示“由提供方结算”或“费用未知” |
 | 第三方插件提供的模型 | 校验插件身份、可用模型和实际出口。标示第三方处理与供应商条款，避免把名称含 free 的模型标为保证免费 | 插件失效、改目标或无法验证出口时暂停受管任务。直接调用外部服务的插件无法由客户端统一承诺限额 |
 | 标题、压缩、定时任务、子任务与插件内部推理 | 区分发起主体、用途、预算和父任务。每个实际请求独立归类，明确不计费的内部调用走单独策略 | 不能把所有辅助请求都记到最后一个活跃会话，也不能因为已有主任务授权无限追加费用 |
@@ -257,11 +257,11 @@ DSH 在每个模型步骤开始时固定获准工具集。激活后需等下一�
 
 | 批次 | 主要落点 | 可独立交付的结果 |
 |---|---|---|
-| P0a　先修出站数据范围 | [model-bridge.mjs](../../../dsh-bundles/lobsterai-host/plugins/model-bridge.mjs)、[请求头辅助函数](../../../dsh-bundles/lobsterai-host/plugins/model-bridge-helpers.mjs)、[认证代理](../../../src/main/libs/modelAuthProxy.ts)、[代理出站处理](../../../src/main/libs/openclawTokenProxy.ts) | 受信路由允许列表、外部头剥离、模拟端点负向测试。同步确认服务端扣费接口，不等待 UI 开发 |
+| P0a　先修出站数据范围 | [model-bridge.mjs](../../../dsh-bundles/novapath-host/plugins/model-bridge.mjs)、[请求头辅助函数](../../../dsh-bundles/novapath-host/plugins/model-bridge-helpers.mjs)、[认证代理](../../../src/main/libs/modelAuthProxy.ts)、[代理出站处理](../../../src/main/libs/openclawTokenProxy.ts) | 受信路由允许列表、外部头剥离、模拟端点负向测试。同步确认服务端扣费接口，不等待 UI 开发 |
 | P0b　观察真实运行状态 | [Typert 客户端](../../../src/main/libs/dsh/dshTypertClient.ts)、[插件分类](../../../src/main/ipcHandlers/dshHost/pluginClassification.ts)、[插件列表](../../../src/renderer/components/dsh/DshPluginEcosystemView.tsx) | 接入 `pluginInventory/list`，新增能力清单模块，显示安装与运行差异。先只观察，不自动停用已有包 |
-| P1a　首批工具按需 | [工具发现](../../../dsh-bundles/lobsterai-host/plugins/tool-disclosure.mjs)、[纯函数](../../../dsh-bundles/lobsterai-host/plugins/tool-disclosure-helpers.mjs)、[工作台按钮](../../../src/renderer/components/dsh/DshWorkbenchButton.tsx)、发送前的会话绑定 | 新增版本匹配表和按实例保存的选择。先做显式选择，再测自然语言发现。仅给已验证的新会话灰度 |
+| P1a　首批工具按需 | [工具发现](../../../dsh-bundles/novapath-host/plugins/tool-disclosure.mjs)、[纯函数](../../../dsh-bundles/novapath-host/plugins/tool-disclosure-helpers.mjs)、[工作台按钮](../../../src/renderer/components/dsh/DshWorkbenchButton.tsx)、发送前的会话绑定 | 新增版本匹配表和按实例保存的选择。先做显式选择，再测自然语言发现。仅给已验证的新会话灰度 |
 | P1b　故障恢复 | [profile 管理](../../../src/main/libs/dsh/dshProfileManager.ts)、[Host 生命周期](../../../src/main/libs/dsh/dshHostManager.ts)、[插件操作](../../../src/main/ipcHandlers/dshHost/pluginOperations.ts)、[更新展示逻辑](../../../src/renderer/components/dsh/pluginUpdateViewModel.ts) | 独立恢复模块与离线入口先行，再接变更日志、候选验证和切换。初期只覆盖两个试点包的单项变更 |
-| P2　跨端受理与计费 | [工作台处理](../../../src/main/ipcHandlers/dshHost/workbenchHandlers.ts)、[远程证据](../../../dsh-bundles/lobsterai-host/plugins/remote-turn.mjs)、[审批服务](../../../src/main/libs/agentEngine/approvalDecisionService.ts)、[模型使用上下文](../../../src/main/libs/llmUsageContext.ts)及套餐服务 | 先在桌面和工作台做受理、审批和计费回执，再按独立设备身份逐个开放 IM、Pocket。服务端、设备和高风险入口各自验收 |
+| P2　跨端受理与计费 | [工作台处理](../../../src/main/ipcHandlers/dshHost/workbenchHandlers.ts)、[远程证据](../../../dsh-bundles/novapath-host/plugins/remote-turn.mjs)、[审批服务](../../../src/main/libs/agentEngine/approvalDecisionService.ts)、[模型使用上下文](../../../src/main/libs/llmUsageContext.ts)及套餐服务 | 先在桌面和工作台做受理、审批和计费回执，再按独立设备身份逐个开放 IM、Pocket。服务端、设备和高风险入口各自验收 |
 
 **依赖关系。** P0a 优先修复已复现的数据范围问题，P0b 同步开发。P1a 与 P1b 都依赖同一份能力清单，可并行实施。P2 的接口契约验证在 P0 启动。即使远端接口延期，也可以单独交付本地按需和恢复功能。新入口未通过审批与费用检查前，不扩大写权限。
 
@@ -322,10 +322,10 @@ DSH 在每个模型步骤开始时固定获准工具集。激活后需等下一�
 
 ### 8.2 实际执行边界
 
-- **模型请求。** [同步](../../../src/main/libs/dsh/dshProviderSync.ts)只给桌面套餐路由附加本机代理来源。套餐和 OAuth 代理忽略单模型出口改写，提供方不跨凭据合并。[模型桥](../../../dsh-bundles/lobsterai-host/plugins/model-bridge.mjs)在自己的适配器内清理并重建归因头，按当前模型目的地址核验来源。流开始时留存该次上下文，降低排队切换导致的归因串用。认证代理拒绝跟随跳转。模型正常推理仍需要按配置发送会话内容。选择第三方插件时仍须信任其代码与数据处理。
-- **工具范围。** [版本清单](../../../dsh-bundles/lobsterai-host/plugins/plugin-tool-groups.mjs)覆盖 OpenPencil `0.1.0-rc.16` 的 14 个工具与 Game Studio `0.1.0-rc.9` 的 15 个工具。检查工具归属、包版本、`lib` 下 JS 内容摘要和当前作用域。命中后默认预设按需展开，模型调用发现工具后下一步可用，历史工具头可恢复已有会话。包升级后未重新核对的版本使用 DSH 默认展示。Pi+ 保留原有行为。这里只改变模型可见的工具定义，插件初始化和面板运行仍由 DSH 负责。
-- **恢复。** [准备候选](../../../src/main/libs/dsh/pluginStaging.ts)使用独立 DSH home 和固定包管理器，候选插件保持停用，禁止安装脚本，拒绝无法移动的本地依赖和待构建结果。[恢复记录](../../../src/main/libs/dsh/pluginRecovery.ts)位于 `dsh-profile/profiles/.lobsterai-recovery/`。同一时刻只接受一个桌面安装变更。只移动 `package.json`、`pnpm-lock.yaml` 和 `node_modules`。用户补丁及 pnpm 配置只做指纹比对。切换中断时由下次启动按旧文件逐项复原。Host 连接、目标插件版本和运行清单、配置重放通过后提交。保留一份回退点，新一次候选准备成功会替换前一次。不能逆转插件已执行的数据迁移、外部写入或发布。任意第三方管理器和独立 CLI 的操作尚未纳入同一写锁。
-- **审批。** [工具执行前检查](../../../dsh-bundles/lobsterai-host/plugins/approval-guard.mjs)覆盖 `game_studio_upload_wechat`、`game_studio_share`、`game_studio_publish`、`game_studio_generate_asset` 和 `openpencil_pipeline_agent_run`。只接受桌面绑定的交互式工作区写入会话。无审批服务、全权限自动模式、只读、外部发起、子代理或其他无法证明归属的调用拒绝执行。批准后再次核对会话、调用、参数和权限，原工具自身确认仍然生效。该边界不覆盖插件直接调用自身服务、任意脚本及所有第三方 RPC。
+- **模型请求。** [同步](../../../src/main/libs/dsh/dshProviderSync.ts)只给桌面套餐路由附加本机代理来源。套餐和 OAuth 代理忽略单模型出口改写，提供方不跨凭据合并。[模型桥](../../../dsh-bundles/novapath-host/plugins/model-bridge.mjs)在自己的适配器内清理并重建归因头，按当前模型目的地址核验来源。流开始时留存该次上下文，降低排队切换导致的归因串用。认证代理拒绝跟随跳转。模型正常推理仍需要按配置发送会话内容。选择第三方插件时仍须信任其代码与数据处理。
+- **工具范围。** [版本清单](../../../dsh-bundles/novapath-host/plugins/plugin-tool-groups.mjs)覆盖 OpenPencil `0.1.0-rc.16` 的 14 个工具与 Game Studio `0.1.0-rc.9` 的 15 个工具。检查工具归属、包版本、`lib` 下 JS 内容摘要和当前作用域。命中后默认预设按需展开，模型调用发现工具后下一步可用，历史工具头可恢复已有会话。包升级后未重新核对的版本使用 DSH 默认展示。Pi+ 保留原有行为。这里只改变模型可见的工具定义，插件初始化和面板运行仍由 DSH 负责。
+- **恢复。** [准备候选](../../../src/main/libs/dsh/pluginStaging.ts)使用独立 DSH home 和固定包管理器，候选插件保持停用，禁止安装脚本，拒绝无法移动的本地依赖和待构建结果。[恢复记录](../../../src/main/libs/dsh/pluginRecovery.ts)位于 `dsh-profile/profiles/.novapath-recovery/`。同一时刻只接受一个桌面安装变更。只移动 `package.json`、`pnpm-lock.yaml` 和 `node_modules`。用户补丁及 pnpm 配置只做指纹比对。切换中断时由下次启动按旧文件逐项复原。Host 连接、目标插件版本和运行清单、配置重放通过后提交。保留一份回退点，新一次候选准备成功会替换前一次。不能逆转插件已执行的数据迁移、外部写入或发布。任意第三方管理器和独立 CLI 的操作尚未纳入同一写锁。
+- **审批。** [工具执行前检查](../../../dsh-bundles/novapath-host/plugins/approval-guard.mjs)覆盖 `game_studio_upload_wechat`、`game_studio_share`、`game_studio_publish`、`game_studio_generate_asset` 和 `openpencil_pipeline_agent_run`。只接受桌面绑定的交互式工作区写入会话。无审批服务、全权限自动模式、只读、外部发起、子代理或其他无法证明归属的调用拒绝执行。批准后再次核对会话、调用、参数和权限，原工具自身确认仍然生效。该边界不覆盖插件直接调用自身服务、任意脚本及所有第三方 RPC。
 - **重试。** [版本补丁](../../../scripts/dsh-patches/0.2.2-rc.5/18-plugin-runtime.cjs)提供工具注册来源，在新 `session/prompt` 的回执中写入会话、请求 ID、主体、模式与内容的规范化摘要。同一请求 ID 改变意图时返回冲突。旧消息缺少摘要时保留原有去重语义。服务端结算、外部工具副作用仍需各自的幂等键。在基线运行时副本连续应用两次补丁，结果均与实际构建文件逐字节相同。缺失冲突检查的半安装状态会被拒绝。上游原生支持后移除该补丁及对应检查。
 - **同轮压缩。** 回归发现原基线上同轮两段摘要会分别重试已被拒绝的 `off` 档。只在同一会话、同一开放轮次、同一模型且档位仍可用时复用已成功的协商结果。普通回答继续用用户选择的思考档位。
 

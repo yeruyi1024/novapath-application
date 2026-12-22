@@ -28,7 +28,7 @@
 
 ## 验证记录
 
-使用 macOS arm64、Electron 43.5.0 和当前源码的生产构建，在独立测试用户数据目录中启动完整应用。没有替换已安装的 LobsterAI，也没有关闭其他 checkout 的开发实例。
+使用 macOS arm64、Electron 43.5.0 和当前源码的生产构建，在独立测试用户数据目录中启动完整应用。没有替换已安装的 Novapath，也没有关闭其他 checkout 的开发实例。
 
 已验证：
 
@@ -55,5 +55,5 @@
 - 应用资源：`public/desktop-companion/mascot.webp`
 - 本地 UI 验证截图：`output/playwright/desktop-companion/`
 - 博士帽版本已在独立 Electron 试用窗口中验证透明背景、悬浮角色和面板图标加载；截图为 `mascot-v5.png`、`panel-v5.png`。本次仅替换图像资源，未重复运行代码测试。
-- 试用窗口的独立用户数据：`/tmp/lobster-companion-qa-profile/LobsterAI`
+- 试用窗口的独立用户数据：`/tmp/lobster-companion-qa-profile/Novapath`
 - 试用材料文件夹：`/tmp/lobster-companion-materials`

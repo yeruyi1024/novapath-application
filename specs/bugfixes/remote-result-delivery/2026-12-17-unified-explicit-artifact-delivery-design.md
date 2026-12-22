@@ -10,7 +10,7 @@
 
 2026-12-17 12:32–12:36（北京时间），用户在手机端向桌面端发起会话 `33a3df84-b391-45ef-a723-deabdf02ed8f`（「给我创建一个关于这个叮当猫的 ppt 吧，35页就行。」），取消首轮后于第二轮（`e0cea9b1-26fe-4378-9cfd-b924c10dcb58`，「3-5页」）成功生成 5 页 PPTX。会话正文正常同步到手机，但 PPTX 未创建任何上传作业，手机端仅收到无原因的 `desktop_only` 占位。
 
-本机只读证据（`~/Library/Logs/LobsterAI/remote.log` 与 `~/Library/Application Support/LobsterAI/lobsterai.sqlite`）：
+本机只读证据（`~/Library/Logs/Novapath/remote.log` 与 `~/Library/Application Support/Novapath/novapath.sqlite`）：
 
 | 时间（UTC+8） | 事实 | 说明 |
 |---|---|---|
@@ -29,7 +29,7 @@
 
 ### 1.2 为什么 `256` 上限还在
 
-经 `git log --all`、`reflog`、`stash` 及同机三个副本（`~/Dev/test{,2,3}/LobsterAI`）核查，`src/main/remote/remoteDeliveredFiles.ts:11` 的 `MAX_DIRECTORY_ENTRIES = 256` **从未被调大或回退**：
+经 `git log --all`、`reflog`、`stash` 及同机三个副本（`~/Dev/test{,2,3}/Novapath`）核查，`src/main/remote/remoteDeliveredFiles.ts:11` 的 `MAX_DIRECTORY_ENTRIES = 256` **从未被调大或回退**：
 
 - `69a657e49`（2026-09-22）首次引入即为 `256`；`1ed6bdd87`（2026-11-26）迁移至 DSH 仍为 `256`。
 - `10c39b6d1` / `#3327`（2026-12-08）仅改为分批 `lstat`（`BASELINE_BATCH_SIZE = 16`），未改 `256`。
@@ -43,7 +43,7 @@
 
 1. **256 项基线扫描**（`remoteDeliveredFiles.ts:49`）：大目录直接丢失清单。
 2. **回扫最近 160 条消息中的 `write`**（`remoteDeliveredFileSync.ts:234-316`）：不覆盖 `edit`、`apply_patch`、Office 宿主工具（`mcp__lobster-word/excel/ppt__*`）与脚本输出。
-3. **硬编码 `deliveredToolOutputs`**（`remoteDeliveredToolOutputs.ts:40`）：仅识别生图、生视频与 `lobsterai_render_html_to_image`。
+3. **硬编码 `deliveredToolOutputs`**（`remoteDeliveredToolOutputs.ts:40`）：仅识别生图、生视频与 `novapath_render_html_to_image`。
 4. **正则解析 `bash` 原始命令行**（`desktopDeliveryEvidence.ts:52-85`）：仅覆盖 `presentation.cjs deliver`、`ffmpeg`、以及带 `-o/--output` 的 `node/python`；对无 `-o` 参数的 `docx/xlsx/pdf`/画图脚本、shell 变量、`cp/mv`、heredoc、原位覆盖、含 `$` 等特殊字符的路径均会失效。
 5. **`local` / `mobile` 双轨分裂**（`desktopDeliveryEvidence.ts:35-42`、`remoteDeliveredFileSync.ts:75-78, 402-414`）：`desktopRun()` 仅放行 `LocalDispatchOrigin.Local`，导致**最需要同步到手机的手机发起轮次**既无法使用 `DesktopDeliveryEvidence`，也无法在资料库晚到时保留拒绝原因等待重试。
 
@@ -63,10 +63,10 @@
 3. **每文件独立状态机与逐路径错误**：`ArtifactUploadManager` 持久化 `NOT_STARTED / IN_PROGRESS / COMPLETED`、`bytesUploaded`、`lastError`、`uploadAttempts`、`uploadedFileMtimeMs`、`uploadedFileSizeBytes`，文件 `size/mtime` 变化后自动重置重传；`ListArtifactsResponse.path_errors` 返回 `INVALID_PATH / MISSING / PERMISSION / NOT_A_FILE / UNKNOWN`，避免静默丢失。
 4. **控制面与数据面、清单与字节分离**：`LifecycleService` 拆分 `ListArtifacts`、`UploadArtifacts`、`PersistArtifactsToAgentStore`、`RestoreArtifacts`、`ExportFile`；客户端 `ArtifactCacheService` 分离 `listArtifactsCached`（带去重与 generation fence）与 `fetchArtifactBytes`（内存 + IndexedDB 缓存）。
 
-**与 LobsterAI 的两处关键差异（不可照搬）：**
+**与 Novapath 的两处关键差异（不可照搬）：**
 
-- **用户落盘预期不同**：Cursor 接受产物留在独立 `artifacts/`；LobsterAI 桌面用户期望 PPT/文档直接落在自己选择的 `cwd`（如 `Obsidian Vault/哆啦A梦.pptx`）或系统桌面。
-- **信任边界不同**：Cursor 信任服务端/Agent 指定的 `extra_paths`；LobsterAI 必须避免将回复中引用的用户既有旧文件自动上传。
+- **用户落盘预期不同**：Cursor 接受产物留在独立 `artifacts/`；Novapath 桌面用户期望 PPT/文档直接落在自己选择的 `cwd`（如 `Obsidian Vault/哆啦A梦.pptx`）或系统桌面。
+- **信任边界不同**：Cursor 信任服务端/Agent 指定的 `extra_paths`；Novapath 必须避免将回复中引用的用户既有旧文件自动上传。
 
 ### 1.5 目标与非目标
 
@@ -123,7 +123,7 @@
 ## 3. 功能需求
 
 - **FR-1（双端统一准入）**：`local`（PC 发起）与 `mobile`（手机发起）轮次共享同一套宿主交付取证与晚到拒因重试能力；`im`、`cron`、`unknown` 轮次保持排除。
-- **FR-2（P0 立即止血）**：在不大改架构的前提下，先让 `mobile` 发起轮次命中现有 `DesktopDeliveryEvidence` 并保留拒绝原因，同时保留 `LOBSTERAI_DESKTOP_DELIVERY` 环境变量的 `off` / `observe` 回退开关（并支持按 `mobile` 单独关闭，避免回归影响既有流程）。
+- **FR-2（P0 立即止血）**：在不大改架构的前提下，先让 `mobile` 发起轮次命中现有 `DesktopDeliveryEvidence` 并保留拒绝原因，同时保留 `NOVAPATH_DESKTOP_DELIVERY` 环境变量的 `off` / `observe` 回退开关（并支持按 `mobile` 单独关闭，避免回归影响既有流程）。
 - **FR-3（宿主显式交付工具 `lobster_deliver_file`）**：在 Electron 主进程实现 `HostToolProvider`，经 DSH `host-tools.mjs` 暴露，负责将源成品原子写入/复制到用户指定的合法目标路径，并在同一调用内记录不可伪造的宿主交付回执（绑定 `owner`、`sessionId`、`runId`、`callId`、`identity`、`sha256`）。
 - **FR-4（本轮独占暂存目录）**：为每次运行提供惰性创建的空暂存目录 `<cwd>/.cowork-temp/run-artifacts/<runId>/`，通过 DSH 内置 `ctx.shellEnv` 注入 `DSH_ARTIFACTS_DIR` 给 `bash` / `pwsh`，并遵循现有 `.cowork-temp` 与 `.gitignore` 规范，不污染用户资料库与 Git 状态。
 - **FR-5（原生写入工具统一留证）**：在 DSH `tools/pre-execute` 与 `tools/post-execute` 钩子中对 `write`、`edit`、`apply_patch` 及 Office 宿主工具（`mcp__lobster-word/excel/ppt__*`）记录写前/写后文件身份与摘要，覆盖新建与原位改写，且不依赖回扫 `cowork_messages` 最后 160 条记录。
@@ -212,7 +212,7 @@ stateDiagram-v2
    - 将允许的 `origin` 集合从 `[LocalDispatchOrigin.Local]` 扩展为 `[LocalDispatchOrigin.Local, LocalDispatchOrigin.Mobile]`（继续使用 `LocalDispatchOrigin` 常量对象，不写裸字符串）。
    - 仍强制校验 `owner_hash = payloadHash(owner)`、`!isCloudSyncExcludedSession(store.db, sessionId)`、以及 `!target || store.get('syncRunTarget:' + runId) === target.targetId`。
    - 若 `this.deps.security` 未启用导致 `local_execution_origin` 无记录，则保守返回 `false`（不退化为信任 `local_execution_dispatch` 未提交行）。
-   - 新增细粒度回退开关 `LOBSTERAI_MOBILE_DELIVERY_EVIDENCE`（默认开启；设为 `off` 时仅关闭 `mobile` 轮次的现场取证，设为 `observe` 时仅记录 `desktop_write_observed` 诊断但不用于发布）；原有 `LOBSTERAI_DESKTOP_DELIVERY` 继续作为总开关生效。
+   - 新增细粒度回退开关 `NOVAPATH_MOBILE_DELIVERY_EVIDENCE`（默认开启；设为 `off` 时仅关闭 `mobile` 轮次的现场取证，设为 `observe` 时仅记录 `desktop_write_observed` 诊断但不用于发布）；原有 `NOVAPATH_DESKTOP_DELIVERY` 继续作为总开关生效。
    - **同时修正 `desktopOutputTargets` 的两个小盲区**（`desktopDeliveryEvidence.ts:55-60`）：
      - 在 `command.split(/(?:&&|\|\||[;\n])/u)` 中补充管道 `|` 或确认 `presentation.cjs deliver ... | python3 ...`（本次实际命令已命中，但若 `deliver` 位于管道右侧仍会漏掉）；保留 `argv[0]` 为 `node` 且禁止任何 shell 展开。
      - 将 `remoteFileDiagnostic('desktop_write_observed', ...)` 补充 `origin`（`local` / `mobile`）字段，便于放量期分端统计，**不记录任何路径或正文**。
@@ -232,7 +232,7 @@ stateDiagram-v2
 #### 4.3.1 工具定义与注册
 - 在 `src/shared/dshEngine/hostConstants.ts` 新增常量 `DSH_DELIVER_FILE_TOOL = 'lobster_deliver_file' as const`（遵循仓库 `lobster_*` / `DSH_*_TOOL` 命名规范）。
 - 在 `src/main/libs/dsh/dshDeliverFileTool.ts`（参照 `dshHtmlRenderTool.ts`）实现 `HostToolProvider`，通过 `dshBootstrap.ts` 接入 `syncHostTools`。
-- **渐进式披露**（`dsh-bundles/lobsterai-host/plugins/tool-disclosure-helpers.mjs`）：
+- **渐进式披露**（`dsh-bundles/novapath-host/plugins/tool-disclosure-helpers.mjs`）：
   - 不放入 `localOnly`（`remote-tool-scope.mjs:4-9`），确保 PC 与手机会话均可用。
   - 作为轻量核心工具直接暴露（schema 仅 3–4 个字段，token 极低），或挂入 `pptx`/`docx`/`xlsx`/`pdf` 等技能；推荐**核心暴露**，以便任何生成文件的通用脚本（数据分析画图、转码等）无需先加载重型 MCP 组即可调用。
 - **权限校验**（`dshHostBridgeWiring.ts`）：
@@ -290,7 +290,7 @@ export interface DeliverFileResult {
 
 #### 4.3.4 内置 Skill 接入顺序
 - **第一批（随 P1 上线）**：`SKILLs/pptx/SKILL.md` 第 4 步（将 `node presentation.cjs deliver ...` 改为优先调用 `lobster_deliver_file(source, destination, expectedSha256)`；保留 `presentation.cjs deliver` 兼容与 `DesktopDeliveryEvidence` 兜底，防止旧 prompt/模型回退调用 `bash`）。
-- **第二批（P1 后续按 skill 渐进）**：`SKILLs/docx`、`SKILLs/xlsx`、`SKILLs/pdf`、`SKILLs/lobsterai-image-processing` 在交付章节补充使用 `lobster_deliver_file` 的指引；同时在系统提示词中对“通过脚本生成需交付给用户的独立文件”追加一句简短指引：先写到 `$DSH_ARTIFACTS_DIR`，完成后调用 `lobster_deliver_file` 落到目标位置并在回复中链接。
+- **第二批（P1 后续按 skill 渐进）**：`SKILLs/docx`、`SKILLs/xlsx`、`SKILLs/pdf`、`SKILLs/novapath-image-processing` 在交付章节补充使用 `lobster_deliver_file` 的指引；同时在系统提示词中对“通过脚本生成需交付给用户的独立文件”追加一句简短指引：先写到 `$DSH_ARTIFACTS_DIR`，完成后调用 `lobster_deliver_file` 落到目标位置并在回复中链接。
 
 ---
 
@@ -313,11 +313,11 @@ export interface DeliverFileResult {
 
 #### 4.4.2 环境变量注入
 - 复用 DSH `dsh-base` 已加载的 `@deepseek-ai/dsh-shell-env`（`vendor/dsh-runtime/current/node_modules/@deepseek-ai/dsh-shell-env/src/index.ts:122-135`）。
-- 因 `ctx.shellEnv.register()` 强制要求变量名以 `DSH_`（`DSH_ENV_PREFIX`）开头，注册变量 **`DSH_ARTIFACTS_DIR`**（而非 `LOBSTERAI_*`）。
+- 因 `ctx.shellEnv.register()` 强制要求变量名以 `DSH_`（`DSH_ENV_PREFIX`）开头，注册变量 **`DSH_ARTIFACTS_DIR`**（而非 `NOVAPATH_*`）。
 - 在 `resolve(exec)` 中根据 `exec` 解析当前 `coworkSessionId` 与 `runId`（由 `ops-rpc` / `sessionContexts` 透传活跃 `runId`），仅在存在合法 `runId` 且权限非 `read-only` 时返回规范物理路径；对跨轮、子 Agent 独立运行严格隔离。
 
 #### 4.4.3 与 DSH 内置 `present` 工具的关系
-- DSH 0.3 原生 `dsh-web-app` 预设包含 `@deepseek-ai/dsh-tool-present`（`present`），用于声明已有文件为最终交付物（写入 `deliverables/presented`），但它**不复制文件、也不证明文件是本轮创建的**。注：当前 LobsterAI 的 `preset-lobsterai`（`dsh-bundles/lobsterai-host/cordis.patch.yml`）**并未挂载** `tool-present`，`RemoteDeliveredFileSync.presentDeclarations()` 仍保留对其的只读声明解析，以便后续预设启用时直接生效。
+- DSH 0.3 原生 `dsh-web-app` 预设包含 `@deepseek-ai/dsh-tool-present`（`present`），用于声明已有文件为最终交付物（写入 `deliverables/presented`），但它**不复制文件、也不证明文件是本轮创建的**。注：当前 Novapath 的 `preset-novapath`（`dsh-bundles/novapath-host/cordis.patch.yml`）**并未挂载** `tool-present`，`RemoteDeliveredFileSync.presentDeclarations()` 仍保留对其的只读声明解析，以便后续预设启用时直接生效。
 - 因此 `present` 仅作为**声明信号**（与最终回复中的 Markdown 文件链接等价）：
   - 在 `RemoteDeliveredFileSync.collect` 中，若本轮有 `present` 声明的文件，可并入候选声明集合 `declarations`（即使模型没在正文重复写 `file://` 链接）；
   - 但 `present` **本身不授予上传证据**，仍须通过 `RunDeliveryLedger` 见证回执、现有基线或用户手动确认。
@@ -326,7 +326,7 @@ export interface DeliverFileResult {
 
 ### 4.5 P1-C：DSH `tools/pre-execute` / `tools/post-execute` 原生写入留证
 
-在 `dsh-bundles/lobsterai-host/plugins/` 新增轻量插件 `delivery-witness.mjs`（参照 `approval-guard.mjs:77-99` 与 `edit-progress.mjs:11`），并在 `cordis.patch.yml` 挂载：
+在 `dsh-bundles/novapath-host/plugins/` 新增轻量插件 `delivery-witness.mjs`（参照 `approval-guard.mjs:77-99` 与 `edit-progress.mjs:11`），并在 `cordis.patch.yml` 挂载：
 
 1. **观察范围**（只关注确定目标路径的变更工具，不触碰 `bash` 正则）：
    - DSH 内置文件写入工具：`write`、`edit`、`apply_patch`（复用 `FS_MUTATION_TOOLS` 概念）。
@@ -448,9 +448,9 @@ CREATE INDEX IF NOT EXISTS idx_delivery_receipts_run
 ### 4.8 兼容性、回退与隐私/安全
 
 - **回退开关**：
-  - `LOBSTERAI_DESKTOP_DELIVERY=off|observe`：既有总开关。
-  - `LOBSTERAI_MOBILE_DELIVERY_EVIDENCE=off|observe`（P0 新增）：独立关闭/仅观测手机发起轮次。
-  - `LOBSTERAI_EXPLICIT_DELIVERY=off`（P1 新增）：紧急停用 `lobster_deliver_file` 与 `delivery-witness.mjs` 自动入队（不影响已发布版本、既有队列与手动补发）。
+  - `NOVAPATH_DESKTOP_DELIVERY=off|observe`：既有总开关。
+  - `NOVAPATH_MOBILE_DELIVERY_EVIDENCE=off|observe`（P0 新增）：独立关闭/仅观测手机发起轮次。
+  - `NOVAPATH_EXPLICIT_DELIVERY=off`（P1 新增）：紧急停用 `lobster_deliver_file` 与 `delivery-witness.mjs` 自动入队（不影响已发布版本、既有队列与手动补发）。
 - **隐私与日志**：
   - `remote.log` 与遥测事件仅记录 `fileKey`（路径 SHA-256 前 16 位）、`origin`、`sourceKind`、`reason`、`sizeBytes` 与计数，**不输出本机绝对路径、文件内容或回复正文**。
   - `remote_delivery_receipts.file_path` 仅存本地 SQLite，不进入任何同步投影或远端请求。
@@ -492,7 +492,7 @@ CREATE INDEX IF NOT EXISTS idx_delivery_receipts_run
 ### P0（最小改动）
 | 文件 | 变更类型 | 说明 |
 |---|---|---|
-| `src/main/remote/desktopDeliveryEvidence.ts` | 修改 | `desktopRun` 放行 `LocalDispatchOrigin.Mobile`；新增 `LOBSTERAI_MOBILE_DELIVERY_EVIDENCE` 开关；诊断日志补充 `origin`；补齐管道分段边界（如需要） |
+| `src/main/remote/desktopDeliveryEvidence.ts` | 修改 | `desktopRun` 放行 `LocalDispatchOrigin.Mobile`；新增 `NOVAPATH_MOBILE_DELIVERY_EVIDENCE` 开关；诊断日志补充 `origin`；补齐管道分段边界（如需要） |
 | `src/main/remote/remoteDeliveredFileSync.ts` | 修改 | 复用扩展后的准入条件，使 `mobile` 轮次启用现场观察与 10 分钟晚到拒因重试 |
 | `src/main/remote/desktopDeliveryEvidence.test.ts` | 修改 | 补充 `mobile` 发起、开关 `off/observe`、`im/cron/unknown` 排除、管道命令解析用例 |
 | `src/main/remote/remoteFileSync.test.ts` | 修改 | 更新原有 `phone: true` 断言，补充 `mobile` 发起大目录（257 / 10,000 项）PPT 与晚到拒因测试 |
@@ -509,12 +509,12 @@ CREATE INDEX IF NOT EXISTS idx_delivery_receipts_run
 | `src/main/libs/agentEngine/dshRuntimeAdapter.ts` | 修改 | 在 `bindTurnContext` 中透传/清理当前活跃 `activeRunId` |
 | `src/main/main.ts` | 修改 | 最小接线：注册 `createDshDeliverFileProvider` 与 `createDshDeliveryWitnessHandler` |
 | `src/main/i18n.ts` | 修改 | 新增 `deliverFileReadOnly` 与 `deliverFileOutsideWorkspace` 中英文文案 |
-| `dsh-bundles/lobsterai-host/plugins/delivery-witness-helpers.mjs` | 新建 | 零 DSH 依赖纯函数（工具目标路径提取、`DSH_ARTIFACTS_DIR` 惰性创建与 `.gitignore`） |
-| `dsh-bundles/lobsterai-host/plugins/delivery-witness.mjs` | 新建 | `tools/pre-execute` / `tools/post-execute` 钩子 + `ctx.shellEnv` 注册 `DSH_ARTIFACTS_DIR` |
-| `dsh-bundles/lobsterai-host/plugins/approval-guard.mjs` | 修改 | 为 `lobster_deliver_file` 透传 `effectiveWorkdir` 供审批判定工作区边界 |
-| `dsh-bundles/lobsterai-host/plugins/host-tools.mjs` | 修改 | 当 `exec.host !== undefined` 时拒绝 `lobster_deliver_file` |
-| `dsh-bundles/lobsterai-host/plugins/ops-rpc-helpers.mjs` | 修改 | 在 `mergeBoundSessionContext` 中合并/清理 `activeRunId` |
-| `dsh-bundles/lobsterai-host/cordis.patch.yml` | 修改 | 挂载 `delivery-witness.mjs`（保持原有禁用列表不变） |
+| `dsh-bundles/novapath-host/plugins/delivery-witness-helpers.mjs` | 新建 | 零 DSH 依赖纯函数（工具目标路径提取、`DSH_ARTIFACTS_DIR` 惰性创建与 `.gitignore`） |
+| `dsh-bundles/novapath-host/plugins/delivery-witness.mjs` | 新建 | `tools/pre-execute` / `tools/post-execute` 钩子 + `ctx.shellEnv` 注册 `DSH_ARTIFACTS_DIR` |
+| `dsh-bundles/novapath-host/plugins/approval-guard.mjs` | 修改 | 为 `lobster_deliver_file` 透传 `effectiveWorkdir` 供审批判定工作区边界 |
+| `dsh-bundles/novapath-host/plugins/host-tools.mjs` | 修改 | 当 `exec.host !== undefined` 时拒绝 `lobster_deliver_file` |
+| `dsh-bundles/novapath-host/plugins/ops-rpc-helpers.mjs` | 修改 | 在 `mergeBoundSessionContext` 中合并/清理 `activeRunId` |
+| `dsh-bundles/novapath-host/cordis.patch.yml` | 修改 | 挂载 `delivery-witness.mjs`（保持原有禁用列表不变） |
 | `src/main/remote/remoteDeliveryLedger.ts` | 新建 | `remote_delivery_receipts` 表 CRUD、配额、过期与空暂存目录清理（配套 `remoteDeliveryLedger.test.ts`） |
 | `src/main/remote/remoteDeliveryOutcome.ts` | 新建 | `fileDeliveryOutcome:*` 读写、合并去重辅助（配套 `remoteDeliveryOutcome.test.ts`） |
 | `src/main/remote/remoteArtifactProjection.ts` | 修改 | 补充可选 `matchName` / `matchSizeBytes` 以在资料库对账前抑制重复卡片 |
@@ -542,7 +542,7 @@ CREATE INDEX IF NOT EXISTS idx_delivery_receipts_run
    - 手机端下载字节与桌面原件 SHA-256 一致，且无重复卡片。
 2. 既有 `im` / `cron` / `unknown` 轮次不会触发 `DesktopDeliveryEvidence`；未修改的旧文件引用不会自动上传。
 3. 手机发起轮次被拒绝且资料库晚到（10 分钟内）时，消息投影保留 `FINAL_SNAPSHOT_UNAVAILABLE` 或对应策略拒因，不再出现无原因 `desktop_only`。
-4. 设置 `LOBSTERAI_MOBILE_DELIVERY_EVIDENCE=off` 时，手机轮次完全回退至改动前行为；设 `observe` 时仅记录诊断不触发自动发布。
+4. 设置 `NOVAPATH_MOBILE_DELIVERY_EVIDENCE=off` 时，手机轮次完全回退至改动前行为；设 `observe` 时仅记录诊断不触发自动发布。
 5. 既有 PC 发起用例与手机财报 5 件套用例全部通过。
 
 ### P1 验收标准
@@ -573,7 +573,7 @@ npm run dsh:upgrade-check
 - **核心与 DSH 单元测试**：共 29 个相关测试文件全部通过（首次远端/工具 22 个文件 815/820 后修复 5 处并复跑受影响 7 个文件 402/402 通过；`dshRuntimeAdapter` 等 6 个文件 140/140 通过；`coworkStore.test.ts` 142/142 通过；`eslint --fix` 整理 import 后复跑 `dshDeliverFileTool.test.ts` 与 `remoteDeliveryLedger.test.ts` 13/13 通过）。
 - **类型检查**：`npm run compile:electron && npx tsc` 通过（0 错误）。
 - **代码规范**：变更 `.ts` 文件执行 `npx eslint --ext ts,tsx --report-unused-disable-directives --max-warnings 0 --no-warn-ignored` 通过（0 error, 0 warning）；5 个改动 `.mjs` 插件文件 `node --check` 通过。
-- **DSH Bundle 升级校验**：`npm run dsh:upgrade-check` 通过（`0.3.0-rc.3`，20 条禁用项、10 个 LobsterAI 插件、实机拉起 DSH 并验证全部 RPC 校验）。
+- **DSH Bundle 升级校验**：`npm run dsh:upgrade-check` 通过（`0.3.0-rc.3`，20 条禁用项、10 个 Novapath 插件、实机拉起 DSH 并验证全部 RPC 校验）。
 - **尚未执行**：未执行 `npm run electron:dev:dsh` 桌面+手机双端真机联调、未执行 Windows/Linux 沙箱实测、未执行 `npm run dsh:runtime:verify` / `dsh:e2e` 与全仓 `npm test`。
 
 ---

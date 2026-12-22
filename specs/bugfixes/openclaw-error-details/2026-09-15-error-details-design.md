@@ -4,8 +4,8 @@
 
 - 修复分支：`fix/cowork-error-details`，基于 `release/2026.9.15` 的 `b17e82109`。
 - 本次变更仅恢复异常详情从运行时到现有错误卡片的传递与保存。
-- 两份日志均记录了从 LobsterAI 2026.9.4 / OpenClaw 2026.6.1 升级到
-  LobsterAI 2026.9.14 / OpenClaw 2026.8.1。
+- 两份日志均记录了从 Novapath 2026.9.4 / OpenClaw 2026.6.1 升级到
+  Novapath 2026.9.14 / OpenClaw 2026.8.1。
 - 第一张图是错误详情传递链路回归，现有渲染器能够展示详情。
 - 第二张图是计划模式恢复竞态；最新 release 的 `508024e07` 已修复这一问题。
 
@@ -17,7 +17,7 @@
 
 ```text
 error: LLM request failed.
-provider: lobsterai-server
+provider: novapath-server
 model: deepseek-v4-pro
 rawErrorPreview: Cannot read properties of undefined (reading 'trim')
 providerRuntimeFailureKind: unclassified
@@ -27,7 +27,7 @@ providerRuntimeFailureKind: unclassified
 `user1/main-2026-09-14.log:5653` 中，最终 `chat state=error` 只包含
 `errorMessage: LLM request failed.`，没有任何错误详情。
 
-LobsterAI 用当前模型补齐 provider / model / modelSource，因此截图中展开后只有三行。
+Novapath 用当前模型补齐 provider / model / modelSource，因此截图中展开后只有三行。
 主错误文案与 rawErrorMessage 相同时，`buildCoworkErrorDetail` 不重复保存文案；
 这项去重不是底层原因。
 
@@ -39,7 +39,7 @@ LobsterAI 用当前模型补齐 provider / model / modelSource，因此截图中
 2. 新版 `agent-lifecycle-terminal.ts` 把运行器的 `finishing` 事件归并为外层终态时，
    白名单只保留终止状态，丢掉 provider / model / HTTP 状态码及错误观察字段。
 3. webchat 的 `chat-send-agent-dispatch.ts` / `broadcastChatError` 另行发送最终聊天错误，
-   仅带文本。LobsterAI 的 `handleChatError` 原先只读该事件，没有使用此前同次运行的生命周期详情。
+   仅带文本。Novapath 的 `handleChatError` 原先只读该事件，没有使用此前同次运行的生命周期详情。
 
 ### 修复
 
@@ -48,7 +48,7 @@ LobsterAI 用当前模型补齐 provider / model / modelSource，因此截图中
 - 仅为内部 webchat 通道提供上游观察函数生成的已脱敏、限长摘要；外部 IM 回调保持原有约束。
   摘要限制沿用上游 400 / 200 UTF-16 字符及省略号，不透传完整响应体或请求头。
 - 在延迟生命周期终态与 gateway 聊天投影的白名单中保留这些字段。
-- LobsterAI 在当前 turn 中保存生命周期错误。最终聊天错误的请求、运行和错误文本匹配时，
+- Novapath 在当前 turn 中保存生命周期错误。最终聊天错误的请求、运行和错误文本匹配时，
   合并已保存详情；最终事件明确提供的字段优先。兼容网关把内部运行 ID 映射回请求 ID。
 - 新一轮 lifecycle start 清除旧详情；不同运行、不同错误不复用，turn 清理后自然释放。
 
@@ -67,7 +67,7 @@ LobsterAI 用当前模型补齐 provider / model / modelSource，因此截图中
 
 ## 验证与发布
 
-- LobsterAI 回归：同运行的详情合并、最终字段优先、内部运行 ID 映射、重试清理、跨运行隔离、
+- Novapath 回归：同运行的详情合并、最终字段优先、内部运行 ID 映射、重试清理、跨运行隔离、
   不同错误隔离；复用现有计划模式双终态 / 旧定时器测试。
 - OpenClaw 回归：生命周期摘要、密钥脱敏、外部通道隔离、finishing 到终态、重试清理、
   gateway 广播与会话订阅的字段保留。
@@ -78,7 +78,7 @@ LobsterAI 用当前模型补齐 provider / model / modelSource，因此截图中
 
 ### 实际验证结果
 
-- LobsterAI：`openclawRuntimeAdapter.test.ts` 与 `errorDetail.test.ts` 共 287 项通过；
+- Novapath：`openclawRuntimeAdapter.test.ts` 与 `errorDetail.test.ts` 共 287 项通过；
   `npm run compile:electron`、两个变更 TypeScript 文件的 CI 同等 ESLint 检查通过。
 - OpenClaw：生命周期 55 项、错误观察 18 项、延迟终态 3 项、gateway 事件 164 项通过。
   六个补丁涉及的 TypeScript 文件通过直接 oxlint 和 oxfmt 检查。

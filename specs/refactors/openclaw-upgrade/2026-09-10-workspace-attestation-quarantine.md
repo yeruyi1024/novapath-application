@@ -1,6 +1,6 @@
 # Recovering empty and all-NUL legacy workspace attestations
 
-Base: LobsterAI branch `feat/openclaw-v2026.8.1`, commit
+Base: Novapath branch `feat/openclaw-v2026.8.1`, commit
 `b46d7422b36005f51a035de1968f0e9267222c26`; OpenClaw `v2026.8.1`,
 `ea806575e6450e4d1efdfc72c19f04be982a1b9b`.
 
@@ -22,7 +22,7 @@ handle a nonempty, all-NUL file and does not retain a forensic backup.
 
 The version-scoped `openclaw-workspace-attestation-quarantine.patch` extends the
 same migration owner, rather than adding a second preflight cleanup owner.
-The bundled LobsterAI workspace helper already calls this migration under its
+The bundled Novapath workspace helper already calls this migration under its
 exclusive maintenance lock. No gateway-startup success check is relaxed.
 
 A source qualifies only when:
@@ -73,16 +73,16 @@ reports its backup path when the backup completed.
   tests (36 cases) plus 23 recovery cases. Coverage includes interrupted claims,
   backup/cleanup failures, source replacement, hardlinks, symlinks, missing
   workspace content, content disappearing during backup, and gateway ownership.
-- LobsterAI's migration wrapper, built-helper integration, and version patch-set
+- Novapath's migration wrapper, built-helper integration, and version patch-set
   tests passed (38 cases), with the runtime integration suite explicitly enabled.
 - All 28 version-scoped patches applied successfully to an isolated pinned
   source checkout, including the new patch's strong source validation.
-- Changed LobsterAI TypeScript files passed ESLint; `npm run compile:electron`
+- Changed Novapath TypeScript files passed ESLint; `npm run compile:electron`
   passed.
 - The patched OpenClaw files passed type-aware Oxlint. A separate whole-upstream
   core typecheck was interrupted under local memory pressure; no full upstream
   typecheck pass is claimed.
-- A live smoke test used the original 59-byte sample, the compiled LobsterAI
+- A live smoke test used the original 59-byte sample, the compiled Novapath
   startup migration wrapper, and the local bundled gateway with isolated state
   and its own loopback port. Migration returned `migrated` then `skipped`, the
   backup matched byte-for-byte, `/startupz` returned the `started` state, and the
@@ -91,10 +91,10 @@ reports its backup path when the backup completed.
 - The local `vendor/openclaw-runtime/current` (Windows x64) helper was rebuilt
   through the normal bundler. All 8 integration cases also passed against that
   runtime's packaged dependencies.
-- A subsequent real QA archive, `LobsterAI-Windows-Workspace-20260910-152450-2bce5ca2.zip`,
+- A subsequent real QA archive, `Novapath-Windows-Workspace-20260910-152450-2bce5ca2.zip`,
   passed all 845 manifest file hashes and SQLite integrity checks. Full isolated
   copies reproduced the old helper's invalid-header failure and passed the
-  patched bundled helper through the compiled LobsterAI startup wrapper:
+  patched bundled helper through the compiled Novapath startup wrapper:
   `migrated`, then `skipped`. The raw backup matched the original 59 NUL bytes.
   All 842 workspace files and the schema/rows of all 104 SQLite tables were
   unchanged by migration. Only configured workspace paths and the corresponding

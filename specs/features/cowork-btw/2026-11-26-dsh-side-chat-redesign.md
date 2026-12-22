@@ -4,7 +4,7 @@
 
 ### 1.1 问题/背景
 
-LobsterAI 此前基于 OpenClaw 的一次性 `/btw` 能力实现了浮动侧边聊天小窗（`CoworkBtwFloatingPanel`）。迁移到 DeepSeek Harness（DSH）后，现有适配器实现存在明显局限：
+Novapath 此前基于 OpenClaw 的一次性 `/btw` 能力实现了浮动侧边聊天小窗（`CoworkBtwFloatingPanel`）。迁移到 DeepSeek Harness（DSH）后，现有适配器实现存在明显局限：
 
 1. **每次提问都重新 `session/fork` 后立即删除**：无法原生多轮延续上下文，只能由前端拼装 16K 文本模拟历史，既浪费上下文又无法稳定命中 KV Cache；
 2. **首轮运行中不可用**：未传 `atSeq` 时 DSH `session/fork` 截断到最后一个 `turn/end`，主会话第一轮未结束时会直接报 `session/fork-unavailable`；
@@ -86,7 +86,7 @@ LobsterAI 此前基于 OpenClaw 的一次性 `/btw` 能力实现了浮动侧边�
 
 | 模块 | 职责 |
 |---|---|
-| `dsh-bundles/lobsterai-host/plugins/ops-rpc-helpers.mjs` / `persona-helpers.mjs` / `persona-scope.mjs` / `tool-disclosure-helpers.mjs` / `tool-disclosure.mjs` | 侧聊会话上下文标记、缓存安全软只读指令、子智能体/定时任务执行拦截 |
+| `dsh-bundles/novapath-host/plugins/ops-rpc-helpers.mjs` / `persona-helpers.mjs` / `persona-scope.mjs` / `tool-disclosure-helpers.mjs` / `tool-disclosure.mjs` | 侧聊会话上下文标记、缓存安全软只读指令、子智能体/定时任务执行拦截 |
 | `src/shared/cowork/sideChat.ts` & `src/shared/cowork/constants.ts` | 侧聊状态枚举、IPC 通道常量、数据结构与纯辅助函数 |
 | `src/main/coworkSideChatStore.ts` | 独立 SQLite 表初始化、CRUD、级联删除 |
 | `src/main/libs/dsh/dshSideChatManager.ts` | 侧聊 DSH fork、流式翻译、取消、审批归属解析、转正与清理 |
@@ -110,11 +110,11 @@ LobsterAI 此前基于 OpenClaw 的一次性 `/btw` 能力实现了浮动侧边�
 
 ## 6. 涉及文件
 
-- `dsh-bundles/lobsterai-host/plugins/ops-rpc-helpers.mjs`
-- `dsh-bundles/lobsterai-host/plugins/persona-helpers.mjs`
-- `dsh-bundles/lobsterai-host/plugins/persona-scope.mjs`
-- `dsh-bundles/lobsterai-host/plugins/tool-disclosure-helpers.mjs`
-- `dsh-bundles/lobsterai-host/plugins/tool-disclosure.mjs`
+- `dsh-bundles/novapath-host/plugins/ops-rpc-helpers.mjs`
+- `dsh-bundles/novapath-host/plugins/persona-helpers.mjs`
+- `dsh-bundles/novapath-host/plugins/persona-scope.mjs`
+- `dsh-bundles/novapath-host/plugins/tool-disclosure-helpers.mjs`
+- `dsh-bundles/novapath-host/plugins/tool-disclosure.mjs`
 - `src/shared/cowork/sideChat.ts`, `src/shared/cowork/btw.ts`, `src/shared/cowork/constants.ts`
 - `src/main/coworkSideChatStore.ts`, `src/main/coworkSideChatStore.test.ts`
 - `src/main/libs/dsh/dshHostManager.ts`

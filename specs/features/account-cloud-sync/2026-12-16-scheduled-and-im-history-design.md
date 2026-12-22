@@ -16,9 +16,9 @@
 
 查阅 Cursor 3.34.23 安装包中 `out/vs/workbench/workbench.glass.main.js` 和 `workbench.anysphere-ui-automations.js` 的客户端逻辑。Glass 的 `cloudAgentSourceVisibility.js` 将自动化列为默认隐藏来源，按 `source:automations` 选择生成 `includeHiddenSources`。侧栏还处理置顶和显式显示的例外，实时事件也检查隐藏来源。Automations 有 `all-runs` 和 `automation-runs` 两个视图，支持按状态筛选、打开单次记录。
 
-借用其来源筛选和运行历史分工。下面的提醒、授权及同步协议是 LobsterAI 的设计选择。本次未在 Cursor 账号运行云任务，无法从安装包推断其服务端留存或权限策略。
+借用其来源筛选和运行历史分工。下面的提醒、授权及同步协议是 Novapath 的设计选择。本次未在 Cursor 账号运行云任务，无法从安装包推断其服务端留存或权限策略。
 
-本机 Cursor 的 `use-open-automation-run.react.js` 可以按运行关联的 `backgroundComposerId` 打开会话，重试有独立操作。本机 Codex 26.1120.50957 的独立定时执行有运行与线程之间的关联。LobsterAI 一个计划可以复用同一个底层会话，追问时需要按本次运行精确取结果。
+本机 Cursor 的 `use-open-automation-run.react.js` 可以按运行关联的 `backgroundComposerId` 打开会话，重试有独立操作。本机 Codex 26.1120.50957 的独立定时执行有运行与线程之间的关联。Novapath 一个计划可以复用同一个底层会话，追问时需要按本次运行精确取结果。
 
 ## 2. 用户体验
 
@@ -46,7 +46,7 @@
 | --- | --- | --- | --- |
 | 普通桌面任务 | 原行为 | 原有近 7 天、近 30 天、自定义和续聊规则 | 继续使用现有会话及控制能力 |
 | 电脑定时任务 | 首次开启云同步时明示并默认勾选已确认归属的个人定时结果。已开启同步的存量用户先确认新增范围。IM 来源或面向群聊的任务另选 | 可按任务选近 7 天、近 30 天或自定义，预览次数、可读结果和仅状态数量 | 「定时任务 → 历史」显示执行电脑、时间、执行与投递状态、可分享正文。可追问有正文的成功结果。与云端执行的计划标明不同执行位置 |
-| IM | 默认关闭。用户先选机器人实例，再选具体私聊。群聊、话题另行勾选，默认仅机器人实际参与的轮次 | 在同一授权范围内按日期或对话预览。新建、换绑的对话不继承旧授权 | 对应电脑下的「IM 历史」可查阅并单独将一轮问答转成普通任务，不向 IM 发送消息。只覆盖 LobsterAI 留存的问答，不拉取整个 IM 平台历史 |
+| IM | 默认关闭。用户先选机器人实例，再选具体私聊。群聊、话题另行勾选，默认仅机器人实际参与的轮次 | 在同一授权范围内按日期或对话预览。新建、换绑的对话不继承旧授权 | 对应电脑下的「IM 历史」可查阅并单独将一轮问答转成普通任务，不向 IM 发送消息。只覆盖 Novapath 留存的问答，不拉取整个 IM 平台历史 |
 
 **选择边界。** 普通历史按会话选。定时历史按单次运行选，IM 按轮次选。预览固定截至位置，确认时复核变化。只开启今后同步时，从授权后的新运行或新轮次开始。新增两类历史在关停期间产生的记录、选择之前的旧记录须另行选择，不能被长会话续写或后台核对带入。断网但授权仍有效的增量可自动补齐。
 
@@ -103,7 +103,7 @@
 
 ### 5.1 从结果追问
 
-- [桌面运行详情](../../../src/renderer/components/scheduledTasks/RunFollowUp.tsx)、[iOS](../../../apps/ios/LobsterAI/Remote/RemoteSessionsView.swift) 和 [Android](../../../apps/android/app/src/main/java/com/youdao/lobsterai/AutomationHistory.kt) 在有可分享正文的成功结果下提供输入框。首次发送创建普通任务，再次进入可打开同一会话。待确认时保留草稿，恢复连接后需要用户手动发送。手机需要相应电脑的远控授权，只有同步权限时给出开启指引。
+- [桌面运行详情](../../../src/renderer/components/scheduledTasks/RunFollowUp.tsx)、[iOS](../../../apps/ios/Novapath/Remote/RemoteSessionsView.swift) 和 [Android](../../../apps/android/app/src/main/java/com/youdao/novapath/AutomationHistory.kt) 在有可分享正文的成功结果下提供输入框。首次发送创建普通任务，再次进入可打开同一会话。待确认时保留草稿，恢复连接后需要用户手动发送。手机需要相应电脑的远控授权，只有同步权限时给出开启指引。
 - [桌面主进程](../../../src/main/remote/automationFollowUp.ts) 复核任务、会话、账号和本次运行。默认 Agent 的普通工作区只接收本轮最终结果或本次摘要。原会话多次执行共用，不能整体复制或继承定时执行的自动审批、投递配置。普通任务采用自己的授权、审批和同步策略。既有定时计划、执行记录与下一次执行均不变。
 - 新手机查询增加 `actions=1`，服务端返回可选操作及已关联的普通会话 ID。旧查询响应维持原样。协商 `automation_follow_up_v1` 后可调用 `POST /api/remote/v1/automation-history/follow-up`。按账号、空间、桌面设备、数据代次与记录 ID 加锁，复核正文摘要、版本、授权、删除状态。手机发送时在同一事务中通过现有 `create_session` 提交。问题最多 4,000 个 UTF-16 代码单元，附带的结果按普通命令 16 KiB 限制截取并标注。
 - 桌面先发时预留普通同步会话 ID，网络重试复用同一 ID。未发布的本地结果日后获准上传时，可附带同范围内已有的普通会话标识。手机先发时桌面通过现有 `remote_sync` 映射找到普通会话。两个设备同时发送时仅首个问题执行，另一个留在草稿里。服务端只有收到明确拒绝或过期终态才允许重新发起。普通同步的重连健康判定不计入历史查询和追问接口。
@@ -114,4 +114,4 @@
 
 - [运行、重启与跨账号](../../../src/main/scheduledTask/lobsterScheduler.test.ts)、[分页和筛选](../../../src/renderer/components/agentSidebar/taskFilter.test.ts)、[置顶与未读](../../../src/renderer/store/slices/coworkSlice.test.ts)。
 - [授权、补传、来源变更、断线和删除](../../../src/main/remote/automationHistory.test.ts)、[旧同步准入与清理](../../../src/main/remote/remoteCloudSyncPolicy.test.ts)。
-- [iOS 历史及追问模型](../../../apps/ios/LobsterAITests/RemoteSessionModelsTests.swift)和 [Android 历史及追问模型](../../../apps/android/app/src/test/java/com/youdao/lobsterai/AutomationHistoryTest.kt)。上线前仍需实际 MySQL、真实多端账号、Windows、网络切换与休眠压力验证。
+- [iOS 历史及追问模型](../../../apps/ios/NovapathTests/RemoteSessionModelsTests.swift)和 [Android 历史及追问模型](../../../apps/android/app/src/test/java/com/youdao/novapath/AutomationHistoryTest.kt)。上线前仍需实际 MySQL、真实多端账号、Windows、网络切换与休眠压力验证。

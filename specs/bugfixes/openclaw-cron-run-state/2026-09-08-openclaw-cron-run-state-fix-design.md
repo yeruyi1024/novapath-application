@@ -13,7 +13,7 @@
 
 ### 1.2 根因
 
-**会话别名被当作执行身份。** 预取使用 `agent:<agentId>:cron:<jobId>:run:<runId>`，后续轮询可能改用 `agent:<agentId>:cron:<jobId>`。两个别名指向同一份 transcript，但 LobsterAI 原先按请求别名维护导入游标和消息身份，导致重复导入。调查日志中，同一次执行先由预取导入，再由基础别名轮询重复导入。
+**会话别名被当作执行身份。** 预取使用 `agent:<agentId>:cron:<jobId>:run:<runId>`，后续轮询可能改用 `agent:<agentId>:cron:<jobId>`。两个别名指向同一份 transcript，但 Novapath 原先按请求别名维护导入游标和消息身份，导致重复导入。调查日志中，同一次执行先由预取导入，再由基础别名轮询重复导入。
 
 **Windows 进程身份读取不稳定。** OpenClaw 创建持久化执行凭证（receipt）时，必须同时取得 PID 和真实的进程启动时间，用于区分 PID 复用。Windows 原实现的查询超时较短；读取不到身份会在模型执行之前报错。
 
@@ -55,7 +55,7 @@
 
 ## 4. 实现方案
 
-### 4.1 在 LobsterAI 适配层统一消息身份
+### 4.1 在 Novapath 适配层统一消息身份
 
 以 `chat.history` 随消息返回的 `sessionId` 作为 transcript 身份，构造统一的运行历史键，并与原始消息索引共同标记已导入消息。请求使用的会话别名继续负责路由。
 
@@ -72,7 +72,7 @@
 - 仅缓存当前进程成功读取的身份；其他 PID 每次重新读取，避免 PID 复用造成误判。
 - 两种查询都失败时仍然拒绝创建凭证，不使用伪造的启动时间。
 
-补丁不包含上游 CI 路由和 smoke 命令调整，因此 Windows Gateway E2E 需显式执行。该逻辑属于 OpenClaw 内部的进程身份与持久化凭证机制，在 LobsterAI 层绕过校验会破坏原有语义。
+补丁不包含上游 CI 路由和 smoke 命令调整，因此 Windows Gateway E2E 需显式执行。该逻辑属于 OpenClaw 内部的进程身份与持久化凭证机制，在 Novapath 层绕过校验会破坏原有语义。
 
 ### 4.3 在 OpenClaw 共享准备边界收尾失败
 
@@ -85,7 +85,7 @@
 
 若事务发现任务已变化，自动调度放弃过期结果；已接受的手动请求仍得到一次终态事件，但不覆盖新状态。若持久化本身失败，同时保留准备错误和持久化错误供调用方诊断。
 
-这一状态属于 OpenClaw 调度器。在 LobsterAI UI 根据历史修补状态会形成第二份状态来源，也不能完整覆盖自动调度，因此使用版本化补丁修复共同边界。
+这一状态属于 OpenClaw 调度器。在 Novapath UI 根据历史修补状态会形成第二份状态来源，也不能完整覆盖自动调度，因此使用版本化补丁修复共同边界。
 
 ### 4.4 补丁维护与涉及文件
 
@@ -123,9 +123,9 @@ Windows 身份修复已包含在上游 `v2026.8.2`。升级到包含该提交的
 - 首次执行及成功后的执行，在 receipt 准备阶段失败时，`cron.list` 与 `cron.runs` 均反映失败，重新加载状态后保持一致。
 - 手动、定时及启动补跑入口均覆盖准备失败；并发任务变化或新持有者不会被旧失败覆盖；手动请求只收到一次对应 `runId` 的终态事件。
 - Windows 实际 Gateway cron E2E 成功执行，并验证完成记录包含真实的 owner PID、进程启动时间及完成时间。
-- 补丁清单测试保持完整列表比较，检测遗漏或意外加入的补丁；全量 LobsterAI Vitest 和变更文件 ESLint 通过。
+- 补丁清单测试保持完整列表比较，检测遗漏或意外加入的补丁；全量 Novapath Vitest 和变更文件 ESLint 通过。
 
-验证补丁时，先在 LobsterAI 仓库运行 `node scripts/apply-openclaw-patches.cjs <OpenClaw 临时检出目录>`，将全部版本补丁应用到专用的 `v2026.8.1` 临时检出目录。该脚本会重置目标检出，不能指向包含未保存开发修改的目录。
+验证补丁时，先在 Novapath 仓库运行 `node scripts/apply-openclaw-patches.cjs <OpenClaw 临时检出目录>`，将全部版本补丁应用到专用的 `v2026.8.1` 临时检出目录。该脚本会重置目标检出，不能指向包含未保存开发修改的目录。
 
 在应用补丁后的 OpenClaw 目录中，用 `node scripts/run-vitest.mjs run <测试文件>` 执行准备失败、进程身份及相邻调度回归。在 Windows 上显式执行 `node scripts/run-vitest.mjs run --config test/vitest/vitest.e2e.config.ts test/e2e/windows-cron-process-identity.e2e.test.ts`；该测试使用独立 Gateway 和状态目录。
 

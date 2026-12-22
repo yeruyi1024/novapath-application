@@ -4,7 +4,7 @@
 >
 > 状态：代码已落地，自动化验证完成，待跨平台人工验收
 >
-> 项目：LobsterAI Electron 客户端
+> 项目：Novapath Electron 客户端
 >
 > 产品入口：「我的文件」→「本地产物」
 >
@@ -453,7 +453,7 @@ getLocalItems、详情及本机云端关联任务的投影也须满足完整字�
 
 ### 6.3 项目范围及回滚
 
-只改 LobsterAI 客户端及其本地 SQLite 查询，不要求 lobsterai-server、lobsterai-admin、lobsterai-portal 或 OpenClaw Runtime 配套发布；不改 endpoints.ts、云端联调文档或远端排序接口。
+只改 Novapath 客户端及其本地 SQLite 查询，不要求 novapath-server、novapath-admin、novapath-portal 或 OpenClaw Runtime 配套发布；不改 endpoints.ts、云端联调文档或远端排序接口。
 
 回滚可恢复旧文件排序、旧分组和 v1 游标并停止任务投影排序刷新；本地数据与用户文件无需恢复。新删除通知边界若保留，须仍保证只广播一次；若回滚该边界，恢复原调用方广播，不能同时存在两个来源。辅助索引只有压测证明必要后另行评审，不能在本版未实施时宣称已添加或已达标。
 

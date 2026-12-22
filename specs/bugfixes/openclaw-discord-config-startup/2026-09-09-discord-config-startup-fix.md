@@ -2,7 +2,7 @@
 
 ## 结论
 
-当前截图中的启动失败由 LobsterAI 生成的 Discord 旧配置字段触发，已在配置同步层修复。
+当前截图中的启动失败由 Novapath 生成的 Discord 旧配置字段触发，已在配置同步层修复。
 这不是 Windows 专有分支：macOS 截图中的错误路径也指向相同字段。
 
 Windows 日志还暴露了一个独立问题：`openclaw.json.lock` 是长期残留的零字节文件。
@@ -14,7 +14,7 @@ Windows 日志还暴露了一个独立问题：`openclaw.json.lock` 是长期残
 输入：
 
 - [PR #2625](https://github.com/netease-youdao/LobsterAI/pull/2625)。此前已改为官方 session SQLite 导入命令，并增加配置锁和旧会话文件诊断。
-- [QA 日志包](https://ydschool-video.nosdn.127.net/1788869245354lobsterai-logs-20260908-200605.zip)。以下行号对应解压后的 `main-2026-09-08.log`。
+- [QA 日志包](https://ydschool-video.nosdn.127.net/1788869245354novapath-logs-20260908-200605.zip)。以下行号对应解压后的 `main-2026-09-08.log`。
 - 当前分支 `feat/openclaw-v2026.8.1`，分析起点 `b0ef93ae2`。
 - 本地 runtime：`v2026.8.1`，上游提交 `ea806575e6450e4d1efdfc72c19f04be982a1b9b`，Discord 插件 `@openclaw/discord@2026.8.1`。
 
@@ -37,7 +37,7 @@ Windows 日志还暴露了一个独立问题：`openclaw.json.lock` 是长期残
    ```
 
 3. 新版 Discord 发布包的 `openclaw.plugin.json` 中，`channelConfigs.discord.schema` 严格校验 `dm`：只允许 `enabled`、`groupEnabled`、`groupChannels`。
-4. `doctor --session-sqlite import --session-sqlite-all-agents --json` 在配置预检阶段退出，LobsterAI 随之阻止网关启动。
+4. `doctor --session-sqlite import --session-sqlite-all-agents --json` 在配置预检阶段退出，Novapath 随之阻止网关启动。
 5. 原“一键修复”重建配置时仍执行同一段旧字段生成逻辑，因此重试和重建都无法解决。
 
 上游源码的 Discord Zod schema 虽然包含旧字段预处理逻辑，但发布包的 JSON schema 预检会更早拒绝这些字段。
@@ -74,8 +74,8 @@ Windows 日志还暴露了一个独立问题：`openclaw.json.lock` 是长期残
 
 该 QA Windows 机器的恢复步骤：
 
-1. 完全退出 LobsterAI，并确认相关 OpenClaw 网关、doctor 和 CLI 进程均已结束。不要在网关运行或迁移过程中处理锁。
-2. 检查 `%APPDATA%\LobsterAI\openclaw\state\openclaw.json.lock`，确认仍是日志中对应的零字节普通文件。
+1. 完全退出 Novapath，并确认相关 OpenClaw 网关、doctor 和 CLI 进程均已结束。不要在网关运行或迁移过程中处理锁。
+2. 检查 `%APPDATA%\Novapath\openclaw\state\openclaw.json.lock`，确认仍是日志中对应的零字节普通文件。
 3. 将该文件改名为不冲突的备份名称，例如 `openclaw.json.lock.backup-20260909`。保留备份，不改动 SQLite、旧会话 JSON 或 transcript。
 4. 安装包含本次配置修复的新包并启动；确认迁移完成、网关启动正常，随后在 UI 修改一项配置，核对不再出现 `file lock timeout`。
 

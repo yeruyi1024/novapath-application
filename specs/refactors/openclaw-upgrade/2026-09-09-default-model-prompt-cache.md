@@ -24,7 +24,7 @@ override、模型路由或共享记忆更新。
 - 在补丁应用脚本中增加强校验，确保该字段及 reset 依赖确实被移除，且实际模型
   输出和回归测试存在。
 
-选择统一渲染处是为了覆盖所有 provider。现有 `lobsterai-model-compat` 的
+选择统一渲染处是为了覆盖所有 provider。现有 `novapath-model-compat` 的
 `transformSystemPrompt` 钩子只覆盖它接管的 provider，且只能处理拼接后的字符串；
 为这一字段扩展 provider 接管范围、插件启用配置和文本解析，会增加适配范围。
 

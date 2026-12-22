@@ -92,7 +92,7 @@
 - `scripts/apply-openclaw-patches.cjs`：登记强校验，拒绝残留旧的 1 token 截断公式。
 - `src/main/libs/openclawPatches/v20260801UpgradeDecisions.test.ts`：登记补丁清单。
 
-问题发生在 OpenClaw 的最终请求组装阶段。通过 LobsterAI 的 `onPayload` 再覆盖
+问题发生在 OpenClaw 的最终请求组装阶段。通过 Novapath 的 `onPayload` 再覆盖
 字段会复制输出参数优先级及模型兼容规则，因此使用版本补丁修正实际决策点。
 需重新构建 OpenClaw runtime 并重启网关才能生效；无配置或数据库迁移。
 
@@ -128,12 +128,12 @@
 | 新增预算及真实 HTTP 测例 | 12 项通过，包含真实超限错误分类及缩短上下文后的成功请求。 |
 | 溢出恢复测试 | 35 项通过，其中新增 3 类错误的重试次数上限测试。 |
 | 原有参数、缓存、推理、传输、溢出识别测试 | 123 项通过。 |
-| LobsterAI 补丁清单测试 | 18 项通过。 |
-| LobsterAI 配置同步测试 | 133 项通过，2 项按原有条件跳过。 |
+| Novapath 补丁清单测试 | 18 项通过。 |
+| Novapath 配置同步测试 | 133 项通过，2 项按原有条件跳过。 |
 | 补丁应用 | 全部 37 个版本补丁成功叠加；正向、反向检查通过，实际源码与验证快照一致。 |
 | 强校验 | 接受修复版本，拒绝旧预算公式。 |
 | 构建 | `compile:electron`、AI 包及声明构建、上游 `cliStartup` 构建通过。 |
-| 修改文件静态检查 | LobsterAI changed-file ESLint、上游普通 Oxlint、脚本语法检查通过。 |
+| 修改文件静态检查 | Novapath changed-file ESLint、上游普通 Oxlint、脚本语法检查通过。 |
 
 完整网关验证使用独立状态目录、动态端口和本地 HTTP 模型服务。网关健康检查成功，
 短请求返回 `OK`。另一次发送 842344 字符合成输入，经框架组装后，消息 JSON 为

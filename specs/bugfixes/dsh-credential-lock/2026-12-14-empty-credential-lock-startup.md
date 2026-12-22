@@ -6,7 +6,7 @@
 
 **一个残留的 0 字节 `.credentials.yaml.lock` 足以让引擎反复启动失败。** 在 Windows 11 上，原版启动 39.77 秒后因等锁超时退出，重启再次失败。应用补丁后，带空锁启动 10.66 秒就绪，随后重启 11.43 秒就绪。凭据文件的内容和修改时间均未变化。
 
-验证基线为 `release/2026.12.14` 的 `b9bd07497fae`，应用清单版本 `2026.12.11`，内置 DSH `0.2.2-rc.5`。对照测试使用 Electron 的 Node 模式、真实 LobsterAI Host 和临时用户目录。原反馈仅有截图，未取得现场版本、Windows 原始日志或锁文件。能证明故障机制成立，无法据此认定现场第一次启动变慢的原因，也无法把异常关机或用户改配置认定为诱因。
+验证基线为 `release/2026.12.14` 的 `b9bd07497fae`，应用清单版本 `2026.12.11`，内置 DSH `0.2.2-rc.5`。对照测试使用 Electron 的 Node 模式、真实 Novapath Host 和临时用户目录。原反馈仅有截图，未取得现场版本、Windows 原始日志或锁文件。能证明故障机制成立，无法据此认定现场第一次启动变慢的原因，也无法把异常关机或用户改配置认定为诱因。
 
 ### 1.1 原版为什么在凭据没变时也会失败
 
@@ -29,8 +29,8 @@
 
 ## 2. 旧版用户的临时恢复办法
 
-- 已经恢复的用户无需继续操作。仍失败时，先在 Windows 默认日志目录 `%APPDATA%\LobsterAI\logs\` 中核对同次启动的 `atomic-write: timed out waiting for the writer lock` 和 `.credentials.yaml.lock`。仅出现 90 秒超时或 `tree-pending` 不足以定位为此问题。
-- 完全退出 LobsterAI，包括托盘，确认使用该目录的引擎和 CLI 已退出。只对 `%APPDATA%\LobsterAI\dsh-profile\.credentials.yaml.lock` 操作。确认它是仍为 **0 字节** 的普通文件后，改名为带时间戳的备份，再启动应用。保留 `.credentials.yaml` 原件，保留模型配置、插件和工作区。
+- 已经恢复的用户无需继续操作。仍失败时，先在 Windows 默认日志目录 `%APPDATA%\Novapath\logs\` 中核对同次启动的 `atomic-write: timed out waiting for the writer lock` 和 `.credentials.yaml.lock`。仅出现 90 秒超时或 `tree-pending` 不足以定位为此问题。
+- 完全退出 Novapath，包括托盘，确认使用该目录的引擎和 CLI 已退出。只对 `%APPDATA%\Novapath\dsh-profile\.credentials.yaml.lock` 操作。确认它是仍为 **0 字节** 的普通文件后，改名为带时间戳的备份，再启动应用。保留 `.credentials.yaml` 原件，保留模型配置、插件和工作区。
 - 若文件非空、仍有进程在使用、无法确认文件类型或路径不同，停止手动处理。排查只需版本、脱敏日志和锁的大小与时间，不收集凭据原文。避免批量清理其他锁或改动独立 DSH 目录。
 
 ## 3. 实现

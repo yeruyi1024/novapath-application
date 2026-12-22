@@ -24,13 +24,13 @@
 1. [新建任务](../../../src/main/main.ts#L11593)和[续聊](../../../src/main/main.ts#L11905)都可以准备文件收集。手机命令复用已预留的运行，PC 本地发起时[预留本轮运行](../../../src/main/libs/cowork/coworkSubmissionService.ts#L25)。两种来源都要经过文件准入。
 2. [基线扫描](../../../src/main/remote/remoteDeliveredFiles.ts#L49)最多检查工作目录和系统桌面两个根，共用 1 秒预算。单根超过 256 项时保留目录身份，但无法证明某个名字在开始时不存在。[上次修复](2026-12-15-remote-result-delivery-design.md#71-已实现的范围)已覆盖内容可核对的 `write`、特定媒体工具以及符合条件的报告附件。[当前收集器](../../../src/main/remote/remoteDeliveredFileSync.ts#L372)在目录清单不完整时，仅凭普通脚本或 `edit` 执行成功和最终链接，无法确认具体文件是本轮产物。即使脚本输出路径和哈希，[通用工具结果](../../../src/main/libs/dsh/dshRemoteResultMetadata.ts#L23)也只对普通前台 shell 保留结构化的退出码。
 3. [资料库监听](../../../src/renderer/store/libraryArtifactListener.ts#L25)把回复中的普通链接记作引用。[后台发现](../../../src/main/remote/remoteFileSync.ts#L890)默认只选创建、修改关系。失败时[拒绝回调](../../../src/main/remote/remoteFileSync.ts#L603)只给已经匹配到的卡片写原因。如果资料库晚到，或同一文件的最近关联已经指向下一条消息，失败原因就可能丢失。无作业时[手动重试](../../../src/main/remote/remoteFileSync.ts#L368)也不能创建快照。
-4. [实时消息](../../../src/main/remote/remoteLiveProjection.ts#L329)和[历史快照](../../../src/main/remote/remoteStore.ts#L2075)都可以只带本地占位。[iOS](../../../apps/ios/LobsterAI/Remote/RemoteMathPlaceholderProcessor.swift#L284)和[Android](../../../apps/android/app/src/main/java/com/youdao/lobsterai/RemoteArtifacts.kt#L246)收到无原因、无同步状态的 `desktop_only` 就显示“尚未同步到手机”。手机再拉同一份清单也拿不到缺失的内容。
+4. [实时消息](../../../src/main/remote/remoteLiveProjection.ts#L329)和[历史快照](../../../src/main/remote/remoteStore.ts#L2075)都可以只带本地占位。[iOS](../../../apps/ios/Novapath/Remote/RemoteMathPlaceholderProcessor.swift#L284)和[Android](../../../apps/android/app/src/main/java/com/youdao/novapath/RemoteArtifacts.kt#L246)收到无原因、无同步状态的 `desktop_only` 就显示“尚未同步到手机”。手机再拉同一份清单也拿不到缺失的内容。
 
 ### 1.3 Cursor 可借鉴的部分
 
 本机 Cursor 3.34.23 的桌面包中，云端 Agent 的产物模块分开处理清单缓存、并发请求合并、缓存失效和文件内容读取。本地 Agent 的控制接口也分开定义会话访问与文件读取。只检查了安装包，未做 Cursor 真机联调。
 
-Cursor 的[本地远控说明](https://cursor.com/changelog/remote-control-local-agents)要求电脑在线。[Cloud Agents API](https://cursor.com/docs/cloud-agent/api/endpoints#artifacts)单独列出产物，再按清单项取文件。这是两种场景，没有依据认为 Cursor 会把普通本地会话的全部文件自动上传。LobsterAI 可以借鉴独立清单和按需下载，保留自己的版本化云端发布，避免用户离开电脑后打不开成品。
+Cursor 的[本地远控说明](https://cursor.com/changelog/remote-control-local-agents)要求电脑在线。[Cloud Agents API](https://cursor.com/docs/cloud-agent/api/endpoints#artifacts)单独列出产物，再按清单项取文件。这是两种场景，没有依据认为 Cursor 会把普通本地会话的全部文件自动上传。Novapath 可以借鉴独立清单和按需下载，保留自己的版本化云端发布，避免用户离开电脑后打不开成品。
 
 ## 2. 用户体验
 
@@ -56,9 +56,9 @@ Cursor 的[本地远控说明](https://cursor.com/changelog/remote-control-local
 | 场景 | 建议接入点 | 如何处理 |
 |---|---|---|
 | PPT、Word、Excel、PDF 等内置技能 | 从 [PPT 的 deliver 步骤](../../../SKILLs/pptx/SKILL.md#L33)开始 | 由宿主执行或见证最后一次成品写入，绑定实际调用和目标，核对交付摘要。保留用户指定的最终位置。普通命令输出的 JSON 只能作为核对线索 |
-| 原生写入、编辑、生成图片或视频 | [工具执行后回调](../../../dsh-bundles/lobsterai-host/plugins/edit-progress.mjs#L10)和[现有媒体回执](../../../src/main/remote/remoteDeliveredToolOutputs.ts#L40) | 沿用媒体路径。写入和编辑在成功时保存实际写后字节的摘要，避免从最后一条回复倒推。失败、取消、旧轮重放不得签发新记录 |
+| 原生写入、编辑、生成图片或视频 | [工具执行后回调](../../../dsh-bundles/novapath-host/plugins/edit-progress.mjs#L10)和[现有媒体回执](../../../src/main/remote/remoteDeliveredToolOutputs.ts#L40) | 沿用媒体路径。写入和编辑在成功时保存实际写后字节的摘要，避免从最后一条回复倒推。失败、取消、旧轮重放不得签发新记录 |
 | 通用脚本、转码、图表 | 按需分配本轮独占的空交付目录，或在写入前为指定的新目标记录身份 | 宿主创建并绑定到这一轮，只接受明确选中的成品，校验生成边界、归属冲突和最终字节。用户原始工作目录和系统桌面仍可用。目录只提供有界观察范围，不能单独授权上传。无可靠写入证据时引导电脑确认 |
-| 旧技能和未适配工具 | [当前基线与声明检查](../../../src/main/remote/remoteDeliveredFiles.ts#L126) | 继续保留安全兜底。维持扫描上限，避免扩大目录遍历、重新启用[全工作区 Git 快照](../../../dsh-bundles/lobsterai-host/cordis.patch.yml#L52)或把所有 `referenced` 自动转成可上传文件 |
+| 旧技能和未适配工具 | [当前基线与声明检查](../../../src/main/remote/remoteDeliveredFiles.ts#L126) | 继续保留安全兜底。维持扫描上限，避免扩大目录遍历、重新启用[全工作区 Git 快照](../../../dsh-bundles/novapath-host/cordis.patch.yml#L52)或把所有 `referenced` 自动转成可上传文件 |
 
 对脚本，桌面端先在已授权范围内预留唯一输出目录，把路径交给当前工具调用，记录目录身份和初始状态。该记录独立于对工作目录和系统桌面的扫描。仅在生成文件时创建，不改变会话工作目录。只清理应用自己暂存的副本，不能删除用户原件。对指定位置的新文件，优先由宿主完成从临时成品到最终位置的写入并记录实际版本。无法可靠区分改写与旧引用时保守处理。
 
@@ -77,7 +77,7 @@ Cursor 的[本地远控说明](https://cursor.com/changelog/remote-control-local
 ### 3.4 端间兼容和后续体验
 
 - **第一阶段优先升级桌面端。** 沿用已协商的文件与版本协议。服务端已提供注册、分片、发布、清单、按版本下载与事件。服务端会校验会话、消息和运行，消息块字段和原因有白名单。无法取得可信快照时发 `desktop_only` 和 `FINAL_SNAPSHOT_UNAVAILABLE`。源文件变化时用 `FILE_SOURCE_CHANGED`，已丢失时发 `missing`。已注册文件的进度通过清单表达。不要在旧版消息块直接添加 `syncState` 或新原因。
-- **手机按清单恢复。** [iOS](../../../apps/ios/LobsterAI/Remote/RemoteSessionModels.swift#L905)和[Android](../../../apps/android/app/src/main/java/com/youdao/lobsterai/RemoteArtifacts.kt#L141)已能在同会话用服务端 ID 或本地 ID 匹配占位，提升为可打开状态时还要验证消息归属。遇到旧卡片已有拒绝原因，补传成功后必须重新发布对应消息，清除旧原因。进入会话、收到变更和重连时合并刷新，按文件版本缓存。下载失败只重试下载。
+- **手机按清单恢复。** [iOS](../../../apps/ios/Novapath/Remote/RemoteSessionModels.swift#L905)和[Android](../../../apps/android/app/src/main/java/com/youdao/novapath/RemoteArtifacts.kt#L141)已能在同会话用服务端 ID 或本地 ID 匹配占位，提升为可打开状态时还要验证消息归属。遇到旧卡片已有拒绝原因，补传成功后必须重新发布对应消息，清除旧原因。进入会话、收到变更和重连时合并刷新，按文件版本缓存。下载失败只重试下载。
 - **第二阶段增加“请求电脑补发”。** 服务端和手机协商能力后再展示。手机只发送已绑定的任务、消息、文件标识和幂等请求号。电脑离线时显示“等待电脑上线”，上线后只恢复已授权的交付，证据不足则提示“需在电脑确认”。请求可过期、撤销、去重，不能提交本机路径或触发模型重跑。旧设备保留电脑端入口。
 
 ## 4. 验证与发布

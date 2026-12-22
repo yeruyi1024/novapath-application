@@ -1,12 +1,12 @@
 # Memory sidecar archive collisions during gateway startup
 
-Base: LobsterAI `feat/openclaw-v2026.8.1`,
+Base: Novapath `feat/openclaw-v2026.8.1`,
 `92d9eca81c6cdb8b2568e9ea6f599466cec15048`; OpenClaw `v2026.8.1`,
 `ea806575e6450e4d1efdfc72c19f04be982a1b9b`.
 
 ## Evidence and cause
 
-The Windows diagnostic archive `lobsterai-logs-20260910-190511.zip` shows two
+The Windows diagnostic archive `novapath-logs-20260910-190511.zip` shows two
 separate migration stages:
 
 - At 19:01:43 (UTC+8), `main-2026-09-10.log:97146` records successful quarantine
@@ -36,7 +36,7 @@ Rebuilding `openclaw.json` does not remove this persisted-state collision.
 `openclaw-memory-sidecar-archive-generations.patch` changes the upstream plugin
 owner. It retains the existing import policy, including canonical-row precedence
 for conflicting derived indexes and blocking warnings for unresolved imports.
-There is no separate cleanup in LobsterAI's state helper or config repair path.
+There is no separate cleanup in Novapath's state helper or config repair path.
 
 The generic upstream `archiveLegacyStateSource` already supports numbered
 archives. Memory sidecars need a single generation for the entire SQLite family:
@@ -83,7 +83,7 @@ Both imported and previously backed-up data remain available for inspection.
 
 - All 29 version patches apply to an isolated pinned OpenClaw checkout and pass
   the build script's strong source validation.
-- LobsterAI patch and startup-wrapper tests passed: 85 tests, with 20 gated
+- Novapath patch and startup-wrapper tests passed: 85 tests, with 20 gated
   tests skipped (the runtime integration suite was not enabled in this command).
   Changed-file ESLint, type-aware Oxlint for the two patched upstream files,
   `npm run compile:electron`, and `git diff --check` passed.
@@ -104,12 +104,12 @@ runtime under `vendor/openclaw-runtime/current` is not modified by the isolated
 smoke test. This does not claim an installer rebuild, Electron UI test, or a
 successful run on the QA computer.
 
-If the upgraded QA build still fails, collect both directories while LobsterAI
+If the upgraded QA build still fails, collect both directories while Novapath
 is closed, including SQLite companion files and existing archives:
 
 ```text
-%APPDATA%\LobsterAI\openclaw\state\memory\
-%APPDATA%\LobsterAI\openclaw\state\agents\main\agent\
+%APPDATA%\Novapath\openclaw\state\memory\
+%APPDATA%\Novapath\openclaw\state\agents\main\agent\
 ```
 
 These are also needed to investigate the original file reappearance separately.

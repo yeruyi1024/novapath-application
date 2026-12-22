@@ -15,7 +15,7 @@ Mac 新日志中，20 个旧会话索引已经完成归档，26 个工作区旧�
 
 ## 本次修复
 
-将原工作区 helper 扩展为 `scripts/openclaw-startup-state-migration.mjs`，在启动网关前调用。它直接复用固定版本的专用 owner，不加载插件、不调用通用 Doctor、不改写 LobsterAI 生成的配置：
+将原工作区 helper 扩展为 `scripts/openclaw-startup-state-migration.mjs`，在启动网关前调用。它直接复用固定版本的专用 owner，不加载插件、不调用通用 Doctor、不改写 Novapath 生成的配置：
 
 1. `identity/device-auth.json`：导入设备认证 token。
 2. `identity/device.json` 及中断导入文件：导入原设备 ID 和公私钥。使用 startup import 权限，不能隐式生成替代身份。
@@ -30,16 +30,16 @@ Mac 新日志中，20 个旧会话索引已经完成归档，26 个工作区旧�
 
 ## 其他流程审计
 
-下表路径相对于 `OPENCLAW_STATE_DIR`，工作区文件除外。LobsterAI 默认值为 `userData/openclaw/state`；共享 SQLite 实际位于其下的 `state/openclaw.sqlite`。
+下表路径相对于 `OPENCLAW_STATE_DIR`，工作区文件除外。Novapath 默认值为 `userData/openclaw/state`；共享 SQLite 实际位于其下的 `state/openclaw.sqlite`。
 
-| 状态 | 上游行为 / LobsterAI 覆盖 | 结论 |
+| 状态 | 上游行为 / Novapath 覆盖 | 结论 |
 | --- | --- | --- |
-| 会话 JSON/JSONL | 上游启动拒绝旧索引；LobsterAI 已有 session-only Doctor + 归档复检 | 既有修复已在新 Mac 日志中生效 |
-| Cron JSON/运行记录 | 上游有 cron repair owner；LobsterAI 已有 cron 专用适配 | 保持原流程；不能依赖它顺带迁移其他状态 |
+| 会话 JSON/JSONL | 上游启动拒绝旧索引；Novapath 已有 session-only Doctor + 归档复检 | 既有修复已在新 Mac 日志中生效 |
+| Cron JSON/运行记录 | 上游有 cron repair owner；Novapath 已有 cron 专用适配 | 保持原流程；不能依赖它顺带迁移其他状态 |
 | 设备身份、device auth、exec approvals、workspace | 有明确运行拒绝条件；通用自动流程不能完整覆盖 | 本次专用迁移补齐 |
 | 设备/节点配对列表 | `gateway/server-startup-plugins.ts` 在启动中导入 | 已覆盖；与主设备身份区分 |
 | 插件 KV 旧 SQLite、安装索引 JSON | `state-migrations.doctor.ts` 自动 plan 包含迁移 owner | 有自动入口，不重复实现 |
-| IM pairing / allowFrom JSON | 上游自动 plan 可迁移，运行时只使用 SQLite | LobsterAI 持续读写接口有独立遗漏，见下文 |
+| IM pairing / allowFrom JSON | 上游自动 plan 可迁移，运行时只使用 SQLite | Novapath 持续读写接口有独立遗漏，见下文 |
 | 模型 auth-profiles/auth JSON、旧 OAuth 凭据 | 真正导入由 `doctor-auth-flat-profiles.ts` 执行；普通自动流程不导入 | 可能使对应模型/agent 的 secrets degraded 或首次请求失败，需单独补齐与功能验收 |
 | main-agent auth SQLite → shared auth SQLite | 未迁移时仍有 `legacy-main` 读取 owner | 尚未搬迁本身不等于鉴权或启动失败 |
 | 插件模型目录 JSON | 模型目录 reader 调用自身 migrator | 已有读取时迁移；需验证模型列表 |
@@ -52,7 +52,7 @@ Mac 新日志中，20 个旧会话索引已经完成归档，26 个工作区旧�
 
 ## 仍可能阻塞整个网关的条件
 
-本轮未再确认一项“正常旧数据因 LobsterAI 漏接专用迁移入口而必然阻塞启动”的遗漏，但以下条件仍会阻断，不能将本次修复理解为所有异常都能降级启动：
+本轮未再确认一项“正常旧数据因 Novapath 漏接专用迁移入口而必然阻塞启动”的遗漏，但以下条件仍会阻断，不能将本次修复理解为所有异常都能降级启动：
 
 - 核心来源损坏或冲突且无法校验、会话归档未完成、SQLite 无法读写，以及另一进程持有状态锁或 native identity 导入 claim。专用 owner 会保留无法确认的数据并报告失败。
 - 上游自动迁移返回 warning。`src/commands/doctor-config-preflight-startup.ts` 的 `completeStartupMigrationPreflight` 会将任意 `startupMigrationWarnings` 转为启动拒绝；例如 `state-migrations.plugin-state.ts` 读取旧插件状态失败、无法归档、目标内容冲突或导入容量不足。即使对应插件属于非核心功能，该迁移失败也不一定只影响插件。这些流程已有自动入口，但尚无一条统一的“非核心迁移失败就隔离继续”策略。
@@ -66,7 +66,7 @@ Mac 新日志中，20 个旧会话索引已经完成归档，26 个工作区旧�
 
 `src/main/im/imPairingStore.ts` 的读取、批准和撤销仍操作 `credentials/*-pairing.json` / `*-allowFrom.json`，由 `src/main/main.ts` 的 IM IPC 调用。上游 `src/pairing/pairing-store-sqlite.ts` 已只访问 SQLite。
 
-需要让 LobsterAI 的持续读写走上游配对 API/owner。否则可能出现新请求在界面不可见，或界面审批没有更新网关实际使用的允许名单。单次迁移不能替代接口适配。本次完成源码核对，未做真实 IM 账号端到端验收。
+需要让 Novapath 的持续读写走上游配对 API/owner。否则可能出现新请求在界面不可见，或界面审批没有更新网关实际使用的允许名单。单次迁移不能替代接口适配。本次完成源码核对，未做真实 IM 账号端到端验收。
 
 ### 模型凭据迁移
 

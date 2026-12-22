@@ -4,7 +4,7 @@
 
 ### 1.1 问题
 
-Issue #2440：桌面端（`lobsterai` 通道）会话的首条用户消息里会注入一个 `[LobsterAI system instructions]` 块，其中大部分内容与该 agent 工作区 `AGENTS.md` 托管区逐字相同。OpenClaw 已经把整个 `AGENTS.md` 放进系统提示词，同一份指令会被模型读两遍。
+Issue #2440：桌面端（`novapath` 通道）会话的首条用户消息里会注入一个 `[Novapath system instructions]` 块，其中大部分内容与该 agent 工作区 `AGENTS.md` 托管区逐字相同。OpenClaw 已经把整个 `AGENTS.md` 放进系统提示词，同一份指令会被模型读两遍。
 
 注入并不只发生在首轮。以下情况都会把整块内容再注入一次：
 
@@ -40,7 +40,7 @@ Issue #2440：桌面端（`lobsterai` 通道）会话的首条用户消息里会
 
 - 新增纯函数模块 `src/main/libs/agentEngine/workspaceDeliveredInstructions.ts`：
   - `removeWorkspaceDeliveredSections(systemPrompt, agentsMdContent, sections, maxChars)`：
-    - 只在 `AGENTS.md` 存在且 `trimEnd()` 后的长度不超过 `OPENCLAW_BOOTSTRAP_MAX_CHARS`（20,000，与 OpenClaw 默认值一致；LobsterAI 未配置 `agents.defaults.bootstrapMaxChars`）时处理；
+    - 只在 `AGENTS.md` 存在且 `trimEnd()` 后的长度不超过 `OPENCLAW_BOOTSTRAP_MAX_CHARS`（20,000，与 OpenClaw 默认值一致；Novapath 未配置 `agents.defaults.bootstrapMaxChars`）时处理；
     - 移除在 `AGENTS.md` 中逐字存在的段落，再收拢多余空行。
   - `removeWorkspaceDeliveredInstructions({ systemPrompt, stateDir, agentId, defaultSystemPrompt })`：
     - 读取 agent 工作区的 `AGENTS.md`：main 对应 `workspace-main`，其他 agent 对应 `workspace-<agentId>`；

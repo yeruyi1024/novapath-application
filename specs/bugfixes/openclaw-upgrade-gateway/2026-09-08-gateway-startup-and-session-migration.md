@@ -4,13 +4,13 @@
 运行时配置规则不匹配，通用 doctor 修复还可能中断旧会话迁移。这些问题会导致
 网关启动失败，或使配置更新进入无效重启。
 
-修复在 LobsterAI 的配置同步、迁移入口和插件打包层完成，不新增 OpenClaw 源码
+修复在 Novapath 的配置同步、迁移入口和插件打包层完成，不新增 OpenClaw 源码
 patch。对于尚未明确原因的文件锁超时和迁移残留，补充只读诊断，保留失败保护。
 
 ## Agent 配置拒绝后触发无效重启
 
 配置同步失败时，运行时报告 `agents.ownership=explicit` 与旧的 `default=true`
-标记冲突。LobsterAI 原先持续输出旧版 `agents.list`，运行时转换后的配置又与
+标记冲突。Novapath 原先持续输出旧版 `agents.list`，运行时转换后的配置又与
 下一次同步混合。RPC 的 `UNAVAILABLE / CONFIG_VALIDATION_FAILED` 包装也未被
 识别为配置拒绝，因而触发无效的兜底重启。
 
@@ -33,7 +33,7 @@ OpenClaw 2026.8.1 内置的 QQ 官方配置规则针对
 - 显式输出私聊/群聊策略，规范化 OpenID；使用官方
   `openclaw:approval-disabled` 标记表达没有审批授权人，避免空白名单在新插件
   中意外放开访问。开放、白名单、配对和禁用策略分别保留。
-- 打包元数据直接指向发布包已有的 `dist/index.cjs`，使用 LobsterAI 现有 SDK
+- 打包元数据直接指向发布包已有的 `dist/index.cjs`，使用 Novapath 现有 SDK
   bridge，跳过只负责查找全局 OpenClaw、创建 SDK 链接的 `preload.cjs`。
   未修改插件 JavaScript 或 OpenClaw 源码。
 

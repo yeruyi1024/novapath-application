@@ -6,7 +6,7 @@
 
 ## 1. 目标与范围
 
-用户在手机 LobsterAI 中选择同账号在线的电脑和 Agent，能创建、继续或停止电脑上的任务，处理可远程决定的审批和提问，查看回复、附件、产物和积分。电脑上创建的可同步任务也能在手机接续。工作目录、模型执行、工具调用、权限策略和凭据都由这台电脑管理。
+用户在手机 Novapath 中选择同账号在线的电脑和 Agent，能创建、继续或停止电脑上的任务，处理可远程决定的审批和提问，查看回复、附件、产物和积分。电脑上创建的可同步任务也能在手机接续。工作目录、模型执行、工具调用、权限策略和凭据都由这台电脑管理。
 
 迁移沿用旧分支的服务端协议、设备身份、数据归属和同步账本。在 Electron 主进程接入当前 Cowork 提交链路，通过 `CoworkEngineRouter` 调用 DSH。手机继续使用已有的 HTTPS/WSS 服务。桌面仅建立出站连接，DSH Host 和应用的 loopback 工具桥继续限于本机。旧分支另有 OpenClaw 官方 App 直连 Gateway 的说明，属于不同接入方式。
 
@@ -36,7 +36,7 @@
 
 ```mermaid
 flowchart LR
-  Phone[手机 LobsterAI] <--> Server[既有远控服务]
+  Phone[手机 Novapath] <--> Server[既有远控服务]
   Server <-->|HTTPS 命令、许可和回执 / WSS 通知| Bridge[Electron RemoteBridge]
   Bridge --> Commands[命令校验与持久化]
   Commands --> Submit[Cowork 共享提交服务]
@@ -111,9 +111,9 @@ DSH 还会将文本中的 `/goal` 转入 `executeCommand`，创建和恢复目�
 
 | 存储 | 保存内容 | 升级约束 |
 | --- | --- | --- |
-| `userData/lobsterai.sqlite` | Cowork 会话和消息，以及旧版的 `cowork_session_ownership`、Agent 归属/墓碑、`remote_state`、`remote_sync`、执行与决定记录、来源版本 | 沿用旧键、映射和 ACK。新增 DSH 每轮绑定采用增量 schema 和唯一约束。创建会话时在同一事务写归属、创建来源和修订，即使远控关闭也要记录 |
+| `userData/novapath.sqlite` | Cowork 会话和消息，以及旧版的 `cowork_session_ownership`、Agent 归属/墓碑、`remote_state`、`remote_sync`、执行与决定记录、来源版本 | 沿用旧键、映射和 ACK。新增 DSH 每轮绑定采用增量 schema 和唯一约束。创建会话时在同一事务写归属、创建来源和修订，即使远控关闭也要记录 |
 | `userData/remote-control.sqlite`、`userData/remote-sync.sqlite` | 控制和实时发布请求/回执、历史恢复的封存操作和水位 | 沿用旧版侧库标识与迁移阶段，逐库核验。已启用的侧库丢失、错配或损坏时暂停依赖它的通道。独立的通道继续工作 |
-| `appData/LobsterAI-remote-identity/<profile-hash>/` | OS 安全存储保护的安装身份、外部 checkpoint、安全日志和分环境注册凭据 | 沿用原 profile 的 `identity.bin`、`checkpoint.bin`、`security-v1/`、`registrations/`。原文件不可解密或数据库发生回滚时隔离远控，保留原材料供核对 |
+| `appData/Novapath-remote-identity/<profile-hash>/` | OS 安全存储保护的安装身份、外部 checkpoint、安全日志和分环境注册凭据 | 沿用原 profile 的 `identity.bin`、`checkpoint.bin`、`security-v1/`、`registrations/`。原文件不可解密或数据库发生回滚时隔离远控，保留原材料供核对 |
 
 对已确认归属的会话，桌面 IPC、手机命令、后台同步在访问和修改前均校验当前账号、scope 与来源。覆盖详情、历史、重命名、置顶、编辑、fork、停止和删除，避免只在侧栏过滤后还能凭本地 ID 修改其它账号的任务。真实运行输出依照启动时固定的归属落回原会话。
 
@@ -135,8 +135,8 @@ DSH 还会将文本中的 `/goal` 转入 `executeCommand`，创建和恢复目�
 
 - 同账号目录发布已授权 Agent 的名称、状态、版本、头像键（含已安装专家）、默认目录、模型和思考档。主助手 `main` 标明本机共享语义。其他 Agent 须核对归属与来源。新建和续发前重新验证 Agent 未删除、已启用、目录仍匹配。匿名、本就隔离或其他账号的 Agent 不可供手机选择。
 - 手机 Agent 设置沿用 `agent_settings_v1` 的同账号自动绑定。按完整分页维护设备 grant、bindingVersion 和 accountEpoch。模型和协作按版本直接保存。身份、记忆、关于你按需读取，正文修改须经目标会话的提案、摘要、单次审批和持久回执。通过应用的 Agent 设置/记忆服务读写和刷新 DSH 配置。自定义 Agent 身份以应用记录为准。对话设置工具经 DSH host bundle 的现有工具桥接入，验证会话、Agent、run 和分区，验收前保持 `conversationUpdate=false`。
-- 当前 `dsh-bundles/lobsterai-host/plugins/agent-delegation.mjs` 及其 helpers 从已同步的 Agent 配置解析委派。DSH 的协作模式为 `all / allowlist / disabled`，旧手机协议只表达已选 Agent 列表。显式 allowlist 可双向映射，并在读写时核对候选 Agent 版本。对不能无损表达的模式，保留本机值，按旧协议的受限/需本机处理语义回应。如手机需完整编辑三态，单列为需手机与服务端共同协商的兼容增量。运行时的候选目录与实际 `delegate_agent` 派发都取“本轮所有者可访问的 Agent ∩ 当前 DSH 协作策略”，子任务继承账号和目录约束。手机不借用 IM 或调度器的自动批准路径。
-- 桌面恢复侧栏手机入口、连线说明和“远程设备”设置页。二维码打开 LobsterAI 官网，手机与电脑通过同账号登录建立连接。展示改名、远控/防休眠开关、查看与移除连接、恢复本机、额度/退役提示、日志和重试。任务详情展示实时/历史/文件同步健康，匿名历史可预览关联及发布结果。设备在线、任务运行、内容已同步分别用独立字段。renderer 经过 `services/`、preload 到 `ipcHandlers/remote/` 和归属 handler，沿用旧 IPC 常量与签名（含兼容 `remote:decide`），异步变更校验 `expectedAccountEpoch`，过期状态按 `stateRevision` 丢弃，中英文文案同步补全。
+- 当前 `dsh-bundles/novapath-host/plugins/agent-delegation.mjs` 及其 helpers 从已同步的 Agent 配置解析委派。DSH 的协作模式为 `all / allowlist / disabled`，旧手机协议只表达已选 Agent 列表。显式 allowlist 可双向映射，并在读写时核对候选 Agent 版本。对不能无损表达的模式，保留本机值，按旧协议的受限/需本机处理语义回应。如手机需完整编辑三态，单列为需手机与服务端共同协商的兼容增量。运行时的候选目录与实际 `delegate_agent` 派发都取“本轮所有者可访问的 Agent ∩ 当前 DSH 协作策略”，子任务继承账号和目录约束。手机不借用 IM 或调度器的自动批准路径。
+- 桌面恢复侧栏手机入口、连线说明和“远程设备”设置页。二维码打开 Novapath 官网，手机与电脑通过同账号登录建立连接。展示改名、远控/防休眠开关、查看与移除连接、恢复本机、额度/退役提示、日志和重试。任务详情展示实时/历史/文件同步健康，匿名历史可预览关联及发布结果。设备在线、任务运行、内容已同步分别用独立字段。renderer 经过 `services/`、preload 到 `ipcHandlers/remote/` 和归属 handler，沿用旧 IPC 常量与签名（含兼容 `remote:decide`），异步变更校验 `expectedAccountEpoch`，过期状态按 `stateRevision` 丢弃，中英文文案同步补全。
 
 ## 5. 实施顺序与代码落点
 
@@ -147,7 +147,7 @@ DSH 还会将文本中的 `/goal` 转入 `executeCommand`，创建和恢复目�
 | 1　契约与升级 | 移植 `src/shared/{remote,ownership}/`、归属/身份、核心库与侧库，接入 `src/main/{coworkStore,sqliteStore,agentManager}.ts`、`migration/`、`libs/dataMigration/`。准备新 DSH、旧远控、回滚/复制三类脱敏 SQLite fixture 及固定协议样例 | 两次升级结果一致，confirmed owner、墓碑、ACK、旧 run 和禁用偏好保持。全新本地用户可照常使用 |
 | 2　设备上线与只读同步 | 接入 `src/main/remote/`、建议新增的 `ipcHandlers/remote/handlers.ts`、`preload.ts`、`src/renderer/types/electron.d.ts`、`components/remote/`。在主进程装配账号、设置、发布与关闭流程。恢复 worker 构建 | 手机可发现设备、查看同源桌面任务和真实同步状态。跨账号/环境与后台故障不泄露数据，不影响本地任务 |
 | 3　DSH 最小闭环 | 提取共享提交服务，在 `libs/agentEngine/{types,coworkEngineRouter,dshRuntimeAdapter}.ts` 接入每轮证据和停止时序。恢复逻辑放 `libs/dsh/`，命令账本留在 `remote/`。同时接入 Agent 目录/选择、模型目录和 v2 纯文本输入准备，并在 Host 完成 owner 约束与委派前复检 | 同一手机可选 Agent，在其绑定目录发文本、收到流式答复、续发、取消。桌面可接续。重复投递、断连和进程重启均不重复执行，不能委派给其他账号的 Agent |
-| 4　功能对齐 | 补齐附件输入、文件、审批、提问、删除、Agent 设置及积分。适配 `dshTypertClient.ts`、`dshSubagentSessions.ts`、`dsh-bundles/lobsterai-host/`、资料库、浏览器凭据与用量模块 | 按能力逐项验收。双端决定、设置与删除竞争只有一个有效结果。所有已接受操作能核对 |
+| 4　功能对齐 | 补齐附件输入、文件、审批、提问、删除、Agent 设置及积分。适配 `dshTypertClient.ts`、`dshSubagentSessions.ts`、`dsh-bundles/novapath-host/`、资料库、浏览器凭据与用量模块 | 按能力逐项验收。双端决定、设置与删除竞争只有一个有效结果。所有已接受操作能核对 |
 | 5　打包与灰度 | 对照旧 `remote-workers.config.ts` 在当前 Vite、`package.json` 开发等待脚本和 `electron-builder.json` 恢复 8 个独立 worker（文件快照、投影、实时投影、网络、展示健康、安全日志、导入快照、历史保护）。校验 `asarUnpack` 和 `better-sqlite3` 加载路径 | 开发与安装包均能运行，现有 DSH 启动与禁用上游遥测的检查通过，再进行真实手机灰度 |
 
 **大文件抽取的评审范围。** `main.ts` 只保留 IPC、桌面专有回调和依赖装配。共享服务接管 start/continue 的参数准备、建会话/消息事务、权限与模型检查及引擎分发。`dshRuntimeAdapter.ts` 保留原生事件翻译，拟将每轮接收/终态关联及恢复查询提取为 `libs/dsh/dshRemoteTurnEvidence.ts`，以类型化回调交回命令服务。迁移顺序为先用桌面既有测试锁定 IPC 回包、首条消息、排队/编辑、权限和流事件，再抽取并接入手机测试。该提案供实施前确认。

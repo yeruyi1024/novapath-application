@@ -1,4 +1,4 @@
-# LobsterAI 演示文稿创作与持续更新设计
+# Novapath 演示文稿创作与持续更新设计
 
 产品与工程评审稿 · 2026 年 12 月 12 日起草，12 月 13 日修订 · 适用桌面端
 
@@ -189,7 +189,7 @@
 | [创作存储](../../../src/main/libs/pptCreationStore.ts)、[封面策略](../../../src/main/libs/pptCoverPolicy.ts) | 任务版本与封面约束 | 增加本地制作记录、任务恢复和版本对比。封面计入总页数，正文继承视觉约束 |
 | [工作表读取](../../../src/renderer/services/office/sheet/sheetAgentOperations.ts)、[数字复核](../../../src/renderer/services/office/slides/slidesNumericReview.ts) | 可用区域读取与同值提示 | 独立增加事实、计算和正文映射，处理缺值、单位、语言和上下文。保留旧稿的保守提示 |
 | [现有制作入口](../../../SKILLs/pptx/SKILL.md)、[网页转换](../../../SKILLs/pptx/scripts/html2pptx.js) | 已有页面生成与占位回填流程 | 新增受限的原生页面写入服务与对象清单。旧路线先接入只记录结果的检查，以便公平对照 |
-| [现有文稿操作](../../../src/shared/office/slides/slidesAgent.ts)、[文件调度](../../../src/main/office/officeEditing.ts)、[工具启用范围](../../../dsh-bundles/lobsterai-host/plugins/tool-disclosure-helpers.mjs) | 针对现有文件的读写与权限分发 | 新建走独立任务，先生成工作副本再打开。保留现有工具范围与权限，不把不存在的路径交给打开文件操作 |
+| [现有文稿操作](../../../src/shared/office/slides/slidesAgent.ts)、[文件调度](../../../src/main/office/officeEditing.ts)、[工具启用范围](../../../dsh-bundles/novapath-host/plugins/tool-disclosure-helpers.mjs) | 针对现有文件的读写与权限分发 | 新建走独立任务，先生成工作副本再打开。保留现有工具范围与权限，不把不存在的路径交给打开文件操作 |
 | [编辑会话](../../../src/renderer/services/office/slides/slidesEditorSession.ts)、[批量操作](../../../src/renderer/services/office/slides/slidesAgentOperations.ts)、[复核批次](../../../src/renderer/services/office/slides/slidesReviewedBatch.ts) | 选区、读写版本、事务、自动保存、撤销与重做 | 单次现有限制为 200 项。新建任务独立暂存，新增逐属性差异、意见合并与冲突处理，不扩展大文件里的业务逻辑 |
 | [图表数据](../../../src/renderer/services/office/slides/slidesChartData.ts)、[页面操作](../../../src/renderer/services/office/slides/slidesDeck.ts)、[对象定位](../../../src/renderer/services/office/slides/slidesShapes.ts) | 部分内嵌数值可同步写入。复杂页复制已有保护 | 只授权可验证的连续数值范围。公式、共享源、多层分类和复杂关系先读后判定，禁止绕过现有写入保护 |
 | [文件准入](../../../src/main/office/slides/slidesPackage.ts)、[渲染](../../../src/renderer/services/office/slides/slidesRender.ts)、[缩略图处理](../../../src/renderer/libraryThumbnail/pptxPreviewSanitizer.ts) | 文件结构初查、文稿预览和缩略图容错 | 新增成品验证和可编辑性回读。缩略图能显示不能作为成品修复证明 |

@@ -4,7 +4,7 @@
 
 ### 1.1 问题/背景
 
-LobsterAI 已从 OpenClaw 一次性切换至 DeepSeek Harness（DSH）作为唯一 Agent 引擎，但设置页“备份与迁移”模块仍存在以下历史遗留与结构性问题，导致该入口此前被暂时禁用：
+Novapath 已从 OpenClaw 一次性切换至 DeepSeek Harness（DSH）作为唯一 Agent 引擎，但设置页“备份与迁移”模块仍存在以下历史遗留与结构性问题，导致该入口此前被暂时禁用：
 
 1. **残留 OpenClaw 耦合**：文案、Manifest 逻辑仍兼容旧版 OpenClaw v1 备份并在恢复后触发 6 步离线迁移；同时升级迁移为保留历史媒体路径而留在磁盘上的 `userData/openclaw/state/` 未被排除，导致 DSH 备份包体积虚高。
 2. **黑名单模式失控**：按黑名单排除 `userData` 容易遗漏新功能产生的缓存、日志和本机运行态（如 `external-browser/`、`Partitions/`、`dsh-profile/logs`、`dsh-profile/dsh-launcher`、`image-thumbnails/`、`library/thumbnails/`、`word-fonts/`、`mcp-bridge/bin`、`dsh-generated-mcp/` 等）。
@@ -41,8 +41,8 @@ LobsterAI 已从 OpenClaw 一次性切换至 DeepSeek Harness（DSH）作为唯�
 
 ### 场景 3：误选旧版 OpenClaw 备份包
 **Given** 用户选择了一份由旧版 OpenClaw 引擎导出的 Manifest v1 备份包。
-**When** 应用在预览阶段流式读取 `.lobsterai-migration.json`。
-**Then** 不关闭应用、不修改当前数据，直接返回结构化错误并提示用户“该备份来自旧版 OpenClaw 引擎，请先在原设备升级至新版 LobsterAI 完成数据迁移后再重新导出备份”。
+**When** 应用在预览阶段流式读取 `.novapath-migration.json`。
+**Then** 不关闭应用、不修改当前数据，直接返回结构化错误并提示用户“该备份来自旧版 OpenClaw 引擎，请先在原设备升级至新版 Novapath 完成数据迁移后再重新导出备份”。
 
 ### 场景 4：导入中途异常自动回滚
 **Given** 备份文件损坏、校验失败或磁盘写入异常。
@@ -73,22 +73,22 @@ LobsterAI 已从 OpenClaw 一次性切换至 DeepSeek Harness（DSH）作为唯�
 - 恢复后清理 `kv` 中 `dsh_cached_shell_path_v1` 并清空 `mcp_launch_resolutions` 全表。
 - 路径重写覆盖全部托管子目录（`cowork-image-originals`、`generated-images`、`generated-videos`、`workspaces`、`SKILLs`、`image-editing`、`browser-annotation-assets`、`qq-media`、以及 `OFFICE_EDITORS` 派生的 `*-drafts`），并覆盖 `cowork_messages.metadata`、`cowork_message_versions.snapshot_json`、`cowork_message_edits.{operation_json,snapshot_json}`、`library_local_artifacts.{file_path,path_key}`、`library_manual_sources.{file_path,path_key}`。
 - 若 `cowork_config.workingDirectory` 在目标机不存在，自动回退为目标机默认目录并在报告中告知；`agents.working_directory` 与 `lobster_scheduled_tasks` 中不存在的路径在报告中列出提醒。
-- 检测 `dsh-profile/profiles/lobsterai/package.json` 中非托管第三方 DSH 插件缺失 `node_modules` 的条目，写入恢复报告并提供“一键重装”。
+- 检测 `dsh-profile/profiles/novapath/package.json` 中非托管第三方 DSH 插件缺失 `node_modules` 的条目，写入恢复报告并提供“一键重装”。
 
 ### FR-4（P1）：白名单声明式备份与回滚点轮转
 - 以 `archiveWhitelist.ts` 作为唯一数据源声明纳入备份与恢复替换的路径：
-  - `lobsterai.sqlite`（在线快照）
+  - `novapath.sqlite`（在线快照）
   - `dsh-profile/sessions`
   - `dsh-profile/credentials`
   - `dsh-profile/agents-home`
   - `dsh-profile/cordis.patch.yml`
-  - `dsh-profile/profiles/lobsterai/{package.json,pnpm-workspace.yaml,pnpm-lock.yaml,cordis.patch.yml}`
+  - `dsh-profile/profiles/novapath/{package.json,pnpm-workspace.yaml,pnpm-lock.yaml,cordis.patch.yml}`
   - `workspaces`（排除 `memory-fts.sqlite*`）
   - `SKILLs`、`skins`
   - `cowork-image-originals`、`generated-images`、`generated-videos`、`image-editing`、`browser-annotation-assets`、`qq-media`、Office `*-drafts`
   - `auth`、`codex`
 - 恢复时仅清空并替换白名单条目，不动目标机其余目录（Electron 缓存、`external-browser/`、`Partitions/`、`runtimes/`、`updates/`、`logs/` 等）。
-- 回滚目录 `appData/LobsterAI-migration-rollbacks` 自动按时间保留最近 2 份，超额自动删除。
+- 回滚目录 `appData/Novapath-migration-rollbacks` 自动按时间保留最近 2 份，超额自动删除。
 
 ### FR-5（P2）：异步流式、磁盘预检与预览/报告 UI
 - **异步流式与进度**：备份打包、归档完整性流式校验、恢复解压改为异步流式执行并推送阶段进度（`DataMigrationIpc.Progress`），消除主进程阻塞与冗余二次全量解压。
@@ -181,7 +181,7 @@ LobsterAI 已从 OpenClaw 一次性切换至 DeepSeek Harness（DSH）作为唯�
 
 ## 7. 验收标准
 
-1. **白名单与去 OpenClaw**：导出包不含 `openclaw/`、`external-browser/`、`Partitions/`、`dsh-profile/{logs,bin,cache,dsh-launcher,dsh.log,loopback-state.json,clean-shutdown.json,llm-deepseek,profiles/lobsterai/node_modules}` 及各类缓存；导入 v1 备份给出明确拒绝与升级提示。
+1. **白名单与去 OpenClaw**：导出包不含 `openclaw/`、`external-browser/`、`Partitions/`、`dsh-profile/{logs,bin,cache,dsh-launcher,dsh.log,loopback-state.json,clean-shutdown.json,llm-deepseek,profiles/novapath/node_modules}` 及各类缓存；导入 v1 备份给出明确拒绝与升级提示。
 2. **数据完整与零竞态**：`lobster_scheduled_tasks`、`lobster_scheduled_task_runs` 与全部现役 SQLite 表均参与完整性校验；活跃对话或运行中定时任务时正确拦阻备份。
 3. **跨机恢复闭环**：跨机导入后媒体/知识库/消息版本路径全部可用；`safeStorage` 不可解密项被安全清理且不破坏新设备 `BrowserCredentialService`；`dsh_cached_shell_path_v1` 清除；失效默认工作目录自动回退；缺失第三方 DSH 插件在恢复结果卡片展示并支持一键重装。
 4. **性能与体验**：点击备份直接导出 `.tar.gz`，异步流式备份/恢复带进度反馈与磁盘余量检查，回滚包自动保留最近 2 份；导入前展示摘要预览，重启后展示结构化恢复报告。

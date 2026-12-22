@@ -13,8 +13,8 @@
 用户在进行图片生成、图片编辑（局部消除 / 涂画 / 批注 / 改比例 / 去背景）或携带参考图生图/生视频时，若参考图体积较大（典型如超过 8 MB 的 PNG），会出现以下异常体验：
 
 1. **任务长时间等待后失败且报错模糊**：请求被 `/api/media/v2/tasks` 受理为 `pending`，轮询超过 3 分钟后以失败结束，界面仅提示笼统文案：`生成服务无法读取参考素材，请重新上传或更换可访问的素材链接。`
-2. **对话看图与生图编辑体验割裂**：同一张 8 MB 图片，对话 LLM 可以正常看懂并准确描述细节，但紧接着调用 `lobsterai_image_generate` 提交给媒体生成服务时却失败。
-3. **Agent 越权跑脚本自救，弹出困惑的权限审批窗**：Agent 拿到模糊报错后，自行检查本地文件发现原图 8 MB，试图在「仅查看 (`read-only`)」模式下运行 PowerShell 脚本读取 `AppData\Roaming\LobsterAI\image-editing\...` 私有目录并在工作区压缩出 1536px JPEG 副本，触发「确认访问工作区外的位置」弹窗；且即便用户点击允许，同轮重试仍会被客户端 `editGeneration` 参数覆盖，再次失败。
+2. **对话看图与生图编辑体验割裂**：同一张 8 MB 图片，对话 LLM 可以正常看懂并准确描述细节，但紧接着调用 `novapath_image_generate` 提交给媒体生成服务时却失败。
+3. **Agent 越权跑脚本自救，弹出困惑的权限审批窗**：Agent 拿到模糊报错后，自行检查本地文件发现原图 8 MB，试图在「仅查看 (`read-only`)」模式下运行 PowerShell 脚本读取 `AppData\Roaming\Novapath\image-editing\...` 私有目录并在工作区压缩出 1536px JPEG 副本，触发「确认访问工作区外的位置」弹窗；且即便用户点击允许，同轮重试仍会被客户端 `editGeneration` 参数覆盖，再次失败。
 
 ### 1.2 根因
 
@@ -26,7 +26,7 @@
 2. `10:41:59`：用户对该图执行去水印，输出 `cute-puppy-no-watermark.png`——原本 1 MB 的实拍质感 JPEG 转成无损 PNG 后体积膨胀至 **~8 MB**。
 3. `10:43:51`：用户在图片编辑器打开 `cute-puppy-no-watermark.png` 涂抹红项圈并提交局部消除（`ImageEditOperation.Erase`）：
    - **对话看图链路**：`src/renderer/services/coworkPromptPayload.ts` 检测到文件超过 `COWORK_IMAGE_ATTACHMENT_MODEL_MAX_BYTES`（6 MiB），自动用 Canvas 重编码为 **JPEG（~740 KB，`base64Length=987648`）**，对话模型顺利看懂选区。
-   - **媒体生成链路**：`src/main/libs/imageEditing.ts` 将原图快照与裁剪图/遮罩全部以 `nativeImage.toPNG()` 落盘（`source.png`、`erase-source.png`、`erase-mask.png`）；`10:45:23` 触发 `lobsterai_image_generate`（Task `1152`，`crop=[457, 562, 1026, 1035]`），`src/main/main.ts` 的 `resolveRef` 未做任何压缩或格式转换，直接将 PNG 转为内联 `data:image/png;base64,...` 塞入 JSON 请求体发往 `POST /api/media/v2/tasks`。
+   - **媒体生成链路**：`src/main/libs/imageEditing.ts` 将原图快照与裁剪图/遮罩全部以 `nativeImage.toPNG()` 落盘（`source.png`、`erase-source.png`、`erase-mask.png`）；`10:45:23` 触发 `novapath_image_generate`（Task `1152`，`crop=[457, 562, 1026, 1035]`），`src/main/main.ts` 的 `resolveRef` 未做任何压缩或格式转换，直接将 PNG 转为内联 `data:image/png;base64,...` 塞入 JSON 请求体发往 `POST /api/media/v2/tasks`。
 4. `10:45:24 → 10:48:40`：服务端返回 HTTP 200 `pending` 后，客户端轮询 22 次、耗时 **3 分 16 秒** 后进入失败终态，返回服务端脱敏文案「生成服务无法读取参考素材，请重新上传或更换可访问的素材链接」。
 5. `10:48:47`：Agent 判断原图 8 MB 过大，生成 PowerShell `System.Drawing` 压缩命令请求越权访问 `image-editing` 私有目录，触发审批弹窗 `dsh-approval-e0ddf6cc-ce03-4463-a11f-3c5ee1a625fb`。
 
@@ -42,7 +42,7 @@
 
    | 链路 | 源码位置 | 接纳上限 | 自动压缩 / 归一化 | 实际发往后端形态 |
    | --- | --- | --- | --- | --- |
-   | DSH 对话看图（新架构） | `dsh-attachment-local`、`dsh-bundles/lobsterai-host/plugins/model-bridge.mjs` | 50 MiB / 64MP | `sharp` 落盘 `2048×2048` / ≤ 4 MiB（WebP/JPEG，85→75→60），请求再压至 ≤ 1 MiB | 归一化后的轻量图 |
+   | DSH 对话看图（新架构） | `dsh-attachment-local`、`dsh-bundles/novapath-host/plugins/model-bridge.mjs` | 50 MiB / 64MP | `sharp` 落盘 `2048×2048` / ≤ 4 MiB（WebP/JPEG，85→75→60），请求再压至 ≤ 1 MiB | 归一化后的轻量图 |
    | 对话看图（旧/图编辑路径） | `src/renderer/services/coworkPromptPayload.ts`、`src/main/libs/fitImageForModel.ts` | 30 MB | 超 6 MiB 自动转 JPEG Q90 + 最多 6 轮缩放 | ≤ 6 MiB JPEG |
    | 生图首页参考图 | `src/shared/imageCreation/constants.ts`、`ImageExampleDialog.tsx` | 10 MB | 无（超限直接拒收） | 原图 |
    | 图片编辑器 | `src/shared/imageEditing/types.ts`、`src/main/libs/imageEditing.ts` | 20 MB / 20MP | 反向膨胀：全程 `.toPNG()` + `output_format: 'png'` | 原始/裁剪 PNG |
@@ -50,7 +50,7 @@
    | 媒体生图/编辑 `resolveRef` | `src/main/main.ts` | 20 MB | **无任何格式转换、压缩或总预算控制** | **原始大 PNG 内联 Base64 JSON** |
 
 4. **失败后的隐藏死循环与 Agent 失控自救**
-   - `src/main/main.ts` 在处理带 `imageEdit` 的会话轮次时执行 `if (editGeneration) params = editGeneration.params;`。当 `imageEdit` 首次提交失败后，即便用户在弹窗中放行 Agent 的 PowerShell 压图脚本，Agent 带着新生成的 1536px JPEG 再次调用 `lobsterai_image_generate`，其显式传入的 `image`/`images` 仍会被 `editGeneration.params` **静默覆盖**，重演完全相同的失败。
+   - `src/main/main.ts` 在处理带 `imageEdit` 的会话轮次时执行 `if (editGeneration) params = editGeneration.params;`。当 `imageEdit` 首次提交失败后，即便用户在弹窗中放行 Agent 的 PowerShell 压图脚本，Agent 带着新生成的 1536px JPEG 再次调用 `novapath_image_generate`，其显式传入的 `image`/`images` 仍会被 `editGeneration.params` **静默覆盖**，重演完全相同的失败。
    - 工具错误文本未明确约束 Agent 不得通过 shell 读写 `image-editing` 私有目录或自行压图重试。
 5. **可观测性盲区与本地存储膨胀**
    - `src/main/libs/sanitizeForLog.ts` 默认截断上限 `LOG_PREVIEW_MAX_CHARS = 400`，导致 `[MediaGeneration] sending generate request` 日志在 `["[data-url:image/png…` 处被截断，无法看到实际发送的 `length=` 和张数。
@@ -87,7 +87,7 @@
 
 对比 **Claude Desktop / Claude Code（Anthropic）**、**OpenAI Codex（CLI / Desktop）** 以及本仓库内嵌 **DSH `dsh-attachment-local`** 的做法：
 
-| 维度 | Claude Desktop / Claude Code | OpenAI Codex (CLI / Desktop) | DSH `dsh-attachment-local` | LobsterAI 媒体参考图（本方案） |
+| 维度 | Claude Desktop / Claude Code | OpenAI Codex (CLI / Desktop) | DSH `dsh-attachment-local` | Novapath 媒体参考图（本方案） |
 | --- | --- | --- | --- | --- |
 | **核心策略** | 客户端宽松接纳，发送前透明降载（像素上限 1568px/2000px + PNG→JPEG + 质量阶梯），按 Base64 膨胀后 ≤ 5 MB（原文件 ≤ 3.75 MB）控流 | 本地运行时入模前统一 `ResizeToFit`（2048px 边界）与预检拦截，避免打爆 HTTP 413 或拖垮线程 | 50 MiB 准入 → `sharp` 落盘 `2048×2048` / ≤ 4 MiB（有 alpha 用 WebP，无 alpha 用 JPEG，85/75/60 阶梯） | **宽进严出 + 语义感知归一化**：按 Mask / 透明图 / 不透明照片分流；不透明照片优先保分辨率转高质量 JPEG，兜底再渐进缩放 |
 | **原图保护** | 原图不动，仅派生请求副本 | 原图留磁盘，模型收降采样视图 | 原图去重存储，按路由派生缓存 | 磁盘原图与 `image-editing` 原始快照永不改写，`compose()` 始终融合到无损原图 |
@@ -116,7 +116,7 @@
 
 ### 场景 3：图片编辑「局部消除 (`erase`)」同时发送裁剪原图与黑白 Mask
 - **Given** 用户在 8 MB 照片上涂抹局部区域提交「消除」。
-- **When** `imageEditing.stage()` 生成局部特写，随后 `lobsterai_image_generate` 提交请求。
+- **When** `imageEditing.stage()` 生成局部特写，随后 `novapath_image_generate` 提交请求。
 - **Then** 裁剪原图若无透明像素则直接以高质量 JPEG（`erase-source.jpg`）保存并传输；黑白 Mask 保持无损 PNG（`erase-mask.png`），不经 JPEG 有损压缩；生成完成后 `imageEditing.finalize()` 仍将补丁融合回磁盘上未压缩的原图，未涂抹区域像素保持原样，且合成产物对不透明照片输出为高质量 JPEG（不再重新膨胀成 8 MB PNG）。
 
 ### 场景 4：单次请求携带多张高清参考图（如 4 张 5 MB 图片或视频首尾帧）
@@ -126,12 +126,12 @@
 
 ### 场景 5：超大不可解码格式、损坏文件或压后仍超限的极端图片
 - **Given** 用户提交超过 20 MB 接纳上限的文件、损坏图片，或 Electron `nativeImage` 无法解码且已超过目标字节的特殊格式（如 12 MB 动态 GIF/WebP）。
-- **When** `lobsterai_image_generate` / `lobsterai_video_generate` 准备请求。
+- **When** `novapath_image_generate` / `novapath_video_generate` 准备请求。
 - **Then** 端侧在毫秒级 Fail-Fast，直接返回清晰的 `mediaTaskInputTooLarge`（不发出必然失败的 HTTP 请求、不空等 3 分钟、不扣分），并明确告知 Agent 不得使用 shell 脚本篡改私有目录绕路。
 
 ### 场景 6：媒体生成因参考素材或上游异常失败
 - **Given** 某次图片编辑任务（例如因远端链接失效或服务端上游故障）返回失败。
-- **When** `lobsterai_image_generate` 收到终态失败结果。
+- **When** `novapath_image_generate` 收到终态失败结果。
 - **Then** 主进程日志记录完整 `taskId`、`status`、`error`、`errorMessage` 与耗时；返回给 LLM 的错误说明禁止 Agent 越权访问 `image-editing` 私有目录或跑脚本压图；用户可直接通过编辑器「重试」按钮或更换原图继续，不出现静默参数覆盖死循环。
 
 ### 场景 7：固定模板去水印未命中回退到付费编辑模型
@@ -144,7 +144,7 @@
 ## 4. 功能需求
 
 ### FR-1：媒体参考图语义感知自动归一化
-- 所有通过 `lobsterai_image_generate` 与 `lobsterai_video_generate` 发往服务端的**本地图片路径**及**内联 `data:image/...` 字符串**（包括 `params.images`、`firstFrame`、`lastFrame`、`referenceImages`、`params.media[*].url` 及嵌套 `image_url.url`），均须经过统一归一化器 `normalizeMediaReferenceImage`。
+- 所有通过 `novapath_image_generate` 与 `novapath_video_generate` 发往服务端的**本地图片路径**及**内联 `data:image/...` 字符串**（包括 `params.images`、`firstFrame`、`lastFrame`、`referenceImages`、`params.media[*].url` 及嵌套 `image_url.url`），均须经过统一归一化器 `normalizeMediaReferenceImage`。
 - 已有 `http://` / `https://` / `oss://` 远端链接保持透传，不在端侧拉取改写。
 - 严格区分 3 类角色：
   - `mask`：保持无损 PNG，绝不转 JPEG；
@@ -288,13 +288,13 @@ export type MediaReferenceNormalizationAction =
 #### 4. `imageEditing.ts` 停止无谓 PNG 膨胀
 
 1. 提取轻量辅助函数 `hasTransparentAlpha(image: NativeImage): boolean`（复用 BGRA bitmap 扫描第 4 字节 `!== 255`，与 `localImageThumbnails.ts` 一致）。
-2. `stage()`（[imageEditing.ts:197-204](file:///Users/wangning/Dev/lobsterai/src/main/libs/imageEditing.ts#L197-L204)）：
+2. `stage()`（[imageEditing.ts:197-204](file:///Users/wangning/Dev/novapath/src/main/libs/imageEditing.ts#L197-L204)）：
    - 对 `eraseCrop.sourcePath`：检测 `sourceInfo` 是否含透明像素（JPEG 直接视为不透明，避免多余 `toBitmap()` 扫描）；不透明时写入 `${id}-erase-source.jpg`（`cropped.toJPEG(95)`），透明时维持 `${id}-erase-source.png`（`cropped.toPNG()`）。
    - `eraseCrop.maskPath` 保持 `${id}-erase-mask.png`。
-3. `generation()`（[imageEditing.ts:286-292](file:///Users/wangning/Dev/lobsterai/src/main/libs/imageEditing.ts#L286-L292)）：
+3. `generation()`（[imageEditing.ts:286-292](file:///Users/wangning/Dev/novapath/src/main/libs/imageEditing.ts#L286-L292)）：
    - `needsAlpha = request.operation === ImageEditOperation.RemoveBackground || sourceHasAlpha`；
    - `output_format: needsAlpha ? 'png' : 'jpeg'`（若源图无透明通道且操作非抠图，避免上游模型默认返回 8 MB PNG）。
-4. `finalize()`（[imageEditing.ts:328-337](file:///Users/wangning/Dev/lobsterai/src/main/libs/imageEditing.ts#L328-L337)）与 `save()`（[imageEditing.ts:165-167](file:///Users/wangning/Dev/lobsterai/src/main/libs/imageEditing.ts#L165-L167)）：
+4. `finalize()`（[imageEditing.ts:328-337](file:///Users/wangning/Dev/novapath/src/main/libs/imageEditing.ts#L328-L337)）与 `save()`（[imageEditing.ts:165-167](file:///Users/wangning/Dev/novapath/src/main/libs/imageEditing.ts#L165-L167)）：
    - `RemoveBackground` 必输出 `.png`（`mimeType: 'image/png'`）；
    - `Erase` / `Markup` / `Resize` 若最终输出不含透明像素（`!hasTransparentAlpha(image)`），落盘为高质量 JPEG（`Q95`，`.jpg`，`mimeType: 'image/jpeg'`）；含透明像素时保持 `.png`。
    - **向后兼容**：历史 `image-editing` 版本记录中已保存的 `.png` 文件照常可读可预览，不影响版本树与快照回放。
@@ -303,7 +303,7 @@ export type MediaReferenceNormalizationAction =
 
 1. **工具错误文本收敛**：
    - 在 `src/main/libs/dsh/dshMediaGenerationTool.ts`（或 `main.ts` 返回 `isError: true` / 终态 `failed` 文本构建处）：当返回 `mediaTaskInputTooLarge` 或服务端错误提示参考素材无法读取/失败时，在传给模型的 `content` 文本中补充一行面向 Agent 的执行约束（不写入前端展示的 `details.errorMessage`，保持 UI 卡片干净）：
-     - `Do not run shell commands or scripts to read, copy, or recompress files under LobsterAI's private image-editing directory. Report the error clearly to the user and let them retry from the UI or supply another source image.`
+     - `Do not run shell commands or scripts to read, copy, or recompress files under Novapath's private image-editing directory. Report the error clearly to the user and let them retry from the UI or supply another source image.`
 2. **`editGeneration` 覆盖守卫**：
    - 检查 `src/main/main.ts` 第 7828–7839 行：仅当 `args` 未显式指定不同于当前 `imageEdit.source` 的外部新路径时，才自动套用 `editGeneration.params`；若本轮同一 `imageEdit.id` 已提交并失败过，记录到会话内存集合 `failedImageEditIds`，防止 Agent 绕过编辑器界面在同轮死循环重复覆盖同一失败请求，改为提示用户通过编辑器「重试」或调整原图。
 
@@ -314,7 +314,7 @@ export type MediaReferenceNormalizationAction =
    console.log('[MediaGeneration] normalized reference summary:', JSON.stringify(referenceSummary));
    ```
    单条输出长度约 150–250 字符，完整保留 `originalBytes`、`finalBytes`、`mime`、`dimensions`、`action`，不含任何 base64 数据或敏感凭据。
-2. 状态轮询终态失败日志（[main.ts:7584-7608](file:///Users/wangning/Dev/lobsterai/src/main/main.ts#L7584-L7608) 及后台 `pollPendingMediaTasks`）：
+2. 状态轮询终态失败日志（[main.ts:7584-7608](file:///Users/wangning/Dev/novapath/src/main/main.ts#L7584-L7608) 及后台 `pollPendingMediaTasks`）：
    ```ts
    if (TERMINAL_MEDIA_TASK_STATUSES.has(status) && status !== MediaTaskStatus.Succeeded) {
      console.warn('[MediaGeneration] media task ended without success:', serializeForLog({
@@ -389,7 +389,7 @@ export type MediaReferenceNormalizationAction =
 
 | 文件 / 系统 | 变更类型 | 职责 |
 | --- | --- | --- |
-| `lobsterai-server`（服务端工程） | 协同改动 | 新增短时效参考图二进制上传接口；`/api/media/*/models` 下发 `inputImageConstraints`；同步预检与细分错误码；去水印按输入格式输出 |
+| `novapath-server`（服务端工程） | 协同改动 | 新增短时效参考图二进制上传接口；`/api/media/*/models` 下发 `inputImageConstraints`；同步预检与细分错误码；去水印按输入格式输出 |
 | `src/main/libs/mediaReferenceResolver.ts`、`src/main/libs/mediaTaskStore.ts` | 后续增强 | 接入服务端资产上传，切换为传 `assetId`/URL，避免大 Base64 落盘 SQLite KV |
 | `src/shared/imageCreation/constants.ts`、`src/shared/imageCreation/copy.ts`、`src/renderer/components/imageCreation/ImageExampleDialog.tsx` | 后续增强 | 生图首页放宽至 20 MB 并复用统一归一化，同步更新中英文文案 |
 

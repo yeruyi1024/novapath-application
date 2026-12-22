@@ -10,7 +10,7 @@
 
 ### 1.2 根因
 
-LobsterAI 旧清理逻辑主要检查 PID 是否存在；OpenClaw 的 Windows 身份查询只有 1 秒，本机捕获了查询超时和 WMIC 不存在。身份不明导致陈旧锁被持续保留。一键修复的 Snapshot 本身需要维护锁，因此原流程不能解除该阻断。
+Novapath 旧清理逻辑主要检查 PID 是否存在；OpenClaw 的 Windows 身份查询只有 1 秒，本机捕获了查询超时和 WMIC 不存在。身份不明导致陈旧锁被持续保留。一键修复的 Snapshot 本身需要维护锁，因此原流程不能解除该阻断。
 
 ## 2. 用户场景
 
@@ -31,7 +31,7 @@ LobsterAI 旧清理逻辑主要检查 PID 是否存在；OpenClaw 的 Windows �
 
 ## 4. 实现方案
 
-LobsterAI 独立模块负责 Windows 身份查询、受限的进程终止和修复策略；main.ts 仅增加调用。修复 helper 复用原生 acquireGatewayLock，通过版本限定的小补丁提供异步 owner 判断入口，保留默认调用者的锁策略。补丁同时改善 Windows 创建时间读取；不直接修改交付的 vendor 产物。
+Novapath 独立模块负责 Windows 身份查询、受限的进程终止和修复策略；main.ts 仅增加调用。修复 helper 复用原生 acquireGatewayLock，通过版本限定的小补丁提供异步 owner 判断入口，保留默认调用者的锁策略。补丁同时改善 Windows 创建时间读取；不直接修改交付的 vendor 产物。
 
 一键修复：任务占用检查 → 停止本应用网关和启动迁移 → 创建诊断目录 → 所有者诊断/必要时停止孤儿 → 原生锁取得与释放 → 原 Snapshot → Doctor → Recovery → 原配置同步 → Plugins → 网关启动与健康确认。
 
@@ -84,7 +84,7 @@ LobsterAI 独立模块负责 Windows 身份查询、受限的进程终止和修�
 
 ### 6.1 环境与验证范围
 
-- 主实现 worktree：`D:/github/LobsterAI-lock-owner-recovery`。
+- 主实现 worktree：`D:/github/Novapath-lock-owner-recovery`。
 - OpenClaw 独立源码 worktree：`D:/github/openclaw-lock-owner-recovery`，固定 v2026.8.1（`ea806575e6450e4d1efdfc72c19f04be982a1b9b`）；原有 39 个补丁加本次补丁，共 40 个补丁从干净基线重放成功。
 - 在本 worktree 的物理 runtime 副本中重新打包 4 个 startup/repair helper。Doctor 和网关主体使用基线已有 v2026.8.1 bundle；本地未重新打包完整发行安装包。正式构建时新补丁会进入对应运行时。
 - Electron 使用当前 worktree 编译后的 main/preload/renderer，userData、HOME、APPDATA、TEMP 均为独立验收目录。未使用真实账号发送模型请求或 IM 消息。
@@ -116,11 +116,11 @@ npm test -- openclawEngineManager openclawGatewayProcess openclawGatewayRepair o
 
 备份目录包含 `original/`、snapshot manifest、各阶段 report、Doctor 日志/结果和锁诊断；未将新阶段成功代替整体成功。
 
-本机验收证据根目录：`C:/Users/yangwn/.codex/artifacts/lobsterai-lock-owner-recovery`。
+本机验收证据根目录：`C:/Users/yangwn/.codex/artifacts/novapath-lock-owner-recovery`。
 
 - `electron-profile/repair-result-1.json`：真实 IPC 返回值。
 - `cdp-repair-1789628898044.json`、`electron-health.json`：后台调用和健康探测。
-- `electron-profile/appdata/LobsterAI/openclaw/repair-backups/2026-09-17T07-02-08-316Z-18CKZp/`：实际备份和阶段报告。
+- `electron-profile/appdata/Novapath/openclaw/repair-backups/2026-09-17T07-02-08-316Z-18CKZp/`：实际备份和阶段报告。
 - `build.log`：完整构建输出。
 
 ### 6.4 新增 Windows 实机回归
@@ -128,7 +128,7 @@ npm test -- openclawEngineManager openclawGatewayProcess openclawGatewayRepair o
 显式开启的命令：
 
 ```powershell
-$env:LOBSTERAI_TEST_LOCK_RECOVERY='1'
+$env:NOVAPATH_TEST_LOCK_RECOVERY='1'
 $env:OPENCLAW_LOCK_RECOVERY_SOURCE='D:/github/openclaw-lock-owner-recovery'
 npm test -- openclawLockRecovery.runtime
 ```

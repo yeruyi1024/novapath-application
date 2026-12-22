@@ -1,4 +1,4 @@
-# 让 LobsterAI 直接使用 DeepSeek Harness 插件
+# 让 Novapath 直接使用 DeepSeek Harness 插件
 
 2026-12-12 · 设计提案与本机原型验证 · 基线 `release/2026.12.14` / `129c2f0e8`
 
@@ -6,7 +6,7 @@
 
 ## 1. 建议怎么做
 
-**让同一条对话有两种操作界面。** 平时用 LobsterAI 聊天、处理文档、看产物。遇到插件画布、游戏墙、消息操作或输入区扩展时，点一下进入这条对话的 DSH 界面，用完回到原位置。两边共用 LobsterAI 管理的一个 DSH Host、一套独立插件配置和同一个 DSH 会话 ID。DSH 自己渲染插件提供的交互，LobsterAI 负责入口、会话选择、权限、模型、费用提示和故障恢复。
+**让同一条对话有两种操作界面。** 平时用 Novapath 聊天、处理文档、看产物。遇到插件画布、游戏墙、消息操作或输入区扩展时，点一下进入这条对话的 DSH 界面，用完回到原位置。两边共用 Novapath 管理的一个 DSH Host、一套独立插件配置和同一个 DSH 会话 ID。DSH 自己渲染插件提供的交互，Novapath 负责入口、会话选择、权限、模型、费用提示和故障恢复。
 
 **第一批做 Game Studio、Context、OpenPencil 和归藏设计。** 它们分别验证右栏、多个入口、历史工具卡和草稿。先把现有完整窗口准确地打开在目标位置，再复用同一个页面嵌入主窗口。把通用路径做成所有插件共享的能力，个别插件只补充版本化的入口提示。模型通道限制、远程接入和插件市场另行验收，避免一个“兼容”标签掩盖局部失败。
 
@@ -25,12 +25,12 @@
 
 ### 2.1 范围和判据
 
-仓库及本机已安装的 LobsterAI 均为 `2026.12.11`，固定 DSH `0.2.2-rc.5`。独立版 DeepSeek Harness 桌面应用版本为 `0.2.3-alpha.4`，桌面版本号不能直接推导出所有底层包的版本。先在当前固定版本上修复已复现的问题，升级作为独立变量再测。
+仓库及本机已安装的 Novapath 均为 `2026.12.11`，固定 DSH `0.2.2-rc.5`。独立版 DeepSeek Harness 桌面应用版本为 `0.2.3-alpha.4`，桌面版本号不能直接推导出所有底层包的版本。先在当前固定版本上修复已复现的问题，升级作为独立变量再测。
 
-- 只读检查 LobsterAI 的 `userData/dsh-profile/profiles/lobsterai` 与独立 DSH 的 `~/.dsh/profiles/desktop`。分别有 10 和 5 个第三方包，重合 3 个，去重共 12 个。没有合并目录、导入账号、修改插件开关或请求真实模型。
-- 将两套目录的安装包交给当前 `classifyBundleSurface` 与渲染层两个打开条件，按已启用重放。LobsterAI 中 6 个能给出面板入口，1 个仅有完整视图，2 个有 Web 界面却两个条件都不命中，另 1 个是走原生运行模式的 Pi。入口命中只说明有按钮。
+- 只读检查 Novapath 的 `userData/dsh-profile/profiles/novapath` 与独立 DSH 的 `~/.dsh/profiles/desktop`。分别有 10 和 5 个第三方包，重合 3 个，去重共 12 个。没有合并目录、导入账号、修改插件开关或请求真实模型。
+- 将两套目录的安装包交给当前 `classifyBundleSurface` 与渲染层两个打开条件，按已启用重放。Novapath 中 6 个能给出面板入口，1 个仅有完整视图，2 个有 Web 界面却两个条件都不命中，另 1 个是走原生运行模式的 Pi。入口命中只说明有按钮。
 - 将其中 7 个包及依赖复制到临时目录，用项目的 `DshHostManager`、固定运行时和自有 bundle 启动。7 个包都有活动行。在临时客户端插件里读取注册表、调用导航接口，用 Playwright 驱动 Chrome，另用项目的 Electron 43.5.0 做独立窗口原型。工具请求使用本机固定响应，执行真实插件工具。未修改用户的工作文件。
-- 下面“实测”只覆盖写明的动作。“静态”只表示查看安装包、元数据或日志。没有验证真实付费模型、远程设备、发布、交易或完整 LobsterAI 主窗口。原型未进入产品代码。
+- 下面“实测”只覆盖写明的动作。“静态”只表示查看安装包、元数据或日志。没有验证真实付费模型、远程设备、发布、交易或完整 Novapath 主窗口。原型未进入产品代码。
 
 ### 2.2 每个插件应该怎么用
 
@@ -42,14 +42,14 @@
 | `dsh-guizang-design` 0.1.4 | 实测画廊和 5 个技能。点「网页 PPT」后 DSH 进入草稿，输入框包含 `/guizang-ppt-skill`，尚未发送 | 继续留在当前 DSH 页面完成输入，另给原生技能入口。不能靠新开窗口或历史同步找回未发草稿 |
 | `dsh-media-desk` 2.7.2 | 实测 `media-desk` 主面板可用，展示示例内容 | 「自媒体工作台」保留面板。生成、排期、外发各自验证 |
 | `dsh-pi-mode` 0.5.4 | 实测 `pi`、`pi-plus`、`pi-im` 可枚举，Pi+ 新会话与本地模型请求成功 | 「新建 Pi+ 对话」跳转现有运行模式设置和新建流程。保留高级开关，首轮后显示已选预设 |
-| `dsh-plugin-whale-pet` 0.2.9 | 实测 `shell.overlay` 和鲸鱼可见。静态标签为 Web-only，包仍有 Host 侧逻辑 | 标注「在 DSH 窗口显示」。LobsterAI 全局桌宠另行接入。分类不能作为权限依据 |
+| `dsh-plugin-whale-pet` 0.2.9 | 实测 `shell.overlay` 和鲸鱼可见。静态标签为 Web-only，包仍有 Host 侧逻辑 | 标注「在 DSH 窗口显示」。Novapath 全局桌宠另行接入。分类不能作为权限依据 |
 | `dsh-our-free-model` 2.9.1 | 静态及日志。设置页 `our-free-model`，部分模型受宿主限制，同时有网络刷新失败 | 「配置模型」和「查看可用模型」。分别提示宿主限制、网络失败、缓存过期、需登录，不承诺全部通道 |
 | `dsh-pocket` 2.13.2 | 静态及日志。设置、会话输入区等扩展。12 月 11 日日志出现过局域网代理就绪 | 「远程连接设置」列出监听范围、配对和撤销。未启动新代理、未做真机测试 |
 | `dshmarket` 1.85.1 | 静态识别到 `dsh-market`，还涉及插件页和设置入口 | 先支持浏览与诊断，安装、构建、更新、回退另测。需识别市场自己的安装路径 |
 | `@local/ai-news-workbench` 1.0.0 | 仅在独立版，静态可见 `ai-news` 主面板及侧栏，本地链接来源 | 开发者显式选目录并预检，默认复制固定快照，保留来源记录 |
 | `@xmanrui/dsh-im` 5.10.0 | 仅在独立版。静态有主面板，兼容声明列出 `web` 和较早 DSH 版本 | 列为待验证。先离线检查依赖和渠道冲突，禁止自动复用机器人凭据和重复收发 |
 
-两边重合的是归藏设计、Our Free Model 和 Pi。即使版本相同，也应核对来源及内容摘要。上表后两项没有在 LobsterAI 激活。
+两边重合的是归藏设计、Our Free Model 和 Pi。即使版本相同，也应核对来源及内容摘要。上表后两项没有在 Novapath 激活。
 
 ### 2.3 失败发生在哪里
 
@@ -60,9 +60,9 @@
 | 跳到正确会话仍打不开右栏 | Electron 首次导航在注册表就绪后仍超时。加诊断抓到 `no session surface is mounted`，会话 ID 先于 React 对应状态就绪。限定该条件后重试一次成功 | 区分选中会话与可执行界面操作。按事件等待、取消过期请求，禁止盲目重发业务动作 |
 | 开完整窗口后找不到草稿 | 现有按钮无目标地调用 `openEcosystemView()`。归藏用 `startSession` 预填输入，原实现允许替换 DSH 草稿 | 优先保留原 WebContents。切换前提示未保存内容。草稿和已落盘消息分开处理 |
 | 插件层没有模型 | 12 月 12 日本机日志同时出现 `no recognized host profile`、TLS 建连前断开及保留旧目录 | 被插件主动隐藏的通道需要作者支持。重试只能处理可恢复的网络错误，不模拟官方身份 |
-| 完整界面反复发无效请求 | LobsterAI 停用上游 `schedule`，`ui-schedule` 仍请求 `/api/schedule/catalog`。基线流程出现 6 次 404，临时只停用该 UI 后同流程为 0 次 | 在升级检查里配对验证服务及 UI。先单独验证自动化入口，再考虑合入配置。这些 404 未证明是前面插件失败的原因 |
+| 完整界面反复发无效请求 | Novapath 停用上游 `schedule`，`ui-schedule` 仍请求 `/api/schedule/catalog`。基线流程出现 6 次 404，临时只停用该 UI 后同流程为 0 次 | 在升级检查里配对验证服务及 UI。先单独验证自动化入口，再考虑合入配置。这些 404 未证明是前面插件失败的原因 |
 
-排查时可从[包分类](../../../src/main/ipcHandlers/dshHost/pluginClassification.ts#L297)、[两个打开条件](../../../src/renderer/components/dsh/pluginViewModel.ts#L311)追到[内嵌壳计时器](../../../dsh-bundles/lobsterai-host/plugins/embed-shell/client.js#L473)和[完整窗口复用逻辑](../../../src/main/libs/dsh/dshBootstrap.ts#L1853)。会话回流重点看[外部会话创建和去重](../../../src/main/libs/agentEngine/dshExternalSessionSync.ts#L1055)。服务差异从[当前禁用项](../../../dsh-bundles/lobsterai-host/cordis.patch.yml#L62)核对。
+排查时可从[包分类](../../../src/main/ipcHandlers/dshHost/pluginClassification.ts#L297)、[两个打开条件](../../../src/renderer/components/dsh/pluginViewModel.ts#L311)追到[内嵌壳计时器](../../../dsh-bundles/novapath-host/plugins/embed-shell/client.js#L473)和[完整窗口复用逻辑](../../../src/main/libs/dsh/dshBootstrap.ts#L1853)。会话回流重点看[外部会话创建和去重](../../../src/main/libs/agentEngine/dshExternalSessionSync.ts#L1055)。服务差异从[当前禁用项](../../../dsh-bundles/novapath-host/cordis.patch.yml#L62)核对。
 
 ## 3. 用户看到的变化
 
@@ -93,8 +93,8 @@
 
 ```mermaid
 flowchart TB
-  L["LobsterAI 原生界面<br/>插件列表、输入区、工具卡、产物"] -->|"会话 ID 和动作 ID"| M["主进程<br/>绑定校验、入口解析、窗口与权限"]
-  M -->|"现有 RPC、配置与审批"| H["LobsterAI 管理的 DSH Host<br/>一个会话日志、一套插件配置"]
+  L["Novapath 原生界面<br/>插件列表、输入区、工具卡、产物"] -->|"会话 ID 和动作 ID"| M["主进程<br/>绑定校验、入口解析、窗口与权限"]
+  M -->|"现有 RPC、配置与审批"| H["Novapath 管理的 DSH Host<br/>一个会话日志、一套插件配置"]
   M -->|"限定目标导航"| V["一个按需加载的 DSH 完整客户端<br/>主窗口内或独立窗口"]
   V -->|"实际激活的入口与导航结果"| M
   V <-->|"DSH 原有客户端协议"| H
@@ -102,7 +102,7 @@ flowchart TB
   S --> L
 ```
 
-原生端只接入稳定的数据能力。模型走 `session/modelCatalog`，运行预设走 `agentPresets/list`，技能复用 `listPluginSkills`，工具结果保留摘要和可验证引用。完整客户端负责 React 上下文、插件自己的远程接口、弹层、快捷键、菜单、资源和工具视图。禁止把第三方客户端代码导入带 LobsterAI preload 的渲染进程。
+原生端只接入稳定的数据能力。模型走 `session/modelCatalog`，运行预设走 `agentPresets/list`，技能复用 `listPluginSkills`，工具结果保留摘要和可验证引用。完整客户端负责 React 上下文、插件自己的远程接口、弹层、快捷键、菜单、资源和工具视图。禁止把第三方客户端代码导入带 Novapath preload 的渲染进程。
 
 当前的裁剪面板保留给纯浏览型入口。含“开始会话”“打开编辑器”等动作的插件优先从完整容器打开。在裁剪页里已发生的导航保留原页，提供恢复原布局的明确动作。继续支持旧的轨迹和统计视图，不将它们写本地偏好、切换开发工具的逻辑复制到插件会话。
 
@@ -222,7 +222,7 @@ DSH 的 [Slot 设计](https://github.com/deepseek-ai/deepseek-harness/blob/maste
 | 1 · 补入口 | 在 `src/renderer/components/dsh/` 为列表和安装完成页抽出统一动作选择。现有 `pluginViewModel.ts`、`DshPluginEcosystemView.tsx` 和 `DshPluginInstallModal.tsx` 都消费它。修正 `DshEmbeddedPluginView.tsx` 的成功判定 | 混合且无面板的包能找到完整页，纯 Host、预设、主题不多出无用按钮。完整页暂只标“在 DSH 中使用”。故障退回旧入口 |
 | 2 · 同会话导航 | `src/shared/dshEngine/hostConstants.ts` 定义共享常量。`src/main/ipcHandlers/dshHost/` 校验请求。新增独立的会话导航模块和第一方 DSH 客户端，复用 `localDshSessionBindingStore.ts` 和现有窗口。`src/main/preload.ts` 与渲染服务只暴露最小接口 | 游戏墙、上下文、原会话历史卡和未绑定提示先通过。关闭定向能力仍可手动进入完整页。服务和页面注册不匹配的检查单独提交 |
 | 3 · 会话连续性与内嵌 | 在 `src/main/libs/dsh/` 新增容器控制器。`dshBootstrap.ts` 只接入生命周期。复核 `dshExternalSessionSync.ts`、`dshExternalEventTranslator.ts`、`dshRemoteResultMetadata.ts` 及现有审批和模型归因路径 | 通过草稿、并发、重启与权限用例后开放应用内模式。布局或焦点异常退回同一个独立窗口。应用内模式关闭不清除会话 |
-| 4 · 原生增强 | `dshTypertClient.ts` 增加命令发现。`dsh-bundles/lobsterai-host/plugins/` 独立实现受控工具组，复用已有披露和审批机制。原生模型、技能、预设保持既有入口 | 按插件、版本和会话渐进启用。自然语言任务成功率下降时关闭该组按需策略，保持原权限和用户停用状态 |
+| 4 · 原生增强 | `dshTypertClient.ts` 增加命令发现。`dsh-bundles/novapath-host/plugins/` 独立实现受控工具组，复用已有披露和审批机制。原生模型、技能、预设保持既有入口 | 按插件、版本和会话渐进启用。自然语言任务成功率下降时关闭该组按需策略，保持原权限和用户停用状态 |
 | 5 · 长期兼容 | 在 `pluginClassification.ts` 旁增加候选能力解析与清单校验。导入、更新、恢复共用现有插件管理流程。`scripts/dsh-upgrade-check.cjs` 配合专项用例 | 安装来源可追溯，未知插件有降级路径，失败可安全启动。市场、远程、外部模型分别验收 |
 
 对 `main.ts`、`dshRuntimeAdapter.ts` 等大文件只保留接线。实作若需增加复杂职责，先按仓库规范提出拆分方案。所有用户文案同时补中英文。首期无须修改上游 DSH、替换整个 Cowork 或发布新插件格式。
@@ -246,7 +246,7 @@ DSH 的 [Slot 设计](https://github.com/deepseek-ai/deepseek-harness/blob/maste
 | 性能 | 同一硬件、版本、预设、模型和任务集，分别测无插件、已安装未打开、已打开、按需工具四组。记录冷启动和热切换 P50/P95、首个可交互时间、工具实际 token、任务完成率、内存和残留进程。普通聊天无额外 DSH 客户端。反复开关后无持续增长 |
 | 升级和恢复 | 覆盖 macOS、Windows 和实际发行的其他架构。验证原生依赖、更新失败、回滚、目录损坏和安全启动。保证受管插件、遥测禁用和现有会话恢复正常 |
 
-实际开发后运行相关 Vitest、`npx tsc`、`npm run compile:electron` 和变更文件 ESLint。用 `npm run electron:dev:dsh` 在真实 LobsterAI 主窗口检验启动、配置同步、交互和事件回流。涉及 bundle 或运行时再执行 `npm run dsh:upgrade-check`、`npm run dsh:runtime:verify` 与 `npm run dsh:e2e`。真实账号、外部设备与供应商通道使用专门的验收环境，在通过前按动作标注验证范围。
+实际开发后运行相关 Vitest、`npx tsc`、`npm run compile:electron` 和变更文件 ESLint。用 `npm run electron:dev:dsh` 在真实 Novapath 主窗口检验启动、配置同步、交互和事件回流。涉及 bundle 或运行时再执行 `npm run dsh:upgrade-check`、`npm run dsh:runtime:verify` 与 `npm run dsh:e2e`。真实账号、外部设备与供应商通道使用专门的验收环境，在通过前按动作标注验证范围。
 
 ## 8. 首轮开发与验收记录
 
@@ -259,8 +259,8 @@ DSH 的 [Slot 设计](https://github.com/deepseek-ai/deepseek-harness/blob/maste
 
 ### 8.2 实现入口
 
-- [会话按钮及命令](../../../src/renderer/components/dsh/DshWorkbenchButton.tsx)、[工作台 IPC](../../../src/main/ipcHandlers/dshHost/workbenchHandlers.ts)、[窗口控制器](../../../src/main/libs/dsh/dshWorkbench.ts)、[沙箱 preload](../../../src/main/dshWorkbenchPreload.ts) 和 [DSH 客户端](../../../dsh-bundles/lobsterai-host/plugins/workbench/client.js) 构成导航路径。主进程只接受主窗口顶层请求，检查账号、会话归属、当前运行时关联以及已有本地双向绑定。排除内部与删除记录。确认主框架来源及随机请求 ID 后才接受回执。回执只决定显示状态。
-- [面板壳](../../../dsh-bundles/lobsterai-host/plugins/embed-shell/client.js) 和 [面板视图](../../../src/renderer/components/dsh/DshEmbeddedPluginView.tsx) 在同一页面切换显示模式。单独打开新窗口不会转移面板草稿。工作台临时隐藏时保留页面，主动关闭独立窗口、切换账号、Host 离开就绪状态则释放页面。
+- [会话按钮及命令](../../../src/renderer/components/dsh/DshWorkbenchButton.tsx)、[工作台 IPC](../../../src/main/ipcHandlers/dshHost/workbenchHandlers.ts)、[窗口控制器](../../../src/main/libs/dsh/dshWorkbench.ts)、[沙箱 preload](../../../src/main/dshWorkbenchPreload.ts) 和 [DSH 客户端](../../../dsh-bundles/novapath-host/plugins/workbench/client.js) 构成导航路径。主进程只接受主窗口顶层请求，检查账号、会话归属、当前运行时关联以及已有本地双向绑定。排除内部与删除记录。确认主框架来源及随机请求 ID 后才接受回执。回执只决定显示状态。
+- [面板壳](../../../dsh-bundles/novapath-host/plugins/embed-shell/client.js) 和 [面板视图](../../../src/renderer/components/dsh/DshEmbeddedPluginView.tsx) 在同一页面切换显示模式。单独打开新窗口不会转移面板草稿。工作台临时隐藏时保留页面，主动关闭独立窗口、切换账号、Host 离开就绪状态则释放页面。
 - [本机清单解析](../../../src/main/ipcHandlers/dshHost/desktopPlugins.ts) 和 [选择器](../../../src/renderer/components/dsh/DesktopPluginPicker.tsx) 复用原有 DSH 预检、构建审批和安装流程。导入时停用插件仍可能下载依赖、链接目录或涉及构建脚本，只应选择可信来源。
 
 ### 8.3 复测与剩余范围

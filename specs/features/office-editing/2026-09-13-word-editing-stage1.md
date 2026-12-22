@@ -34,7 +34,7 @@
 
 ## 商业发行与开源材料
 
-LobsterAI 自有集成代码保持现有 MIT 许可。新增第三方代码和字体分别保留各自许可，不把它们重标为 MIT。
+Novapath 自有集成代码保持现有 MIT 许可。新增第三方代码和字体分别保留各自许可，不把它们重标为 MIT。
 
 - 引入的 Word 依赖图共 25 个包；包括 Apache-2.0、MIT 及需要同时保留声明的 MIT AND Zlib 材料。
 - 没有引入 `@docx-editor.dev/pro`、`editor-api` 或整个混合许可字体包。
@@ -44,7 +44,7 @@ LobsterAI 自有集成代码保持现有 MIT 许可。新增第三方代码和�
 - `npm run verify:word-licenses` 在构建前检查实际依赖与已审查材料是否一致。依赖更新后须审查再重新生成记录，不在普通构建中静默更新。
 - macOS、Windows、Linux 的打包配置均包含 `licenses/word`。本次没有生成完整安装包，尚未把配置检查当作最终发行物检查。
 
-此清单只覆盖新增 Word 功能，不代表已经审查了 LobsterAI 的全部历史依赖。
+此清单只覆盖新增 Word 功能，不代表已经审查了 Novapath 的全部历史依赖。
 
 ## 当前准入与兼容性范围
 

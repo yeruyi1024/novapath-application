@@ -79,7 +79,7 @@
 
 ### 7.1 实施范围
 
-2026-09-17 完成第一阶段，工作目录 `D:/github/LobsterAI-im-config-recovery-stage1`，实施分支为 `fix/im-config-recovery-observation`。
+2026-09-17 完成第一阶段，工作目录 `D:/github/Novapath-im-config-recovery-stage1`，实施分支为 `fix/im-config-recovery-observation`。
 
 | 文件 | 改动 |
 |---|---|
@@ -135,7 +135,7 @@ git diff --check
 - 合成 IM lifecycle 证据在交付期间为 busy，匹配终态后释放。此处使用真实跟踪模块，**没有连接真实 POPO 账号，也不等同于完整桌面应用的端到端验收**。
 - 网关在两次交付后保持同一 PID 运行；测试结束已清理子进程。没有执行 suspend、额外配置读取或自动重启，没有改动 vendor 内容。
 
-本机原始输出与临时验证入口位于 `%USERPROFILE%/.codex/artifacts/lobsterai-20260916-investigation/`：`stage1-tests.txt`、`stage1-lint.txt`、`stage1-compile.txt`、`stage1-gateway-smoke.cjs`、`stage1-gateway-smoke-result.json`、`stage1-gateway-smoke-output.txt`。
+本机原始输出与临时验证入口位于 `%USERPROFILE%/.codex/artifacts/novapath-20260916-investigation/`：`stage1-tests.txt`、`stage1-lint.txt`、`stage1-compile.txt`、`stage1-gateway-smoke.cjs`、`stage1-gateway-smoke-result.json`、`stage1-gateway-smoke-output.txt`。
 
 ### 7.4 剩余限制及发布前人工检查
 

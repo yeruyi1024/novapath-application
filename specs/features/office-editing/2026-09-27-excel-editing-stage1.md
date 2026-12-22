@@ -58,11 +58,11 @@
 
 所有编辑先整体校验，任何一项无效则都不执行；执行中途失败则整体回滚。一次调用在 Univer 撤销栈中合并为一步（`beginUndoRedoGroup` 的 append 模式），用户按一次撤销即可撤回整次 AI 修改。`expectedRevision` 与当前 revision 不一致时拒绝并要求重新读取；同一工作簿的调用串行执行。编辑后等待重算，把编辑区域内的公式错误返回给模型，并自动保存。
 
-LobsterAI 管理的 AGENTS.md 段落新增一条说明：修改现有 `.xlsx` 时优先使用这两个工具，只有工具做不到的操作才改用文件脚本。本阶段没有修改 `SKILLs/xlsx`。
+Novapath 管理的 AGENTS.md 段落新增一条说明：修改现有 `.xlsx` 时优先使用这两个工具，只有工具做不到的操作才改用文件脚本。本阶段没有修改 `SKILLs/xlsx`。
 
 ## 商业发行与开源材料
 
-LobsterAI 自有代码（包括 XLSX 读写器）保持 MIT；第三方包保留各自许可。
+Novapath 自有代码（包括 XLSX 读写器）保持 MIT；第三方包保留各自许可。
 
 - 新增直接依赖：13 个 `@univerjs/*` 1.0.2、`rxjs` 7.8.2、`fflate` 0.8.3，均固定精确版本。仓库不提交 lockfile，因此在 `overrides` 中按 Univer 包分组固定了 106 个传递依赖版本，保证 CI 的全新安装与审查过的清单一致。
 - `resources/sheet-licenses/NOTICE.txt` 与 `manifest.json` 记录 117 个包的许可材料与哈希。依赖图中出现 `@univerjs-pro/*` 或白名单外许可证（MIT、Apache-2.0、BSD-3-Clause、ISC、0BSD 以外）时脚本直接失败。

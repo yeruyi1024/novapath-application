@@ -1,8 +1,8 @@
-# LobsterAI 更换引擎执行计划
+# Novapath 更换引擎执行计划
 
 此稿记录分版本过渡的思路。当前推荐方案为[一次升级替换 OpenClaw](2026-11-19-single-upgrade-design.md)。
 
-建议先安排两周，把 DeepSeek Harness 接到 LobsterAI 原来的输入框，让团队在关掉 OpenClaw 后也能完成一个办公任务。现在应用里已经有可以单独打开的 DeepSeek Harness 工作台，可以复用它的安装和启动能力。第一版重点是做好用户每天用的聊天和文件处理。老对话、群机器人和定时任务分别处理。
+建议先安排两周，把 DeepSeek Harness 接到 Novapath 原来的输入框，让团队在关掉 OpenClaw 后也能完成一个办公任务。现在应用里已经有可以单独打开的 DeepSeek Harness 工作台，可以复用它的安装和启动能力。第一版重点是做好用户每天用的聊天和文件处理。老对话、群机器人和定时任务分别处理。
 
 ## 前十个工作日怎么分工
 

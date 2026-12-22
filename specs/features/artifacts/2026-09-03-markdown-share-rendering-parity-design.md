@@ -8,7 +8,7 @@
 
 关联文档：
 
-- [跨系统详细方案与接口、构建、验收契约](../../../../lobsterai-server/docs/specs/html-share/feature-2026-09-03-markdown-share-rendering-parity.md)
+- [跨系统详细方案与接口、构建、验收契约](../../../../novapath-server/docs/specs/html-share/feature-2026-09-03-markdown-share-rendering-parity.md)
 - [2026-06-17 原 Markdown/Mermaid 分享设计](./2026-06-17-markdown-mermaid-share-preview-design.md)
 - [既有接口集成说明](../../../docs/server-integration/2026-06-17-markdown-mermaid-share.md)
 
@@ -65,7 +65,7 @@
 
 ### 4.1 共享模块
 
-新增 `packages/markdown-renderer/`，拟名 `@lobsterai/markdown-renderer`。模块只包含文档展示能力：
+新增 `packages/markdown-renderer/`，拟名 `@novapath/markdown-renderer`。模块只包含文档展示能力：
 
 | 入口/文件 | 职责 |
 | --- | --- |
