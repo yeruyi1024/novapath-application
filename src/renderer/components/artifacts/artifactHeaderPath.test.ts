@@ -71,12 +71,12 @@ describe('formatArtifactParentLocation', () => {
 
     expect(
       formatArtifactParentLocation(
-        '/Users/wangning/Dev/lobsterai/src/renderer/components/artifacts/ArtifactPanel.tsx',
-        '/Users/wangning/Dev/lobsterai',
+        '/Users/wangning/Dev/novapath/src/renderer/components/artifacts/ArtifactPanel.tsx',
+        '/Users/wangning/Dev/novapath',
       ),
     ).toEqual({
-      displayPath: 'lobsterai / … / components / artifacts',
-      fullParentPath: '/Users/wangning/Dev/lobsterai/src/renderer/components/artifacts',
+      displayPath: 'novapath / … / components / artifacts',
+      fullParentPath: '/Users/wangning/Dev/novapath/src/renderer/components/artifacts',
     });
   });
 

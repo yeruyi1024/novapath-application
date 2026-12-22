@@ -16,7 +16,7 @@ import ToolCallGroup from './ToolCallGroup';
 const pendingPoll = (id: string): AssistantTurnItem => ({ type: 'tool_group', group: {
   type: 'tool_group',
   toolUse: { id, type: 'tool_use', timestamp: 1, content: '', metadata: {
-    toolName: 'lobsterai_video_generate', toolUseId: id, toolInput: { action: 'status', taskId: '287' },
+    toolName: 'novapath_video_generate', toolUseId: id, toolInput: { action: 'status', taskId: '287' },
   } },
   toolResult: { id: `${id}-result`, type: 'tool_result', timestamp: 2, content: 'Status: processing', metadata: {
     toolUseId: id, toolResultDetails: { taskId: '287', status: MediaTaskStatus.Processing },
@@ -59,7 +59,7 @@ const mediaCall = (
   query = false,
 ): CoworkMessage[] => [
   { id, type: 'tool_use', timestamp: 1, content: '', metadata: {
-    toolName: 'lobsterai_image_generate', toolUseId: id,
+    toolName: 'novapath_image_generate', toolUseId: id,
     toolInput: query ? { action: 'status', taskId } : { action: 'generate', prompt: 'A lobster' },
   } },
   { id: `${id}-result`, type: 'tool_result', timestamp: 2, content: 'Original tool result', metadata: {
@@ -186,7 +186,7 @@ test.each([MediaTaskStatus.Cancelled, MediaTaskStatus.Failed, MediaTaskStatus.Ti
 test('progress checks on a video task read as video checks', () => {
   const messages = [...mediaCall('generate', '294'), ...mediaCall('query', '294', {}, true)]
     .map(message => message.type === 'tool_use'
-      ? { ...message, metadata: { ...message.metadata, toolName: 'lobsterai_video_generate' } }
+      ? { ...message, metadata: { ...message.metadata, toolName: 'novapath_video_generate' } }
       : message);
   expect(renderCalls(messages)).toContain('查看了视频生成进度');
 });
@@ -263,7 +263,7 @@ test('submitted tasks never expose a cancel action, including stale queued and l
   expect(html).toContain('已提交，排队中');
   expect(html).not.toContain('<button');
   const legacy = renderToStaticMarkup(React.createElement(MediaPollingIndicator, { group: {
-    type: 'media_polling_group', toolName: 'lobsterai_video_generate', taskId: '293',
+    type: 'media_polling_group', toolName: 'novapath_video_generate', taskId: '293',
     pollCount: 1, polls: [], isComplete: false,
   } }));
   expect(legacy).not.toContain('<button');
@@ -279,7 +279,7 @@ test.each(Object.values(ActivityEntryVariant))('step lines carry no timer of the
   }));
   try {
     // The turn's status line owns the only clock on screen.
-    for (const name of ['exec', 'lobsterai_image_generate', 'lobsterai_video_generate']) {
+    for (const name of ['exec', 'novapath_image_generate', 'novapath_video_generate']) {
       expect(render(name)).not.toContain('27s');
       expect(render(name)).not.toContain('视频生成中');
     }

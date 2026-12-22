@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 
 import {
   resolveBlockingEnterpriseQuotaReason,
-  usesLobsterAIServerQuota,
+  usesNovapathServerQuota,
 } from '../../features/enterpriseAccount/modelQuotaGate';
 import { selectEnterpriseAccountContext } from '../../features/enterpriseAccount/selectors';
 import { resolveNewTaskModelSelection } from '../../services/newTaskModelSelection';
@@ -36,7 +36,7 @@ export function useHomeStartContext() {
     currentAgent,
     workingDirectory,
     ...modelSelection,
-    usesServerQuota: usesLobsterAIServerQuota(selectedModel),
+    usesServerQuota: usesNovapathServerQuota(selectedModel),
     quotaReason,
     blockingQuotaReason: resolveBlockingEnterpriseQuotaReason(quotaReason, selectedModel),
   };

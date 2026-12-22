@@ -105,7 +105,7 @@ const ToolCallGroup: React.FC<{
   // Later calls on a task whose card is already shown are progress checks.
   const getMediaCallLabel = (live: boolean): string | null => {
     if (!mediaTaskPresentation || mediaTaskPresentation.showCard) return null;
-    const isVideo = normalizeToolName(rawToolName) === 'lobsteraivideogenerate';
+    const isVideo = normalizeToolName(rawToolName) === 'novapathvideogenerate';
     if (live) return i18nService.t(isVideo ? 'mediaTaskCheckingVideo' : 'mediaTaskCheckingImage');
     return i18nService.t(isVideo ? 'mediaTaskCheckedVideo' : 'mediaTaskCheckedImage');
   };
@@ -234,7 +234,7 @@ const ToolCallGroup: React.FC<{
         const pollCount = streamingInfo.pollCount ?? getRetainedMediaPollCount(streamingInfo, retainedMediaPollCounts);
         const displayTaskId = streamingInfo.upstreamTaskId || streamingInfo.taskId;
         const mediaToolName = group.toolUse.metadata?.toolName || '';
-        const isVideo = normalizeToolName(mediaToolName) === 'lobsteraivideogenerate';
+        const isVideo = normalizeToolName(mediaToolName) === 'novapathvideogenerate';
         return (
           <div className={`${containerClass} flex items-center gap-2 flex-wrap`}>
             <Lottie

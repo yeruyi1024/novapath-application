@@ -310,7 +310,7 @@ test('toAgentSidebarTaskNode carries IM platform, cwd, fork lineage, and forkGit
     {
       ...makeSession('im-session', 100),
       imPlatform: 'weixin',
-      cwd: '/Users/demo/Dev/lobsterai',
+      cwd: '/Users/demo/Dev/novapath',
       parentSessionId: 'parent-session',
       parentSessionTitle: '原任务标题',
       forkGitBranch: 'feat/sidebar-pin',
@@ -321,7 +321,7 @@ test('toAgentSidebarTaskNode carries IM platform, cwd, fork lineage, and forkGit
   );
 
   expect(task.imPlatform).toBe('weixin');
-  expect(task.cwd).toBe('/Users/demo/Dev/lobsterai');
+  expect(task.cwd).toBe('/Users/demo/Dev/novapath');
   expect(task.parentSessionId).toBe('parent-session');
   expect(task.parentSessionTitle).toBe('原任务标题');
   expect(task.isForkedTask).toBe(true);

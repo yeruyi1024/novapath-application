@@ -6,7 +6,7 @@ import {
   type TaskWorkspaceDisplay,
 } from '../agentSidebar/taskHoverCard';
 
-const LIVE_TELEMETRY_VISIBLE_STORAGE_KEY = 'lobsterai:sessionLiveTelemetryVisible';
+const LIVE_TELEMETRY_VISIBLE_STORAGE_KEY = 'novapath:sessionLiveTelemetryVisible';
 
 export function readLiveTelemetryVisible(): boolean {
   try {

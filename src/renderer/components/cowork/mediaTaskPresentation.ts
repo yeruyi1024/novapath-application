@@ -11,7 +11,7 @@ export type MediaTaskPresentation = {
 
 export type MediaTaskPresentations = ReadonlyMap<string, MediaTaskPresentation>;
 
-const MEDIA_TOOL_NAMES = new Set(['lobsteraiimagegenerate', 'lobsteraivideogenerate']);
+const MEDIA_TOOL_NAMES = new Set(['novapathimagegenerate', 'novapathvideogenerate']);
 export const isMediaGenerationToolName = (name: string): boolean =>
   MEDIA_TOOL_NAMES.has(name.replace(/[^a-z0-9]/gi, '').toLowerCase());
 

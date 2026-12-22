@@ -10,7 +10,7 @@ import type { Model } from '../../store/slices/modelSlice';
 import type { CoworkSession } from '../../types/cowork';
 import { matchesOpenClawModelRef, toOpenClawModelRef } from '../../utils/openclawModelRef';
 
-export const MODEL_SWITCH_CONFIRM_SKIP_STORAGE_KEY = 'lobsterai.skip-model-switch-confirm';
+export const MODEL_SWITCH_CONFIRM_SKIP_STORAGE_KEY = 'novapath.skip-model-switch-confirm';
 const SKIP_CONFIRM_VALUE = '1';
 
 export interface ModelSwitchConfirmInfo {

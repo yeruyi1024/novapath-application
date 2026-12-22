@@ -16,10 +16,10 @@ afterEach(() => {
 });
 
 test('formatTaskWorkspaceDisplay resolves folder name and compacts home directory paths', () => {
-  expect(formatTaskWorkspaceDisplay('/Users/alice/Dev/lobsterai/')).toEqual({
-    folderName: 'lobsterai',
-    displayPath: '~/Dev/lobsterai',
-    fullPath: '/Users/alice/Dev/lobsterai',
+  expect(formatTaskWorkspaceDisplay('/Users/alice/Dev/novapath/')).toEqual({
+    folderName: 'novapath',
+    displayPath: '~/Dev/novapath',
+    fullPath: '/Users/alice/Dev/novapath',
   });
 
   expect(formatTaskWorkspaceDisplay('C:\\Users\\alice\\Projects\\app\\')).toEqual({

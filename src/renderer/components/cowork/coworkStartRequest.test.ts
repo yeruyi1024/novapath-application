@@ -27,7 +27,7 @@ const base: CoworkStartRequestInput = {
   collaborationMode: CoworkCollaborationMode.Default,
   cwd: '/Users/me/project',
   agentId: 'main',
-  modelRef: 'lobsterai/deepseek-v4',
+  modelRef: 'novapath/deepseek-v4',
 };
 
 const engine = (phase: OpenClawEngineStatus['phase']) => ({ phase }) as OpenClawEngineStatus;
@@ -54,7 +54,7 @@ describe('cowork start plan', () => {
       kitIds: ['report-kit'],
       kitReferences: capabilities.kitReferences,
       agentId: 'main',
-      modelOverride: 'lobsterai/deepseek-v4',
+      modelOverride: 'novapath/deepseek-v4',
     });
     expect(runtimeSkillIds).toEqual(['docx', 'kit-skill']);
     expect(suppressedCapabilities).toBe(false);

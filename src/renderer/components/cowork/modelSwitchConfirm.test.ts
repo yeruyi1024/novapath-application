@@ -17,7 +17,7 @@ import {
 const flashModel: Model = {
   id: 'deepseek-flash-YoudaoInner',
   name: 'DeepSeek Flash',
-  providerKey: ProviderName.LobsteraiServer,
+  providerKey: ProviderName.NovapathServer,
   isServerModel: true,
   accessible: true,
 };
@@ -25,7 +25,7 @@ const flashModel: Model = {
 const proModel: Model = {
   id: 'deepseek-pro-YoudaoInner',
   name: 'DeepSeek Pro',
-  providerKey: ProviderName.LobsteraiServer,
+  providerKey: ProviderName.NovapathServer,
   isServerModel: true,
   accessible: true,
 };
@@ -40,7 +40,7 @@ const fastPreset: Model = {
   id: 'yd-fast',
   name: 'Fast',
   presetId: ModelPresetId.Balanced,
-  providerKey: ProviderName.LobsteraiServer,
+  providerKey: ProviderName.NovapathServer,
   isServerModel: true,
   accessible: true,
 };
@@ -49,7 +49,7 @@ const flagshipPreset: Model = {
   id: 'yd-ultra',
   name: 'Flagship',
   presetId: ModelPresetId.Ultimate,
-  providerKey: ProviderName.LobsteraiServer,
+  providerKey: ProviderName.NovapathServer,
   isServerModel: true,
   accessible: true,
 };
@@ -61,7 +61,7 @@ function makeSession(patch: Partial<CoworkSession> = {}): CoworkSession {
     id: 'session-1',
     title: 'Test session',
     agentId: 'main',
-    modelOverride: `${ProviderName.LobsteraiServer}/${flashModel.id}`,
+    modelOverride: `${ProviderName.NovapathServer}/${flashModel.id}`,
     modelPresetId: null,
     claudeSessionId: null,
     scheduledTaskId: null,
@@ -156,7 +156,7 @@ describe('resolveModelSwitchConfirmation', () => {
   test('returns localized preset names when switching between presets', () => {
     const result = resolveModelSwitchConfirmation({
       session: makeSession({
-        modelOverride: `${ProviderName.LobsteraiServer}/${flashModel.id}`,
+        modelOverride: `${ProviderName.NovapathServer}/${flashModel.id}`,
         modelPresetId: ModelPresetId.Balanced,
       }),
       availableModels,
@@ -244,7 +244,7 @@ describe('resolveModelSwitchConfirmation', () => {
 
   test('uses the original cached model when switching again before sending a message, and skips when reverting to it', () => {
     const pendingSession = makeSession({
-      modelOverride: `${ProviderName.LobsteraiServer}/${proModel.id}`,
+      modelOverride: `${ProviderName.NovapathServer}/${proModel.id}`,
       messages: [
         { id: 'u1', type: 'user', content: 'Hello', timestamp: 1 },
         { id: 'a1', type: 'assistant', content: 'Hi', timestamp: 2 },
@@ -256,8 +256,8 @@ describe('resolveModelSwitchConfirmation', () => {
           metadata: {
             kind: CoworkSystemMessageKind.ModelChanged,
             modelChange: {
-              previousModelRef: `${ProviderName.LobsteraiServer}/${flashModel.id}`,
-              nextModelRef: `${ProviderName.LobsteraiServer}/${proModel.id}`,
+              previousModelRef: `${ProviderName.NovapathServer}/${flashModel.id}`,
+              nextModelRef: `${ProviderName.NovapathServer}/${proModel.id}`,
               previousPresetId: null,
               nextPresetId: null,
             },

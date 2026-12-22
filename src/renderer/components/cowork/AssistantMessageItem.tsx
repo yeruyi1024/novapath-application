@@ -4,6 +4,7 @@ import { ClockIcon, EllipsisHorizontalIcon } from '@heroicons/react/24/outline';
 import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import { READ_ALOUD_ENABLED } from '../../../shared/config/server';
 import { stripAssistantImageDiagnostic } from '../../../shared/cowork/assistantImageDiagnostic';
 import {
   type CoworkGoal,
@@ -267,7 +268,7 @@ export const AssistantMessageMeta: React.FC<{
             },
           })}
         />
-        {enableMessageSpeech && (
+        {READ_ALOUD_ENABLED && enableMessageSpeech && (
           <MessageSpeechButton
             messageId={message.id}
             content={copyContent}
@@ -309,7 +310,7 @@ export const AssistantMessageMeta: React.FC<{
             },
           })}
         />
-        {enableMessageSpeech && <MessageSpeechButton messageId={message.id} content={copyContent} className={MESSAGE_META_ACTION_CLASS_NAME} />}
+        {READ_ALOUD_ENABLED && enableMessageSpeech && <MessageSpeechButton messageId={message.id} content={copyContent} className={MESSAGE_META_ACTION_CLASS_NAME} />}
       </div>
     </div>
   );

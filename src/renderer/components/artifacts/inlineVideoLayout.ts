@@ -47,7 +47,7 @@ const MAX_CACHED_VIDEO_METADATA = 200;
 const videoMetadataCache = new Map<string, VideoMediaMetadata>();
 
 const VIDEO_GENERATION_TOOL_NAMES = new Set([
-  'lobsteraivideogenerate',
+  'novapathvideogenerate',
   'videogenerate',
 ]);
 
@@ -265,7 +265,7 @@ interface TurnToolStep {
 
 function isVideoGenerationToolName(normalizedToolName: string): boolean {
   return VIDEO_GENERATION_TOOL_NAMES.has(normalizedToolName)
-    || normalizedToolName.endsWith('lobsteraivideogenerate');
+    || normalizedToolName.endsWith('novapathvideogenerate');
 }
 
 function extractTurnToolSteps(turnItems: readonly AssistantTurnItem[]): TurnToolStep[] {

@@ -64,7 +64,7 @@ export const DshSessionViewHost: React.FC<DshSessionViewHostProps> = ({
   const options = { sessionId: dshSessionId, view, theme: effectiveTheme, language };
   const hash = buildDshSessionViewHash(options);
 
-  // Keep embedded DSH view aligned with LobsterAI's live light/dark theme.
+  // Keep embedded DSH view aligned with Novapath's live light/dark theme.
   useEffect(() => {
     if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return undefined;
     const syncTheme = () => setEffectiveTheme(readDocumentTheme());

@@ -53,11 +53,11 @@ vi.mock('../ModelSelector', async importOriginal => {
 
 const fast: Model = {
   id: 'yd-fast', name: 'Fast', presetId: ModelPresetId.Balanced,
-  providerKey: ProviderName.LobsteraiServer, isServerModel: true, accessible: true,
+  providerKey: ProviderName.NovapathServer, isServerModel: true, accessible: true,
 };
 const currentFlash: Model = {
   id: 'deepseek-flash-YoudaoInner', name: 'Flash',
-  providerKey: ProviderName.LobsteraiServer, isServerModel: true, accessible: true,
+  providerKey: ProviderName.NovapathServer, isServerModel: true, accessible: true,
 };
 const custom: Model = { id: 'gpt-test', name: 'Custom', providerKey: ProviderName.OpenAI };
 const agent: Agent = {
@@ -68,7 +68,7 @@ const agent: Agent = {
 };
 const oldSession: CoworkSession = {
   id: 'old-chat', title: 'Old chat', agentId: agent.id,
-  modelOverride: 'lobsterai-server/deepseek-flash', modelPresetId: ModelPresetId.Balanced,
+  modelOverride: 'novapath-server/deepseek-flash', modelPresetId: ModelPresetId.Balanced,
   claudeSessionId: null, scheduledTaskId: null, status: CoworkSessionStatusValue.Completed,
   pinned: false, cwd: '', systemPrompt: '', executionMode: 'local', activeSkillIds: [],
   messages: [{ id: 'history', type: 'user', content: 'Existing conversation', timestamp: 1 }],
@@ -101,7 +101,7 @@ function setup(options: { session?: CoworkSession; models?: Model[]; loadStatus?
   }));
   vi.mocked(coworkService.selectSessionModelPreset).mockImplementation(async (_id, presetId) => {
     const updated = { ...session, modelPresetId: presetId,
-      modelOverride: `${ProviderName.LobsteraiServer}/${currentFlash.id}` };
+      modelOverride: `${ProviderName.NovapathServer}/${currentFlash.id}` };
     store.dispatch(setCurrentSession(updated));
     return updated;
   });
@@ -152,7 +152,7 @@ describe('old chat model recovery', () => {
     expect(selectorProps.value).toMatchObject({ name: modelPresetName(ModelPresetId.Balanced), isServerModel: true });
     await selectorProps.onChange!(fast, { group: ModelSelectorGroup.Server });
     expect(coworkService.selectSessionModelPreset).toHaveBeenCalledExactlyOnceWith(oldSession.id, ModelPresetId.Balanced, undefined);
-    expect(store.getState().cowork.currentSession?.modelOverride).toBe('lobsterai-server/deepseek-flash-YoudaoInner');
+    expect(store.getState().cowork.currentSession?.modelOverride).toBe('novapath-server/deepseek-flash-YoudaoInner');
     expect(store.getState().cowork.currentSession?.messages).toEqual(oldSession.messages);
     const after = render();
     expect(after).not.toContain(invalidFastHint);
@@ -175,7 +175,7 @@ describe('old chat model recovery', () => {
 
   test('keeps a valid Fast binding when the same preset is selected again', async () => {
     const { render } = setup({ session: { ...oldSession,
-      modelOverride: `${ProviderName.LobsteraiServer}/${currentFlash.id}` } });
+      modelOverride: `${ProviderName.NovapathServer}/${currentFlash.id}` } });
     render();
     await selectorProps.onChange!(fast, { group: ModelSelectorGroup.Server });
     expect(coworkService.selectSessionModelPreset).not.toHaveBeenCalled();
@@ -200,7 +200,7 @@ describe('old chat model recovery', () => {
     render();
     await selectorProps.onChange!(currentFlash, { group: ModelSelectorGroup.Server });
     expect(coworkService.patchSession).toHaveBeenCalledExactlyOnceWith(oldSession.id, {
-      model: `${ProviderName.LobsteraiServer}/${currentFlash.id}`, thinkingLevel: null,
+      model: `${ProviderName.NovapathServer}/${currentFlash.id}`, thinkingLevel: null,
     });
     expect(store.getState().cowork.currentSession?.modelPresetId).toBeNull();
     expect(agentService.updateAgent).not.toHaveBeenCalled();
@@ -230,7 +230,7 @@ describe('old chat model recovery', () => {
     expect(selectorProps.disabled).toBe(false);
     await selectorProps.onChange!(fast, { group: ModelSelectorGroup.Server });
     expect(coworkService.selectSessionModelPreset).toHaveBeenCalledTimes(2);
-    expect(store.getState().cowork.currentSession?.modelOverride).toBe('lobsterai-server/deepseek-flash-YoudaoInner');
+    expect(store.getState().cowork.currentSession?.modelOverride).toBe('novapath-server/deepseek-flash-YoudaoInner');
     expect(agentService.updateAgent).not.toHaveBeenCalled();
   });
 
@@ -249,7 +249,7 @@ describe('old chat model recovery', () => {
       ...oldSession,
       claudeSessionId: `${DSH_SESSION_ID_PREFIX}session-concrete-1`,
       modelPresetId: null,
-      modelOverride: `${ProviderName.LobsteraiServer}/${currentFlash.id}`,
+      modelOverride: `${ProviderName.NovapathServer}/${currentFlash.id}`,
       imPlatform: null,
     };
     setup({ session: dshConcreteSession }).render();
@@ -278,7 +278,7 @@ describe('old chat model recovery', () => {
     const validSession: CoworkSession = {
       ...oldSession,
       modelPresetId: null,
-      modelOverride: `${ProviderName.LobsteraiServer}/${currentFlash.id}`,
+      modelOverride: `${ProviderName.NovapathServer}/${currentFlash.id}`,
     };
     const { render } = setup({ session: validSession });
     render();

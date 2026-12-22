@@ -1,6 +1,6 @@
 import { ModelPresetId } from '@shared/modelPresets/constants';
-import { LobsterAIRequestCapability } from '@shared/providers/lobsterAIRequestOptions';
 import { ModelThinkingLevel } from '@shared/providers/modelThinking';
+import { NovapathRequestCapability } from '@shared/providers/novapathRequestOptions';
 import { describe, expect, test } from 'vitest';
 
 import type { Model } from '../../store/slices/modelSlice';
@@ -13,12 +13,12 @@ import {
 } from './agentModelSelection';
 
 test('thinking-only edits omit the model field that would recalculate a session context choice', () => {
-  expect(buildSessionModelSelectionPatch('lobsterai-server/deepseek-flash', ModelThinkingLevel.High, true))
+  expect(buildSessionModelSelectionPatch('novapath-server/deepseek-flash', ModelThinkingLevel.High, true))
     .toEqual({ thinkingLevel: ModelThinkingLevel.High });
-  expect(buildSessionModelSelectionPatch('lobsterai-server/deepseek-flash', ModelThinkingLevel.Off, true))
+  expect(buildSessionModelSelectionPatch('novapath-server/deepseek-flash', ModelThinkingLevel.Off, true))
     .toEqual({ thinkingLevel: ModelThinkingLevel.Off });
-  expect(buildSessionModelSelectionPatch('lobsterai-server/deepseek-flash', '', false))
-    .toEqual({ model: 'lobsterai-server/deepseek-flash', thinkingLevel: null });
+  expect(buildSessionModelSelectionPatch('novapath-server/deepseek-flash', '', false))
+    .toEqual({ model: 'novapath-server/deepseek-flash', thinkingLevel: null });
 });
 
 const models: Model[] = [
@@ -27,7 +27,7 @@ const models: Model[] = [
   { id: 'deepseek-v3.2', name: 'DeepSeek', providerKey: 'anthropic' },
   { id: 'deepseek-v3.2', name: 'DeepSeek Server', providerKey: 'openai', isServerModel: true },
   { id: 'kimi-k2.6', name: 'Kimi K2.6', providerKey: 'moonshot' },
-  { id: 'kimi-k2.6', name: 'Kimi K2.6 Server', providerKey: 'lobsterai-server', isServerModel: true },
+  { id: 'kimi-k2.6', name: 'Kimi K2.6 Server', providerKey: 'novapath-server', isServerModel: true },
 ];
 
 const visionModel: Model = { id: 'qwen3.5-plus', name: 'Qwen3.5 Plus', providerKey: 'qwen', supportsImage: true };
@@ -35,8 +35,8 @@ const nonVisionModel: Model = { id: 'glm-5.1', name: 'GLM 5.1', providerKey: 'zh
 const configurableThinkingModel: Model = {
   id: 'deepseek-v4-flash',
   name: 'DeepSeek V4 Flash',
-  providerKey: 'lobsterai-server',
-  requestCapabilities: [LobsterAIRequestCapability.OptionsV1],
+  providerKey: 'novapath-server',
+  requestCapabilities: [NovapathRequestCapability.OptionsV1],
   thinkingConfig: {
     options: [
       { level: ModelThinkingLevel.Off, openclawLevel: 'off' },
@@ -77,12 +77,12 @@ describe('resolveModelThinkingLevel', () => {
 
 describe('resolveAgentModelSelection', () => {
   test('a bound mode keeps current mode window policy and real-model capabilities', () => {
-    const real: Model = { id: 'deepseek-flash', name: 'Flash', providerKey: 'lobsterai-server',
+    const real: Model = { id: 'deepseek-flash', name: 'Flash', providerKey: 'novapath-server',
       isServerModel: true, contextWindow: 1_000_000, supportsImage: true };
     const preset: Model = { id: 'yd-fast', name: 'Fast', presetId: ModelPresetId.Balanced,
-      providerKey: 'lobsterai-server', isServerModel: true, contextWindow: 400_000,
+      providerKey: 'novapath-server', isServerModel: true, contextWindow: 400_000,
       contextWindowOptions: [400_000, 1_000_000] };
-    const resolve = () => resolveAgentModelSelection({ sessionModel: 'lobsterai-server/deepseek-flash',
+    const resolve = () => resolveAgentModelSelection({ sessionModel: 'novapath-server/deepseek-flash',
       sessionPresetId: ModelPresetId.Balanced, agentModel: '', availableModels: [real, preset],
       fallbackModel: preset, engine: 'dsh' }).selectedModel;
     expect(resolve()).toMatchObject({ contextWindow: 400_000, contextWindowOptions: [400_000, 1_000_000], supportsImage: true });
@@ -121,14 +121,14 @@ describe('resolveAgentModelSelection', () => {
 
   test('resolves same-id server session model to the server model', () => {
     const result = resolveAgentModelSelection({
-      sessionModel: 'lobsterai-server/kimi-k2.6',
+      sessionModel: 'novapath-server/kimi-k2.6',
       agentModel: 'moonshot/kimi-k2.6',
       availableModels: models,
       fallbackModel: models[0],
       engine: 'dsh',
     });
 
-    expect(result.selectedModel?.providerKey).toBe('lobsterai-server');
+    expect(result.selectedModel?.providerKey).toBe('novapath-server');
     expect(result.selectedModel?.isServerModel).toBe(true);
     expect(result.usesFallback).toBe(false);
     expect(result.hasInvalidExplicitModel).toBe(false);
@@ -136,13 +136,13 @@ describe('resolveAgentModelSelection', () => {
 
   test('resolves same-id server agent model to the server model', () => {
     const result = resolveAgentModelSelection({
-      agentModel: 'lobsterai-server/kimi-k2.6',
+      agentModel: 'novapath-server/kimi-k2.6',
       availableModels: models,
       fallbackModel: models[0],
       engine: 'dsh',
     });
 
-    expect(result.selectedModel?.providerKey).toBe('lobsterai-server');
+    expect(result.selectedModel?.providerKey).toBe('novapath-server');
     expect(result.selectedModel?.isServerModel).toBe(true);
     expect(result.usesFallback).toBe(false);
     expect(result.hasInvalidExplicitModel).toBe(false);
@@ -254,9 +254,9 @@ describe('resolveEffectiveModel', () => {
 describe('resolveAgentStartModel', () => {
   const customQwen: Model = { id: 'qwen3.8-max', name: 'Qwen Max', providerKey: 'qwen' };
   const customGlm: Model = { id: 'glm-5.1', name: 'GLM 5.1', providerKey: 'zhipu' };
-  const planFlash: Model = { id: 'qwen3.8-flash', name: 'Flash', providerKey: 'lobsterai-server', isServerModel: true };
+  const planFlash: Model = { id: 'qwen3.8-flash', name: 'Flash', providerKey: 'novapath-server', isServerModel: true };
   const planMaxLocked: Model = {
-    id: 'qwen3.8-max', name: 'Qwen Max Plan', providerKey: 'lobsterai-server', isServerModel: true, accessible: false,
+    id: 'qwen3.8-max', name: 'Qwen Max Plan', providerKey: 'novapath-server', isServerModel: true, accessible: false,
   };
 
   test('starts with the configured model when it is usable', () => {
@@ -277,7 +277,7 @@ describe('resolveAgentStartModel', () => {
 
   test('blocks a locked plan model from silently becoming a custom model', () => {
     expect(resolveAgentStartModel({
-      agentModel: 'lobsterai-server/qwen3.8-max',
+      agentModel: 'novapath-server/qwen3.8-max',
       availableModels: [planMaxLocked, customGlm],
       selectedModel: customGlm,
     }).crossesBillingSide).toBe(true);
@@ -290,12 +290,12 @@ describe('resolveAgentStartModel', () => {
       selectedModel: customGlm,
     })).toEqual({ model: customGlm, unavailableModelRef: 'qwen/qwen3.8-max', crossesBillingSide: false });
     expect(resolveAgentStartModel({
-      agentModel: 'lobsterai-server/qwen3.8-max',
+      agentModel: 'novapath-server/qwen3.8-max',
       availableModels: [planMaxLocked, planFlash],
       selectedModel: planFlash,
     }).crossesBillingSide).toBe(false);
     expect(resolveAgentStartModel({
-      agentModel: 'lobsterai-server/qwen3.8-max',
+      agentModel: 'novapath-server/qwen3.8-max',
       availableModels: [customGlm],
       selectedModel: customGlm,
     }).crossesBillingSide).toBe(false);

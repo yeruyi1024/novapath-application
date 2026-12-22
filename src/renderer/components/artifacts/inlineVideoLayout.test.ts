@@ -167,12 +167,12 @@ describe('inlineVideoLayout', () => {
       { id: 'u1', type: 'user', content: 'make a 30s arrow chase video', timestamp: 1_000 },
       {
         id: 't1', type: 'tool_use', content: '', timestamp: 2_000,
-        metadata: { toolName: 'lobsterai_video_generate', toolInput: { prompt: 'part 1' }, toolUseId: 't1' },
+        metadata: { toolName: 'novapath_video_generate', toolInput: { prompt: 'part 1' }, toolUseId: 't1' },
       },
       { id: 't1-r', type: 'tool_result', content: 'ok', timestamp: 3_000, metadata: { toolUseId: 't1' } },
       {
         id: 't2', type: 'tool_use', content: '', timestamp: 4_000,
-        metadata: { toolName: 'lobsterai_video_generate', toolInput: { prompt: 'part 2' }, toolUseId: 't2' },
+        metadata: { toolName: 'novapath_video_generate', toolInput: { prompt: 'part 2' }, toolUseId: 't2' },
       },
       { id: 't2-r', type: 'tool_result', content: 'ok', timestamp: 5_000, metadata: { toolUseId: 't2' } },
       {
@@ -253,13 +253,13 @@ describe('inlineVideoLayout', () => {
       { id: 'u1', type: 'user', content: 'boy cycling one-take fantasy shot', timestamp: 1_000 },
       {
         id: 'img-call', type: 'tool_use', content: '', timestamp: 2_000,
-        metadata: { toolName: 'lobsterai_image_generate', toolInput: { prompt: 'first frame' }, toolUseId: 'img-call' },
+        metadata: { toolName: 'novapath_image_generate', toolInput: { prompt: 'first frame' }, toolUseId: 'img-call' },
       },
       { id: 'img-res', type: 'tool_result', content: 'saved', timestamp: 3_000, metadata: { toolUseId: 'img-call' } },
       {
         id: 'vid-call', type: 'tool_use', content: '', timestamp: 4_000,
         metadata: {
-          toolName: 'lobsterai_video_generate',
+          toolName: 'novapath_video_generate',
           toolInput: {
             prompt: 'camera follows cycling boy',
             firstFrame: '/Users/dev/videos/generated-image-1.png',
@@ -294,13 +294,13 @@ describe('inlineVideoLayout', () => {
       { id: 'u1', type: 'user', content: 'make video from generated frame', timestamp: 1_000 },
       {
         id: 'img-call', type: 'tool_use', content: '', timestamp: 2_000,
-        metadata: { toolName: 'lobsterai_image_generate', toolInput: { prompt: 'frame' }, toolUseId: 'img-call' },
+        metadata: { toolName: 'novapath_image_generate', toolInput: { prompt: 'frame' }, toolUseId: 'img-call' },
       },
       { id: 'img-res', type: 'tool_result', content: 'saved', timestamp: 3_000, metadata: { toolUseId: 'img-call' } },
       {
         id: 'vid-call', type: 'tool_use', content: '', timestamp: 4_000,
         metadata: {
-          toolName: 'lobsterai_video_generate',
+          toolName: 'novapath_video_generate',
           toolInput: { prompt: 'animate', firstFrame: '@图片1' },
           toolUseId: 'vid-call',
         },
@@ -331,12 +331,12 @@ describe('inlineVideoLayout', () => {
       { id: 'u1', type: 'user', content: 'make a poster image and a promo video', timestamp: 1_000 },
       {
         id: 'img-call', type: 'tool_use', content: '', timestamp: 2_000,
-        metadata: { toolName: 'lobsterai_image_generate', toolInput: { prompt: 'poster' }, toolUseId: 'img-call' },
+        metadata: { toolName: 'novapath_image_generate', toolInput: { prompt: 'poster' }, toolUseId: 'img-call' },
       },
       { id: 'img-res', type: 'tool_result', content: 'saved', timestamp: 3_000, metadata: { toolUseId: 'img-call' } },
       {
         id: 'vid-call', type: 'tool_use', content: '', timestamp: 4_000,
-        metadata: { toolName: 'lobsterai_video_generate', toolInput: { prompt: 'promo clip' }, toolUseId: 'vid-call' },
+        metadata: { toolName: 'novapath_video_generate', toolInput: { prompt: 'promo clip' }, toolUseId: 'vid-call' },
       },
       { id: 'vid-res', type: 'tool_result', content: 'saved', timestamp: 5_000, metadata: { toolUseId: 'vid-call' } },
       { id: 'final-reply', type: 'assistant', content: 'Both poster and video are ready.', timestamp: 6_000 },

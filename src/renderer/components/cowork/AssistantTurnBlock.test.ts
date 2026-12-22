@@ -218,7 +218,7 @@ test('suppresses the orphan credit footer for a zero-completion failed turn with
     type: 'user',
     content: '还在吗',
     timestamp: 1_000,
-    metadata: { model: 'lobsterai-server/gpt-6.1-sol-hc-YoudaoInner', turnUsage: emptyFailedUsage },
+    metadata: { model: 'novapath-server/gpt-6.1-sol-hc-YoudaoInner', turnUsage: emptyFailedUsage },
   };
   expect(renderTurn([failedUser], false)).toBe('');
 
@@ -688,13 +688,13 @@ test('folds first-frame reference image under process assets instead of showing 
     userWithUsage,
     {
       id: 'img-tool', type: 'tool_use', content: '', timestamp: 2_000,
-      metadata: { toolName: 'lobsterai_image_generate', toolInput: { prompt: 'first frame' }, toolUseId: 'img-tool' },
+      metadata: { toolName: 'novapath_image_generate', toolInput: { prompt: 'first frame' }, toolUseId: 'img-tool' },
     },
     { id: 'img-tool-result', type: 'tool_result', content: 'saved', timestamp: 3_000, metadata: { toolUseId: 'img-tool' } },
     {
       id: 'vid-tool', type: 'tool_use', content: '', timestamp: 4_000,
       metadata: {
-        toolName: 'lobsterai_video_generate',
+        toolName: 'novapath_video_generate',
         toolInput: { prompt: 'cycling boy', firstFrame: '/tmp/first-frame.png' },
         toolUseId: 'vid-tool',
       },

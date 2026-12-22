@@ -20,7 +20,7 @@ describe('buildPermissionModalPresentation', () => {
         toolName: 'bash',
         callId: 'call_00_ET_oEUmOIH6SzDszgsuOn6b0933',
         reason:
-          'Potentially dangerous command requires confirmation (git-push): cd /Users/wangning/lobsterai/project010/fisherdaddy && git push origin main 2>&1 | tail -5',
+          'Potentially dangerous command requires confirmation (git-push): cd /Users/wangning/novapath/project010/fisherdaddy && git push origin main 2>&1 | tail -5',
       },
       identityT,
     );
@@ -29,9 +29,9 @@ describe('buildPermissionModalPresentation', () => {
     expect(presentation.summary).toBe('coworkApprovalSummaryGitPush');
     expect(presentation.riskNotice).toBe('coworkApprovalRiskGitPush');
     expect(presentation.targetLabel).toBe('coworkApprovalTargetDir');
-    expect(presentation.targetValue).toBe('/Users/wangning/lobsterai/project010/fisherdaddy');
+    expect(presentation.targetValue).toBe('/Users/wangning/novapath/project010/fisherdaddy');
     expect(presentation.command).toBe(
-      'cd /Users/wangning/lobsterai/project010/fisherdaddy && git push origin main 2>&1 | tail -5',
+      'cd /Users/wangning/novapath/project010/fisherdaddy && git push origin main 2>&1 | tail -5',
     );
     expect(presentation.dangerLevel).toBe('caution');
     expect(presentation.dangerReasonText).toBe('dangerReasonGitPush');

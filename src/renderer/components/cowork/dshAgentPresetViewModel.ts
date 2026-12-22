@@ -54,7 +54,7 @@ export function resolveDshAgentPresetCopy(
   const rawDesc = matched?.description?.trim() || '';
 
   if (knownKeys) {
-    // LobsterAI's default preset and DSH built-in modes prefer localized app copy
+    // Novapath's default preset and DSH built-in modes prefer localized app copy
     // (DSH built-in presets omit name/description from server responses and localize them on the client).
     const useLocalizedName =
       effectiveId === DEFAULT_DSH_AGENT_PRESET_ID

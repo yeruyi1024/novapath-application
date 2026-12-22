@@ -12,6 +12,7 @@ import {
   parseCoworkErrorDetail,
 } from '../../../shared/cowork/errorDetail';
 import type { CoworkGoal } from '../../../shared/cowork/goal';
+import { getCoworkLlmTrace } from '../../../shared/cowork/llmTurnUsage';
 import { gatewayFailureLabel, getGatewayErrorCode, getGatewayHttpCode } from '../../../shared/cowork/modelGateway';
 import { hasLayerDecompositionWarning } from '../../../shared/media/warnings';
 import purchaseOfferFirstBadge from '../../assets/purchase-offer-first.svg';
@@ -447,14 +448,14 @@ const CreditQuotaExhaustedBanner: React.FC<{ offer: LowCreditPurchaseOffer | nul
 // ── SystemErrorTechnicalDetail ───────────────────────────────────────────────
 
 /**
- * User-facing model source label. Users only need two buckets — the LobsterAI
+ * User-facing model source label. Users only need two buckets — the Novapath
  * plan vs. a model they configured themselves; finer detail (provider name,
  * Coding Plan, OAuth) goes into the parenthesized qualifier.
  */
 const buildErrorModelSourceLabel = (detail: CoworkErrorDetail): string | null => {
   if (!detail.modelSource) return null;
-  if (detail.modelSource === CoworkErrorModelSource.LobsterAIPlan) {
-    return i18nService.t('coworkErrorModelSourceLobsterAIPlan');
+  if (detail.modelSource === CoworkErrorModelSource.NovapathPlan) {
+    return i18nService.t('coworkErrorModelSourceNovapathPlan');
   }
 
   const qualifiers: string[] = [];
@@ -724,6 +725,7 @@ const AssistantTurnBlock: React.FC<{
   const turnUsageSlot = showCopyButtons && turnUsage && turnUsageMessageId ? (
     <TurnUsageChip
       userMessageId={turnUsageMessageId}
+      startedAt={getCoworkLlmTrace(turn.userMessage?.metadata)?.startedAt}
       turnUsage={turnUsage}
       durationMs={processDurationMs}
     />

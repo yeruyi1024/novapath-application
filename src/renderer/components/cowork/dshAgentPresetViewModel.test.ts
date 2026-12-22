@@ -18,7 +18,7 @@ import {
 } from './dshAgentPresetViewModel';
 
 const BUILTIN_ONLY_PRESETS: DshAgentPresetInfo[] = [
-  { id: 'lobsterai', name: 'LobsterAI', order: 0, isDefault: true },
+  { id: 'novapath', name: 'Novapath', order: 0, isDefault: true },
   { id: 'standard', name: 'standard', order: 1, isDefault: false },
   { id: 'chat', order: 2, isDefault: false },
   { id: 'ptc', name: 'ptc', order: 3, isDefault: false },
@@ -36,7 +36,7 @@ const SAMPLE_PRESETS: DshAgentPresetInfo[] = [
 describe('dshAgentPresetViewModel', () => {
   test('filters broken presets and sorts by order ascending', () => {
     expect(getUsableDshAgentPresets(SAMPLE_PRESETS).map((p) => p.id)).toEqual([
-      'lobsterai',
+      'novapath',
       'standard',
       'chat',
       'ptc',
@@ -52,10 +52,10 @@ describe('dshAgentPresetViewModel', () => {
     expect(isBuiltinDeveloperDshAgentPreset('chat')).toBe(true);
     expect(isBuiltinDeveloperDshAgentPreset('cordis')).toBe(true);
     expect(isBuiltinDeveloperDshAgentPreset('pi')).toBe(false);
-    expect(isBuiltinDeveloperDshAgentPreset('lobsterai')).toBe(false);
+    expect(isBuiltinDeveloperDshAgentPreset('novapath')).toBe(false);
 
     expect(filterVisibleDshAgentPresets(SAMPLE_PRESETS).map((p) => p.id)).toEqual([
-      'lobsterai',
+      'novapath',
       'standard',
       'chat',
       'ptc',
@@ -66,23 +66,23 @@ describe('dshAgentPresetViewModel', () => {
     ]);
     expect(
       filterVisibleDshAgentPresets(SAMPLE_PRESETS, { showBuiltinDeveloperPresets: false }).map((p) => p.id),
-    ).toEqual(['lobsterai', 'pi', 'pi-plus']);
+    ).toEqual(['novapath', 'pi', 'pi-plus']);
 
     expect(hasThirdPartyDshAgentPresets(BUILTIN_ONLY_PRESETS)).toBe(false);
     expect(hasThirdPartyDshAgentPresets(SAMPLE_PRESETS)).toBe(true);
     expect(hasSelectableDshAgentPresets(BUILTIN_ONLY_PRESETS)).toBe(true);
-    expect(hasSelectableDshAgentPresets([{ id: 'lobsterai', name: 'LobsterAI', order: 0, isDefault: true }])).toBe(false);
+    expect(hasSelectableDshAgentPresets([{ id: 'novapath', name: 'Novapath', order: 0, isDefault: true }])).toBe(false);
   });
 
   test('resolves effective new-session preset respecting master switch, default preset, and draft reset', () => {
-    // Master switch off always forces default lobsterai preset even if draft/default is set.
+    // Master switch off always forces default novapath preset even if draft/default is set.
     expect(
       resolveEffectiveNewSessionDshAgentPresetId({
         settings: { ...DEFAULT_DSH_AGENT_PRESET_SETTINGS, enabled: false, defaultPresetId: 'pi-plus' },
         draftPresetId: 'pi',
         presets: SAMPLE_PRESETS,
       }),
-    ).toBe('lobsterai');
+    ).toBe('novapath');
 
     // Enabled with configured default preset inherits default when draft override is null.
     const enabledWithDefault = {
@@ -97,14 +97,14 @@ describe('dshAgentPresetViewModel', () => {
       }),
     ).toBe('pi-plus');
 
-    // Explicit per-draft reset to lobsterai overrides configured default for that draft.
+    // Explicit per-draft reset to novapath overrides configured default for that draft.
     expect(
       resolveEffectiveNewSessionDshAgentPresetId({
         settings: enabledWithDefault,
-        draftPresetId: 'lobsterai',
+        draftPresetId: 'novapath',
         presets: SAMPLE_PRESETS,
       }),
-    ).toBe('lobsterai');
+    ).toBe('novapath');
 
     // Native DSH modes (such as standard) work immediately once runtime mode switching is enabled.
     expect(
@@ -118,26 +118,26 @@ describe('dshAgentPresetViewModel', () => {
 
   test('resolves effective preset ID and falls back to default when selection is invalid or broken', () => {
     expect(resolveEffectiveDshAgentPresetId('pi-plus', SAMPLE_PRESETS)).toBe('pi-plus');
-    expect(resolveEffectiveDshAgentPresetId('broken-preset', SAMPLE_PRESETS)).toBe('lobsterai');
-    expect(resolveEffectiveDshAgentPresetId('unknown', SAMPLE_PRESETS)).toBe('lobsterai');
-    expect(resolveEffectiveDshAgentPresetId(undefined, SAMPLE_PRESETS)).toBe('lobsterai');
+    expect(resolveEffectiveDshAgentPresetId('broken-preset', SAMPLE_PRESETS)).toBe('novapath');
+    expect(resolveEffectiveDshAgentPresetId('unknown', SAMPLE_PRESETS)).toBe('novapath');
+    expect(resolveEffectiveDshAgentPresetId(undefined, SAMPLE_PRESETS)).toBe('novapath');
   });
 
   test('formats display names and locked-badge visibility', () => {
-    expect(getDshAgentPresetDisplayName('lobsterai', SAMPLE_PRESETS, 'LobsterAI')).toBe('LobsterAI');
-    expect(getDshAgentPresetDisplayName('pi', SAMPLE_PRESETS, 'LobsterAI')).toBe('Pi 模式');
-    expect(getDshAgentPresetDisplayName('custom-id', SAMPLE_PRESETS, 'LobsterAI')).toBe('custom-id');
+    expect(getDshAgentPresetDisplayName('novapath', SAMPLE_PRESETS, 'Novapath')).toBe('Novapath');
+    expect(getDshAgentPresetDisplayName('pi', SAMPLE_PRESETS, 'Novapath')).toBe('Pi 模式');
+    expect(getDshAgentPresetDisplayName('custom-id', SAMPLE_PRESETS, 'Novapath')).toBe('custom-id');
 
     expect(shouldShowLockedDshAgentPresetBadge(undefined)).toBe(false);
     expect(shouldShowLockedDshAgentPresetBadge('')).toBe(false);
-    expect(shouldShowLockedDshAgentPresetBadge('lobsterai')).toBe(false);
+    expect(shouldShowLockedDshAgentPresetBadge('novapath')).toBe(false);
     expect(shouldShowLockedDshAgentPresetBadge('pi-plus')).toBe(true);
   });
 
-  test('resolves localized names and descriptions for LobsterAI and DSH built-in modes while preserving plugin copy', () => {
+  test('resolves localized names and descriptions for Novapath and DSH built-in modes while preserving plugin copy', () => {
     const dict: Record<string, string> = {
-      dshAgentPresetDefault: 'LobsterAI',
-      dshAgentPresetDefaultDesc: 'Default LobsterAI mode',
+      dshAgentPresetDefault: 'Novapath',
+      dshAgentPresetDefaultDesc: 'Default Novapath mode',
       dshAgentPresetStandardName: '标准模式',
       dshAgentPresetStandardDesc: '处理代码、文件和资料',
       dshAgentPresetChatName: '聊天模式',
@@ -151,9 +151,9 @@ describe('dshAgentPresetViewModel', () => {
     };
     const t = (key: string) => dict[key] ?? key;
 
-    expect(resolveDshAgentPresetCopy('lobsterai', SAMPLE_PRESETS, t)).toEqual({
-      name: 'LobsterAI',
-      description: 'Default LobsterAI mode',
+    expect(resolveDshAgentPresetCopy('novapath', SAMPLE_PRESETS, t)).toEqual({
+      name: 'Novapath',
+      description: 'Default Novapath mode',
     });
     expect(resolveDshAgentPresetCopy('standard', SAMPLE_PRESETS, t)).toEqual({
       name: '标准模式',
