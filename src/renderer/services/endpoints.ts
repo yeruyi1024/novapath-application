@@ -1,28 +1,9 @@
-/**
- * 集中管理所有业务 API 端点。
- * 后续新增的业务接口也应在此文件中配置。
- */
-
-import { isValidLlmTraceId } from '../../shared/cowork/llmTurnUsage';
+import { getCatalogUrl, getPortalBaseUrl, getServerConfig, getWebsiteUrl, SERVICE_URLS } from '../../shared/config/server';
 import { configService } from './config';
 
 export const isTestModeEnabled = () => {
   return configService.getConfig().app?.testMode === true;
 };
-
-// 自动更新
-export const getUpdateCheckUrl = () => isTestModeEnabled()
-  ? 'https://api-overmind.youdao.com/openapi/get/luna/hardware/lobsterai/test/update'
-  : 'https://api-overmind.youdao.com/openapi/get/luna/hardware/lobsterai/prod/update';
-
-// 手动检查更新
-export const getManualUpdateCheckUrl = () => isTestModeEnabled()
-  ? 'https://api-overmind.youdao.com/openapi/get/luna/hardware/lobsterai/test/update-manual'
-  : 'https://api-overmind.youdao.com/openapi/get/luna/hardware/lobsterai/prod/update-manual';
-
-export const getFallbackDownloadUrl = () => isTestModeEnabled()
-  ? 'https://lobsterai.inner.youdao.com/#/download-list'
-  : 'https://lobsterai.youdao.com/#/download-list';
 
 export const MobileAppEntryKind = {
   OfficialSite: 'official_site',
@@ -35,14 +16,14 @@ export interface MobileAppEntry {
 }
 
 // Public mobile entry stays independent of the desktop API/test environment.
-const MOBILE_OFFICIAL_SITE_URL = 'https://lobsterai.youdao.com/';
+const MOBILE_OFFICIAL_SITE_URL = `${SERVICE_URLS.website}/`;
 
 /**
  * H5 landing page encoded in the "Connect your phone" QR code. The page opens
  * the mobile app when it is installed and otherwise routes to the matching app
  * store.
  */
-const MOBILE_APP_LANDING_URL = 'https://c.youdao.com/dict/hardware/lobsterai/m-download.html';
+const MOBILE_APP_LANDING_URL = `${SERVICE_URLS.staticPages}/m-download.html`;
 
 export const resolveMobileAppEntry = (landingUrl: string): Readonly<MobileAppEntry> => {
   const candidate = landingUrl.trim();
@@ -62,26 +43,7 @@ const MOBILE_APP_ENTRY = resolveMobileAppEntry(MOBILE_APP_LANDING_URL);
 
 export const getMobileAppEntry = (): Readonly<MobileAppEntry> => MOBILE_APP_ENTRY;
 
-// Skill 商店
-export const getSkillStoreUrl = () => isTestModeEnabled()
-  ? 'https://api-overmind.youdao.com/openapi/get/luna/hardware/lobsterai/test/skill-store'
-  : 'https://api-overmind.youdao.com/openapi/get/luna/hardware/lobsterai/prod/skill-store';
-
-// Kit 商店
-export const getKitStoreUrl = () => isTestModeEnabled()
-  ? 'https://api-overmind.youdao.com/openapi/get/luna/hardware/lobsterai/test/kit-store'
-  : 'https://api-overmind.youdao.com/openapi/get/luna/hardware/lobsterai/prod/kit-store';
-
-// 登录地址
-export const getLoginOvermindUrl = () => isTestModeEnabled()
-  ? 'https://api-overmind.youdao.com/openapi/get/luna/hardware/lobsterai/test/login-url'
-  : 'https://api-overmind.youdao.com/openapi/get/luna/hardware/lobsterai/prod/login-url';
-
-// Portal 页面
-const PORTAL_BASE_TEST = 'https://lobsterai.inner.youdao.com/portal#';
-const PORTAL_BASE_PROD = 'https://lobsterai.youdao.com/portal#';
-
-const getPortalBase = () => isTestModeEnabled() ? PORTAL_BASE_TEST : PORTAL_BASE_PROD;
+const getPortalBase = () => getPortalBaseUrl(isTestModeEnabled());
 
 export const PortalPricingKeyfrom = {
   HtmlShare: 'html_share',
@@ -97,7 +59,7 @@ export interface PortalPricingUrlOptions {
   tab?: 'subscription' | 'boost';
 }
 
-export const getPortalLoginUrl = () => `${getPortalBase()}/login`;
+export const getPortalLoginUrl = () => getServerConfig(isTestModeEnabled(), import.meta.env.DEV).loginUrl;
 export const getPortalPricingUrl = (
   keyfrom?: PortalPricingKeyfrom,
   options: PortalPricingUrlOptions = {},
@@ -126,7 +88,7 @@ export const getClientBannerTargetUrl = (linkUrl: string, description: string): 
   if (!linkUrl) return describesTrial ? getPortalSubscriptionTrialUrl() : getPortalInvitationUrl();
   try {
     const url = new URL(linkUrl);
-    if (![new URL(PORTAL_BASE_TEST).origin, new URL(PORTAL_BASE_PROD).origin].includes(url.origin)) return linkUrl;
+    if (url.origin !== getWebsiteUrl(true) && url.origin !== getWebsiteUrl(false)) return linkUrl;
     const hashRoute = url.hash.startsWith('#/');
     const route = new URL(hashRoute ? url.hash.slice(1) : url.pathname + url.search, url.origin);
     const isPricing = hashRoute
@@ -143,21 +105,19 @@ export const getClientBannerTargetUrl = (linkUrl: string, description: string): 
   }
 };
 
-export const getPortalProfileUrl = () => `${getPortalBase()}/profile`;
-export const getPortalTurnUsageUrl = (traceId: string) => {
-  const query = new URLSearchParams({ tab: 'used' });
-  if (isValidLlmTraceId(traceId)) query.set('usageTrace', traceId);
-  return `${getPortalProfileUrl()}?${query}`;
+export const getPortalProfileUrl = () => getServerConfig(isTestModeEnabled(), import.meta.env.DEV).usageOverviewUrl;
+export const getPortalTurnUsageUrl = (startedAt: number | undefined, updatedAt: number) => {
+  const url = new URL(getPortalCreditsDetailUrl());
+  // The usage log page filters by time, not by client trace ID.
+  if (startedAt !== undefined && startedAt > 0 && Number.isFinite(updatedAt) && updatedAt >= startedAt) {
+    url.searchParams.set('startTime', String(Math.floor(startedAt)));
+    url.searchParams.set('endTime', String(Math.ceil(updatedAt)));
+  }
+  return url.toString();
 };
-export const getPortalCreditsDetailUrl = () => `${getPortalBase()}/profile/detail`;
-export const getPortalRechargeUrl = () => `${getPortalBase()}/`;
+export const getPortalCreditsDetailUrl = () => getServerConfig(isTestModeEnabled(), import.meta.env.DEV).usageDetailsUrl;
+export const getPortalRechargeUrl = () => getServerConfig(isTestModeEnabled(), import.meta.env.DEV).rechargeUrl;
 export const getPortalInvitationUrl = () => `${getPortalBase()}/invitation`;
-export const getPortalPennyActivityUrl = () => {
-  const url = new URL(getPortalBase());
-  url.searchParams.set('keyfrom', 'client_menu');
-  url.hash = `/${url.search}&banner=${PENNY_BANNER_TARGET}&tab=subscription`;
-  return url.href;
-};
 export const getPortalCreditsResetActivityUrl = (campaignCode?: string) => (
   `${getPortalBase()}/profile?activity=credits_reset${campaignCode ? `&campaignCode=${encodeURIComponent(campaignCode)}` : ''}`
 );
@@ -185,3 +145,9 @@ export const getEnterpriseBillingUrl = (enterpriseId: number) => (
 export const getEnterpriseRechargeUrl = (enterpriseId: number) => (
   `${getEnterpriseConsoleBaseUrl(enterpriseId)}/recharge`
 );
+
+export const getUpdateCheckUrl = () => getCatalogUrl(isTestModeEnabled(), 'update');
+export const getManualUpdateCheckUrl = () => getCatalogUrl(isTestModeEnabled(), 'update-manual');
+export const getSkillStoreUrl = () => getCatalogUrl(isTestModeEnabled(), 'skill-store');
+export const getKitStoreUrl = () => getCatalogUrl(isTestModeEnabled(), 'kit-store');
+export const getFallbackDownloadUrl = () => `${getWebsiteUrl(isTestModeEnabled())}/#/download-list`;

@@ -1,0 +1,6 @@
+{
+  "name": "novapath",
+  "version": "1",
+  "disableUpdate": true,
+  "sync": { "openclaw": false, "skills": false, "agents": false, "mcp": false }
+}
