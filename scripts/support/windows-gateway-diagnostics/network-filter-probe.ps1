@@ -372,7 +372,7 @@ function Get-PersistentBfeObjects {
 if ($MyInvocation.InvocationName -ne '.') {
     if (-not $OutDir) { throw 'OutDir is required.' }
     [void](New-Item -ItemType Directory -Path $OutDir -Force)
-    $scratch = Join-Path $env:SystemRoot ('Temp\lobsterai-wfp-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+    $scratch = Join-Path $env:SystemRoot ('Temp\novapath-wfp-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
     [void](New-Item -ItemType Directory -Path $scratch -Force)
     $netsh = Join-Path $env:SystemRoot 'System32\netsh.exe'
     try {

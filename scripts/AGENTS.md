@@ -15,7 +15,7 @@ platform (`mac-arm64`, `mac-x64`, `win-x64`, or `linux-x64`).
 `package.json` under `dsh` (no sibling source checkout needed), installs
 target-scoped production dependencies and bundled `pnpm`
 (`package-manager/pnpm`), applies versioned patches, and prunes redundant
-heavy native packages (`libreoffice-kit-*`, `sherpa-onnx-*`) that LobsterAI
+heavy native packages (`libreoffice-kit-*`, `sherpa-onnx-*`) that Novapath
 replaces natively. `sync-dsh-runtime-current.cjs` makes the build available at
 `vendor/dsh-runtime/current`.
 
@@ -74,7 +74,7 @@ npm run dist:win:web -- --keyfrom <channel> [--silent] [--pkg-base-url <cdn-dir>
   as `asInvoker` (`RequestExecutionLevel user`) with on-demand elevation only
   for legacy per-machine (`HKLM`) installations, and do not use a second-stage
   `win-resources.tar` unpack step.
-- Offline/private-mirror packaging env vars (`LOBSTERAI_PORTABLE_PYTHON_*`,
-  `LOBSTERAI_WINDOWS_EMBED_PYTHON_*`, `LOBSTERAI_WINDOWS_GET_PIP_URL`,
-  `LOBSTERAI_WINDOWS_PIP_PYZ_URL`, `LOBSTERAI_PORTABLE_GIT_*`) are listed in
+- Offline/private-mirror packaging env vars (`NOVAPATH_PORTABLE_PYTHON_*`,
+  `NOVAPATH_WINDOWS_EMBED_PYTHON_*`, `NOVAPATH_WINDOWS_GET_PIP_URL`,
+  `NOVAPATH_WINDOWS_PIP_PYZ_URL`, `NOVAPATH_PORTABLE_GIT_*`) are listed in
   [Packaging](../CONTRIBUTING.md#packaging).

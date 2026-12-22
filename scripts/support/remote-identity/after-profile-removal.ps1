@@ -2,7 +2,7 @@
 param([Parameter(Mandatory=$true)][string]$AppData)
 $ErrorActionPreference = 'Stop'
 if (-not [IO.Path]::IsPathRooted($appData)) { exit 1 }
-$profilePath = Join-Path $appData 'LobsterAI'
+$profilePath = Join-Path $appData 'novapath'
 if (Test-Path -LiteralPath $profilePath) { exit 1 }
 
 $sha = [Security.Cryptography.SHA256]::Create()
@@ -24,12 +24,12 @@ function Remove-ProfileIdentity($root) {
     }
 }
 
-Remove-ProfileIdentity (Join-Path $appData 'LobsterAI-remote-identity')
-$restores = Join-Path $appData 'LobsterAI-remote-restores'
+Remove-ProfileIdentity (Join-Path $appData 'novapath-remote-identity')
+$restores = Join-Path $appData 'novapath-remote-restores'
 if (Test-PlainDirectory $restores) {
     foreach ($namespace in [IO.Directory]::EnumerateDirectories($restores)) {
         if ([IO.Path]::GetFileName($namespace) -cmatch '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' -and (Test-PlainDirectory $namespace)) {
-            Remove-ProfileIdentity (Join-Path $namespace 'LobsterAI-remote-identity')
+            Remove-ProfileIdentity (Join-Path $namespace 'novapath-remote-identity')
         }
     }
 }

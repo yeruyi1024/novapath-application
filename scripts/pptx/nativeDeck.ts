@@ -164,7 +164,7 @@ export async function createPresentation(plan: PreparedPlan, assets: ReadonlyMap
     deck.layout = layout;
   } else deck.layout = 'LAYOUT_WIDE';
   deck.title = plan.title;
-  deck.author = 'LobsterAI';
+  deck.author = 'novapath';
   deck.company = '';
   const font = plan.language === MetricLanguage.Chinese ? (process.platform === 'win32' ? 'Microsoft YaHei' : 'PingFang SC') : 'Arial';
   deck.theme = { headFontFace: font, bodyFontFace: font };

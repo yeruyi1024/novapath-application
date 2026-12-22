@@ -1,7 +1,8 @@
 {
-  "appId": "com.lobsterai.app",
-  "productName": "LobsterAI",
-  "executableName": "LobsterAI",
+  "appId": "com.novapath.app",
+  "productName": "NovaPath",
+  "copyright": "MIT License",
+  "executableName": "novapath",
   "directories": {
     "output": "release"
   },
@@ -10,6 +11,7 @@
   "files": [
     "package.json",
     "resources/SYSTEM_PROMPT.md",
+    "resources/enterprise-config/manifest.json",
     "resources/desktop-entry.cjs",
     {
       "from": "dist",
@@ -85,6 +87,12 @@
   ],
   "extraResources": [
     {
+      "from": "src/shared/config",
+      "to": "src/shared/config",
+      "filter": ["services.json", "service-policy.cjs", "node-policy.cjs"]
+    },
+    { "from": "LICENSE", "to": "LICENSE.novapath.txt" },
+    {
       "from": "resources/word-licenses",
       "to": "licenses/word",
       "filter": ["NOTICE.txt", "manifest.json"]
@@ -113,8 +121,8 @@
       "to": "app-icon/512x512.png"
     },
     {
-      "from": "dsh-bundles/lobsterai-host",
-      "to": "dsh-bundles/lobsterai-host",
+      "from": "dsh-bundles/novapath-host",
+      "to": "dsh-bundles/novapath-host",
       "filter": [
         "**/*",
         "!**/*.test.*",
@@ -122,8 +130,8 @@
       ]
     },
     {
-      "from": "dsh-bundles/lobsterai-channels",
-      "to": "dsh-bundles/lobsterai-channels",
+      "from": "dsh-bundles/novapath-channels",
+      "to": "dsh-bundles/novapath-channels",
       "filter": [
         "**/*",
         "!**/*.test.*",
@@ -133,8 +141,8 @@
   ],
   "protocols": [
     {
-      "name": "LobsterAI",
-      "schemes": ["lobsterai"]
+      "name": "NovaPath",
+      "schemes": ["novapath"]
     }
   ],
   "mac": {
@@ -150,13 +158,13 @@
     "entitlementsInherit": "build/entitlements.mac.plist",
     "extendInfo": {
       "CFBundleIconName": "icon",
-      "NSMicrophoneUsageDescription": "LobsterAI 需要访问您的麦克风来录制语音输入并进行语音识别。",
-      "NSCalendarsUsageDescription": "LobsterAI 需要访问您的日历来帮助您查看和管理日程安排，例如查找事件、创建会议等。",
-      "NSRemindersUsageDescription": "LobsterAI 需要访问您的提醒事项来帮助您管理待办事项。",
-      "NSAppleEventsUsageDescription": "LobsterAI 需要使用 Apple Events 来控制 Calendar 应用执行自动化操作。",
-      "NSDesktopFolderUsageDescription": "LobsterAI 需要访问您的桌面文件夹以读取您添加或处理的本地文件。",
-      "NSDocumentsFolderUsageDescription": "LobsterAI 需要访问您的文稿文件夹以读取您添加或处理的本地文件。",
-      "NSDownloadsFolderUsageDescription": "LobsterAI 需要访问您的下载文件夹以读取您添加或处理的本地文件。",
+      "NSMicrophoneUsageDescription": "NovaPath 需要访问您的麦克风来录制语音输入并进行语音识别。",
+      "NSCalendarsUsageDescription": "NovaPath 需要访问您的日历来帮助您查看和管理日程安排，例如查找事件、创建会议等。",
+      "NSRemindersUsageDescription": "NovaPath 需要访问您的提醒事项来帮助您管理待办事项。",
+      "NSAppleEventsUsageDescription": "NovaPath 需要使用 Apple Events 来控制 Calendar 应用执行自动化操作。",
+      "NSDesktopFolderUsageDescription": "NovaPath 需要访问您的桌面文件夹以读取您添加或处理的本地文件。",
+      "NSDocumentsFolderUsageDescription": "NovaPath 需要访问您的文稿文件夹以读取您添加或处理的本地文件。",
+      "NSDownloadsFolderUsageDescription": "NovaPath 需要访问您的下载文件夹以读取您添加或处理的本地文件。",
       "CFBundleDocumentTypes": [
         {
           "CFBundleTypeName": "Document",

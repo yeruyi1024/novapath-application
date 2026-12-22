@@ -156,7 +156,7 @@ async function publishManifest(manifestPath, config, { dryRun = false } = {}) {
     if (pending.some(entry => !allowed.has(path.resolve(entry.path)) || entry.item !== SvnStatus.Added)) {
       throw new Error('Working copy changed during publication; refusing to commit.');
     }
-    await svn(['commit', '--depth', 'empty', '-m', `Publish LobsterAI ${manifest.version} ${manifest.keyfrom} ${manifest.target}${manifest.silent ? ' silent' : ''}`, ...targets]);
+    await svn(['commit', '--depth', 'empty', '-m', `Publish novapath ${manifest.version} ${manifest.keyfrom} ${manifest.target}${manifest.silent ? ' silent' : ''}`, ...targets]);
     // Read machine-readable committed metadata instead of localized CLI text.
     const info = await svn(['info', '--xml', createdFiles[0].file]);
     const revision = info.match(/<commit\s+revision="(\d+)"/)?.[1];

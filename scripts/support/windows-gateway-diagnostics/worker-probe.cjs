@@ -37,7 +37,7 @@ function classifyOutput(stdout, exitCode) {
 function childEnvironment(workDir, inherited = process.env) {
   const env = { ...inherited };
   for (const key of Object.keys(env)) {
-    if (/^(?:OPENCLAW_|LOBSTER_|LOBSTERAI_)/i.test(key)
+    if (/^(?:OPENCLAW_|LOBSTER_|NOVAPATH_)/i.test(key)
       || /^(?:NODE_OPTIONS|NODE_PATH|NODE_COMPILE_CACHE|NODE_DISABLE_COMPILE_CACHE)$/i.test(key)) {
       delete env[key];
     }
@@ -115,7 +115,7 @@ async function runProbe({ runtimeRoot, workDir, reportDir, observationMs = 2500 
   save();
   try {
     result.baseline = await executeChild([
-      '-e', 'process.stdout.write(JSON.stringify({diagnostic:"lobsterai-node-baseline",versions:process.versions}));setTimeout(()=>{},1800)',
+      '-e', 'process.stdout.write(JSON.stringify({diagnostic:"novapath-node-baseline",versions:process.versions}));setTimeout(()=>{},1800)',
     ], { env, cwd: workDir }, onSpawn);
     const { DatabaseSync } = require('node:sqlite');
     const fixture = path.join(workDir, 'diagnostic-fixture.sqlite');

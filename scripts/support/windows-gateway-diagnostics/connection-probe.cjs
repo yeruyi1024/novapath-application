@@ -1,12 +1,12 @@
 'use strict';
 
-// Loopback probe for collect-connection.ps1. LobsterAI.exe runs it with
+// Loopback probe for collect-connection.ps1. Novapath.exe runs it with
 // ELECTRON_RUN_AS_NODE=1, so its sockets and fetch() go through the same
 // executable and Node runtime that the app's main process uses when it polls
 // the gateway (fetch http://127.0.0.1:<port>/startupz). The app only logs
 // "fetch failed"; this probe records the underlying error code. It contacts
 // 127.0.0.1 only and closes every server and child process it starts.
-// Usage: LobsterAI.exe connection-probe.cjs <request.json>
+// Usage: Novapath.exe connection-probe.cjs <request.json>
 const fs = require('node:fs');
 const http = require('node:http');
 const net = require('node:net');
@@ -18,7 +18,7 @@ const { spawn } = require('node:child_process');
 const LOOPBACK_HOST = '127.0.0.1';
 // The unauthenticated routes the app polls (GATEWAY_PROBE_PATH in openclawEngineManager.ts).
 const GATEWAY_PROBE_PATHS = ['/startupz', '/healthz'];
-const RESULT_MARKER = 'LOBSTERAI_CONNECTION_PROBE_RESULT ';
+const RESULT_MARKER = 'NOVAPATH_CONNECTION_PROBE_RESULT ';
 const DEFAULT_BUDGET_MS = 75000;
 // Windows retries a refused loopback connect for about two seconds, so wait
 // longer than the app's 1500 ms to see the real error instead of an abort.
@@ -34,12 +34,12 @@ const PROXY_ENV_NAMES = ['HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'NO_PROXY', '
 const ABORT_ERROR_NAMES = new Set(['AbortError', 'TimeoutError']);
 const STARTUP_RESPONSE = '{"ok":true,"status":"started"}';
 
-// A second LobsterAI.exe process serves this, like the gateway does for the
+// A second Novapath.exe process serves this, like the gateway does for the
 // main process. It is written to a file so no Windows argument quoting is involved.
 const CHILD_SERVER_SOURCE = [
   "'use strict';",
   "const http = require('node:http');",
-  "const port = Number(process.env.LOBSTERAI_DIAG_LISTEN_PORT || 0);",
+  "const port = Number(process.env.NOVAPATH_DIAG_LISTEN_PORT || 0);",
   "const report = (value) => process.stdout.write(JSON.stringify(value) + '\\n');",
   'const server = http.createServer((request, response) => {',
   "  response.setHeader('Content-Type', 'application/json');",
@@ -185,7 +185,7 @@ function httpGet(url, timeoutMs = CONNECT_TIMEOUT_MS) {
 function tcpEcho(port, timeoutMs = CONNECT_TIMEOUT_MS) {
   return new Promise((resolve) => {
     const start = startTimer();
-    const payload = 'lobsterai-loopback-check';
+    const payload = 'novapath-loopback-check';
     let received = '';
     let connected = false;
     let settled = false;
@@ -340,11 +340,11 @@ function stopChild(child) {
 async function crossProcessServerTest({ port = 0, workDir, execPath = process.execPath } = {}) {
   const directory = workDir || os.tmpdir();
   fs.mkdirSync(directory, { recursive: true });
-  const scriptPath = path.join(directory, `lobsterai-loopback-server-${process.pid}-${port}.cjs`);
+  const scriptPath = path.join(directory, `novapath-loopback-server-${process.pid}-${port}.cjs`);
   fs.writeFileSync(scriptPath, CHILD_SERVER_SOURCE);
   const result = { requestedPort: port };
   const child = spawn(execPath, [scriptPath], {
-    env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', LOBSTERAI_DIAG_LISTEN_PORT: String(port) },
+    env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', NOVAPATH_DIAG_LISTEN_PORT: String(port) },
     stdio: ['pipe', 'pipe', 'pipe'],
     windowsHide: true,
   });
@@ -488,7 +488,7 @@ async function runProbe(request = {}) {
         : { requestedPort: port, ok: false, skipped: 'time budget' });
     }
   } else {
-    report.fixedPort = { skipped: 'LobsterAI is running, so its gateway may need these ports' };
+    report.fixedPort = { skipped: 'Novapath is running, so its gateway may need these ports' };
   }
   report.finishedAt = new Date().toISOString();
   if (request.reportPath) fs.writeFileSync(request.reportPath, `${JSON.stringify(report, null, 2)}\n`);

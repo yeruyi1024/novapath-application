@@ -41,7 +41,7 @@ function run(command, args, options = {}) {
 
 function assertReleaseCredentials(plan, env) {
   const required = isWindows(plan.identity.target)
-    ? ['YD_SIGN_SERVICE_URL', 'YD_SIGN_APP_KEY', 'YD_SIGN_APP_SECRET', 'YD_SIGN_USERNAME']
+    ? ['NOVAPATH_SIGN_SERVICE_URL', 'NOVAPATH_SIGN_APP_KEY', 'NOVAPATH_SIGN_APP_SECRET', 'NOVAPATH_SIGN_USERNAME']
     : plan.platform === 'darwin' ? ['APPLE_ID', 'APPLE_APP_SPECIFIC_PASSWORD', 'APPLE_TEAM_ID'] : [];
   const missing = required.filter(name => !env[name]?.trim());
   if (missing.length) throw new Error(`Release signing credentials are missing: ${missing.join(', ')}. Configure env or .env before publishing.`);
@@ -50,12 +50,12 @@ function assertReleaseCredentials(plan, env) {
 function verifySignatures(outputDir, identity) {
   if (isWindows(identity.target)) {
     const files = sourceFiles(outputDir, identity).filter(artifact => artifact.kind !== ArtifactKind.Payload).map(artifact => artifact.file);
-    files.push(path.join(outputDir, 'win-unpacked', 'LobsterAI.exe'));
+    files.push(path.join(outputDir, 'win-unpacked', 'novapath.exe'));
     run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
-      '$ErrorActionPreference = "Stop"; foreach ($file in (ConvertFrom-Json $env:LOBSTERAI_SIGNATURE_FILES)) { if ((Get-AuthenticodeSignature -LiteralPath $file).Status -ne "Valid") { throw "Invalid Authenticode signature: $file" } }'],
-    { env: { ...withoutSvnCredentials(process.env), LOBSTERAI_SIGNATURE_FILES: JSON.stringify(files) } });
+      '$ErrorActionPreference = "Stop"; foreach ($file in (ConvertFrom-Json $env:NOVAPATH_SIGNATURE_FILES)) { if ((Get-AuthenticodeSignature -LiteralPath $file).Status -ne "Valid") { throw "Invalid Authenticode signature: $file" } }'],
+    { env: { ...withoutSvnCredentials(process.env), NOVAPATH_SIGNATURE_FILES: JSON.stringify(files) } });
   } else if (identity.target !== ReleaseTarget.LinuxX64) {
-    const apps = fs.readdirSync(outputDir).map(name => path.join(outputDir, name, 'LobsterAI.app')).filter(file => fs.existsSync(file));
+    const apps = fs.readdirSync(outputDir).map(name => path.join(outputDir, name, 'novapath.app')).filter(file => fs.existsSync(file));
     if (apps.length !== 1) throw new Error('Expected one packaged macOS app for signature verification.');
     run('codesign', ['--verify', '--deep', '--strict', apps[0]]);
     verifyMacWebAuthnEntitlements(apps[0]);

@@ -1,12 +1,12 @@
 'use strict';
 
-// node scripts/support/windows-gateway-diagnostics/build-hang-collector.cjs output/lobsterai-hang-diagnostics
+// node scripts/support/windows-gateway-diagnostics/build-hang-collector.cjs output/novapath-hang-diagnostics
 const fs = require('node:fs');
 const path = require('node:path');
 const { zipSync, strToU8 } = require('fflate');
 const { buildSingleFileCollector, writeCollector } = require('./single-file-collector.cjs');
 
-const OUTPUT_NAME = 'LobsterAI-Hang-Diagnostics.cmd';
+const OUTPUT_NAME = 'Novapath-Hang-Diagnostics.cmd';
 
 function buildHangCollector() {
   return buildSingleFileCollector({
@@ -14,7 +14,7 @@ function buildHangCollector() {
     collectorFile: 'collect-hang.ps1',
     probeFile: 'hang-probe.cjs',
     probeVariable: '$script:EmbeddedHangProbe',
-    title: 'LobsterAI Hang Diagnostics',
+    title: 'Novapath Hang Diagnostics',
     useSystemPolicy: true,
   });
 }

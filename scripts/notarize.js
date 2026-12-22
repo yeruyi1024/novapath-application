@@ -24,6 +24,22 @@ exports.default = async function notarizing(context) {
 
   const appName = context.packager.appInfo.productFilename;
   const appPath = path.join(appOutDir, `${appName}.app`);
+  // Local arm64 builds need a valid signature even without a Developer ID.
+  if (process.env.NOVAPATH_ADHOC_SIGN === '1') {
+    if (process.env.CSC_IDENTITY_AUTO_DISCOVERY !== 'false' || process.env.APPLE_PROVISIONING_PROFILE) {
+      throw new Error('Ad hoc builds require automatic signing and provisioning profiles to be disabled.');
+    }
+    const { execFileSync } = require('node:child_process');
+    execFileSync('/usr/bin/codesign', [
+      '--force', '--deep', '--sign', '-', '--entitlements',
+      path.resolve(__dirname, '../build/entitlements.mac.plist'), appPath,
+    ], { stdio: 'inherit' });
+    verifyMacWebAuthnEntitlements(appPath);
+    execFileSync('/usr/bin/codesign', ['--verify', '--deep', '--strict', appPath]);
+    console.log('[novapath] Verified local ad hoc signature. Skipping notarization.');
+    return;
+  }
+
   // Notarization and codesign --verify do not validate restricted entitlements
   // against a provisioning profile. Catch non-launchable apps before uploading.
   verifyMacWebAuthnEntitlements(appPath);

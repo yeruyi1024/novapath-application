@@ -4,13 +4,13 @@
 // electron-builder-config.cjs, and NSIS compile-time guards.
 
 const BuildEnv = {
-  ChannelBuild: 'LOBSTERAI_CHANNEL_BUILD',
+  ChannelBuild: 'NOVAPATH_CHANNEL_BUILD',
   Keyfrom: 'KEYFROM',
-  SilentOnDoubleClick: 'LOBSTERAI_SILENT_ON_DOUBLE_CLICK',
-  ReuseWebPackage: 'LOBSTERAI_REUSE_NSIS_WEB_PACKAGE',
-  WebInstaller: 'LOBSTERAI_WEB_INSTALLER',
-  WebPkgUrl: 'LOBSTERAI_WEB_PKG_URL',
-  WebPkgBaseUrl: 'LOBSTERAI_WEB_PKG_BASE_URL',
+  SilentOnDoubleClick: 'NOVAPATH_SILENT_ON_DOUBLE_CLICK',
+  ReuseWebPackage: 'NOVAPATH_REUSE_NSIS_WEB_PACKAGE',
+  WebInstaller: 'NOVAPATH_WEB_INSTALLER',
+  WebPkgUrl: 'NOVAPATH_WEB_PKG_URL',
+  WebPkgBaseUrl: 'NOVAPATH_WEB_PKG_BASE_URL',
 };
 
 // Every variable a channel build must control itself; the build entry points
@@ -20,7 +20,7 @@ const CHANNEL_SCOPED_ENV_VARS = Object.values(BuildEnv);
 
 // Shared by the outer release wrapper and nested build processes. Unlike
 // channel flags, the isolated output directory must survive channel scoping.
-const PackagingEnv = { OutputDir: 'LOBSTERAI_BUILD_OUTPUT_DIR' };
+const PackagingEnv = { OutputDir: 'NOVAPATH_BUILD_OUTPUT_DIR' };
 
 module.exports = {
   BuildEnv,

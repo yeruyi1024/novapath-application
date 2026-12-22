@@ -1,6 +1,6 @@
 'use strict';
 
-// Builds selection-hook's Windows addon from LobsterAI's patched source.
+// Builds selection-hook's Windows addon from Novapath's patched source.
 //
 // patches/selection-hook+<version>.patch changes the addon's C++ (patch-package applies it on
 // `npm install`), but the package also ships a prebuilt binary that node-gyp-build loads in
@@ -23,7 +23,7 @@ const REPO_ROOT = path.join(__dirname, '..');
 const PACKAGE_DIR = path.join(REPO_ROOT, 'node_modules', 'selection-hook');
 const ARCH = 'x64';
 const PREBUILD = path.join(PACKAGE_DIR, 'prebuilds', `win32-${ARCH}`, 'selection-hook.node');
-const STAMP = `${PREBUILD}.lobsterai-patch`;
+const STAMP = `${PREBUILD}.novapath-patch`;
 const BUILD_DIR = path.join(PACKAGE_DIR, 'build');
 const BUILT = path.join(BUILD_DIR, 'Release', 'selection-hook.node');
 // A line the patch adds; its absence means patch-package has not run on this tree.

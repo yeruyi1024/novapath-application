@@ -14,12 +14,12 @@ function batchHeader(title, useSystemPolicy = false) {
   const flags = useSystemPolicy ? '-NonInteractive' : '-ExecutionPolicy Bypass';
   return [
     // A batch label (ignored by cmd.exe) that opens a PowerShell block comment.
-    '<# : LobsterAI diagnostics launcher',
+    '<# : Novapath diagnostics launcher',
     '@echo off',
     useSystemPolicy ? 'setlocal DisableDelayedExpansion' : 'setlocal',
     `title ${title}`,
-    'set "LOBSTERAI_DIAG_SELF=%~f0"',
-    `"%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -NoLogo -NoProfile ${flags} -Command "$source = [IO.File]::ReadAllText($env:LOBSTERAI_DIAG_SELF, [Text.Encoding]::UTF8); & ([ScriptBlock]::Create($source))"`,
+    'set "NOVAPATH_DIAG_SELF=%~f0"',
+    `"%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -NoLogo -NoProfile ${flags} -Command "$source = [IO.File]::ReadAllText($env:NOVAPATH_DIAG_SELF, [Text.Encoding]::UTF8); & ([ScriptBlock]::Create($source))"`,
     'set "DIAG_EXIT=%ERRORLEVEL%"',
     'if not "%DIAG_EXIT%"=="0" echo Diagnostic collection ended with code %DIAG_EXIT%. Please send a screenshot of this window to support.',
     'echo.',

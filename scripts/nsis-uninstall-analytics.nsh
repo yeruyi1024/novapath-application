@@ -3,7 +3,7 @@
 !define LOBSTER_UNINSTALL_ANALYTICS_FILE "uninstall-analytics.ini"
 !define LOBSTER_UNINSTALL_ANALYTICS_SECTION "uninstall"
 !define LOBSTER_UNINSTALL_ANALYTICS_SCHEMA "1"
-!define LOBSTER_UNINSTALL_ANALYTICS_ENDPOINT "https://rlogs.youdao.com/rlog.php"
+; The packaging hook supplies the endpoint only in builds with remote services enabled.
 
 !ifdef BUILD_UNINSTALLER
   Var lobsterUninstallAnalyticsQuery
@@ -22,7 +22,7 @@
   ${IfNot} ${isUpdated}
     IfFileExists "$INSTDIR\${APP_EXECUTABLE_FILENAME}" 0 LobsterUninstallAnalyticsPrepared
     SetShellVarContext current
-    StrCpy $lobsterUninstallAnalyticsPath "$APPDATA\LobsterAI\${LOBSTER_UNINSTALL_ANALYTICS_FILE}"
+    StrCpy $lobsterUninstallAnalyticsPath "$APPDATA\novapath\${LOBSTER_UNINSTALL_ANALYTICS_FILE}"
     ReadINIStr $0 "$lobsterUninstallAnalyticsPath" "${LOBSTER_UNINSTALL_ANALYTICS_SECTION}" "schema_version"
     StrCmp $0 "${LOBSTER_UNINSTALL_ANALYTICS_SCHEMA}" 0 LobsterUninstallAnalyticsRestoreContext
     ReadINIStr $0 "$lobsterUninstallAnalyticsPath" "${LOBSTER_UNINSTALL_ANALYTICS_SECTION}" "install_directory"

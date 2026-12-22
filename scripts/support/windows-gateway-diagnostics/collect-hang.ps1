@@ -12,10 +12,10 @@ if (-not (Get-Command Read-DiagnosticTail -ErrorAction SilentlyContinue)) {
 $offline = [bool]$LogDirectory
 if (-not $offline) {
     if ($env:OS -ne 'Windows_NT') { throw 'This collector requires Windows.' }
-    $LogDirectory = Join-Path $env:APPDATA 'LobsterAI\logs'
+    $LogDirectory = Join-Path $env:APPDATA 'Novapath\logs'
 }
 $runId = (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + [guid]::NewGuid().ToString('N').Substring(0, 8)
-$runRoot = Join-Path ([IO.Path]::GetTempPath()) ('lobsterai-hang-' + $runId)
+$runRoot = Join-Path ([IO.Path]::GetTempPath()) ('novapath-hang-' + $runId)
 $report = Join-Path $runRoot 'report'
 [void][IO.Directory]::CreateDirectory($report)
 $issues = New-Object 'System.Collections.Generic.List[string]'
@@ -130,7 +130,7 @@ function Export-MainTiming {
                 # Extract only known markers and numeric fields. Never copy a
                 # complete log line, even after redaction.
                 if ($message -match '^\[RemoteDiagnostics\]') { $diagnosticsTime = $row.localTime; continue }
-                elseif ($message -match '^LobsterAI started') { $row.event = 'app_start' }
+                elseif ($message -match '^Novapath started') { $row.event = 'app_start' }
                 elseif ($message -match '^\[CloudSyncDefaultPolicy\] initialized policy=(fresh_default_on|legacy_default_off)') { $row.event = $Matches[1] }
                 elseif ($message -match '^\[DSH\] Mux disconnected \(pid=(\d+), closeCode=(\d+)') {
                     $row.event = 'dsh_disconnect'; $row.workerPid = [long]$Matches[1]; $row.code = [int]$Matches[2]
@@ -166,8 +166,8 @@ function Export-MainTiming {
 function Read-InstallTiming {
     $files = @((Join-Path $LogDirectory 'install-timing.log'))
     if (-not $offline) {
-        $files += Join-Path $env:APPDATA 'LobsterAI\install-timing.log'
-        $files += Join-Path $env:ProgramData 'LobsterAI\install-timing.log'
+        $files += Join-Path $env:APPDATA 'Novapath\install-timing.log'
+        $files += Join-Path $env:ProgramData 'Novapath\install-timing.log'
     }
     foreach ($file in $files) {
         if (-not [IO.File]::Exists($file)) { continue }
@@ -207,7 +207,7 @@ function Get-WindowsDetails {
     try {
         $filter = @{ LogName = 'Application'; Id = 1000,1001,1002; StartTime = (Get-Date).AddDays(-3) }
         $system.applicationEvents = @(Get-WinEvent -FilterHashtable $filter -MaxEvents 500 |
-            Where-Object { $_.ToXml() -match '\bLobsterAI\.exe\b' } |
+            Where-Object { $_.ToXml() -match '\bNovapath\.exe\b' } |
             ForEach-Object { [ordered]@{ localTime = $_.TimeCreated.ToString('o'); eventId = $_.Id } })
     } catch {
         if ($_.FullyQualifiedErrorId -like 'NoMatchingEventsFound*') { $system.applicationEvents = @() }
@@ -222,7 +222,7 @@ function Watch-Lobster {
     $writer = [IO.File]::CreateText((Join-Path $report 'windows-samples.jsonl'))
     try {
         do {
-            $processes = @([Diagnostics.Process]::GetProcessesByName('LobsterAI'))
+            $processes = @([Diagnostics.Process]::GetProcessesByName('Novapath'))
             if (-not $processes.Count) { break }
             $observed = Get-Date
             $windows = @()
@@ -236,7 +236,7 @@ function Watch-Lobster {
                         $dir = [IO.Path]::GetDirectoryName($candidate)
                         # Only use the running packaged client. Never execute a
                         # file found via PATH, an input log or a registry entry.
-                        if ([IO.Path]::GetFileName($candidate) -ieq 'LobsterAI.exe' -and
+                        if ([IO.Path]::GetFileName($candidate) -ieq 'Novapath.exe' -and
                             [IO.File]::Exists((Join-Path $dir 'resources\app.asar')) -and
                             [IO.File]::Exists((Join-Path $dir 'resources\app.asar.unpacked\dist-electron\remoteDisplayHealthWorker.js'))) {
                             $exe = $candidate
@@ -259,12 +259,12 @@ function Watch-Lobster {
             $writer.WriteLine((ConvertTo-Json -InputObject ([ordered]@{
                 localTime = $observed.ToString('o'); totalWorkingSetMB = [math]::Round($workingSet / 1MB, 1); windows = $windows
             }) -Compress -Depth 4))
-            Write-Progress -Activity '正在观察 LobsterAI 窗口响应' -Status ('已观察 {0} 秒' -f [int]$clock.Elapsed.TotalSeconds) -PercentComplete ([math]::Min(100, $clock.Elapsed.TotalSeconds / 0.45))
+            Write-Progress -Activity '正在观察 Novapath 窗口响应' -Status ('已观察 {0} 秒' -f [int]$clock.Elapsed.TotalSeconds) -PercentComplete ([math]::Min(100, $clock.Elapsed.TotalSeconds / 0.45))
             Start-Sleep -Milliseconds 1500
         } while ($clock.Elapsed.TotalSeconds -lt 45)
     } finally {
         $writer.Dispose()
-        Write-Progress -Activity '正在观察 LobsterAI 窗口响应' -Completed
+        Write-Progress -Activity '正在观察 Novapath 窗口响应' -Completed
     }
     return $exe
 }
@@ -329,7 +329,7 @@ function Save-Report([string]$PriorPath) {
     $probeLabels = @{ skipped = '跳过'; pending = '尚未完成，已保存现场'; complete = '已完成'; partial = '部分完成'
         no_output = '没有收到输出'; no_data = '没有取得数据'; error = '运行出错'; launch_failed = '启动失败'; timeout = '等待超时' }
     $lines = @(
-        'LobsterAI Windows 卡顿诊断'
+        'Novapath Windows 卡顿诊断'
         ('采集时间  {0} 至 {1}' -f $stats.startedAt, $stats.finishedAt)
         ('日志范围  {0} 个文件。下列统计覆盖已读取的历史日志，可能包含多次运行。' -f $stats.inputs.Count)
         ('主进程延迟超过 5 秒共 {0} 次，恢复时距状态进程启动记录不超过 100 毫秒的有 {1} 次。' -f $lags.Count, $starts.Count)
@@ -361,7 +361,7 @@ function Save-Report([string]$PriorPath) {
         }
         return $PriorPath
     }
-    $zipName = 'LobsterAI-Hang-Report-' + $runId + '.zip'
+    $zipName = 'Novapath-Hang-Report-' + $runId + '.zip'
     $destinations = @($OutputDirectory)
     if (-not $OutputDirectory) {
         $destinations = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('UserProfile')) 'Downloads'), [IO.Path]::GetTempPath())
@@ -378,7 +378,7 @@ function Save-Report([string]$PriorPath) {
     throw 'Unable to create ZIP.'
 }
 
-Write-Host 'LobsterAI 卡顿诊断' -ForegroundColor Cyan
+Write-Host 'Novapath 卡顿诊断' -ForegroundColor Cyan
 Write-Host '保留应用当前状态即可。只在本机生成报告，不会自动上传。'
 Write-Host '采集性能日志、Windows 版本、防病毒软件名称和窗口响应，不收集聊天或账号信息。'
 $exe = $null
@@ -387,7 +387,7 @@ if (-not $offline) {
     $script:sessionId = [Diagnostics.Process]::GetCurrentProcess().SessionId
     try { $exe = Watch-Lobster } catch { Add-Issue 'window_samples' $_ }
     if (-not $stats.samples) { Write-Host '未检测到运行中的客户端，将采集已有日志。' -ForegroundColor Yellow }
-    Write-Host '[2/4] 读取系统版本和 LobsterAI 相关异常事件'
+    Write-Host '[2/4] 读取系统版本和 Novapath 相关异常事件'
     try { $stats.windows = Get-WindowsDetails } catch { Add-Issue 'windows' $_ }
 }
 Write-Host '[3/4] 提取最近的卡顿和启动记录'

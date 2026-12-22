@@ -14,7 +14,7 @@ const LOCK_STAMP = '.lobster-skill-lock.json';
 const UNIVERSAL_NATIVE_FILES = 'Contents/Resources/SKILLs/**/node_modules/@img/sharp-*darwin-*/**/*';
 
 function skillsCacheRoot(projectDir) {
-  return path.join(projectDir, 'node_modules', '.cache', 'lobsterai-skills');
+  return path.join(projectDir, 'node_modules', '.cache', 'novapath-skills');
 }
 
 function targetArchitectures(context) {
