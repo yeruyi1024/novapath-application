@@ -1,3 +1,4 @@
+import serviceSettings from '../../shared/config/services.json';
 /**
  * Native Feishu / Lark OAuth Device Flow app registration and credential validation.
  *
@@ -6,15 +7,15 @@
  */
 
 export const FEISHU_ENV_URLS = {
-  prod: 'https://accounts.feishu.cn',
-  boe: 'https://accounts.feishu-boe.cn',
-  pre: 'https://accounts.feishu-pre.cn',
+  prod: serviceSettings.integrationOrigins.accounts_feishu_cn,
+  boe: serviceSettings.integrationOrigins.accounts_feishu_boe_cn,
+  pre: serviceSettings.integrationOrigins.accounts_feishu_pre_cn,
 } as const;
 
 export const LARK_ENV_URLS = {
-  prod: 'https://accounts.larksuite.com',
-  boe: 'https://accounts.larksuite-boe.com',
-  pre: 'https://accounts.larksuite-pre.com',
+  prod: serviceSettings.integrationOrigins.accounts_larksuite_com,
+  boe: serviceSettings.integrationOrigins.accounts_larksuite_boe_com,
+  pre: serviceSettings.integrationOrigins.accounts_larksuite_pre_com,
 } as const;
 
 export type FeishuEnv = keyof typeof FEISHU_ENV_URLS;
@@ -43,7 +44,7 @@ export type FeishuTenantBrand = typeof FeishuTenantBrand[keyof typeof FeishuTena
 
 export const FEISHU_REGISTRATION_PATH = '/oauth/v1/app/registration';
 export const FEISHU_TENANT_ACCESS_TOKEN_URL =
-  'https://open.feishu.cn/open-apis/auth/v3/tenant_access_token/internal';
+  `${serviceSettings.integrationOrigins.open_feishu_cn}/open-apis/auth/v3/tenant_access_token/internal`;
 
 const DEFAULT_TIMEOUT_MS = 10_000;
 

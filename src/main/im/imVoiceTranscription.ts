@@ -1,6 +1,6 @@
 // Decodes inbound IM voice audio (WeChat SILK v3 / MP3 / WAV / PCM and
 // fallback formats via system tools) into 16kHz 16-bit mono PCM and
-// transcribes it using LobsterAI's authenticated realtime ASR WebSocket.
+// transcribes it using Novapath's authenticated realtime ASR WebSocket.
 
 import { execFile } from 'node:child_process';
 import fs from 'node:fs/promises';
@@ -725,7 +725,7 @@ async function decodeWithSystemTools(
   audioBuf: Uint8Array,
   encodeType?: number,
 ): Promise<Uint8Array | null> {
-  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'lobsterai-im-voice-'));
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'novapath-im-voice-'));
   const inPath = path.join(tmpDir, `input${guessAudioExtension(audioBuf, encodeType)}`);
   const outWavPath = path.join(tmpDir, 'output.wav');
   const outPcmPath = path.join(tmpDir, 'output.pcm');
@@ -835,7 +835,7 @@ export function buildBrowserWebAudioDecodeScript(base64Audio: string): string {
 /**
  * Decode an inbound voice buffer (SILK v3, WAV, MP3, Ogg/Opus/AAC/M4A via
  * Chromium WebAudio, AMR/3GP/CAF via system tools, or raw PCM) to 16kHz 16-bit
- * signed little-endian mono PCM bytes ready for LobsterAI's realtime ASR.
+ * signed little-endian mono PCM bytes ready for Novapath's realtime ASR.
  */
 export async function decodeVoiceToPcm16k(
   audioBuf: Uint8Array,
@@ -1027,7 +1027,7 @@ const WS_READY_OPEN = 1;
 const WS_READY_CONNECTING = 0;
 
 /**
- * Stream 16kHz PCM16LE audio frames over LobsterAI's realtime ASR WebSocket
+ * Stream 16kHz PCM16LE audio frames over Novapath's realtime ASR WebSocket
  * and return the recognized text.
  */
 export async function transcribePcm16kWithRealtimeAsr(

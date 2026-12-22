@@ -1,10 +1,11 @@
+import serviceSettings from '../../shared/config/services.json';
 import { McpAuthMode } from '../../shared/mcp/auth';
 import { getQichachaServiceUrl, McpManagedProvider, QICHACHA_SERVICES } from '../../shared/mcp/constants';
 import { t } from '../i18n';
 import type { McpOAuthManager, McpOAuthMetadata, McpOAuthTokenRecord } from './mcpOAuthManager';
 import type { McpStore } from './mcpStore';
 
-export const QICHACHA_ISSUER = 'https://agent.qcc.com';
+export const QICHACHA_ISSUER = serviceSettings.integrationOrigins.agent_qcc_com;
 type AuthorizeResource = (serverId: string, metadata: McpOAuthMetadata & { resource: string; registrationEndpoint: string }) => Promise<McpOAuthTokenRecord>;
 
 export async function connectQichachaBundle(

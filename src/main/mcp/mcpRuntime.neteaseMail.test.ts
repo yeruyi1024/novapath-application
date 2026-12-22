@@ -4,6 +4,12 @@ import path from 'node:path';
 
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
+// These cases exercise the optional online mode with mocked transports.
+vi.mock('../../shared/config/server', async importOriginal => ({
+  ...await importOriginal<typeof import('../../shared/config/server')>(),
+  OTHER_REMOTE_SERVICES: true,
+}));
+
 import { NeteaseMail, NeteaseMailReadTools, NeteaseMailScope, NeteaseMailTool } from '../../shared/neteaseMail/constants';
 import { McpRuntime } from './mcpRuntime';
 
@@ -11,7 +17,7 @@ const clientId = 'mail-upgrade-client';
 let userData: string;
 
 vi.mock('electron', () => ({
-  app: { getAppPath: () => process.cwd(), getName: () => 'LobsterAI', getPath: () => userData, isPackaged: false },
+  app: { getAppPath: () => process.cwd(), getName: () => 'Novapath', getPath: () => userData, isPackaged: false },
   BrowserWindow: { getAllWindows: () => [] },
 }));
 vi.mock('./mcpStore', () => ({

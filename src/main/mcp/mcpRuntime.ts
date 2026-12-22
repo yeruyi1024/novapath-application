@@ -3,6 +3,7 @@ import { app, BrowserWindow } from 'electron';
 import path from 'path';
 
 import { COMPUTER_USE_MCP_TOOL_CALL_TIMEOUT_MS } from '../../shared/computerUse/constants';
+import { OTHER_REMOTE_SERVICES } from '../../shared/config/server';
 import { CoworkIpcChannel } from '../../shared/cowork/constants';
 import { ASK_USER_QUESTION_TOOL_NAME, SESSION_AGNOSTIC_PERMISSION_SESSION_ID } from '../../shared/cowork/constants';
 import { McpAuthMode } from '../../shared/mcp/auth';
@@ -50,6 +51,7 @@ import { applyPythonEncodingDefaults } from '../libs/pythonEncodingEnv';
 import { appendPythonRuntimeToEnv } from '../libs/pythonRuntime';
 import { resolveStdioCommand } from '../libs/resolveStdioCommand';
 import type { SqliteStore } from '../sqliteStore';
+import { isLocalMcpCommand,isLocalServer } from './localServer';
 import { PKULAW_RESOURCE } from './marketplaceOAuth';
 import { createMcpLaunchSourceFingerprint, McpLaunchResolutionStatus } from './mcpLaunchResolution';
 import { McpLaunchResolverManager } from './mcpLaunchResolverManager';
@@ -73,7 +75,7 @@ function remoteMcpHeaders(url: string | undefined, headers?: Record<string, stri
       delete result[name];
     }
   }
-  result['User-Agent'] = 'LobsterAI';
+  result['User-Agent'] = 'novapath';
   return result;
 }
 
@@ -90,11 +92,11 @@ const getPackagedNpmBinDir = (): string => (app.isPackaged
 /** Runtime env omitted by the MCP inheritance allowlist; server overrides win. */
 function buildMcpShimEnv(...overrides: (Record<string, string> | undefined)[]): Record<string, string> {
   let shimEnv: Record<string, string> = {
-    LOBSTERAI_ELECTRON_PATH: getElectronNodeRuntimePath(),
+    NOVAPATH_ELECTRON_PATH: getElectronNodeRuntimePath(),
   };
   const npmBinDir = getPackagedNpmBinDir();
   if (npmBinDir) {
-    shimEnv.LOBSTERAI_NPM_BIN_DIR = npmBinDir;
+    shimEnv.NOVAPATH_NPM_BIN_DIR = npmBinDir;
   }
   for (const override of overrides) {
     shimEnv = { ...shimEnv, ...override };
@@ -374,6 +376,7 @@ export class McpRuntime {
   }
 
   ensureLaunchResolution(serverId: string, reason: string): void {
+    if (!OTHER_REMOTE_SERVICES && !isLocalServer(this.getStore().getServer(serverId))) return;
     this.getLaunchResolverManager().ensureResolved(serverId, reason);
   }
 
@@ -940,6 +943,9 @@ export class McpRuntime {
    * fields are unchanged; otherwise the raw command runs (npx may download).
    */
   async resolveToolDiscoveryLaunch(request: McpToolDiscoveryRequest): Promise<McpToolDiscoveryLaunch> {
+    if (!OTHER_REMOTE_SERVICES && (request.transportType !== 'stdio' || !isLocalMcpCommand(request.command))) {
+      throw new Error('Remote MCP discovery is disabled');
+    }
     if (request.transportType !== 'stdio') {
       return {
         name: request.name,
@@ -992,7 +998,8 @@ export class McpRuntime {
 
   private async getResolvedServers(): Promise<ResolvedMcpServer[]> {
     const startedAt = Date.now();
-    const enabledServers = this.getStore().getEnabledServers();
+    const enabledServers = this.getStore().getEnabledServers().filter(server =>
+      OTHER_REMOTE_SERVICES || isLocalServer(server));
     const resolved: ResolvedMcpServer[] = [];
     let optimizedCount = 0;
     let skippedCount = 0;

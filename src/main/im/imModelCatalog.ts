@@ -24,7 +24,7 @@ export type ImModelSourceKind = typeof ImModelSourceKind[keyof typeof ImModelSou
 
 export interface ImModelCatalogEntry {
   kind: ImModelEntryKind;
-  /** Canonical model reference, e.g. 'lobsterai-server/yd-fast' or 'deepseek/deepseek-chat'. */
+  /** Canonical model reference, e.g. 'novapath-server/yd-fast' or 'deepseek/deepseek-chat'. */
   ref: string;
   /** Human-readable display label. */
   label: string;
@@ -94,14 +94,14 @@ export function buildImModelCatalogEntries(input: {
   for (const preset of input.presets ?? []) {
     if (preset.accessible === false) continue;
     const virtualId = modelPresetModelId(preset.presetId);
-    const ref = `${OpenClawProviderId.LobsteraiServer}/${virtualId}`;
+    const ref = `${OpenClawProviderId.NovapathServer}/${virtualId}`;
     if (seenRefs.has(ref.toLowerCase())) continue;
     seenRefs.add(ref.toLowerCase());
     entries.push({
       kind: ImModelEntryKind.Preset,
       ref,
       label: `${presetLabel(preset.presetId)} (${virtualId})`,
-      providerLabel: 'LobsterAI',
+      providerLabel: 'novapath',
       presetId: preset.presetId,
       aliases: presetAliases(preset.presetId),
     });
@@ -111,7 +111,7 @@ export function buildImModelCatalogEntries(input: {
     if (!model?.modelId?.trim() || model.accessible === false) continue;
     const modelId = model.modelId.trim();
     if (parseModelPresetModelId(modelId)) continue;
-    const ref = `${OpenClawProviderId.LobsteraiServer}/${modelId}`;
+    const ref = `${OpenClawProviderId.NovapathServer}/${modelId}`;
     if (seenRefs.has(ref.toLowerCase())) continue;
     seenRefs.add(ref.toLowerCase());
     const name = model.modelName?.trim();
@@ -119,7 +119,7 @@ export function buildImModelCatalogEntries(input: {
       kind: ImModelEntryKind.Server,
       ref,
       label: name && name !== modelId ? `${name} (${modelId})` : modelId,
-      providerLabel: model.provider?.trim() || OpenClawProviderId.LobsteraiServer,
+      providerLabel: model.provider?.trim() || OpenClawProviderId.NovapathServer,
       aliases: [modelId, ...(name ? [name] : [])],
     });
   }
@@ -129,7 +129,7 @@ export function buildImModelCatalogEntries(input: {
     const rawKey = provider.providerKey.trim();
     if (!rawKey) continue;
     const providerId = ProviderRegistry.getOpenClawProviderId(rawKey) || rawKey;
-    if (providerId === OpenClawProviderId.LobsteraiServer) continue;
+    if (providerId === OpenClawProviderId.NovapathServer) continue;
     const hasKey = Boolean(provider.apiKey?.trim());
     const isLoopback = Boolean(provider.baseUrl?.trim() && LOOPBACK_URL_RE.test(provider.baseUrl.trim()));
     const isOAuth = provider.authType === 'oauth' || provider.authType === 'codex_oauth';

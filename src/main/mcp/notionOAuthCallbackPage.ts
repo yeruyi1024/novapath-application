@@ -15,7 +15,7 @@ export async function renderNotionOAuthCallbackPage(): Promise<string> {
     const assets = path.join(app.getAppPath(), app.isPackaged ? 'dist' : 'public');
     const [template, brandIcon, notionIcon] = await Promise.all([
       readFile(path.join(assets, 'oauth/notion-callback.html'), 'utf8'),
-      readFile(path.join(assets, 'oauth/lobsterai.webp'), 'base64'),
+      readFile(path.join(assets, 'oauth/novapath.webp'), 'base64'),
       readFile(path.join(assets, 'connector-icons/notion-oauth.png'), 'base64'),
     ]);
     const values: Record<string, string> = {

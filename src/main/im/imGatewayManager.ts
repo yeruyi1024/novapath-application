@@ -7,6 +7,8 @@ import Database from 'better-sqlite3';
 import { randomUUID } from 'crypto';
 import { EventEmitter } from 'events';
 
+import { OTHER_REMOTE_SERVICES } from '../../shared/config/server';
+import serviceSettings from '../../shared/config/services.json';
 import {
   DshChannelState,
   RetainedImPlatform,
@@ -793,6 +795,7 @@ export class IMGatewayManager extends EventEmitter {
 
   // ==================== Gateway Control ====================
   async startGateway(platform: Platform): Promise<void> {
+    if (!OTHER_REMOTE_SERVICES) throw new Error('Remote IM services are disabled');
     // Ensure Cowork handler is ready
     this.updateCoworkHandler();
 
@@ -922,6 +925,7 @@ export class IMGatewayManager extends EventEmitter {
    * `getUpdates` conflicts, and rate-limit issues.
    */
   async startAllEnabled(): Promise<void> {
+    if (!OTHER_REMOTE_SERVICES) return;
     const config = this.getConfig();
 
     // Ensure Cowork handler is ready (called once instead of per-platform)
@@ -1129,7 +1133,7 @@ export class IMGatewayManager extends EventEmitter {
     try {
       const response = await this.withTimeout(
         fetchJsonWithTimeout<TelegramGetMeResponse>(
-          `https://api.telegram.org/bot${botToken}/getMe`,
+          `${serviceSettings.integrationOrigins.api_telegram_org}/bot${botToken}/getMe`,
           {},
           CONNECTIVITY_TIMEOUT_MS
         ),
@@ -1204,7 +1208,7 @@ export class IMGatewayManager extends EventEmitter {
     try {
       const response = await this.withTimeout(
         fetchJsonWithTimeout<DiscordUserResponse>(
-          'https://discord.com/api/v10/users/@me',
+          `${serviceSettings.integrationOrigins.discord_com}/api/v10/users/@me`,
           { headers: { Authorization: `Bot ${botToken}` } },
           CONNECTIVITY_TIMEOUT_MS
         ),
@@ -1369,7 +1373,7 @@ export class IMGatewayManager extends EventEmitter {
 
     // Check 2: Auth probe via DingTalk API
     try {
-      const tokenUrl = `https://oapi.dingtalk.com/gettoken?appkey=${encodeURIComponent(dtConfig.clientId)}&appsecret=${encodeURIComponent(dtConfig.clientSecret)}`;
+      const tokenUrl = `${serviceSettings.integrationOrigins.oapi_dingtalk_com}/gettoken?appkey=${encodeURIComponent(dtConfig.clientId)}&appsecret=${encodeURIComponent(dtConfig.clientSecret)}`;
       const resp = await this.withTimeout(
         fetchJsonWithTimeout<{ errcode?: number; errmsg?: string; access_token?: string }>(tokenUrl, {}, CONNECTIVITY_TIMEOUT_MS),
         CONNECTIVITY_TIMEOUT_MS,
@@ -1567,7 +1571,7 @@ export class IMGatewayManager extends EventEmitter {
   }
 
   /**
-   * Start Weixin QR code login via DSH `@lobsterai/dsh-channels`.
+   * Start Weixin QR code login via DSH `@novapath/dsh-channels`.
    * Returns the QR code URL and a session key for status polling.
    */
   async weixinQrLoginStart(): Promise<WeixinQrLoginStartResult> {
@@ -1648,7 +1652,7 @@ export class IMGatewayManager extends EventEmitter {
   }
 
   /**
-   * Wait for Weixin QR code scan completion via DSH `@lobsterai/dsh-channels`.
+   * Wait for Weixin QR code scan completion via DSH `@novapath/dsh-channels`.
    */
   async weixinQrLoginWait(sessionKey?: string): Promise<WeixinQrLoginWaitResult> {
     const session = this.activeWeixinQrSession;
@@ -1819,11 +1823,11 @@ export class IMGatewayManager extends EventEmitter {
   // ---------------------------------------------------------------------------
 
   private static readonly POPO_QRCODE_BASE_URL =
-    'https://f2e.popo.netease.com/polymers/lobster-bot-h5/?pp_htb=1&pp_back_type=cross&taskToken=';
+    `${serviceSettings.integrationOrigins.f2e_popo_netease_com}/polymers/lobster-bot-h5/?pp_htb=1&pp_back_type=cross&taskToken=`;
   private static readonly POPO_POLLING_API =
-    'https://open.popo.netease.com/open-apis/no-auth/openclaw/v1/polling';
+    `${serviceSettings.integrationOrigins.open_popo_netease_com}/open-apis/no-auth/openclaw/v1/polling`;
   private static readonly POPO_COMPLETE_API =
-    'https://open.popo.netease.com/open-apis/no-auth/openclaw/v1/completed';
+    `${serviceSettings.integrationOrigins.open_popo_netease_com}/open-apis/no-auth/openclaw/v1/completed`;
   private static readonly POPO_POLLING_INTERVAL_MS = 5_000;
   private static readonly POPO_POLLING_TIMEOUT_MS = 10 * 60_000;
 
@@ -2031,7 +2035,7 @@ export class IMGatewayManager extends EventEmitter {
     try {
       const tokenResponse = await this.withTimeout(
         fetchJsonWithTimeout<{ access_token?: string; expires_in?: number; code?: number; message?: string }>(
-          'https://bots.qq.com/app/getAppAccessToken',
+          `${serviceSettings.integrationOrigins.bots_qq_com}/app/getAppAccessToken`,
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -2195,7 +2199,7 @@ export class IMGatewayManager extends EventEmitter {
       if (!dtInst) {
         throw new Error(t('imConfigIncomplete'));
       }
-      const tokenUrl = `https://oapi.dingtalk.com/gettoken?appkey=${encodeURIComponent(dtInst.clientId)}&appsecret=${encodeURIComponent(dtInst.clientSecret)}`;
+      const tokenUrl = `${serviceSettings.integrationOrigins.oapi_dingtalk_com}/gettoken?appkey=${encodeURIComponent(dtInst.clientId)}&appsecret=${encodeURIComponent(dtInst.clientSecret)}`;
       const resp = await fetchJsonWithTimeout<{ errcode?: number; errmsg?: string }>(tokenUrl, {}, CONNECTIVITY_TIMEOUT_MS);
       if (resp.errcode && resp.errcode !== 0) {
         throw new Error(resp.errmsg || `errcode ${resp.errcode}`);
@@ -2283,7 +2287,7 @@ export class IMGatewayManager extends EventEmitter {
       // Verify credentials by requesting an AccessToken directly via HTTP
       // This avoids starting a full WebSocket connection just for auth check
       const tokenResponse = await fetchJsonWithTimeout<{ access_token?: string; expires_in?: number; code?: number; message?: string }>(
-        'https://bots.qq.com/app/getAppAccessToken',
+        `${serviceSettings.integrationOrigins.bots_qq_com}/app/getAppAccessToken`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -2324,7 +2328,7 @@ export class IMGatewayManager extends EventEmitter {
     const resp = await fetchJsonWithTimeout<{
       accessToken?: string;
       expireIn?: number;
-    }>('https://api.dingtalk.com/v1.0/oauth2/accessToken', {
+    }>(`${serviceSettings.integrationOrigins.api_dingtalk_com}/v1.0/oauth2/accessToken`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ appKey: clientId, appSecret: clientSecret }),
@@ -2372,7 +2376,7 @@ export class IMGatewayManager extends EventEmitter {
     const resp = await fetchJsonWithTimeout<{
       processQueryKey?: string;
       message?: string;
-    }>('https://api.dingtalk.com/v1.0/robot/oToMessages/batchSend', {
+    }>(`${serviceSettings.integrationOrigins.api_dingtalk_com}/v1.0/robot/oToMessages/batchSend`, {
       method: 'POST',
       headers: {
         'x-acs-dingtalk-access-token': token,
@@ -2876,7 +2880,7 @@ export class IMGatewayManager extends EventEmitter {
 
   // ==================== DingTalk Bot Install Helpers ====================
 
-  private static readonly DINGTALK_REGISTRATION_BASE_URL = 'https://oapi.dingtalk.com';
+  private static readonly DINGTALK_REGISTRATION_BASE_URL = serviceSettings.integrationOrigins.oapi_dingtalk_com;
   private static readonly DINGTALK_REGISTRATION_SOURCE = 'DING_DWS_CLAW';
 
   /**
@@ -2977,7 +2981,7 @@ export class IMGatewayManager extends EventEmitter {
     error?: string;
   }> {
     try {
-      const resp = await fetch('https://api.dingtalk.com/v1.0/oauth2/accessToken', {
+      const resp = await fetch(`${serviceSettings.integrationOrigins.api_dingtalk_com}/v1.0/oauth2/accessToken`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ appKey: clientId, appSecret: clientSecret }),
@@ -3136,7 +3140,7 @@ export class IMGatewayManager extends EventEmitter {
       try {
         const result = await this.withTimeout(
           fetchJsonWithTimeout<{ success?: boolean; message?: string; code?: number }>(
-            'https://claw.163.com/claw-api-gateway/open/v1/mail/auth/im-token',
+            `${serviceSettings.integrationOrigins.claw_163_com}/claw-api-gateway/open/v1/mail/auth/im-token`,
             {
               method: 'POST',
               headers: {

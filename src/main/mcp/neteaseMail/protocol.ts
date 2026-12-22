@@ -1,4 +1,4 @@
-// Wire values shared with LobsterAI's IPC presentation adapter. Keep secrets out
+// Wire values shared with Novapath's IPC presentation adapter. Keep secrets out
 // of this protocol: only the main process owns the remote confirmation token.
 export const MailTool = {
   Profile: 'netease_mail_get_profile', Get: 'netease_mail_get_message',

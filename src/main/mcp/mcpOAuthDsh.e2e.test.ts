@@ -235,13 +235,13 @@ async function startLocalOAuthMcpServer() {
         const accessToken = 'oauth-access-gen-1';
         const refreshToken = 'oauth-refresh-gen-1';
         activeTokens.set(accessToken, {
-          user: 'alice@lobsterai.test',
+          user: 'alice@novapath.test',
           generation: 1,
           scope: pending.scope || 'mcp:whoami',
         });
         refreshTokens.set(refreshToken, {
           clientId,
-          user: 'alice@lobsterai.test',
+          user: 'alice@novapath.test',
           generation: 1,
           resource: pending.resource,
           scope: pending.scope || 'mcp:whoami',
@@ -650,9 +650,9 @@ describe('Real OAuth 2.1 + Streamable HTTP MCP + Real DSH Runtime E2E', () => {
       const oauthMcp = await startLocalOAuthMcpServer();
       const mockOpenAi = await startMockOpenAiServer();
 
-      const userDataDir = createTempDir('lobsterai-dsh-oauth-fresh-');
-      const workspaceDir = createTempDir('lobsterai-dsh-oauth-cwd-');
-      const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+      const userDataDir = createTempDir('novapath-dsh-oauth-fresh-');
+      const workspaceDir = createTempDir('novapath-dsh-oauth-cwd-');
+      const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
       const db = new Database(sqlitePath);
 
       let clock = 10_000_000;
@@ -774,7 +774,7 @@ describe('Real OAuth 2.1 + Streamable HTTP MCP + Real DSH Runtime E2E', () => {
       const parsedTurn1 = JSON.parse(mockOpenAi.getToolResults()[0]) as Record<string, unknown>;
       expect(parsedTurn1).toMatchObject({
         authenticated: true,
-        user: 'alice@lobsterai.test',
+        user: 'alice@novapath.test',
         generation: 1,
         token: 'oauth-access-gen-1',
       });
@@ -804,7 +804,7 @@ describe('Real OAuth 2.1 + Streamable HTTP MCP + Real DSH Runtime E2E', () => {
       const parsedTurn2 = JSON.parse(mockOpenAi.getToolResults()[1]) as Record<string, unknown>;
       expect(parsedTurn2).toMatchObject({
         authenticated: true,
-        user: 'alice@lobsterai.test',
+        user: 'alice@novapath.test',
         generation: 2,
         token: 'oauth-access-gen-2',
       });
@@ -843,21 +843,21 @@ describe('Real OAuth 2.1 + Streamable HTTP MCP + Real DSH Runtime E2E', () => {
 
       const legacyValidToken = 'legacy-openclaw-live-token-99';
       oauthMcp.seedToken(legacyValidToken, {
-        user: 'legacy-alice@lobsterai.test',
+        user: 'legacy-alice@novapath.test',
         generation: 99,
         scope: 'mcp:whoami',
       });
 
-      const userDataDir = createTempDir('lobsterai-dsh-oauth-upgrade-');
-      const workspaceDir = createTempDir('lobsterai-dsh-oauth-upgrade-cwd-');
-      const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+      const userDataDir = createTempDir('novapath-dsh-oauth-upgrade-');
+      const workspaceDir = createTempDir('novapath-dsh-oauth-upgrade-cwd-');
+      const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
       const migrationNow = new Date('2026-11-21T12:00:00.000Z');
       const nowMs = migrationNow.getTime();
 
       const validServerId = 'uuid-upgrade-valid-001';
       const expiredServerId = 'uuid-upgrade-expired-002';
 
-      // Seed LobsterAI SQLite with 2 OAuth MCP servers.
+      // Seed Novapath SQLite with 2 OAuth MCP servers.
       const seedDb = new Database(sqlitePath);
       seedDb.exec(`
         CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER);
@@ -1024,7 +1024,7 @@ describe('Real OAuth 2.1 + Streamable HTTP MCP + Real DSH Runtime E2E', () => {
       const parsed = JSON.parse(mockOpenAi.getToolResults()[0]) as Record<string, unknown>;
       expect(parsed).toMatchObject({
         authenticated: true,
-        user: 'legacy-alice@lobsterai.test',
+        user: 'legacy-alice@novapath.test',
         generation: 99,
         token: legacyValidToken,
       });

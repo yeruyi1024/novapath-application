@@ -2,6 +2,12 @@ import fs from 'fs';
 import path from 'path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
+// These cases exercise the optional online mode with mocked transports.
+vi.mock('../../shared/config/server', async importOriginal => ({
+  ...await importOriginal<typeof import('../../shared/config/server')>(),
+  OTHER_REMOTE_SERVICES: true,
+}));
+
 import {
   COMPUTER_USE_MCP_TOOL_CALL_TIMEOUT_MS,
   ComputerUseKitId,
@@ -31,7 +37,7 @@ const MAC_RUNTIMES = [
 ];
 type MacRuntime = typeof MAC_RUNTIMES[number];
 
-// Built by the lobsterai-computer-use-runtime project (npm run build:release) and copied
+// Built by the novapath-computer-use-runtime project (npm run build:release) and copied
 // into resources/computer-use/ (gitignored) to run this end-to-end check locally.
 function generatedMacRuntimeArchive(runtime: MacRuntime): string {
   return path.join(process.cwd(), 'resources', 'computer-use', runtime.archiveName);
@@ -45,7 +51,7 @@ function setProcessTarget(target: MacRuntime): void {
 vi.mock('electron', () => ({
   app: {
     getAppPath: vi.fn(() => process.cwd()),
-    getName: vi.fn(() => 'LobsterAI'),
+    getName: vi.fn(() => 'Novapath'),
     getPath: vi.fn((name: string) => (name === 'userData' ? TEST_USER_DATA : '')),
     isPackaged: false,
   },
@@ -246,7 +252,7 @@ describe('McpRuntime resolved server metadata', () => {
         enabled: true,
         transportType: 'http',
         url: 'https://mcp.linear.app/mcp',
-        headers: { 'X-Client': 'lobsterai' },
+        headers: { 'X-Client': 'novapath' },
         auth: McpAuthMode.OAuth,
         requestTimeoutMs: 120_000,
         connectionTimeoutMs: 30_000,

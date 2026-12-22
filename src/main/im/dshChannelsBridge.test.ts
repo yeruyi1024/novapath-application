@@ -22,7 +22,7 @@ describe('dshChannelsBridge', () => {
     expect(isRetainedImPlatform(RetiredImPlatform.Email)).toBe(false);
   });
 
-  test('filters retired IM platforms cleanly when syncing to @lobsterai/dsh-channels', async () => {
+  test('filters retired IM platforms cleanly when syncing to @novapath/dsh-channels', async () => {
     const filtered = filterRetainedChannelInstances([
       { platform: RetainedImPlatform.Feishu, instanceId: 'f1', config: { appId: 'a' } },
       { platform: RetainedImPlatform.Telegram, instanceId: 't1', config: { botToken: 'b' } },
@@ -153,7 +153,7 @@ describe('dshChannelsBridge', () => {
     ).rejects.toThrow(/retired/);
   });
 
-  test('forwards Weixin QR start and abortable poll actions to /api/lobsterai/channels', async () => {
+  test('forwards Weixin QR start and abortable poll actions to /api/novapath/channels', async () => {
     const receivedSignals: Array<AbortSignal | undefined> = [];
     const requester = vi.fn(async (_url, init) => {
       receivedSignals.push(init.signal);

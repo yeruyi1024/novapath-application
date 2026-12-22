@@ -2,7 +2,6 @@
  * IM Settings Component
  * Configuration UI for DingTalk, Feishu and Telegram IM bots
  */
-
 import { EyeIcon, EyeSlashIcon, XCircleIcon as XCircleIconSolid } from '@heroicons/react/20/solid';
 import { ArrowLeftIcon, CheckCircleIcon, EllipsisVerticalIcon, ExclamationTriangleIcon, PlusIcon, QrCodeIcon, SignalIcon, XCircleIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { ArrowPathIcon } from '@heroicons/react/24/outline';
@@ -15,6 +14,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
+import serviceSettings from '../../../shared/config/services.json';
 import { i18nService } from '../../services/i18n';
 import { imService } from '../../services/im';
 import { LogReporterAction, reportYdAnalyzer } from '../../services/logReporter';
@@ -769,7 +769,7 @@ const IMSettings: React.FC<IMSettingsProps> = ({
 
   const handleEmailGetApiKey = async () => {
     if (!activeEmailInstanceId) return;
-    const apiKeyUrl = 'https://claw.163.com/projects/dashboard/?channel=LobsterAI#/api-keys';
+    const apiKeyUrl = `${serviceSettings.integrationOrigins.claw_163_com}/projects/dashboard/?channel=novapath#/api-keys`;
     try {
       await window.electron.shell.openExternal(apiKeyUrl);
     } catch {

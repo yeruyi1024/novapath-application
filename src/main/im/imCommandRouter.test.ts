@@ -233,7 +233,7 @@ function createRouterHarness(overrides?: {
         };
       }
       return {
-        ref: 'lobsterai-server/deepseek-v3.2',
+        ref: 'novapath-server/deepseek-v3.2',
         label: 'DeepSeek V3.2',
         source: ImModelSourceKind.Default,
       };

@@ -1,5 +1,5 @@
-// Bridges LobsterAI's SQLite `im_config` and `LobsterScheduler` proactive
-// delivery to the `@lobsterai/dsh-channels` Cordis bundle running inside DSH.
+// Bridges Novapath's SQLite `im_config` and `LobsterScheduler` proactive
+// delivery to the `@novapath/dsh-channels` Cordis bundle running inside DSH.
 //
 // Platform support is defined by RETAINED_IM_PLATFORM_LIST.
 
@@ -128,7 +128,7 @@ export class DshChannelsBridge {
     }
     const client = this.hostManager.getClient();
     const origin = client.getOrigin();
-    // Reuse DSH's authenticated session cookie via a thin call on /api/lobsterai/channels.
+    // Reuse DSH's authenticated session cookie via a thin call on /api/novapath/channels.
     // DshTypertClient stores cookie privately, so we expose a helper call on client or use
     // authenticated fetch; fall back cleanly if using a custom requester in tests.
     const rawCookie = (client as unknown as { cookieHeader?: string }).cookieHeader ?? '';

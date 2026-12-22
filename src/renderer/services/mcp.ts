@@ -1,3 +1,4 @@
+import { OTHER_REMOTE_SERVICES } from '../../shared/config/server';
 import { type McpOAuthActionResult, McpOAuthErrorCode, type McpOAuthState } from '../../shared/mcp/auth';
 import { McpIpcChannel, McpToolStatus } from '../../shared/mcp/constants';
 import {
@@ -277,6 +278,7 @@ class McpService {
     registry: McpRegistryEntry[];
     categories: McpMarketplaceCategoryInfo[];
   } | null> {
+    if (!OTHER_REMOTE_SERVICES) return { registry: [], categories: [] };
     const requestedTestMode = isTestModeEnabled();
     try {
       const result = await window.electron.mcp.fetchMarketplace();
@@ -300,6 +302,7 @@ class McpService {
     categories: McpMarketplaceCategoryInfo[];
   } | null {
     const testMode = isTestModeEnabled();
+    if (!OTHER_REMOTE_SERVICES) return null;
     const cached = readMcpMarketplaceCache(window.localStorage, testMode);
     if (!cached) return null;
     return {

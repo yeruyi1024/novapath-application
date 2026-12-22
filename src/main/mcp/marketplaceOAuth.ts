@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 
+import serviceSettings from '../../shared/config/services.json';
 import {
   getTdxMcpUrl,
   McpManagedProvider,
@@ -13,10 +14,10 @@ import type { McpOAuthClientCredentials, McpOAuthManager } from './mcpOAuthManag
 export const TDX_TEST_RESOURCE = TDX_MCP_TEST_URL;
 export const TDX_PROD_RESOURCE = TDX_MCP_PROD_URL;
 export const TDX_RESOURCE = TDX_PROD_RESOURCE;
-export const GITHUB_RESOURCE = 'https://api.githubcopilot.com/mcp/';
-export const PKULAW_RESOURCE = 'https://apim-gateway.pkulaw.com/mcp-law-agg/1.0.0/mcp';
-const GITHUB_AUTHORIZE = 'https://github.com/login/oauth/authorize';
-const TDX_AUTH_ORIGIN = 'https://auth.tdx.com.cn';
+export const GITHUB_RESOURCE = `${serviceSettings.integrationOrigins.api_githubcopilot_com}/mcp/`;
+export const PKULAW_RESOURCE = `${serviceSettings.integrationOrigins.apim_gateway_pkulaw_com}/mcp-law-agg/1.0.0/mcp`;
+const GITHUB_AUTHORIZE = `${serviceSettings.integrationOrigins.github_com}/login/oauth/authorize`;
+const TDX_AUTH_ORIGIN = serviceSettings.integrationOrigins.auth_tdx_com_cn;
 const TDX_DEFAULT_SCOPE = 'mcp.read';
 
 export function getTdxResourceUrl(testMode = isTestModeEnabled()): string {
@@ -86,7 +87,7 @@ export async function runMarketplaceLogin(options: LoginOptions): Promise<void> 
       redirect: 'error',
       signal: requestSignal,
     });
-    if (!response.ok) throw new Error('LobsterAI OAuth session: HTTP ' + response.status);
+    if (!response.ok) throw new Error('novapath OAuth session: HTTP ' + response.status);
     const result = await response.json();
     if (result?.code !== 0 || !result.data) throw new Error(result?.message || 'OAuth session unavailable');
     return result.data as T;
@@ -147,7 +148,7 @@ export async function runMarketplaceLogin(options: LoginOptions): Promise<void> 
 
 export function gitHubInstallationUrl(slug: string): string {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error('GitHub App 标识无效');
-  return `https://github.com/apps/${slug}/installations/new`;
+  return `${serviceSettings.integrationOrigins.github_com}/apps/${slug}/installations/new`;
 }
 
 function beginGitHubLogin(session: MarketplaceSession) {
@@ -168,7 +169,7 @@ function beginGitHubLogin(session: MarketplaceSession) {
 }
 
 function beginPkulawLogin(options: LoginOptions, session: MarketplaceSession): string {
-  const issuer = 'https://cas.pkulaw.com/auth/realms/fabao/protocol/openid-connect';
+  const issuer = `${serviceSettings.integrationOrigins.cas_pkulaw_com}/auth/realms/fabao/protocol/openid-connect`;
   if (!session.clientId || session.authorizationEndpoint !== issuer + '/auth' || session.tokenEndpoint !== issuer + '/token') {
     throw new Error('北大法宝授权端点与当前环境不符，请检查服务端配置');
   }
@@ -229,7 +230,7 @@ async function beginTdxLogin(options: LoginOptions, session: MarketplaceSession,
       signal,
     });
   } else {
-    throw new Error('通达信尚未配置 LobsterAI 客户端');
+    throw new Error('通达信尚未配置 novapath 客户端');
   }
   signal.throwIfAborted();
   const flow = options.oauthManager.beginPkceFlow({

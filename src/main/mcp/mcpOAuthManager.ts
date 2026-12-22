@@ -15,7 +15,7 @@ import { MailRefreshError, refreshMailCredential } from './neteaseMail/refresh';
 
 export const MCP_OAUTH_TOKEN_KV_PREFIX = 'mcp.oauth.token.';
 export const MCP_OAUTH_REFRESH_LEEWAY_MS = 60_000;
-export const DEFAULT_MCP_OAUTH_CLIENT_ID = 'lobsterai-desktop';
+export const DEFAULT_MCP_OAUTH_CLIENT_ID = 'novapath-desktop';
 
 const MAX_REFRESH_TIMER_DELAY_MS = 60 * 60 * 1000;
 const DEFAULT_REFRESH_FAILURE_BACKOFF_MS = 60_000;
@@ -347,7 +347,7 @@ export class McpOAuthManager {
           params: {
             protocolVersion: '2025-03-26',
             capabilities: {},
-            clientInfo: { name: 'LobsterAI', version: '1.0.0' },
+            clientInfo: { name: 'novapath', version: '1.0.0' },
           },
         }),
         ...(signal ? { signal } : {}),
@@ -502,7 +502,7 @@ export class McpOAuthManager {
     signal?: AbortSignal;
   }): Promise<McpOAuthClientCredentials> {
     const payload: Record<string, unknown> = {
-      client_name: options.clientName ?? 'LobsterAI',
+      client_name: options.clientName ?? 'novapath',
       redirect_uris: [options.redirectUri],
       grant_types: ['authorization_code', 'refresh_token'],
       response_types: ['code'],

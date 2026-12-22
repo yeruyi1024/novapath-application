@@ -58,10 +58,10 @@ describe('imModelCatalog', () => {
   test('builds grouped catalog filtering inaccessible and unconfigured entries', () => {
     const catalog = sampleCatalog();
     expect(catalog.map(e => [e.kind, e.ref])).toEqual([
-      [ImModelEntryKind.Preset, 'lobsterai-server/yd-fast'],
-      [ImModelEntryKind.Preset, 'lobsterai-server/yd-ultra'],
-      [ImModelEntryKind.Server, 'lobsterai-server/deepseek-v3.2'],
-      [ImModelEntryKind.Server, 'lobsterai-server/claude-sonnet-4-6'],
+      [ImModelEntryKind.Preset, 'novapath-server/yd-fast'],
+      [ImModelEntryKind.Preset, 'novapath-server/yd-ultra'],
+      [ImModelEntryKind.Server, 'novapath-server/deepseek-v3.2'],
+      [ImModelEntryKind.Server, 'novapath-server/claude-sonnet-4-6'],
       [ImModelEntryKind.Custom, 'deepseek/deepseek-chat'],
       [ImModelEntryKind.Custom, 'deepseek/deepseek-reasoner'],
       [ImModelEntryKind.Custom, 'ollama/qwen3:32b'],
@@ -78,7 +78,7 @@ describe('imModelCatalog', () => {
     const picked = matchImModelQuery('2', catalog, catalog.slice(0, 3));
     expect(picked).toMatchObject({
       kind: 'matched',
-      entry: { ref: 'lobsterai-server/yd-ultra', presetId: ModelPresetId.Ultimate },
+      entry: { ref: 'novapath-server/yd-ultra', presetId: ModelPresetId.Ultimate },
     });
     expect(matchImModelQuery('5', catalog, catalog.slice(0, 3))).toEqual({
       kind: 'out-of-range',
@@ -101,7 +101,7 @@ describe('imModelCatalog', () => {
     // Exact bare model id.
     expect(matchImModelQuery('claude-sonnet-4-6', catalog)).toMatchObject({
       kind: 'matched',
-      entry: { ref: 'lobsterai-server/claude-sonnet-4-6' },
+      entry: { ref: 'novapath-server/claude-sonnet-4-6' },
     });
 
     // Fuzzy single match.

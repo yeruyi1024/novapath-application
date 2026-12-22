@@ -257,7 +257,7 @@ export async function discoverMcpTools(
   const stderrTail = createStderrTail();
   const transport = createTransport(launch, options, stderrTail);
   const client = new Client(
-    { name: 'lobsterai-tool-discovery', version: options.clientVersion ?? '0.0.0' },
+    { name: 'novapath-tool-discovery', version: options.clientVersion ?? '0.0.0' },
     { capabilities: {} },
   );
   const deadline = Date.now() + options.timeoutMs;

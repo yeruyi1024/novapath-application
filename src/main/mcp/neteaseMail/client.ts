@@ -8,7 +8,7 @@ import { MailRefreshError } from './refresh';
 /** Each protected operation owns one transport, bound to its original grant. */
 export async function connectMailClient(grant: { endpoint: string; manager: McpOAuthManager; serverId: string },
   assertGrant: () => void, fetchMail: typeof fetch) {
-  const client = new Client({ name: 'lobsterai-mail-confirmation', version: '1.0.0' });
+  const client = new Client({ name: 'novapath-mail-confirmation', version: '1.0.0' });
   const transport = new StreamableHTTPClientTransport(new URL(grant.endpoint), {
     fetch: async (input, init) => {
       assertGrant();

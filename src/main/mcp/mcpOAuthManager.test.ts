@@ -161,7 +161,7 @@ describe('McpOAuthManager', () => {
     const start = manager.beginPkceFlow({
       serverId: 'srv-1',
       metadata: meta,
-      clientId: 'lobsterai-client',
+      clientId: 'novapath-client',
       redirectUri: 'http://127.0.0.1:4444/callback',
     });
     expect(start.authorizationUrl).toContain('code_challenge_method=S256');
@@ -230,7 +230,7 @@ describe('McpOAuthManager', () => {
       if (url === 'https://idp.corp.example/tenants/alpha/register' && init?.method === 'POST') {
         const regBody = JSON.parse(init.body ?? '{}') as Record<string, unknown>;
         expect(regBody).toMatchObject({
-          client_name: 'LobsterAI',
+          client_name: 'novapath',
           redirect_uris: ['http://127.0.0.1:4567/oauth/callback'],
           grant_types: ['authorization_code', 'refresh_token'],
           response_types: ['code'],

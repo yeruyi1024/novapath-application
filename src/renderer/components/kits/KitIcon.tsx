@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 
+import { OTHER_REMOTE_SERVICES } from '../../../shared/config/server';
 import SidebarKitsIcon from '../icons/SidebarKitsIcon';
 
 interface KitIconProps {
@@ -18,7 +19,8 @@ const KitIcon: React.FC<KitIconProps> = ({
   const [imageFailed, setImageFailed] = useState(false);
   const normalizedIcon = icon?.trim();
 
-  if (normalizedIcon && !imageFailed) {
+  const remote = /^(?:https?:)?\/\//i.test(normalizedIcon ?? '');
+  if (normalizedIcon && !imageFailed && (!remote || OTHER_REMOTE_SERVICES)) {
     return (
       <img
         alt=""

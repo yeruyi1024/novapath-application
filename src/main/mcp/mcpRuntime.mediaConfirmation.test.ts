@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
+// These cases exercise the optional online mode with mocked transports.
+vi.mock('../../shared/config/server', async importOriginal => ({
+  ...await importOriginal<typeof import('../../shared/config/server')>(),
+  OTHER_REMOTE_SERVICES: true,
+}));
+
 import {
   ConfirmationBehavior,
   MediaConfirmationAction,
@@ -22,7 +28,7 @@ const mockWindows = vi.hoisted(() => ({ current: [] as Array<{ isDestroyed: () =
 vi.mock('electron', () => ({
   app: {
     getAppPath: vi.fn(() => process.cwd()),
-    getName: vi.fn(() => 'LobsterAI'),
+    getName: vi.fn(() => 'Novapath'),
     getPath: vi.fn(() => ''),
     isPackaged: false,
   },

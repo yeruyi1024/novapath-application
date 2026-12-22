@@ -1,5 +1,5 @@
-// Handles inbound IM messages forwarded from `@lobsterai/dsh-channels` over
-// `/dsh-bridge/channel-event` by routing them through LobsterAI's
+// Handles inbound IM messages forwarded from `@novapath/dsh-channels` over
+// `/dsh-bridge/channel-event` by routing them through Novapath's
 // `CoworkStore` + `IMStore` + `DshRuntimeAdapter` pipeline, then sending the
 // assistant reply back via `DshChannelsBridge`.
 
