@@ -2,7 +2,7 @@
 
 ## Change Summary
 
-lobsterai-server exposes public client banner endpoints for the desktop sidebar invitation ad. As of 2026-07-03, the desktop client should use the list endpoint and rotate multiple active banners in the left-bottom sidebar slot.
+novapath-server exposes public client banner endpoints for the desktop sidebar invitation ad. As of 2026-07-03, the desktop client should use the list endpoint and rotate multiple active banners in the left-bottom sidebar slot.
 
 ## Endpoint Details
 

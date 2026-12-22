@@ -17,9 +17,9 @@
 | GET | `/api/model-presets/available` | 客户端 JWT Bearer，沿用当前个人 / 企业账号上下文；获取入口可用性 |
 | POST | `/api/model-presets/{presetId}/resolve` | 同上；过滤候选后加权选择真实模型 |
 
-Admin 的 `audience` 为 `customer`（C端用户可用）或 `employee`（网易员工可用），省略时默认 `customer`，非法值返回 `4000`。C端候选只能使用 `LobsterAI` 提供商，员工候选使用非 `LobsterAI` 提供商（现有员工目录为 `YoudaoInner`、`ZhiYun`），候选选择器与模型排序共用分组。每个人群的开关、倍率、候选、权重和保存操作完全独立；操作审计资源 ID 为 `customer:balanced` / `employee:balanced` 等。已有候选下线仍保留配置，执行时过滤；候选供应商变更到另一人群后需移除或重新配置。
+Admin 的 `audience` 为 `customer`（C端用户可用）或 `employee`（网易员工可用），省略时默认 `customer`，非法值返回 `4000`。C端候选只能使用 `Novapath` 提供商，员工候选使用非 `Novapath` 提供商（现有员工目录为 `YoudaoInner`、`ZhiYun`），候选选择器与模型排序共用分组。每个人群的开关、倍率、候选、权重和保存操作完全独立；操作审计资源 ID 为 `customer:balanced` / `employee:balanced` 等。已有候选下线仍保留配置，执行时过滤；候选供应商变更到另一人群后需移除或重新配置。
 
-客户端接口不接受人群覆盖参数：服务端从当前用户和 JWT 账号上下文决定。个人 OpenID 员工账号读取 `employee`，其他个人账号读取 `customer`；企业账号延续现有 `LobsterAI` 模型目录，读取 `customer`，即使登录身份是 OpenID。列表响应增加 `audience`，`presetId` 和解析请求、真实模型响应保持原契约，现有客户端无需更改调用方式。已绑定会话继续复用其真实模型，不受此配置拆分影响。
+客户端接口不接受人群覆盖参数：服务端从当前用户和 JWT 账号上下文决定。个人 OpenID 员工账号读取 `employee`，其他个人账号读取 `customer`；企业账号延续现有 `Novapath` 模型目录，读取 `customer`，即使登录身份是 OpenID。列表响应增加 `audience`，`presetId` 和解析请求、真实模型响应保持原契约，现有客户端无需更改调用方式。已绑定会话继续复用其真实模型，不受此配置拆分影响。
 
 客户端两个接口携带现有 `X-LobsterAI-Client-Capabilities` 和客户端版本头（通过 `buildServerModelCapabilityHeaders`）。企业身份来自当前 JWT；不另传企业 ID。`kimi-k3-agentic-v1` 能力会参与 Kimi K3 候选兼容检查。
 
@@ -37,9 +37,9 @@ Admin GET 返回（示例模型 ID / 名称仅为示意）：
       "costMultiplier": 0.65,
       "candidates": [
         { "audience": "customer", "presetId": "balanced", "modelPricingId": 3, "weight": 7, "sortOrder": 0,
-          "modelId": "real-model-a", "modelName": "模型 A", "provider": "LobsterAI", "modelStatus": 1, "mediaType": null },
+          "modelId": "real-model-a", "modelName": "模型 A", "provider": "Novapath", "modelStatus": 1, "mediaType": null },
         { "audience": "customer", "presetId": "balanced", "modelPricingId": 7, "weight": 3, "sortOrder": 1,
-          "modelId": "real-model-b", "modelName": "模型 B", "provider": "LobsterAI", "modelStatus": 1, "mediaType": null }
+          "modelId": "real-model-b", "modelName": "模型 B", "provider": "Novapath", "modelStatus": 1, "mediaType": null }
       ]
     },
     { "audience": "customer", "presetId": "ultimate", "name": "极致", "enabled": false, "costMultiplier": 1.2, "candidates": [] }
@@ -101,7 +101,7 @@ POST `/api/model-presets/balanced/resolve` 请求：
   "data": {
     "modelId": "real-model-a",
     "modelName": "模型 A",
-    "provider": "LobsterAI",
+    "provider": "Novapath",
     "apiFormat": "openai",
     "runtimeProfile": null,
     "supportsImage": true,
@@ -134,7 +134,7 @@ POST `/api/model-presets/balanced/resolve` 请求：
 ## 客户端接入步骤与源码依据
 
 1. `auth.ts` 并行加载普通目录、模式入口和当前账号 / agent 的偏好。模式仅在聊天模型选择器的服务端组置顶。
-2. `modelPresets.ts` 主进程模块调用解析接口；SQLite 保存真实模型引用 `lobsterai-server/<modelId>`。模式逻辑 ID 为 `model-preset:balanced` / `model-preset:ultimate`，不得传给 OpenClaw 或代理。
+2. `modelPresets.ts` 主进程模块调用解析接口；SQLite 保存真实模型引用 `novapath-server/<modelId>`。模式逻辑 ID 为 `model-preset:balanced` / `model-preset:ultimate`，不得传给 OpenClaw 或代理。
 3. 主会话用显式 override 固定真实模型，每次发送校验网关解析值；模型不一致阻止发送。均衡 / 极致不提供思考强度调整，使用解析后的真实模型默认档位；续聊 / 重试 / 重启发送前也恢复真实模型默认值，防止历史手动档位继续生效。默认配置撤销时清空网关的旧 thinking override。普通模型的有效用户档位和子 agent 的 thinking 规则继续沿用原有行为。
 4. `CoworkStore.addMessage` 保存当轮模式和真实 ID，`updateMessage` 保留这些快照。标签从消息快照生成，而非实时配置或当前会话模型。
 5. 原生 OpenClaw v2026.8.1 的子 agent 选模和 thinking 不修改，保持主 A → 子 B → 返回请求方 A。

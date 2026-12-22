@@ -2,7 +2,7 @@
 
 ## Change Summary
 
-`lobsterai-server` changes `PUT /api/html-shares/{shareId}` so it updates HTML share content only and refuses to update closed shares.
+`novapath-server` changes `PUT /api/html-shares/{shareId}` so it updates HTML share content only and refuses to update closed shares.
 
 - `PUT /api/html-shares/{shareId}` requires the current share status to be `live`.
 - `PUT /api/html-shares/{shareId}` returns `HTML_SHARE_FORBIDDEN` for `disabled` or `failed` shares before uploading or replacing files.

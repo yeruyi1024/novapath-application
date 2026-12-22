@@ -40,6 +40,6 @@ Cookie/Session 或 JWT Bearer；JSON Content-Type。服务端校验订单和 off
 
 订单支付时限与优惠时限独立，已签发订单按价格快照付款；换购不能重置优惠期限。渠道关单/扣款状态未知时 pending 可超过 30 分钟，前端展示处理中。微信代扣关单可能受最短时间限制；已发出的支付宝 WAP 链接查无订单时需等待到期或取得明确关闭证明。
 
-完整实现及发布验收说明：`lobsterai-server/docs/2026-09-16-pending-order-replacement.md`。
+完整实现及发布验收说明：`novapath-server/docs/2026-09-16-pending-order-replacement.md`。
 
 Electron 当前继续打开 Portal 支付页，无需新增本地关单操作；原付费悬浮窗优先级和用户关闭状态保持原业务规则。

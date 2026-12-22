@@ -70,7 +70,7 @@ banner 对象新增两个字段：
 
 ## 3. Frontend Action Items（已在对应分支实现）
 
-### 客户端（LobsterAI）
+### 客户端（Novapath）
 
 - `src/main/libs/clientBannerRequest.ts`：snapshot 请求和 legacy active-list 回退请求都带上 `contentTypes=image,html`。
 - `sidebarBannerSchedule.ts`：`contentType=html` 且 `htmlContent` 非空的 banner 即使没有 `imageUrl` 也保留。

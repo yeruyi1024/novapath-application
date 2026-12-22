@@ -1,7 +1,7 @@
 # 停止任务后的轮次积分（cancelled 请求入账）
 
 **日期：** 2026-11-12
-**服务端分支：** `lobsterai-server` `fix/stopped-turn-usage`（未部署）
+**服务端分支：** `novapath-server` `fix/stopped-turn-usage`（未部署）
 
 ## 1. Change Summary
 

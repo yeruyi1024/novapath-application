@@ -2,7 +2,7 @@
 
 ## 变更说明
 
-lobsterai-server 分支 `feat/penny-first-renewal-discount` 在现有 `GET /api/subscription-trial` 响应中新增三个可选字段，供客户端控制「我的」菜单中的 0.01 活动入口，并展示首次续费优惠信息。接口路径、已有字段与认证行为不变。
+novapath-server 分支 `feat/penny-first-renewal-discount` 在现有 `GET /api/subscription-trial` 响应中新增三个可选字段，供客户端控制「我的」菜单中的 0.01 活动入口，并展示首次续费优惠信息。接口路径、已有字段与认证行为不变。
 
 Portal 新增公开活动页 `<portalBase>/activity/penny`，未登录也可访问。
 

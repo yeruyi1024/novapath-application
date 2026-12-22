@@ -176,7 +176,7 @@ Portal 和 Electron 按 package.json 执行 npm run lint、npm run build。遵�
 
 - 弹窗触发：活动状态有效、个人非订阅身份；已有匿名用户可展示，新用户完成引导后仍须等待首次登录。引擎启动、引导、设置、更新和其他对话框关闭后再展示。
 - 每日频控：按服务端时间校准北京时间；同一客户端共用本地记录，登录、退出、切换账号均不重置次数，不向服务端领取或上报展示资格。遇到其他弹窗时等待，真正渲染后才保存次日零点与活动截止时间。关闭后当天不再展示，活动到期或订阅状态变为 active 时立即隐藏。
-- 点击埋点：`lobsterai_subscription_trial_unlock_click`，每次有效「立即解锁」点击上报一次，在异步资格复核和浏览器跳转之前记录。字段：`campaignCode`、`source=trial_popup`、`isLoggedIn=true/false`；公共字段沿用日志组件，包括点击时的 `is_logged_in`、环境、版本及设备标识。遵循现有 `usageAnalyticsEnabled` 开关，账号身份不在业务事件中重复传输。
+- 点击埋点：`novapath_subscription_trial_unlock_click`，每次有效「立即解锁」点击上报一次，在异步资格复核和浏览器跳转之前记录。字段：`campaignCode`、`source=trial_popup`、`isLoggedIn=true/false`；公共字段沿用日志组件，包括点击时的 `is_logged_in`、环境、版本及设备标识。遵循现有 `usageAnalyticsEnabled` 开关，账号身份不在业务事件中重复传输。
 - 故障诊断：客户端日志 `[SubscriptionTrial] Popup state:` 区分 `status_unavailable`、`claim_unavailable`、`inactive`、`subscribed`、`enterprise`、`waiting_for_first_login`、`waiting_for_other_dialog`、`shown_today`、`account_shown_today` 与 `shown`。主进程在 API 失败时记录服务器地址、认证状态、HTTP 状态和业务错误码，相同错误去重；不记录 Token、账号信息或响应正文。
 - 本次现场检查：运行中的开发客户端使用测试模式，未设置 `LOBSTER_SERVER_BASE_URL`，因此请求测试后端 `https://lobsterai-server.inner.youdao.com`；其匿名 `GET /api/subscription-trial` 返回 HTTP 401 / code 40100，客户端日志为 `status_unavailable`。这是实际弹窗联调的阻塞，不能以本地 Portal 广告展示或客户端构建成功代替验收。
 - 接入前置条件仍为：部署 V91 和本分支 Server，确保活动状态 GET 支持匿名访问，并配置有效的标准版 planId、活动起止时间及 enabled。配置示例默认关闭，本次没有发布服务或修改线上配置。主进程 IPC 诊断修改需重启开发客户端后生效。

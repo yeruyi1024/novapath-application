@@ -25,7 +25,7 @@
   "data": [{
     "modelId": "example-model",
     "modelName": "Example Model",
-    "provider": "LobsterAI",
+    "provider": "Novapath",
     "busy": true,
     "accessible": false,
     "restrictionHint": "当前模型服务异常，暂不可用"

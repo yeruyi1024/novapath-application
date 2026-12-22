@@ -64,4 +64,4 @@
 - 发布顺序：Server → Portal → Electron；旧版接口、无定位参数链接保持兼容，无新增 DDL 或历史回填。
 - 只完成本地 lint/build 检查，未进行浏览器、真实登录或在线联调验证。
 - 代码尚未提交或推送。本次 Server 改动位于独立工作区：
-  `/Users/admin/.codex/worktrees/usage-deep-link/lobsterai-server`，分支 `feat/native-session-usage`。
+  `/Users/admin/.codex/worktrees/usage-deep-link/novapath-server`，分支 `feat/native-session-usage`。

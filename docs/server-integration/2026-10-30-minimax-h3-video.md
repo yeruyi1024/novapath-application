@@ -2,7 +2,7 @@
 
 ## 1. Change Summary
 
-lobsterai-server 新增视频模型 `MiniMax-H3`（MiniMax V2 API，`/v2/video_generation`），沿用现有媒体生成接口，无新增接口、无字段变更：
+novapath-server 新增视频模型 `MiniMax-H3`（MiniMax V2 API，`/v2/video_generation`），沿用现有媒体生成接口，无新增接口、无字段变更：
 
 - 模型列表：`GET /api/media/videos/models` 返回新增 `modelId = "MiniMax-H3"`
 - 生成：`POST /api/media/videos/generate` 或 `POST /api/media/v2/tasks`（durable）
@@ -21,7 +21,7 @@ lobsterai-server 新增视频模型 `MiniMax-H3`（MiniMax V2 API，`/v2/video_g
 
 ## 2. Endpoint Details
 
-请求参数沿用客户端现有 `lobsterai_video_generate` 工具的字段：
+请求参数沿用客户端现有 `novapath_video_generate` 工具的字段：
 
 ```json
 {

@@ -2,7 +2,7 @@
 
 ## Change Summary
 
-`lobsterai-server` now distinguishes HTML shares closed by the active share limit from shares closed by users, admins, moderation, or other system reasons.
+`novapath-server` now distinguishes HTML shares closed by the active share limit from shares closed by users, admins, moderation, or other system reasons.
 
 When a share was automatically closed because the user's active share count exceeded the configured limit, Electron may update that existing share with `PUT /api/html-shares/{shareId}`. The server updates the content, reopens that share, and closes the oldest other active share to keep the active count within the limit.
 

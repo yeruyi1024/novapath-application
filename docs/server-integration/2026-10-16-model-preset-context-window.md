@@ -36,13 +36,13 @@ Server 为快速（`balanced`）和旗舰（`ultimate`）分别增加可空 `con
 
 先执行 Server `sql/V123__model_preset_context_window.sql`，再发布 Server/Admin 和客户端。旧客户端不应用模式窗口。旧 Server 的 available 接口缺失时不生成模式窗口选项；模式读取暂时失败时保留已有模式元数据，不阻止普通模型目录加载。
 
-必须重新构建 OpenClaw 运行时，纳入 `scripts/patches/v2026.8.1/openclaw-model-preset-context-windows.patch` 和 `scripts/patches/v2026.8.1/openclaw-model-preset-window-metadata.patch`。该补丁为内联模型配置增加原生会话窗口选项的类型与 schema 支持，并让 lobsterai-server 的快速/旗舰会话按选择的窗口执行预算、压缩和用量展示；其他模型和普通会话保留原行为。仅执行 renderer build / compile:electron 不会更新捆绑运行时。
+必须重新构建 OpenClaw 运行时，纳入 `scripts/patches/v2026.8.1/openclaw-model-preset-context-windows.patch` 和 `scripts/patches/v2026.8.1/openclaw-model-preset-window-metadata.patch`。该补丁为内联模型配置增加原生会话窗口选项的类型与 schema 支持，并让 novapath-server 的快速/旗舰会话按选择的窗口执行预算、压缩和用量展示；其他模型和普通会话保留原行为。仅执行 renderer build / compile:electron 不会更新捆绑运行时。
 
 配置刷新后，模式窗口对该模式会话的后续请求生效；候选模型仍保持会话内已选结果。直接使用 DeepSeek 的默认窗口保持原值。所有窗口设置都不能扩展上游模型的真实能力。
 
 ## 快速模式上下文选项不支持的修复
 
-`contextWindow "model-preset:balanced" is not supported for lobsterai-server/MiniMax-M3.1-Flash-Preview` 出现在会话保存校验阶段。客户端已经正确写入 `contextWindows`，但 OpenClaw 的配置模型目录投影仅保留了标量 `contextWindow`，未传递选项和默认项；运行时配置覆盖与配置模型回退路径也存在同样遗漏。
+`contextWindow "model-preset:balanced" is not supported for novapath-server/MiniMax-M3.1-Flash-Preview` 出现在会话保存校验阶段。客户端已经正确写入 `contextWindows`，但 OpenClaw 的配置模型目录投影仅保留了标量 `contextWindow`，未传递选项和默认项；运行时配置覆盖与配置模型回退路径也存在同样遗漏。
 
 `openclaw-model-preset-window-metadata.patch` 补齐目录生成、目录覆盖、配置模型运行时覆盖与回退的 `contextWindows` / `contextWindowDefault` 传递。保留原模型 ID 和原始窗口，直接选模继续走 `model-default`。这是独立增量补丁，已应用旧窗口补丁的源码可以继续应用，无需手动撤销旧补丁。
 

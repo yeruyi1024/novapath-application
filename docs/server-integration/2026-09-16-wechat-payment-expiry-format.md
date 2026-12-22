@@ -2,7 +2,7 @@
 
 ## 变更摘要
 
-测试服 `lobsterai-server-test2` 在北京时间 18:07:51 的普通加油包下单中，将 `2026-09-16T18:37:51.552835861+08:00` 作为微信 `time_expire`。微信返回 HTTP 400 / `PARAM_ERROR`，服务端随后返回 HTTP 500。请求为 `boostPackId=6, paymentChannel=dual`，未携带优惠 token。
+测试服 `novapath-server-test2` 在北京时间 18:07:51 的普通加油包下单中，将 `2026-09-16T18:37:51.552835861+08:00` 作为微信 `time_expire`。微信返回 HTTP 400 / `PARAM_ERROR`，服务端随后返回 HTTP 500。请求为 `boostPackId=6, paymentChannel=dual`，未携带优惠 token。
 
 `WechatPayAdapter` 现在先将到期时间截到秒，再检查一分钟有效期下限，并按上海时区发送，例如 `2026-09-16T18:37:51+08:00`。标准加油包、自定义金额加油包及统一扫码路由共用此适配器。业务截止时间不延长；不传到期时间的旧调用保持兼容。
 

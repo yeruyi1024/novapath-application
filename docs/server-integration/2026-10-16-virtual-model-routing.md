@@ -6,7 +6,7 @@
 
 - `yd-fast` 对应 `balanced`（快速），`yd-ultra` 对应 `ultimate`（旗舰）。
 - `/api/models/available` 返回普通 `AvailableModelDTO` 结构，额外的 `presetId` 仅用于模式名称、图标和默认思考行为。
-- Agent 的 `model`、定时任务的 `modelId` 正常保存 `lobsterai-server/yd-fast` 或 `lobsterai-server/yd-ultra`，不在保存时抽取实际模型。
+- Agent 的 `model`、定时任务的 `modelId` 正常保存 `novapath-server/yd-fast` 或 `novapath-server/yd-ultra`，不在保存时抽取实际模型。
 - 开始执行时，服务端按现有账号分组、候选权重、权限、忙碌状态和图片能力选择模型；结果写入数据库。
 - 唯一绑定范围为 `user_id + enterprise_id + session_id + preset_id`。个人账号的 `enterprise_id=0`。重试、服务重启、候选权重调整不会重新选择；并发首次请求以数据库唯一键的获胜记录为准。
 - 已绑定模型停用、不可访问或不能处理新增图片时返回错误，不静默替换。切换另一模式使用该模式的独立绑定，切换回来复用原绑定。
@@ -35,7 +35,7 @@ X-LobsterAI-Client-Capabilities: virtual-models-v1,thinking-level-control-v1,kim
       "modelId": "yd-fast",
       "modelName": "快速",
       "presetId": "balanced",
-      "provider": "LobsterAI",
+      "provider": "Novapath",
       "apiFormat": "openai",
       "supportsImage": true,
       "supportsThinking": true,
@@ -74,7 +74,7 @@ X-LobsterAI-Client-Capabilities: virtual-models-v1,thinking-level-control-v1,kim
   "data": {
     "modelId": "deepseek-flash",
     "modelName": "DeepSeek Flash",
-    "provider": "LobsterAI",
+    "provider": "Novapath",
     "presetId": "balanced",
     "apiFormat": "openai",
     "contextWindow": 400000,
@@ -90,7 +90,7 @@ X-LobsterAI-Client-Capabilities: virtual-models-v1,thinking-level-control-v1,kim
 1. 目录只从 `/api/models/available` 加载；Agent、定时任务和聊天选择器共用这些条目，保留服务端顺序及权限提示。
 2. 配置保存普通 provider/model 引用；修改 Agent 模型时清除旧的独立模式偏好。
 3. 桌面新对话继续在启动前解析，持久化 `modelPresetId + modelOverride`，续聊沿用实际模型。
-4. 新增本地 OpenClaw 扩展 `lobster-model-routing`：在 `before_model_resolve` 中只处理 `lobsterai-server/yd-fast|yd-ultra`。原生定时任务、IM 和显式使用虚拟模型的子任务通过经过鉴权的 loopback token proxy 调用解析接口。会话身份来自 OpenClaw 的 `ctx.sessionId`，不使用全局“当前聊天”。普通模型的子任务保持原路由。
+4. 新增本地 OpenClaw 扩展 `lobster-model-routing`：在 `before_model_resolve` 中只处理 `novapath-server/yd-fast|yd-ultra`。原生定时任务、IM 和显式使用虚拟模型的子任务通过经过鉴权的 loopback token proxy 调用解析接口。会话身份来自 OpenClaw 的 `ctx.sessionId`，不使用全局“当前聊天”。普通模型的子任务保持原路由。
 5. 扩展覆盖运行中的 provider/model 后，OpenClaw 按真实模型协议请求代理。服务端权限、供应商 fallback、用量和计费逻辑保持按真实模型执行。
 6. 模型选择/配置展示“快速 / 旗舰”；消息底部展示如“快速（deepseek-flash）”，原生任务的模型元数据与用量显示实际模型。不得将 `yd-fast`、`yd-ultra` 当作执行结果展示。没有真实模型元数据时不伪造实际模型名称；消息标签会抑制虚拟 ID。
 

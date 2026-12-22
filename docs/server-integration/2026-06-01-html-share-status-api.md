@@ -2,7 +2,7 @@
 
 ## Change Summary
 
-`lobsterai-server` adds a user-facing API to toggle an HTML share between open and closed states.
+`novapath-server` adds a user-facing API to toggle an HTML share between open and closed states.
 
 New endpoint:
 

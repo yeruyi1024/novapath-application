@@ -1,0 +1,1418 @@
+openapi: 3.0.3
+info:
+  title: NovaPath 桌面端 · 账号与模型请求
+  version: 2.1.0
+  description: 依据当前客户端的请求和响应类型整理。仅列业务 API，浏览器登录参数见 Markdown。
+security:
+  - desktopBearer: []
+paths:
+  /api/auth/exchange:
+    post:
+      summary: 授权码换票
+      security: []
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                      - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Session"
+                required:
+                  - code
+                  - data
+        default:
+          description: 客户端可能收到非零业务码或 HTTP 错误。
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                authCode:
+                  type: string
+                firstKeyfrom:
+                  type: string
+                latestKeyfrom:
+                  type: string
+                uuid:
+                  type: string
+                userId:
+                  type: string
+                version:
+                  type: string
+              required:
+                - authCode
+  /api/auth/refresh:
+    post:
+      summary: 续期
+      security: []
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                      - 0
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      accessToken:
+                        type: string
+                      refreshToken:
+                        type: string
+                    required:
+                      - accessToken
+                required:
+                  - code
+                  - data
+        default:
+          description: HTTP 401 或业务码 40100、40101、41602 会终止会话。
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refreshToken:
+                  type: string
+                firstKeyfrom:
+                  type: string
+                latestKeyfrom:
+                  type: string
+                uuid:
+                  type: string
+                userId:
+                  type: string
+                version:
+                  type: string
+              required:
+                - refreshToken
+  /api/auth/logout:
+    post:
+      summary: 退出当前会话
+      responses:
+        2XX:
+          description: 客户端未读取注销响应体。
+        default:
+          description: 客户端已清理本地会话。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                firstKeyfrom:
+                  type: string
+                latestKeyfrom:
+                  type: string
+                uuid:
+                  type: string
+                userId:
+                  type: string
+                version:
+                  type: string
+  /api/user/profile:
+    get:
+      summary: 当前用户
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                      - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Profile"
+                required:
+                  - code
+                  - data
+        default:
+          description: 客户端可能收到非零业务码或 HTTP 错误。
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/user/quota:
+    get:
+      summary: 额度和权益
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                      - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Quota"
+                required:
+                  - code
+                  - data
+        default:
+          description: 客户端可能收到非零业务码或 HTTP 错误。
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/user/profile-summary:
+    get:
+      summary: 账户摘要
+      parameters:
+        - name: firstKeyfrom
+          in: query
+          schema:
+            type: string
+          required: false
+        - name: latestKeyfrom
+          in: query
+          schema:
+            type: string
+          required: false
+        - name: uuid
+          in: query
+          schema:
+            type: string
+          required: false
+        - name: userId
+          in: query
+          schema:
+            type: string
+          required: false
+        - name: version
+          in: query
+          schema:
+            type: string
+          required: false
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                      - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Summary"
+                required:
+                  - code
+                  - data
+        default:
+          description: 客户端可能收到非零业务码或 HTTP 错误。
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/models/available:
+    get:
+      summary: 当前账户模型目录
+      parameters:
+        - name: X-LobsterAI-Client-Capabilities
+          in: header
+          schema:
+            type: string
+          required: false
+        - name: X-LobsterAI-Client-Version
+          in: header
+          schema:
+            type: string
+          required: false
+        - name: firstKeyfrom
+          in: query
+          schema:
+            type: string
+          required: false
+        - name: latestKeyfrom
+          in: query
+          schema:
+            type: string
+          required: false
+        - name: uuid
+          in: query
+          schema:
+            type: string
+          required: false
+        - name: userId
+          in: query
+          schema:
+            type: string
+          required: false
+        - name: version
+          in: query
+          schema:
+            type: string
+          required: false
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                      - 0
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Model"
+                required:
+                  - code
+                  - data
+        default:
+          description: 客户端可能收到非零业务码或 HTTP 错误。
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/models/pricing-catalog:
+    get:
+      summary: 公开模型价格展示目录
+      security: []
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                      - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Prices"
+                required:
+                  - code
+                  - data
+        default:
+          description: 客户端可能收到非零业务码或 HTTP 错误。
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/models/{modelId}/resolve:
+    post:
+      summary: 按需解析虚拟预设
+      description: 预设解析。客户端检查 modelId、apiFormat 且 accessible 不能为 false。
+      parameters:
+        - name: modelId
+          in: path
+          schema:
+            type: string
+            enum:
+              - yd-fast
+              - yd-ultra
+          required: true
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                      - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/ResolvedModel"
+                required:
+                  - code
+                  - data
+        default:
+          description: 客户端可能收到非零业务码或 HTTP 错误。
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sessionId:
+                  type: string
+                requiresImage:
+                  type: boolean
+              required:
+                - sessionId
+                - requiresImage
+  /api/usage/llm-traces/{traceId}:
+    get:
+      summary: 按轮汇总用量
+      parameters:
+        - name: traceId
+          in: path
+          schema:
+            type: string
+            pattern: ^[0-9a-f]{32}$
+          required: true
+        - name: since
+          in: query
+          schema:
+            type: integer
+            format: int64
+          required: true
+        - name: mediaTaskIds
+          in: query
+          schema:
+            type: string
+          required: false
+        - name: firstKeyfrom
+          in: query
+          schema:
+            type: string
+          required: false
+        - name: latestKeyfrom
+          in: query
+          schema:
+            type: string
+          required: false
+        - name: uuid
+          in: query
+          schema:
+            type: string
+          required: false
+        - name: userId
+          in: query
+          schema:
+            type: string
+          required: false
+        - name: version
+          in: query
+          schema:
+            type: string
+          required: false
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                      - 0
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Usage"
+                required:
+                  - code
+                  - data
+        default:
+          description: 客户端可能收到非零业务码或 HTTP 错误。
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/usage/session-metadata:
+    post:
+      summary: 同步会话标题
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    enum:
+                      - 0
+                  message:
+                    type: string
+                  data: {}
+                required:
+                  - code
+        default:
+          description: 客户端可能收到非零业务码或 HTTP 错误。
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sessionId:
+                  type: string
+                title:
+                  type: string
+                revision:
+                  type: integer
+                  format: int64
+              required:
+                - sessionId
+                - title
+                - revision
+  /api/proxy/v1/chat/completions:
+    post:
+      summary: OpenAI Chat Completions
+      description: 原生协议，支持扩展字段。stream=true 时返回 SSE，事件结构见配套 Markdown。
+      parameters:
+        - name: X-LobsterAI-Client-Capabilities
+          in: header
+          schema:
+            type: string
+          required: false
+        - name: X-LobsterAI-Client-Version
+          in: header
+          schema:
+            type: string
+          required: false
+        - name: traceparent
+          in: header
+          schema:
+            type: string
+          required: false
+        - name: x-lobster-session-id
+          in: header
+          schema:
+            type: string
+          required: false
+        - name: x-lobster-turn-id
+          in: header
+          schema:
+            type: string
+          required: false
+        - name: x-lobster-user-message
+          in: header
+          schema:
+            type: string
+          required: false
+        - name: x-lobster-model-preset
+          in: header
+          schema:
+            type: string
+          required: false
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  object:
+                    type: string
+                  created:
+                    type: integer
+                    format: int64
+                  model:
+                    type: string
+                  choices:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        index:
+                          type: integer
+                          format: int64
+                        message:
+                          type: object
+                          additionalProperties: true
+                        finish_reason:
+                          type: string
+                          nullable: true
+                  usage:
+                    type: object
+                    properties:
+                      prompt_tokens:
+                        type: integer
+                        format: int64
+                      completion_tokens:
+                        type: integer
+                        format: int64
+                      total_tokens:
+                        type: integer
+                        format: int64
+                required:
+                  - id
+                  - object
+                  - created
+                  - model
+                  - choices
+            text/event-stream:
+              schema:
+                type: string
+          headers:
+            X-Lobster-Trace-Id:
+              schema:
+                type: string
+              description: 服务端请求标识
+        default:
+          description: 代理错误，使用上游协议
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                  error:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                      type:
+                        type: string
+                      code: {}
+                    required:
+                      - message
+                required:
+                  - error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                model:
+                  type: string
+                messages:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      role:
+                        type: string
+                      content: {}
+                      tool_calls:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: true
+                      tool_call_id:
+                        type: string
+                      name:
+                        type: string
+                    required:
+                      - role
+                stream:
+                  type: boolean
+                max_tokens:
+                  type: integer
+                  format: int64
+                temperature:
+                  type: number
+                top_p:
+                  type: number
+                tools:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties: true
+                tool_choice: {}
+                max_completion_tokens:
+                  type: integer
+                  format: int64
+                stream_options:
+                  type: object
+                  additionalProperties: true
+                stop: {}
+                reasoning_effort:
+                  type: string
+                response_format:
+                  type: object
+                  additionalProperties: true
+                parallel_tool_calls:
+                  type: boolean
+              required:
+                - model
+                - messages
+  /api/proxy/v1/messages:
+    post:
+      summary: Anthropic Messages（按目录启用）
+      description: 原生协议，支持扩展字段。stream=true 时返回 SSE，事件结构见配套 Markdown。
+      parameters:
+        - name: X-LobsterAI-Client-Capabilities
+          in: header
+          schema:
+            type: string
+          required: false
+        - name: X-LobsterAI-Client-Version
+          in: header
+          schema:
+            type: string
+          required: false
+        - name: traceparent
+          in: header
+          schema:
+            type: string
+          required: false
+        - name: x-lobster-session-id
+          in: header
+          schema:
+            type: string
+          required: false
+        - name: x-lobster-turn-id
+          in: header
+          schema:
+            type: string
+          required: false
+        - name: x-lobster-user-message
+          in: header
+          schema:
+            type: string
+          required: false
+        - name: x-lobster-model-preset
+          in: header
+          schema:
+            type: string
+          required: false
+        - name: beta
+          in: query
+          schema:
+            type: string
+          required: false
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  type:
+                    type: string
+                  role:
+                    type: string
+                  model:
+                    type: string
+                  content:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+                  stop_reason:
+                    type: string
+                    nullable: true
+                  stop_sequence:
+                    type: string
+                    nullable: true
+                  usage:
+                    type: object
+                    properties:
+                      input_tokens:
+                        type: integer
+                        format: int64
+                      output_tokens:
+                        type: integer
+                        format: int64
+                required:
+                  - id
+                  - type
+                  - role
+                  - model
+                  - content
+                  - usage
+            text/event-stream:
+              schema:
+                type: string
+          headers:
+            X-Lobster-Trace-Id:
+              schema:
+                type: string
+              description: 服务端请求标识
+        default:
+          description: 代理错误，使用上游协议
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                  error:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                      type:
+                        type: string
+                      code: {}
+                    required:
+                      - message
+                required:
+                  - error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                model:
+                  type: string
+                messages:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      role:
+                        type: string
+                      content: {}
+                      tool_calls:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: true
+                      tool_call_id:
+                        type: string
+                      name:
+                        type: string
+                    required:
+                      - role
+                stream:
+                  type: boolean
+                max_tokens:
+                  type: integer
+                  format: int64
+                temperature:
+                  type: number
+                top_p:
+                  type: number
+                tools:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties: true
+                tool_choice: {}
+                system: {}
+                thinking:
+                  type: object
+                  additionalProperties: true
+                stop_sequences:
+                  type: array
+                  items:
+                    type: string
+                metadata:
+                  type: object
+                  additionalProperties: true
+              required:
+                - model
+                - messages
+                - max_tokens
+components:
+  securitySchemes:
+    desktopBearer:
+      type: http
+      scheme: bearer
+      description: 桌面 accessToken
+  schemas:
+    User:
+      type: object
+      properties:
+        yid:
+          type: string
+        nickname:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        accountMode:
+          type: string
+          enum:
+            - personal
+        userId:
+          type: string
+      required:
+        - yid
+        - nickname
+        - avatarUrl
+    Profile:
+      type: object
+      properties:
+        yid:
+          type: string
+        nickname:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        accountMode:
+          type: string
+          enum:
+            - personal
+        id:
+          type: integer
+          format: int64
+        status:
+          type: integer
+          format: int64
+      required:
+        - yid
+        - nickname
+        - avatarUrl
+    Quota:
+      type: object
+      properties:
+        planName:
+          type: string
+        subscriptionStatus:
+          type: string
+        creditsLimit:
+          type: number
+        creditsUsed:
+          type: number
+        creditsRemaining:
+          type: number
+        hasPaidCredits:
+          type: boolean
+        mediaGenerationEntitled:
+          type: boolean
+        shareEntitled:
+          type: boolean
+        deploymentEntitled:
+          type: boolean
+        accountMode:
+          type: string
+          enum:
+            - personal
+      required:
+        - planName
+        - subscriptionStatus
+        - creditsLimit
+        - creditsUsed
+        - creditsRemaining
+    CreditItem:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - subscription
+            - boost
+            - free
+            - bonus
+            - invitation
+            - campaign
+        label:
+          type: string
+        creditsRemaining:
+          type: number
+        expiresAt:
+          type: string
+          nullable: true
+      required:
+        - type
+        - label
+        - creditsRemaining
+        - expiresAt
+    Summary:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        nickname:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+        totalCreditsRemaining:
+          type: number
+        creditItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/CreditItem"
+        availableResetCount:
+          type: integer
+          format: int64
+        availablePromoSubscriptionCount:
+          type: integer
+          format: int64
+        creditsResetCampaign:
+          type: object
+          additionalProperties: true
+      required:
+        - id
+        - nickname
+        - avatarUrl
+        - totalCreditsRemaining
+        - creditItems
+    Session:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+        quota:
+          $ref: "#/components/schemas/Quota"
+      required:
+        - accessToken
+        - refreshToken
+        - user
+        - quota
+    Thinking:
+      type: object
+      properties:
+        defaultLevel:
+          type: string
+          enum:
+            - off
+            - minimal
+            - low
+            - medium
+            - high
+            - xhigh
+            - max
+        options:
+          type: array
+          items:
+            type: object
+            properties:
+              level:
+                type: string
+                enum:
+                  - off
+                  - minimal
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+              openclawLevel:
+                type: string
+                enum:
+                  - off
+                  - minimal
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+            required:
+              - level
+              - openclawLevel
+      required:
+        - defaultLevel
+        - options
+    Model:
+      type: object
+      properties:
+        modelId:
+          type: string
+        modelName:
+          type: string
+        provider:
+          type: string
+        description:
+          type: string
+        contextWindow:
+          type: integer
+          format: int64
+        contextWindowOptions:
+          type: array
+          items:
+            type: integer
+            format: int64
+        supportsImage:
+          type: boolean
+        supportsThinking:
+          type: boolean
+        thinkingConfig:
+          $ref: "#/components/schemas/Thinking"
+        costMultiplier:
+          type: number
+        busy:
+          type: boolean
+        moreModel:
+          type: boolean
+        limitedFree:
+          type: boolean
+        limitedFreeActive:
+          type: boolean
+        limitedFreeStartAt:
+          type: string
+          nullable: true
+        limitedFreeEndAt:
+          type: string
+          nullable: true
+        subscriptionPriority:
+          type: boolean
+        customTag: {}
+        apiFormat:
+          type: string
+        accessible:
+          type: boolean
+        restrictionHint:
+          type: string
+        agenticReady:
+          type: boolean
+        supportsToolCalling:
+          type: boolean
+        supportsVideo:
+          type: boolean
+        maxTokens:
+          type: integer
+          format: int64
+        explicitContextCache:
+          type: boolean
+        requestCapabilities: {}
+        runtimeProfile: {}
+        presetId:
+          type: string
+          enum:
+            - balanced
+            - ultimate
+      required:
+        - modelId
+        - modelName
+        - provider
+        - apiFormat
+    Price:
+      type: object
+      properties:
+        modelId:
+          type: string
+        modelName:
+          type: string
+        provider:
+          type: string
+        description:
+          type: string
+        contextWindow:
+          type: integer
+          format: int64
+        contextWindowOptions:
+          type: array
+          items:
+            type: integer
+            format: int64
+        supportsImage:
+          type: boolean
+        supportsThinking:
+          type: boolean
+        thinkingConfig:
+          $ref: "#/components/schemas/Thinking"
+        costMultiplier:
+          type: number
+        busy:
+          type: boolean
+        moreModel:
+          type: boolean
+        limitedFree:
+          type: boolean
+        limitedFreeActive:
+          type: boolean
+        limitedFreeStartAt:
+          type: string
+          nullable: true
+        limitedFreeEndAt:
+          type: string
+          nullable: true
+        subscriptionPriority:
+          type: boolean
+        customTag: {}
+        providerLabel:
+          type: string
+        capabilities:
+          type: string
+          nullable: true
+    Prices:
+      type: object
+      properties:
+        textModels:
+          type: array
+          items:
+            $ref: "#/components/schemas/Price"
+        imageModels:
+          type: array
+          items:
+            $ref: "#/components/schemas/MediaPrice"
+        videoModels:
+          type: array
+          items:
+            $ref: "#/components/schemas/MediaPrice"
+    ModelUsage:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - text
+            - image
+            - video
+        model:
+          type: string
+        count:
+          type: integer
+          format: int64
+        uncachedInputTokens:
+          type: integer
+          format: int64
+        cacheReadTokens:
+          type: integer
+          format: int64
+        cacheWriteTokens:
+          type: integer
+          format: int64
+        outputTokens:
+          type: integer
+          format: int64
+        creditsUsed:
+          type: number
+        displayCreditsUsed:
+          type: number
+        tokenCreditEstimate:
+          type: object
+          additionalProperties: true
+      required:
+        - type
+        - model
+        - count
+        - creditsUsed
+    Usage:
+      type: object
+      properties:
+        traceId:
+          type: string
+        billingScope:
+          type: string
+          enum:
+            - personal
+            - enterprise
+        requestCount:
+          type: integer
+          format: int64
+        failedRequestCount:
+          type: integer
+          format: int64
+        models:
+          type: array
+          items:
+            type: string
+        uncachedInputTokens:
+          type: integer
+          format: int64
+        cacheReadTokens:
+          type: integer
+          format: int64
+        cacheWriteTokens:
+          type: integer
+          format: int64
+        outputTokens:
+          type: integer
+          format: int64
+        creditsUsed:
+          type: number
+        displayCreditsUsed:
+          type: number
+        inputTokens:
+          type: integer
+          format: int64
+        totalTokens:
+          type: integer
+          format: int64
+        firstRequestAt:
+          type: integer
+          format: int64
+          nullable: true
+        lastRequestAt:
+          type: integer
+          format: int64
+          nullable: true
+        modelUsage:
+          type: array
+          items:
+            $ref: "#/components/schemas/ModelUsage"
+        mediaPending:
+          type: boolean
+      required:
+        - traceId
+        - requestCount
+        - creditsUsed
+        - uncachedInputTokens
+        - cacheReadTokens
+        - cacheWriteTokens
+        - outputTokens
+    Error:
+      type: object
+      properties:
+        code:
+          type: integer
+        message:
+          type: string
+        data: {}
+    ResolvedModel:
+      type: object
+      properties:
+        modelId:
+          type: string
+        modelName:
+          type: string
+        provider:
+          type: string
+        description:
+          type: string
+        contextWindow:
+          type: integer
+          format: int64
+        contextWindowOptions:
+          type: array
+          items:
+            type: integer
+            format: int64
+        supportsImage:
+          type: boolean
+        supportsThinking:
+          type: boolean
+        thinkingConfig:
+          $ref: "#/components/schemas/Thinking"
+        costMultiplier:
+          type: number
+        busy:
+          type: boolean
+        moreModel:
+          type: boolean
+        limitedFree:
+          type: boolean
+        limitedFreeActive:
+          type: boolean
+        limitedFreeStartAt:
+          type: string
+          nullable: true
+        limitedFreeEndAt:
+          type: string
+          nullable: true
+        subscriptionPriority:
+          type: boolean
+        customTag: {}
+        apiFormat:
+          type: string
+          enum:
+            - openai
+            - anthropic
+        accessible:
+          type: boolean
+        restrictionHint:
+          type: string
+        agenticReady:
+          type: boolean
+        supportsToolCalling:
+          type: boolean
+        supportsVideo:
+          type: boolean
+        maxTokens:
+          type: integer
+          format: int64
+        explicitContextCache:
+          type: boolean
+        requestCapabilities: {}
+        runtimeProfile: {}
+        presetId:
+          type: string
+          enum:
+            - balanced
+            - ultimate
+      required:
+        - modelId
+        - apiFormat
+    MediaPrice:
+      type: object
+      properties:
+        modelId:
+          type: string
+        modelName:
+          type: string
+        provider:
+          type: string
+        providerLabel:
+          type: string
+        description:
+          type: string
+        capabilities:
+          type: string
+          nullable: true
+        mediaType:
+          type: string
+        billingUnit:
+          type: string
+        unitLabel:
+          type: string
+        unitCredits:
+          type: number
+        unitPriceYuan:
+          type: number
+        pricingDescription:
+          type: string
+          nullable: true

@@ -2,7 +2,7 @@
 
 ## Change Summary
 
-lobsterai-server adds a public active banner list endpoint for the desktop sidebar ad slot. LobsterAI should rotate multiple active banners and persist manual close state for the whole slot version.
+novapath-server adds a public active banner list endpoint for the desktop sidebar ad slot. Novapath should rotate multiple active banners and persist manual close state for the whole slot version.
 
 ## Endpoint Details
 

@@ -56,6 +56,6 @@ No auth changes. Electron client deployment APIs still require JWT Bearer auth.
 
 ## Notes & Caveats
 
-The dedicated host lets user apps keep root-relative API paths and cookies scoped to their own share host. This avoids collisions with LobsterAI server APIs such as `/api/*`.
+The dedicated host lets user apps keep root-relative API paths and cookies scoped to their own share host. This avoids collisions with Novapath server APIs such as `/api/*`.
 
 Retention policy update: each user keeps at most three active service deployments. When a new deployment becomes live and the limit is exceeded, the backend stops the oldest active deployment for that user.

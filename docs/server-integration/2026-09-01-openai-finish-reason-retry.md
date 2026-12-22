@@ -2,7 +2,7 @@
 
 ## Change Summary
 
-`lobsterai-server` 现在会识别 OpenAI 兼容 SSE 中的异常 `finish_reason`：
+`novapath-server` 现在会识别 OpenAI 兼容 SSE 中的异常 `finish_reason`：
 
 - `network_error` 在没有产生正文、推理内容或工具调用时，会在同一模型、同一供应商端点额外重试 3 次；当前路由耗尽后才进入下一条模型路由。
 - `sensitive` / `content_filter`、`model_context_window_exceeded` 和其他非标准终止原因不再按成功完成处理，而是转换为 OpenAI SDK 可识别的流内错误。
@@ -35,7 +35,7 @@ data: [DONE]
 
 ## Frontend Action Items
 
-当前 OpenAI SDK 会在 SSE `data` 中发现 `error` 字段后抛出 API 错误，因此 LobsterAI 现有 OpenAI 流解析无需修改。
+当前 OpenAI SDK 会在 SSE `data` 中发现 `error` 字段后抛出 API 错误，因此 Novapath 现有 OpenAI 流解析无需修改。
 
 客户端如果直接读取错误详情，可使用：
 

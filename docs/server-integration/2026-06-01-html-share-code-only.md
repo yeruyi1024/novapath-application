@@ -2,7 +2,7 @@
 
 ## Change Summary
 
-`lobsterai-server` no longer accepts `public` for HTML share creation or update. HTML shares now support share-code access only.
+`novapath-server` no longer accepts `public` for HTML share creation or update. HTML shares now support share-code access only.
 
 Affected endpoints:
 

@@ -2,7 +2,7 @@
 
 ## Change Summary
 
-`lobsterai-server` now starts asynchronous content moderation after an HTML share is created or updated.
+`novapath-server` now starts asynchronous content moderation after an HTML share is created or updated.
 
 Shares are still returned as usable links immediately. The server records `moderationStatus` and may later disable a share if any submitted text or image file is rejected by moderation.
 
