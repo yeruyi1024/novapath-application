@@ -4,7 +4,7 @@ import fs from 'fs';
 import http from 'http';
 import https from 'https';
 
-import { OTHER_REMOTE_SERVICES } from '../../../shared/config/server';
+import { DESKTOP_FEATURES } from '../../../shared/config/server';
 import serviceSettings from '../../../shared/config/services.json';
 import {
   McpAuthMode,
@@ -376,7 +376,7 @@ export function registerMcpHandlers(deps: McpHandlerDeps): void {
   ipcMain.handle(McpIpcChannel.CliAccountConnected, (_, id: string) =>
     isCliConnectorId(id) && !(id === WECOM_CONNECTOR_ID && recovery?.snapshot().expired) && cliAccountConnected(id));
   ipcMain.handle(McpIpcChannel.ConnectCli, async (event, id: string, restartInstall?: boolean) => {
-    if (!OTHER_REMOTE_SERVICES) throw new Error('Remote CLI installation is disabled');
+    if (!DESKTOP_FEATURES.mcp) throw new Error('Remote CLI installation is disabled');
     if (!isCliConnectorId(id) || id === 'baidu-drive') throw new Error('Unknown CLI connector');
     const scope = recovery?.scope();
     const authSession = deps.getAuthSessionKey?.();
@@ -443,7 +443,7 @@ export function registerMcpHandlers(deps: McpHandlerDeps): void {
         if (deps.isAuthGateBlocked?.()) return createAuthRequiredIpcError();
         const mcpRuntime = getMcpRuntime();
         const normalizedData = normalizeMcpServerInput(data as McpServerFormData) as McpServerFormData;
-        if (!OTHER_REMOTE_SERVICES && !isLocalServer(normalizedData)) {
+        if (!DESKTOP_FEATURES.mcp && !isLocalServer(normalizedData)) {
           return { success: false, error: 'Remote connectors are disabled' };
         }
         // Multiple renderer windows may request the same marketplace installation.
@@ -494,7 +494,7 @@ export function registerMcpHandlers(deps: McpHandlerDeps): void {
         const mcpRuntime = getMcpRuntime();
         const normalizedData = normalizeMcpServerInput(data as Partial<McpServerFormData>);
         const existing = mcpRuntime.getStore().getServer(id);
-        if (!OTHER_REMOTE_SERVICES && !isLocalServer({ ...existing, ...normalizedData })) return { success: false, error: 'Remote connectors are disabled' };
+        if (!DESKTOP_FEATURES.mcp && !isLocalServer({ ...existing, ...normalizedData })) return { success: false, error: 'Remote connectors are disabled' };
         if (isOAuthRemoteServer(existing) && isMcpOAuthIdentityRemoved(existing, normalizedData)) {
           await clearOAuthCredentials(existing);
         }
@@ -561,7 +561,7 @@ export function registerMcpHandlers(deps: McpHandlerDeps): void {
     if (deps.isAuthGateBlocked?.()) return createAuthRequiredIpcError();
     try {
       const mcpRuntime = getMcpRuntime();
-      if (!OTHER_REMOTE_SERVICES && options.enabled && !isLocalServer(mcpRuntime.getStore().getServer(options.id))) return { success: false, error: 'Remote connectors are disabled' };
+      if (!DESKTOP_FEATURES.mcp && options.enabled && !isLocalServer(mcpRuntime.getStore().getServer(options.id))) return { success: false, error: 'Remote connectors are disabled' };
       mcpRuntime.getStore().setEnabled(options.id, options.enabled);
       if (options.enabled) {
         mcpRuntime.ensureLaunchResolution(options.id, 'mcp-server-enabled');
@@ -585,7 +585,7 @@ export function registerMcpHandlers(deps: McpHandlerDeps): void {
       if (deps.isAuthGateBlocked?.()) return createAuthRequiredIpcError();
       try {
         const normalizedRegistryId = options.registryId.trim();
-        if (!OTHER_REMOTE_SERVICES && options.enabled) return { success: false, error: 'Remote connectors are disabled' };
+        if (!DESKTOP_FEATURES.mcp && options.enabled) return { success: false, error: 'Remote connectors are disabled' };
         if (!options.enabled && normalizedRegistryId === McpManagedProvider.Qichacha) cancelMcpOAuthLogin(normalizedRegistryId);
         if (!normalizedRegistryId) {
           throw new Error('MCP registry id is required');
@@ -616,7 +616,7 @@ export function registerMcpHandlers(deps: McpHandlerDeps): void {
   );
 
   ipcMain.handle(McpIpcChannel.RetryLaunchResolution, async (_event, id: string) => {
-    if (!OTHER_REMOTE_SERVICES) return { success: false, error: 'Remote installation is disabled' };
+    if (!DESKTOP_FEATURES.mcp) return { success: false, error: 'Remote installation is disabled' };
     try {
       const mcpRuntime = getMcpRuntime();
       await mcpRuntime.getLaunchResolverManager().retry(id);
@@ -689,7 +689,7 @@ export function registerMcpHandlers(deps: McpHandlerDeps): void {
   );
 
   ipcMain.handle(McpIpcChannel.ConnectQichacha, async (event) => {
-    if (!OTHER_REMOTE_SERVICES) return { success: false, error: 'Remote services are disabled' };
+    if (!DESKTOP_FEATURES.mcp) return { success: false, error: 'Remote services are disabled' };
     if (deps.isAuthGateBlocked?.()) return createAuthRequiredIpcError();
     const oauthManager = getMcpOAuthManager();
     if (!oauthManager) return { success: false, error: 'MCP OAuth is unavailable' };
@@ -725,7 +725,7 @@ export function registerMcpHandlers(deps: McpHandlerDeps): void {
   });
 
   ipcMain.handle(McpIpcChannel.OAuthLogin, async (_event, id: string): Promise<McpOAuthActionResult> => {
-    if (!OTHER_REMOTE_SERVICES) return { success: false, code: McpOAuthErrorCode.Failed, error: 'Remote services are disabled' };
+    if (!DESKTOP_FEATURES.mcp) return { success: false, code: McpOAuthErrorCode.Failed, error: 'Remote services are disabled' };
     const server = getMcpRuntime().getStore().getServer(id);
     if (!isOAuthRemoteServer(server) || server.registryId === NeteaseMail.RegistryId) {
       return { success: false, code: McpOAuthErrorCode.NotOAuthServer, error: 'This MCP server does not use OAuth.' };
@@ -794,7 +794,7 @@ export function registerMcpHandlers(deps: McpHandlerDeps): void {
   });
 
   ipcMain.handle(McpIpcChannel.ManageGitHubRepositories, async (_event, id: string): Promise<void> => {
-    if (!OTHER_REMOTE_SERVICES) return;
+    if (!DESKTOP_FEATURES.mcp) return;
     const server = getMcpRuntime().getStore().getServer(id);
     const slug = getMcpOAuthManager()?.getToken(id)?.githubAppSlug;
     if (server?.registryId !== 'connector-github' || !slug) throw new Error('请先连接 GitHub App');
@@ -824,7 +824,7 @@ export function registerMcpHandlers(deps: McpHandlerDeps): void {
   });
 
   ipcMain.handle(McpIpcChannel.OAuthStatus, async (): Promise<McpOAuthStatusResult> => {
-    if (!OTHER_REMOTE_SERVICES) return { success: true, states: {} };
+    if (!DESKTOP_FEATURES.mcp) return { success: true, states: {} };
     const servers = getMcpRuntime().getStore().listServers().filter(server => isOAuthRemoteServer(server) && server.registryId !== NeteaseMail.RegistryId);
     if (servers.length === 0) return { success: true, states: {} };
     const oauthManager = getMcpOAuthManager();
@@ -848,7 +848,7 @@ export function registerMcpHandlers(deps: McpHandlerDeps): void {
   });
 
   ipcMain.handle(McpIpcChannel.FetchMarketplace, async () => {
-    if (!OTHER_REMOTE_SERVICES) return { success: true, data: { featuredConnectors: [], categories: [] } };
+    if (!DESKTOP_FEATURES.mcp) return { success: true, data: { featuredConnectors: [], categories: [] } };
     const localCatalogPath = app.isPackaged ? '' : process.env.NOVAPATH_MCP_MARKETPLACE_FILE?.trim();
     if (localCatalogPath) {
       try {

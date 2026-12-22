@@ -103,7 +103,7 @@ import {
 import type { BrowserPasskeyRequest } from '../shared/browserWebAccess/passkeys';
 import { normalizeClientBannerPlacement } from '../shared/clientBanner/constants';
 import { ClipboardIpc } from '../shared/clipboard/constants';
-import { OTHER_REMOTE_SERVICES } from '../shared/config/server';
+import { DESKTOP_FEATURES } from '../shared/config/server';
 import { CleanupCapabilityKind } from '../shared/contextCleanup/constants';
 import type { ApprovalState } from '../shared/cowork/approval';
 import {
@@ -2622,7 +2622,7 @@ const getDshBootstrap = (): DshBootstrap => {
           return captureRemoteDeliveryFileAccess(filePath);
         },
       }),
-      webSearchHandler: !OTHER_REMOTE_SERVICES ? undefined : ({ query, maxResults, signal }) => (
+      webSearchHandler: !DESKTOP_FEATURES.webSearch ? undefined : ({ query, maxResults, signal }) => (
         getWebSearchHost().search({ query, maxResults }, signal)
       ),
       userDataDir,
@@ -3316,7 +3316,7 @@ const resolveCoworkAgentEngine = (): CoworkAgentEngine => {
 
 const remoteAccountTransition = new RemoteAccountTransition();
 function readConfiguredDshImInstances() {
-  if (!OTHER_REMOTE_SERVICES) return [];
+  if (!DESKTOP_FEATURES.im) return [];
   const imConfig = getIMGatewayManager().getConfig() as unknown as Record<string, unknown>;
   return buildDshImChannelInstances({
     imConfig,
@@ -3634,8 +3634,8 @@ const syncOpenClawConfig = async (options: {
       },
       memoryEnabled: getCoworkStore().getConfig().memoryEnabled !== false,
       webAccessPolicy: {
-        webFetchEnabled: OTHER_REMOTE_SERVICES,
-        browserSearchEnabled: OTHER_REMOTE_SERVICES,
+        webFetchEnabled: DESKTOP_FEATURES.webFetch,
+        browserSearchEnabled: DESKTOP_FEATURES.webSearch,
         blockedHostnames,
       },
       agents,
@@ -7463,12 +7463,14 @@ if (!gotTheLock) {
   /**
    * Shared account policy for desktop media generation.
    */
+  const isMediaEnabled = (type: MediaType) =>
+    type === MediaType.Image ? DESKTOP_FEATURES.imageGeneration : DESKTOP_FEATURES.videoGeneration;
   const mediaDefaults = new MediaDefaultPolicyManager({
     get: key => getStore().get(key),
     set: (key, value) => getStore().set(key, value),
     remove: key => getStore().delete(key),
     scope: getCurrentMediaAccountScope,
-    entitled: () => cachedMediaGenerationEntitled,
+    entitled: () => (DESKTOP_FEATURES.imageGeneration || DESKTOP_FEATURES.videoGeneration) && cachedMediaGenerationEntitled,
     server: getServerApiBaseUrl,
     fetch: fetchWithAuth,
   });
@@ -7510,6 +7512,10 @@ if (!gotTheLock) {
     const skinRuntime = getSkinRuntimeController();
     if (skinRuntime.handlesTool(tool)) {
       return skinRuntime.handleToolRequest(request);
+    }
+    if ((tool === MediaGenerationTool.Image && !DESKTOP_FEATURES.imageGeneration)
+      || (tool === MediaGenerationTool.Video && !DESKTOP_FEATURES.videoGeneration)) {
+      return { content: [{ type: 'text', text: t('mediaSelectedModelUnavailable') }], isError: true };
     }
     const action = (args.action as string) || 'generate';
     const serverBaseUrl = getServerApiBaseUrl();
@@ -8846,7 +8852,7 @@ if (!gotTheLock) {
         if (fs.existsSync(asset.filePath)) (tracker.mediaType === 'image' ? persistedGeneratedImageAssetsByUrl : persistedGeneratedVideoAssetsByUrl)
           .set(`${tracker.sessionId}:${mediaSourceKey(asset.originalUrl || asset.url)}`, asset);
       }
-      if (!tracker.delivered && !pendingMediaTasks.has(tracker.taskId) && getCoworkStore().sessionExists(tracker.sessionId)) {
+      if (isMediaEnabled(tracker.mediaType) && !tracker.delivered && !pendingMediaTasks.has(tracker.taskId) && getCoworkStore().sessionExists(tracker.sessionId)) {
         registerMediaTaskForPolling({ ...tracker, accountGeneration: scope.accountGeneration });
       }
     }
@@ -8855,7 +8861,7 @@ if (!gotTheLock) {
       .filter(task => task.serverBaseUrl === serverBaseUrl)
       .map(task => task.taskId));
     for (const intent of getMediaTaskStore().intents()) {
-      if (intent.rejected || intent.ownerAccountKey !== scope.ownerAccountKey || intent.serverBaseUrl !== serverBaseUrl
+      if (!isMediaEnabled(intent.mediaType) || intent.rejected || intent.ownerAccountKey !== scope.ownerAccountKey || intent.serverBaseUrl !== serverBaseUrl
         || !getCoworkStore().sessionExists(intent.sessionId)) continue;
       if (intent.taskId) {
         mediaUsage.accept(intent.toolCallId, { taskId: intent.taskId, protocolVersion: MediaProtocol.Durable });
@@ -9230,7 +9236,7 @@ if (!gotTheLock) {
     getClientVersion: () => app.getVersion(),
     platform: process.platform,
     hasAuthTokens: () => getAuthTokens() !== null,
-    fetchPublic: (url, options) => OTHER_REMOTE_SERVICES ? net.fetch(url, options) : Promise.reject(new Error('Remote services are disabled')),
+    fetchPublic: (url, options) => DESKTOP_FEATURES.activities ? net.fetch(url, options) : Promise.reject(new Error('Remote services are disabled')),
     fetchWithAuth,
   });
 
@@ -9238,7 +9244,7 @@ if (!gotTheLock) {
     ipcMain,
     getMainWindow: () => mainWindow,
     getServerBaseUrl: getServerApiBaseUrl,
-    fetchPublic: (url, options) => OTHER_REMOTE_SERVICES ? net.fetch(url, options) : Promise.reject(new Error('Remote services are disabled')),
+    fetchPublic: (url, options) => DESKTOP_FEATURES.accountMenu ? net.fetch(url, options) : Promise.reject(new Error('Remote services are disabled')),
   });
 
   registerAuthGateHandlers({
@@ -9253,7 +9259,7 @@ if (!gotTheLock) {
     getClientVersion: () => app.getVersion(),
     platform: process.platform,
     hasAuthTokens: () => getAuthTokens() !== null,
-    fetchPublic: (url, options) => OTHER_REMOTE_SERVICES ? net.fetch(url, options) : Promise.reject(new Error('Remote services are disabled')),
+    fetchPublic: (url, options) => DESKTOP_FEATURES.subscriptionTrial ? net.fetch(url, options) : Promise.reject(new Error('Remote services are disabled')),
     fetchWithAuth,
   });
 
@@ -9719,7 +9725,7 @@ if (!gotTheLock) {
   });
 
   ipcMain.handle(AuthIpcChannel.GetActiveClientBanner, async () => {
-    if (!OTHER_REMOTE_SERVICES) return { success: true, data: null };
+    if (!DESKTOP_FEATURES.banners) return { success: true, data: null };
     try {
       const serverBaseUrl = getServerApiBaseUrl();
       const url = appendKeyfromQuery(appendClientBannerVersion(
@@ -9737,7 +9743,7 @@ if (!gotTheLock) {
   });
 
   ipcMain.handle(AuthIpcChannel.GetActiveClientBanners, async () => {
-    if (!OTHER_REMOTE_SERVICES) return { success: true, data: [] };
+    if (!DESKTOP_FEATURES.banners) return { success: true, data: [] };
     try {
       const serverBaseUrl = getServerApiBaseUrl();
       const url = appendKeyfromQuery(appendClientBannerVersion(
@@ -9755,7 +9761,7 @@ if (!gotTheLock) {
   });
 
   ipcMain.handle(AuthIpcChannel.GetClientBannerSnapshot, async (_event, placementArg?: unknown) => {
-    if (!OTHER_REMOTE_SERVICES) return { success: true, data: { serverTime: new Date().toISOString(), nextRefreshAt: null, clientVersion: app.getVersion(), banners: [] } };
+    if (!DESKTOP_FEATURES.banners) return { success: true, data: { serverTime: new Date().toISOString(), nextRefreshAt: null, clientVersion: app.getVersion(), banners: [] } };
     const serverBaseUrl = getServerApiBaseUrl();
     const placement = encodeURIComponent(normalizeClientBannerPlacement(placementArg));
     const bannerFetchDeps = {
@@ -10810,6 +10816,7 @@ if (!gotTheLock) {
         console.warn('[Media:getModels] rejected invalid media type');
         return { success: false, error: 'Invalid media type' };
       }
+      if (!isMediaEnabled(type)) return { success: true, models: [] };
       const tokens = getAuthTokens();
       const requestAccountScope = getCurrentMediaAccountScope();
       if (!tokens || requestAccountScope === null) {
@@ -10850,6 +10857,7 @@ if (!gotTheLock) {
         console.warn('[Media:getTaskStatus] rejected invalid media type');
         return { success: false, error: 'Invalid media type' };
       }
+      if (!isMediaEnabled(type)) return { success: false, error: t('mediaSelectedModelUnavailable') };
       const tokens = getAuthTokens();
       const requestAccountScope = getCurrentMediaAccountScope();
       if (!tokens || requestAccountScope === null) {

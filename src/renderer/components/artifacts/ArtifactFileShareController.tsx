@@ -1,5 +1,5 @@
 import { PublishingRecoveryAnalyticsSurface } from '@shared/analytics/constants';
-import { OTHER_REMOTE_SERVICES } from '@shared/config/server';
+import { DESKTOP_FEATURES } from '@shared/config/server';
 import {
   HtmlShareAccessMode,
   type HtmlShareAccessMode as HtmlShareAccessModeValue,
@@ -389,7 +389,7 @@ function logShare(level: 'debug' | 'warn', message: string): void {
 }
 
 export function ArtifactFileShareProvider(props: ArtifactFileShareProviderProps) {
-  if (!OTHER_REMOTE_SERVICES) return <>{props.children}</>;
+  if (!DESKTOP_FEATURES.sharing) return <>{props.children}</>;
   return <EnabledArtifactFileShareProvider {...props} />;
 }
 

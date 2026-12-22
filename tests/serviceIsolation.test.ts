@@ -11,8 +11,30 @@ import services from '../src/shared/config/services.json';
 const { allowed, externalAllowed } = createRequire(import.meta.url)('../src/shared/config/service-policy.cjs');
 
 describe('restricted desktop services', () => {
+  test('only allows the selected media features and their shared task routes', () => {
+    const config = createRequire(import.meta.url)('../src/shared/config/services.json');
+    const flags = config.desktopFeatures;
+    const previous = { ...flags };
+    const api = config.environments.production.apiBaseUrl;
+    try {
+      for (const image of [false, true]) {
+        for (const video of [false, true]) {
+          flags.imageGeneration = image;
+          flags.videoGeneration = video;
+          expect(allowed(api + '/api/media/images/models')).toBe(image);
+          expect(allowed(api + '/api/media/videos/generate', 'POST')).toBe(video);
+          expect(allowed(api + '/api/media/videos/generate')).toBe(false);
+          expect(allowed(api + '/api/media/v2/tasks/task-1')).toBe(image || video);
+          expect(allowed(api + '/api/media/v2/tasks/a/b')).toBe(false);
+          expect(allowed(config.services.catalogs + '/prod/image-creation-examples')).toBe(image);
+          expect(allowed(api + '/api/client-banners/snapshot')).toBe(false);
+        }
+      }
+    } finally { Object.assign(flags, previous); }
+  });
+
   test('restricts both environments to declared methods and paths, including local development', () => {
-    expect(services.otherRemoteServices).toBe(false);
+    expect(services.desktopFeatures).toMatchObject({ imageGeneration: false, videoGeneration: false });
     for (const { apiBaseUrl, loginUrl } of Object.values(services.environments)) {
       expect(externalAllowed(loginUrl + '?redirect_uri=http%3A%2F%2F127.0.0.1')).toBe(true);
       expect(externalAllowed(apiBaseUrl + '/portal')).toBe(false);

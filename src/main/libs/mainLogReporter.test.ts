@@ -3,11 +3,12 @@ import { describe, expect, test, vi } from 'vitest';
 // These cases exercise the optional online mode with mocked transports.
 vi.mock('../../shared/config/server', async importOriginal => ({
   ...await importOriginal<typeof import('../../shared/config/server')>(),
-  OTHER_REMOTE_SERVICES: true,
+  DESKTOP_FEATURES: { analytics: true },
 }));
 
 import {
   LogReporterAction,
+  LogReporterEndpoint,
   LogReporterStoreKey,
 } from '../../shared/analytics/constants';
 import { buildMainLogUrl, freezeMainLogEvent, FrozenLogOutcome, MainLogReporter, sendFrozenMainLogEvent } from './mainLogReporter';
@@ -240,7 +241,7 @@ describe('frozen main-process telemetry transport', () => {
     vi.useFakeTimers();
     try {
       let signal: AbortSignal | undefined;
-      const pending = sendFrozenMainLogEvent({ url: 'https://rlogs.youdao.com/rlog.php' }, {
+      const pending = sendFrozenMainLogEvent({ url: LogReporterEndpoint.YoudaoAnalyzer }, {
         signal: new AbortController().signal, timeoutMs: 100,
         fetch: async (_url, value) => { signal = value; return new Promise(() => undefined); },
       });
@@ -251,13 +252,13 @@ describe('frozen main-process telemetry transport', () => {
   });
   test('caller cancellation, 429 retry hints and permanent rejections stay distinct', async () => {
     const controller = new AbortController(); controller.abort(); const fetch = vi.fn();
-    await expect(sendFrozenMainLogEvent({ url: 'https://rlogs.youdao.com/rlog.php' }, { fetch, signal: controller.signal }))
+    await expect(sendFrozenMainLogEvent({ url: LogReporterEndpoint.YoudaoAnalyzer }, { fetch, signal: controller.signal }))
       .resolves.toEqual({ outcome: FrozenLogOutcome.Cancelled }); expect(fetch).not.toHaveBeenCalled();
     const options = { fetch: vi.fn().mockResolvedValue({ ok: false, status: 429, retryAfter: '60' }), signal: new AbortController().signal };
-    await expect(sendFrozenMainLogEvent({ url: 'https://rlogs.youdao.com/rlog.php' }, options))
+    await expect(sendFrozenMainLogEvent({ url: LogReporterEndpoint.YoudaoAnalyzer }, options))
       .resolves.toMatchObject({ outcome: FrozenLogOutcome.Retry, retryAfterMs: 60000 });
     options.fetch.mockResolvedValue({ ok: false, status: 400 });
-    await expect(sendFrozenMainLogEvent({ url: 'https://rlogs.youdao.com/rlog.php' }, options))
+    await expect(sendFrozenMainLogEvent({ url: LogReporterEndpoint.YoudaoAnalyzer }, options))
       .resolves.toMatchObject({ outcome: FrozenLogOutcome.Rejected });
   });
 });

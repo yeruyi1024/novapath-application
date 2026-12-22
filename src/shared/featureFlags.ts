@@ -1,4 +1,4 @@
-import { OTHER_REMOTE_SERVICES } from './config/server';
+import { DESKTOP_FEATURES } from './config/server';
 /**
  * Feature flags for controlling experimental or incomplete features.
  * Toggle these to enable/disable features globally.
@@ -14,7 +14,7 @@ export const ENABLE_OPENCLAW_SKILL_SYNC = false;
 /**
  * Whether to show Expert Plaza entry points in the renderer.
  */
-export const ENABLE_EXPERT_PLAZA_UI = OTHER_REMOTE_SERVICES;
+export const ENABLE_EXPERT_PLAZA_UI = DESKTOP_FEATURES.expertPlaza;
 
 /** Release switch for account cloud sync and phone access, including saved opt-ins. */
-export const ENABLE_MOBILE_REMOTE_AND_CLOUD_SYNC = OTHER_REMOTE_SERVICES;
+export const ENABLE_MOBILE_REMOTE_AND_CLOUD_SYNC = DESKTOP_FEATURES.cloudSync;

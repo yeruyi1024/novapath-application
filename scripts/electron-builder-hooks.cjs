@@ -424,7 +424,7 @@ function writeWindowsPayloadSizeFragment(context) {
   }
 
   const services = require('../src/shared/config/services.json');
-  const analytics = services.otherRemoteServices === true ? services.services.analytics : '';
+  const analytics = services.desktopFeatures.analytics === true ? services.services.analytics : '';
   if (analytics && !/^https:\/\/[a-zA-Z0-9.-]+\/[a-zA-Z0-9._/-]+$/.test(analytics)) throw new Error('Invalid uninstall analytics URL');
   const fragmentPath = path.join(buildTarDir, 'win-installer-payload-size.nsh');
   const fragment = [

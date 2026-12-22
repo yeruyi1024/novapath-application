@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 const serviceMode = vi.hoisted(() => ({ enabled: true }));
 vi.mock('../../../shared/config/server', async importOriginal => ({
   ...await importOriginal<typeof import('../../../shared/config/server')>(),
-  get OTHER_REMOTE_SERVICES() { return serviceMode.enabled; },
+  DESKTOP_FEATURES: { get skills() { return serviceMode.enabled; } },
 }));
 
 
@@ -162,7 +162,7 @@ describe('skills:delete', () => {
 
 describe('official marketplace security scan bypass & email policy sync', () => {
   test('bypasses client security scan for verified Overmind official CDN zip downloads', async () => {
-    const officialUrl = 'https://ydlunacommon-cdn.nosdn.127.net/skills/weather-1.0.0.zip';
+    const officialUrl = 'https://cdn.shilijia.xyz/skills/weather-1.0.0.zip';
     const zipBuffer = await buildSkillZipBuffer({ slug: 'weather', version: '1.0.0' }, 'weather');
     marketplaceCatalogJson = JSON.stringify({
       data: { value: { marketplace: [{ id: 'weather', url: officialUrl, version: '1.0.0' }] } },

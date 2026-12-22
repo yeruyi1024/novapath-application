@@ -8,7 +8,7 @@ import {
   LogReporterProduct,
   LogReporterStoreKey,
 } from '../../shared/analytics/constants';
-import { OTHER_REMOTE_SERVICES } from '../../shared/config/server';
+import { DESKTOP_FEATURES } from '../../shared/config/server';
 import type { SqliteStore } from '../sqliteStore';
 import { getKeyfromAttribution } from './keyfromAttribution';
 
@@ -193,7 +193,7 @@ export class MainLogReporter {
   }
 
   private isUsageAnalyticsEnabled(): boolean {
-    if (!OTHER_REMOTE_SERVICES) return false;
+    if (!DESKTOP_FEATURES.analytics) return false;
     try {
       const config = this.options.store.get<{ usageAnalyticsEnabled?: boolean }>(
         LogReporterStoreKey.AppConfig,

@@ -28,7 +28,8 @@ const mock = http.createServer((req, res) => {
   res.end(JSON.stringify({code:0}));
 });
 const options = {};
-assert.equal(services.otherRemoteServices, false);
+assert.equal(services.desktopFeatures.imageGeneration, false);
+assert.equal(services.desktopFeatures.videoGeneration, false);
 policy.installElectron(require('electron'), options, (host, blocked) => attempts.push({host, blocked}));
 const timeout = setTimeout(() => app.exit(2), 30000);
 async function run() {

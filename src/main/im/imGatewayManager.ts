@@ -7,7 +7,7 @@ import Database from 'better-sqlite3';
 import { randomUUID } from 'crypto';
 import { EventEmitter } from 'events';
 
-import { OTHER_REMOTE_SERVICES } from '../../shared/config/server';
+import { DESKTOP_FEATURES } from '../../shared/config/server';
 import serviceSettings from '../../shared/config/services.json';
 import {
   DshChannelState,
@@ -795,7 +795,7 @@ export class IMGatewayManager extends EventEmitter {
 
   // ==================== Gateway Control ====================
   async startGateway(platform: Platform): Promise<void> {
-    if (!OTHER_REMOTE_SERVICES) throw new Error('Remote IM services are disabled');
+    if (!DESKTOP_FEATURES.im) throw new Error('Remote IM services are disabled');
     // Ensure Cowork handler is ready
     this.updateCoworkHandler();
 
@@ -925,7 +925,7 @@ export class IMGatewayManager extends EventEmitter {
    * `getUpdates` conflicts, and rate-limit issues.
    */
   async startAllEnabled(): Promise<void> {
-    if (!OTHER_REMOTE_SERVICES) return;
+    if (!DESKTOP_FEATURES.im) return;
     const config = this.getConfig();
 
     // Ensure Cowork handler is ready (called once instead of per-platform)

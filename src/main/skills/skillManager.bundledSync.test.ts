@@ -544,5 +544,5 @@ test('a locked pre-fix upgrade backup keeps its files and preferences until reco
 // These lifecycle cases include simulated remote ZIPs and installed online connectors.
 vi.mock('../../shared/config/server', async importOriginal => ({
   ...await importOriginal<typeof import('../../shared/config/server')>(),
-  OTHER_REMOTE_SERVICES: true,
+  DESKTOP_FEATURES: { skills: true, imageGeneration: true },
 }));

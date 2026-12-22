@@ -1,6 +1,6 @@
 import { ipcMain } from 'electron';
 
-import { OTHER_REMOTE_SERVICES } from '../../../shared/config/server';
+import { DESKTOP_FEATURES } from '../../../shared/config/server';
 import { type SetSkillEnabledRequest, SkillIpcChannel } from '../../../shared/skills/constants';
 import { createAuthRequiredIpcError } from '../../libs/authAccessPolicy';
 import { MarketplaceTrustRegistry } from '../../skills/marketplaceTrust';
@@ -57,7 +57,7 @@ export function registerSkillHandlers(deps: SkillHandlerDeps): void {
   };
 
   const ensureMarketplaceTrustLoaded = async (): Promise<void> => {
-    if (!OTHER_REMOTE_SERVICES) return;
+    if (!DESKTOP_FEATURES.skills) return;
     const url = getSkillStoreUrl();
     if (!url) return;
     if (marketplaceTrust.isLoaded() && lastCatalogUrl === url) return;
@@ -106,7 +106,7 @@ export function registerSkillHandlers(deps: SkillHandlerDeps): void {
 
   ipcMain.handle('skills:download', async (_event, source: string) => {
     if (isAuthGateBlocked?.()) return createAuthRequiredIpcError();
-    if (!OTHER_REMOTE_SERVICES && (typeof source !== 'string' || /^(?:[a-z][\w+.-]*:\/\/|[\\/]{2})/i.test(source.trim()))) {
+    if (!DESKTOP_FEATURES.skills && (typeof source !== 'string' || /^(?:[a-z][\w+.-]*:\/\/|[\\/]{2})/i.test(source.trim()))) {
       return { success: false, error: 'Remote skill installation is disabled' };
     }
     if (typeof source === 'string' && /^https:\/\//i.test(source.trim())) {
@@ -126,7 +126,7 @@ export function registerSkillHandlers(deps: SkillHandlerDeps): void {
 
   ipcMain.handle('skills:upgrade', async (_event, skillId: string, downloadUrl: string) => {
     if (isAuthGateBlocked?.()) return createAuthRequiredIpcError();
-    if (!OTHER_REMOTE_SERVICES) return { success: false, error: 'Remote skill upgrades are disabled' };
+    if (!DESKTOP_FEATURES.skills) return { success: false, error: 'Remote skill upgrades are disabled' };
     if (typeof downloadUrl === 'string' && /^https:\/\//i.test(downloadUrl.trim())) {
       await ensureMarketplaceTrustLoaded();
     }
@@ -217,7 +217,7 @@ export function registerSkillHandlers(deps: SkillHandlerDeps): void {
   });
 
   ipcMain.handle('skills:fetchMarketplace', async () => {
-    if (!OTHER_REMOTE_SERVICES) return { success: true, data: JSON.stringify({ data: { value: { marketplace: [], tags: [] } } }) };
+    if (!DESKTOP_FEATURES.skills) return { success: true, data: JSON.stringify({ data: { value: { marketplace: [], tags: [] } } }) };
     const url = getSkillStoreUrl();
     console.log(`[SkillMarketplace] fetching from: ${url}`);
     try {

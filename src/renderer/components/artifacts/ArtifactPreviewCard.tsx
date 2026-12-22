@@ -1,6 +1,6 @@
 import { ArrowTopRightOnSquareIcon } from '@heroicons/react/20/solid';
 import { ArrowUpTrayIcon, ChevronDownIcon, FolderIcon } from '@heroicons/react/24/outline';
-import { OTHER_REMOTE_SERVICES } from '@shared/config/server';
+import { DESKTOP_FEATURES } from '@shared/config/server';
 import { OfficeEditorId } from '@shared/office/core/officeEditor';
 import { officeEditorForPath } from '@shared/office/editors';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -423,7 +423,7 @@ const ArtifactPreviewCard: React.FC<ArtifactPreviewCardProps> = ({
   const canShare = artifact.type !== ArtifactTypeValue.LocalService &&
     Boolean(artifactFileShare) &&
     isArtifactFileShareable(artifact);
-  const canDeploy = OTHER_REMOTE_SERVICES && artifact.type === ArtifactTypeValue.LocalService &&
+  const canDeploy = DESKTOP_FEATURES.sharing && artifact.type === ArtifactTypeValue.LocalService &&
     Boolean(onDeployLocalService);
 
   const prefetchFilePath = supportsOpenMenu && artifact.type !== ArtifactTypeValue.LocalService

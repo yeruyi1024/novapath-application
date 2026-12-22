@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 const serviceMode = vi.hoisted(() => ({ enabled: true }));
 vi.mock('../../../shared/config/server', async importOriginal => ({
   ...await importOriginal<typeof import('../../../shared/config/server')>(),
-  get OTHER_REMOTE_SERVICES() { return serviceMode.enabled; },
+  DESKTOP_FEATURES: { get kits() { return serviceMode.enabled; } },
 }));
 
 import yazl from 'yazl';

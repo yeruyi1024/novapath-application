@@ -6,7 +6,7 @@ import fs from 'fs';
 import path from 'path';
 
 import { ComputerUseSkillId } from '../../shared/computerUse/constants';
-import { OTHER_REMOTE_SERVICES, REMOTE_SKILL_IDS } from '../../shared/config/server';
+import { DESKTOP_FEATURES, REMOTE_SKILL_IDS } from '../../shared/config/server';
 import serviceSettings from '../../shared/config/services.json';
 import { isCliConnectorId } from '../../shared/mcp/cliConnector';
 import {
@@ -1805,7 +1805,12 @@ export class SkillManager {
       });
     }
 
-    const skills = Array.from(skillMap.values()).filter(skill => OTHER_REMOTE_SERVICES || !REMOTE_SKILL_IDS.has(skill.id));
+    const skills = Array.from(skillMap.values()).filter(skill => {
+      if (skill.id === 'novapath-image-processing' || skill.id === 'seedream') return DESKTOP_FEATURES.imageGeneration;
+      if (skill.id === 'seedance') return DESKTOP_FEATURES.videoGeneration;
+      if (skill.id === 'web-search') return DESKTOP_FEATURES.webSearch;
+      return DESKTOP_FEATURES.skills || !REMOTE_SKILL_IDS.has(skill.id);
+    });
 
     skills.sort((a, b) => {
       const orderA = defaults[a.id]?.order ?? 999;
@@ -2084,7 +2089,7 @@ export class SkillManager {
     try {
       signal?.throwIfAborted();
       const trimmed = source.trim();
-      if (!OTHER_REMOTE_SERVICES && (!trimmed || /^(?:[a-z][\w+.-]*:\/\/|[\\/]{2})/i.test(trimmed) || !fs.existsSync(trimmed))) {
+      if (!DESKTOP_FEATURES.skills && (!trimmed || /^(?:[a-z][\w+.-]*:\/\/|[\\/]{2})/i.test(trimmed) || !fs.existsSync(trimmed))) {
         return { success: false, error: 'Remote skill installation is disabled' };
       }
       if (!trimmed) {
@@ -2299,7 +2304,7 @@ export class SkillManager {
     auditReport?: SkillSecurityReport;
     pendingInstallId?: string;
   }> {
-    if (!OTHER_REMOTE_SERVICES) return { success: false, error: 'Remote skill upgrades are disabled' };
+    if (!DESKTOP_FEATURES.skills) return { success: false, error: 'Remote skill upgrades are disabled' };
     if (this.isBuiltInSkillId(skillId)) {
       return { success: false, error: 'Built-in skills cannot be upgraded from the marketplace' };
     }
@@ -3257,7 +3262,7 @@ export class SkillManager {
     console.log(`[skills]   PATH keys in env: ${JSON.stringify(pathKeys)}`);
     console.log(`[skills]   PATH (first 300 chars): ${env.PATH?.substring(0, 300)}`);
 
-    if (!OTHER_REMOTE_SERVICES) {
+    if (!DESKTOP_FEATURES.skills) {
       return { success: false, error: 'Dependencies unavailable locally. Remote installation is disabled.' };
     }
     // Check if npm is available

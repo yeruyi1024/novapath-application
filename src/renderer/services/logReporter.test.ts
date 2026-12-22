@@ -4,7 +4,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 // These cases exercise the optional online mode with mocked transports.
 vi.mock('../../shared/config/server', async importOriginal => ({
   ...await importOriginal<typeof import('../../shared/config/server')>(),
-  OTHER_REMOTE_SERVICES: true,
+  DESKTOP_FEATURES: { analytics: true },
 }));
 
 

@@ -83,5 +83,5 @@ test('accepts editable chart workbooks but rejects macros inside them and other 
 // The original lifecycle tests exercise the online mode with simulated downloads.
 vi.mock('../../shared/config/server', async importOriginal => ({
   ...await importOriginal<typeof import('../../shared/config/server')>(),
-  OTHER_REMOTE_SERVICES: true,
+  DESKTOP_FEATURES: { pptCatalog: true },
 }));

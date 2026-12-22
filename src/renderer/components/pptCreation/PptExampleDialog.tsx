@@ -15,6 +15,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 
+import { DESKTOP_FEATURES } from '../../../shared/config/server';
 import { isPptStyleFile, matchesPptImage, NATIVE_SLIDE_LIMIT, PptDelivery, pptImageType, PptPath, pptPathEnabled, PptStyleFile } from '../../../shared/pptCreation/authoring';
 import {
   PptAssetKind,
@@ -588,7 +589,7 @@ export default function PptExampleDialog({ catalog, example, onClose, onUse, onC
                         <p className="text-xs font-medium text-foreground/75">
                           {t(coverSeed ? 'pptCoverConfirmed' : 'pptCreationExamplePreview')}
                         </p>
-                        {example.cover && onCover && !coverSeed && (
+                        {DESKTOP_FEATURES.imageGeneration && example.cover && onCover && !coverSeed && (
                           <button
                             type="button"
                             disabled={busy}

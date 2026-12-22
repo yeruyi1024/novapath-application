@@ -3,9 +3,8 @@ import services from './services.json';
 // 域名、功能开关及中文说明统一在 services.json 中维护。
 export const REMOTE_SKILL_IDS = new Set<string>(services.remoteSkillIds);
 export const SERVER_CONFIG = services.environments;
-export const OTHER_REMOTE_SERVICES = services.otherRemoteServices === true;
-// 朗读入口跟随服务访问策略，允许单独放行语音合成接口。
-export const READ_ALOUD_ENABLED = OTHER_REMOTE_SERVICES || services.apiPaths.POST.includes('/api/desktop-tools/tts');
+export const DESKTOP_FEATURES = services.desktopFeatures;
+export const READ_ALOUD_ENABLED = DESKTOP_FEATURES.readAloud;
 export const SERVICE_URLS = services.services;
 export const PROVIDER_URLS = services.providerUrls;
 export const CDN_HOSTS = services.cdnHosts;

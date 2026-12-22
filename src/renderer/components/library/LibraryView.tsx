@@ -23,7 +23,7 @@ import React, {
 } from 'react';
 import { useSelector } from 'react-redux';
 
-import { OTHER_REMOTE_SERVICES } from '../../../shared/config/server';
+import { DESKTOP_FEATURES } from '../../../shared/config/server';
 import {
   LibraryCategory,
   LibraryChangeReason,
@@ -226,7 +226,7 @@ const CATEGORY_FILTERS = [
 
 const SOURCE_FILTERS = [
   LibrarySourceFilter.Local,
-  ...(OTHER_REMOTE_SERVICES ? [LibrarySourceFilter.Cloud] : []),
+  ...(DESKTOP_FEATURES.cloudSync ? [LibrarySourceFilter.Cloud] : []),
 ] as const;
 
 const getLocalLibraryError = (code?: LibraryErrorCode, fallback?: string): string => {
@@ -380,7 +380,7 @@ const LibraryViewContent: React.FC<LibraryViewProps> = ({
   requestedSource: navigationSource = LibrarySourceFilter.Local,
   navigationRequestId = 0,
 }) => {
-  const requestedSource = OTHER_REMOTE_SERVICES ? navigationSource : LibrarySourceFilter.Local;
+  const requestedSource = DESKTOP_FEATURES.cloudSync ? navigationSource : LibrarySourceFilter.Local;
   const artifactFileShare = useOptionalArtifactFileShare();
   const ownerAccountKey = useSelector((state: RootState) => state.auth.ownerAccountKey);
   const subscriptionStatus = useSelector(

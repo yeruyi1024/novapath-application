@@ -1,6 +1,50 @@
 {
   "_说明": "NovaPath 服务配置。只改数据项，_ 开头的键为中文说明。保存后重启完整开发进程，发布需重新构建。不得存储密钥。",
-  "_开关说明": "otherRemoteServices 为 false 时只开放账号和模型接口，禁用市场、远程下载安装、更新、统计、分享、语音、云同步等。开启将恢复其他服务，须先核对地址。",
+  "_开关说明": "desktopFeatures 为桌面端独立功能开关。更改后重启，发布需重新构建。开启功能仍需配置对应服务和网络白名单。otherRemoteServices 仅供移动端兼容。",
+  "desktopFeatures": {
+    "_imageGeneration": "图片生成、图像创作示例和 PPT 封面生图",
+    "imageGeneration": false,
+    "_videoGeneration": "视频生成",
+    "videoGeneration": false,
+    "_pptCatalog": "远程幻灯片模板（不影响本地制作）",
+    "pptCatalog": false,
+    "_expertPlaza": "专家广场",
+    "expertPlaza": false,
+    "_skills": "远程技能市场与安装",
+    "skills": false,
+    "_kits": "远程套件市场与安装",
+    "kits": false,
+    "_mcp": "远程 MCP 连接器",
+    "mcp": false,
+    "_plugins": "插件市场和恢复",
+    "plugins": false,
+    "_computerUse": "电脑操作运行时下载",
+    "computerUse": false,
+    "_im": "即时通信渠道",
+    "im": false,
+    "_cloudSync": "手机远程访问和云同步",
+    "cloudSync": false,
+    "_webSearch": "联网搜索",
+    "webSearch": false,
+    "_webFetch": "网页抓取",
+    "webFetch": false,
+    "_sharing": "文件分享和部署",
+    "sharing": false,
+    "_updates": "应用更新",
+    "updates": false,
+    "_analytics": "统计和日志上报",
+    "analytics": false,
+    "_readAloud": "朗读",
+    "readAloud": false,
+    "_banners": "客户端横幅",
+    "banners": false,
+    "_activities": "活动",
+    "activities": false,
+    "_accountMenu": "账号菜单扩展",
+    "accountMenu": false,
+    "_subscriptionTrial": "订阅试用",
+    "subscriptionTrial": false
+  },
   "otherRemoteServices": false,
   "_环境说明": "production 用于正式包，development 用于开发或测试模式。apiBaseUrl 不带末尾斜杠和 /api，loginUrl 为浏览器完整登录地址。开发时 LOBSTER_SERVER_BASE_URL 只允许临时覆盖回环 API 地址。",
   "_用量明细说明": "usageDetailsUrl 为账号用量日志页面的完整地址，客户端只追加本轮的 startTime 和 endTime 毫秒时间参数。",
@@ -20,6 +64,23 @@
       "rechargeUrl": "http://127.0.0.1:3000/wallet",
       "usageDetailsUrl": "http://127.0.0.1:3000/usage-logs/common"
     }
+  },
+  "_功能路径说明": "桌面端可选业务路径按开关和 HTTP 方法单独放行。图片和视频共用默认策略及任务路径，具体类型由主进程校验。:taskId 仅匹配单段任务编号。",
+  "featureApiPaths": {
+    "imageGeneration": {
+      "GET": ["/api/media/images/models", "/api/media/images/tasks/:taskId"],
+      "POST": ["/api/media/images/generate", "/api/media/images/watermark/erase"]
+    },
+    "videoGeneration": {
+      "GET": ["/api/media/videos/models", "/api/media/videos/tasks/:taskId"],
+      "POST": ["/api/media/videos/generate", "/api/media/videos/tasks/:taskId/cancel"]
+    },
+    "media": {
+      "GET": ["/api/media/default-policy", "/api/media/v2/tasks/:taskId"],
+      "POST": ["/api/media/v2/tasks", "/api/media/v2/tasks/:taskId/cancel"]
+    },
+    "readAloud": { "POST": ["/api/desktop-tools/tts"] },
+    "banners": { "GET": ["/api/client-banners/active", "/api/client-banners/active-list", "/api/client-banners/snapshot"] }
   },
   "_放行路径说明": "apiPaths 按 HTTP 方法放行账号与模型路径。:id 仅匹配 32 位小写十六进制追踪编号。浏览器登录页按 loginUrl 单独校验。用量接口包括按追踪编号查询消耗和同步会话标题、编号及版本。",
   "apiPaths": {
@@ -105,7 +166,7 @@
   "marketplaceTrust": [
     "shilijia.xyz"
   ],
-  "_模型供应商说明": "providerUrls 为模型预设网址和供应商页面。customModelOrigins 用于补充第三方模型 API 的 HTTPS 源。关闭其他远程服务后只允许模型接口，disabledDomains 始终优先拒绝旧站。",
+  "_模型供应商说明": "providerUrls 为模型预设网址和供应商页面。customModelOrigins 用于补充第三方模型 API 的 HTTPS 源。第三方模型源只允许模型接口，disabledDomains 始终优先拒绝旧站。",
   "providerUrls": {
     "platform_deepseek_com": "https://platform.deepseek.com",
     "platform_deepseek_com_api_keys": "https://platform.deepseek.com/api_keys",
@@ -181,7 +242,7 @@
   "mobileAccountPaths": [
     "/api/auth/callback"
   ],
-  "_本地模式说明": "remoteSkillIds 指依赖网络的内置技能，关闭其他远程服务时不向运行时提供。customModelOrigins 可增加第三方模型 HTTPS 源（仅协议和主机，必要时带端口）。",
+  "_本地模式说明": "remoteSkillIds 指依赖网络的内置技能，关闭远程技能时不向运行时提供。customModelOrigins 可增加第三方模型 HTTPS 源（仅协议和主机，必要时带端口）。",
   "remoteSkillIds": [
     "baidu-drive",
     "connector-dingtalk",

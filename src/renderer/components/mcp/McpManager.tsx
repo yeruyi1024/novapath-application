@@ -4,7 +4,7 @@ import React, { useCallback,useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { shallowEqual, useDispatch, useSelector } from 'react-redux';
 
-import { OTHER_REMOTE_SERVICES } from '../../../shared/config/server';
+import { DESKTOP_FEATURES } from '../../../shared/config/server';
 import { McpAuthMode, McpOAuthErrorCode, McpOAuthState } from '../../../shared/mcp/auth';
 import { cliConnectorIds, type CliConnectProgress, CliConnectStage, isCliConnectorId, WECOM_CONNECTOR_ID } from '../../../shared/mcp/cliConnector';
 import { getQichachaServiceUrl, McpManagedConnection, McpManagedProvider, McpToolStatus, QICHACHA_SERVICES } from '../../../shared/mcp/constants';
@@ -234,7 +234,7 @@ const McpManager: React.FC<{ onReturnToTask?: (sessionId: string) => Promise<voi
   const [detailTarget, setDetailTarget] = useState<DetailTarget | null>(null);
   const [initialCache] = useState(() => mcpService.getCachedMarketplace());
   const [dynamicRegistry, setDynamicRegistry] = useState<McpRegistryEntry[]>(() =>
-    initialCache?.registry ?? (OTHER_REMOTE_SERVICES ? selectMarketplaceRegistry(undefined, isTestModeEnabled()) : []),
+    initialCache?.registry ?? (DESKTOP_FEATURES.mcp ? selectMarketplaceRegistry(undefined, isTestModeEnabled()) : []),
   );
   const installedRegistry = useMemo(() => {
     const listedIds = new Set(dynamicRegistry.map(entry => entry.id));

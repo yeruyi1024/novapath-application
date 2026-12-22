@@ -211,5 +211,5 @@ test('a marketplace zip keeps its wrapper folder name as the skill id', async ()
 // These lifecycle cases include simulated remote ZIPs and installed online connectors.
 vi.mock('../../shared/config/server', async importOriginal => ({
   ...await importOriginal<typeof import('../../shared/config/server')>(),
-  OTHER_REMOTE_SERVICES: true,
+  DESKTOP_FEATURES: { skills: true },
 }));

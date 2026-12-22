@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { OTHER_REMOTE_SERVICES } from '../../shared/config/server';
+import { DESKTOP_FEATURES } from '../../shared/config/server';
 import {
   emptyImageCreationCatalog, ImageCreation, type ImageCreationCatalog, type ImageExampleReference,
   parseImageCreationCatalog,
@@ -40,7 +40,7 @@ export class ImageCreationStore {
   }) {}
 
   getCatalog(): Promise<ImageCreationCatalog> {
-    if (!OTHER_REMOTE_SERVICES) return Promise.resolve(emptyImageCreationCatalog());
+    if (!DESKTOP_FEATURES.imageGeneration) return Promise.resolve(emptyImageCreationCatalog());
     const endpoint = this.options.getEndpoint();
     const entry = this.entries.get(endpoint) ?? { refreshAfter: 0 };
     this.entries.set(endpoint, entry);
@@ -51,7 +51,7 @@ export class ImageCreationStore {
   }
 
   async getReference(exampleId: string): Promise<ImageExampleReference> {
-    if (!OTHER_REMOTE_SERVICES) throw new Error('Remote downloads are disabled');
+    if (!DESKTOP_FEATURES.imageGeneration) throw new Error('Remote downloads are disabled');
     const endpoint = this.options.getEndpoint();
     const catalog = await this.getCatalog();
     const example = catalog.enabled ? catalog.examples.find(item => item.id === exampleId) : undefined;

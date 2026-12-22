@@ -9,8 +9,27 @@ const business = new Set(configured.map(env => originOf(env.apiBaseUrl)));
 const models = new Set([...Object.values(config.providerUrls), ...config.customModelOrigins].map(originOf));
 const normalize = url => url.hostname.toLowerCase().replace(/\.+$/, '');
 
+const features = config.desktopFeatures;
+const catalogFeatures = {
+  update: 'updates', 'update-manual': 'updates', 'skill-store': 'skills', 'kit-store': 'kits',
+  'mcp-marketplace': 'mcp', 'expert-store': 'expertPlaza', 'image-creation-examples': 'imageGeneration',
+  'ppt-creation-examples': 'pptCatalog',
+};
+
+function featurePathAllowed(pathname, method) {
+  return Object.entries(config.featureApiPaths).some(([feature, routes]) => {
+    const enabled = feature === 'media' ? features.imageGeneration || features.videoGeneration : features[feature];
+    if (enabled !== true) return false;
+    return routes[method]?.some(path => {
+      if (!path.includes(':taskId')) return pathname === path;
+      const [prefix, suffix] = path.split(':taskId');
+      return pathname.startsWith(prefix) && pathname.endsWith(suffix)
+        && /^[A-Za-z0-9_-]{1,128}$/.test(pathname.slice(prefix.length, pathname.length - suffix.length));
+    });
+  });
+}
+
 function allowed(raw, method = 'GET', options = {}) {
-  if (config.otherRemoteServices === true) return true;
   try {
     const url = new URL(raw);
     if (url.username || url.password || deniedHost(normalize(url))) return false;
@@ -19,10 +38,16 @@ function allowed(raw, method = 'GET', options = {}) {
     const devOverride = local.has(normalize(url)) && origin === options.apiOrigin;
     if (business.has(origin) || devOverride) {
       if (!['http:', 'https:'].includes(url.protocol)) return false;
+      if (featurePathAllowed(url.pathname, method.toUpperCase())) return true;
       const paths = config.apiPaths[method.toUpperCase()];
       return Array.isArray(paths) && paths.some(path => path.endsWith('/:id')
         ? url.pathname.startsWith(path.slice(0, -3)) && /^[a-f0-9]{32}$/.test(url.pathname.slice(path.length - 3))
         : path === url.pathname);
+    }
+    if (url.protocol === 'https:' && method.toUpperCase() === 'GET') {
+      const resource = url.pathname.split('/').pop();
+      if (features[catalogFeatures[resource]] === true && ['prod', 'test'].some(env =>
+        origin + url.pathname === config.services.catalogs + '/' + env + '/' + resource)) return true;
     }
     if (local.has(normalize(url))) return true; // Vite, DSH, Office, local models and IPC
     return url.protocol === 'https:' && (models.has(origin) || options.modelOrigins?.has(origin) === true)
@@ -33,7 +58,6 @@ function allowed(raw, method = 'GET', options = {}) {
 }
 
 function externalAllowed(raw) {
-  if (config.otherRemoteServices === true) return true;
   try {
     const url = new URL(raw);
     if (url.username || url.password || deniedHost(normalize(url))) return false;
@@ -55,7 +79,6 @@ function externalAllowed(raw) {
 }
 
 function installElectron({ app, shell }, options = {}, observe = () => {}) {
-  if (config.otherRemoteServices === true) return;
   app.on('session-created', session => {
     session.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, (details, done) => {
       const cancel = !allowed(details.url, details.method, options);

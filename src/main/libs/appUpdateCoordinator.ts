@@ -18,7 +18,7 @@ import {
   AppUpdateStatus,
   isManualDownloadUrl,
 } from '../../shared/appUpdate/constants';
-import { OTHER_REMOTE_SERVICES } from '../../shared/config/server';
+import { DESKTOP_FEATURES } from '../../shared/config/server';
 import { APP_UPDATE_DOWNLOAD_DIR_NAME } from '../appConstants';
 import type { SqliteStore } from '../sqliteStore';
 import { AppUpdateGrayClient, canReuseUpdatePackage } from './appUpdateGrayClient';
@@ -378,7 +378,7 @@ export class AppUpdateCoordinator {
   }
 
   async retryDownload(): Promise<AppUpdateRuntimeState> {
-    if (!OTHER_REMOTE_SERVICES) return this.resetToIdle();
+    if (!DESKTOP_FEATURES.updates) return this.resetToIdle();
     this.getState();
     if (!this.state.info) {
       return this.getState();
@@ -406,7 +406,7 @@ export class AppUpdateCoordinator {
     state: AppUpdateRuntimeState;
     error?: string;
   }> {
-    if (!OTHER_REMOTE_SERVICES) return { success: false, state: this.resetToIdle() };
+    if (!DESKTOP_FEATURES.updates) return { success: false, state: this.resetToIdle() };
     this.getState();
     // Error with a verified ready file stays installable (defense in depth
     // for any path that lands there): the hash and the Windows URL-policy
@@ -833,7 +833,7 @@ export class AppUpdateCoordinator {
   }
 
   private isUpdateDisabled(): boolean {
-    if (!OTHER_REMOTE_SERVICES) return true;
+    if (!DESKTOP_FEATURES.updates) return true;
     const enterprise = this.store.get<{ disableUpdate?: boolean }>('enterprise_config');
     return enterprise?.disableUpdate === true;
   }

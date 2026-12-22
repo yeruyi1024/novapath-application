@@ -1,9 +1,8 @@
 // Node transports (including the DSH child) do not pass through Electron webRequest.
-const services = require('./services.json');
 const { allowed } = require('./service-policy.cjs');
 const http = require('node:http');
 
-if (services.otherRemoteServices !== true) {
+{
   // 子进程内使用 npm/pnpm 时也只允许读取本机包缓存。
   process.env.npm_config_offline = 'true';
   process.env.npm_config_audit = 'false';

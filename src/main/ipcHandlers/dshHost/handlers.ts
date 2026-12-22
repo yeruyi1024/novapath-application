@@ -7,7 +7,7 @@ import * as path from 'node:path';
 import { type BrowserWindow, clipboard, dialog, ipcMain, type IpcMainInvokeEvent, shell } from 'electron';
 import * as fs from 'fs';
 
-import { OTHER_REMOTE_SERVICES } from '../../../shared/config/server';
+import { DESKTOP_FEATURES } from '../../../shared/config/server';
 import serviceSettings from '../../../shared/config/services.json';
 import { DESKTOP_PLUGIN_CHANGED, type DesktopPluginList } from '../../../shared/dshEngine/desktopPlugins';
 import {
@@ -530,7 +530,7 @@ export function registerDshHostHandlers(deps: DshHostIpcDeps): void {
   );
 
   ipcMain.handle(DshHostIpc.GetPluginRegistries, async () => {
-    if (!OTHER_REMOTE_SERVICES) return { ok: true, registry: null, fallbackRegistries: [], resolved: null, fastest: null };
+    if (!DESKTOP_FEATURES.plugins) return { ok: true, registry: null, fallbackRegistries: [], resolved: null, fastest: null };
     const manager = deps.getHostManager();
     if (!manager) return { ok: false, error: 'DSH host manager not initialized' };
     const client = getLivePluginClient(manager);
@@ -569,7 +569,7 @@ export function registerDshHostHandlers(deps: DshHostIpcDeps): void {
   ipcMain.handle(
     DshHostIpc.InspectPlugin,
     async (_event, rawRequest: unknown): Promise<DshPluginInspectResult> => {
-      if (!OTHER_REMOTE_SERVICES) return { ok: false, error: 'Remote plugin inspection is disabled' };
+      if (!DESKTOP_FEATURES.plugins) return { ok: false, error: 'Remote plugin inspection is disabled' };
       const manager = deps.getHostManager();
       if (!manager) return { ok: false, error: 'DSH host manager not initialized' };
       const parsed = parseInspectRequest(rawRequest);
@@ -924,7 +924,7 @@ export function registerDshHostHandlers(deps: DshHostIpcDeps): void {
   ipcMain.handle(
     DshHostIpc.CheckPluginVersions,
     async (_event, rawRequest: unknown): Promise<CheckPluginVersionsResponse> => {
-      if (!OTHER_REMOTE_SERVICES) return { ok: false, error: 'Remote version checks are disabled' };
+      if (!DESKTOP_FEATURES.plugins) return { ok: false, error: 'Remote version checks are disabled' };
       const manager = deps.getHostManager();
       if (!manager) return { ok: false, error: 'DSH host manager not initialized' };
       const parsed = parseCheckVersionsRequest(rawRequest);

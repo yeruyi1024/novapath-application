@@ -5,6 +5,7 @@ import {
 } from '@heroicons/react/24/outline';
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 
+import { DESKTOP_FEATURES } from '../../../shared/config/server';
 import type { HomeShowcaseExample } from '../../../shared/homeShowcase/constants';
 import type { PptCatalog, PptExample } from '../../../shared/pptCreation/constants';
 import type { TemplateRevision } from '../../../shared/pptCreation/library';
@@ -129,7 +130,7 @@ const PptSamplePeekModal: React.FC<PptSamplePeekModalProps> = ({
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            {target.kind === 'remote' && target.example.cover && onOpenCover && (
+            {DESKTOP_FEATURES.imageGeneration && target.kind === 'remote' && target.example.cover && onOpenCover && (
               <button
                 type="button"
                 disabled={busy}

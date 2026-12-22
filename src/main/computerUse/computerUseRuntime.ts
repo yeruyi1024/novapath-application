@@ -9,7 +9,7 @@ import { pipeline } from 'stream/promises';
 import { promisify } from 'util';
 
 import { isClientVersionAtLeast } from '../../shared/clientVersion';
-import { OTHER_REMOTE_SERVICES } from '../../shared/config/server';
+import { DESKTOP_FEATURES } from '../../shared/config/server';
 import { CDN_HOSTS } from '../../shared/config/server';
 import { getLanguage, type LanguageType } from '../i18n';
 
@@ -506,7 +506,7 @@ async function stageRuntimeArchive(
     return;
   }
 
-  if (!OTHER_REMOTE_SERVICES) throw new Error('Remote runtime download is disabled');
+  if (!DESKTOP_FEATURES.computerUse) throw new Error('Remote runtime download is disabled');
   await downloadRuntimeArchive(descriptor, archivePath, onProgress);
 }
 

@@ -9,7 +9,7 @@ import {
   LogReporterEntry,
   LogReporterProduct,
 } from '../../shared/analytics/constants';
-import { OTHER_REMOTE_SERVICES } from '../../shared/config/server';
+import { DESKTOP_FEATURES } from '../../shared/config/server';
 import {
   type AnalyticsIdentitySnapshot,
   getAnalyticsIdentitySnapshot,
@@ -317,14 +317,14 @@ const flushPendingAnalyticsEvents = async (): Promise<void> => {
   pendingAnalyticsFlushPromise = (async () => {
     while (
       pendingAnalyticsEvents.length > 0
-      && OTHER_REMOTE_SERVICES && configService.getConfig().usageAnalyticsEnabled !== false
+      && DESKTOP_FEATURES.analytics && configService.getConfig().usageAnalyticsEnabled !== false
     ) {
       const event = pendingAnalyticsEvents[0];
       const result = await sendPendingEvent(event);
       if (result === 'uuid_unavailable') break;
       pendingAnalyticsEvents.shift();
     }
-    if (!OTHER_REMOTE_SERVICES || configService.getConfig().usageAnalyticsEnabled === false) {
+    if (!DESKTOP_FEATURES.analytics || configService.getConfig().usageAnalyticsEnabled === false) {
       pendingAnalyticsEvents.splice(0, pendingAnalyticsEvents.length);
     }
   })().finally(() => {
@@ -338,7 +338,7 @@ export const reportYdAnalyzer = async (
   params: LogEventParams,
   options: ReportYdAnalyzerOptions = {},
 ): Promise<boolean> => {
-  if (!OTHER_REMOTE_SERVICES || configService.getConfig().usageAnalyticsEnabled === false) {
+  if (!DESKTOP_FEATURES.analytics || configService.getConfig().usageAnalyticsEnabled === false) {
     writeReporterLog('debug', `skipped event ${params.action} because usage analytics is disabled`);
     return false;
   }

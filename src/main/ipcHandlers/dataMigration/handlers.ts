@@ -4,7 +4,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
-import { OTHER_REMOTE_SERVICES } from '../../../shared/config/server';
+import { DESKTOP_FEATURES } from '../../../shared/config/server';
 import {
   type DataMigrationBackupResult,
   DataMigrationErrorCode,
@@ -386,7 +386,7 @@ export function registerDataMigrationHandlers(deps: DataMigrationIpcDeps): void 
   ipcMain.handle(
     DataMigrationIpc.ReinstallPlugins,
     async (_event, request: DataMigrationReinstallPluginsRequest): Promise<DataMigrationReinstallPluginsResult> => {
-      if (!OTHER_REMOTE_SERVICES) return { success: false, results: [], error: 'Plugin reinstallation is disabled' };
+      if (!DESKTOP_FEATURES.plugins) return { success: false, results: [], error: 'Plugin reinstallation is disabled' };
       const manager = deps.getDshHostManager();
       if (!manager) {
         return {

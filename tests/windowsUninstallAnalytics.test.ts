@@ -21,7 +21,7 @@ describe('Windows uninstall analytics integration contracts', () => {
     expect(analytics).toContain(`!define LOBSTER_UNINSTALL_ANALYTICS_SECTION "${UninstallAnalytics.Section}"`);
     expect(analytics).toContain(`!define LOBSTER_UNINSTALL_ANALYTICS_SCHEMA "${UninstallAnalytics.SchemaVersion}"`);
     expect(installer.match(/!ifdef LOBSTER_UNINSTALL_ANALYTICS_ENDPOINT/g)).toHaveLength(2);
-    expect(read('scripts/electron-builder-hooks.cjs')).toContain('otherRemoteServices');
+    expect(read('scripts/electron-builder-hooks.cjs')).toContain('desktopFeatures.analytics');
     expect(analytics).not.toContain('!define LOBSTER_UNINSTALL_ANALYTICS_ENDPOINT');
     for (const key of Object.values(UninstallAnalyticsKey)) expect(analytics).toContain(`"${key}"`);
     expect(installer).toContain('!include "${__FILEDIR__}\\nsis-uninstall-analytics.nsh"');

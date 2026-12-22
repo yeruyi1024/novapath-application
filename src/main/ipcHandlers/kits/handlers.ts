@@ -9,7 +9,7 @@ import path from 'path';
 import {
   ComputerUseKitId,
 } from '../../../shared/computerUse/constants';
-import { OTHER_REMOTE_SERVICES } from '../../../shared/config/server';
+import { DESKTOP_FEATURES } from '../../../shared/config/server';
 import type {
   InstalledKitRecord,
   KitSkillMetadata,
@@ -235,7 +235,7 @@ export function registerKitHandlers(deps: KitHandlerDeps): void {
 
   // Fetch kit store catalog from overmind
   ipcMain.handle(KitIpcChannel.FetchStore, async (): Promise<KitStoreResponse> => {
-    if (!OTHER_REMOTE_SERVICES) {
+    if (!DESKTOP_FEATURES.kits) {
       const descriptor = getCurrentComputerUseKitBundleDescriptor();
       const local = descriptor && resolveBundledComputerUseKitArchivePath(descriptor) ? getAdditionalBuiltInKits() : [];
       return { success: true, data: skinPackKitLifecycle.buildOfflineStoreResponse(local) };
@@ -306,7 +306,7 @@ export function registerKitHandlers(deps: KitHandlerDeps): void {
         return skinPackInstallResult;
       }
 
-      if (!OTHER_REMOTE_SERVICES && (!computerUseBundleDescriptor || !resolveBundledComputerUseKitArchivePath(computerUseBundleDescriptor))) {
+      if (!DESKTOP_FEATURES.kits && (!computerUseBundleDescriptor || !resolveBundledComputerUseKitArchivePath(computerUseBundleDescriptor))) {
         return { success: false, error: 'Remote kit installation is disabled' };
       }
       // 1. Download zip

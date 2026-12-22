@@ -3,7 +3,7 @@ import { app, BrowserWindow } from 'electron';
 import path from 'path';
 
 import { COMPUTER_USE_MCP_TOOL_CALL_TIMEOUT_MS } from '../../shared/computerUse/constants';
-import { OTHER_REMOTE_SERVICES } from '../../shared/config/server';
+import { DESKTOP_FEATURES } from '../../shared/config/server';
 import { CoworkIpcChannel } from '../../shared/cowork/constants';
 import { ASK_USER_QUESTION_TOOL_NAME, SESSION_AGNOSTIC_PERMISSION_SESSION_ID } from '../../shared/cowork/constants';
 import { McpAuthMode } from '../../shared/mcp/auth';
@@ -376,7 +376,7 @@ export class McpRuntime {
   }
 
   ensureLaunchResolution(serverId: string, reason: string): void {
-    if (!OTHER_REMOTE_SERVICES && !isLocalServer(this.getStore().getServer(serverId))) return;
+    if (!DESKTOP_FEATURES.mcp && !isLocalServer(this.getStore().getServer(serverId))) return;
     this.getLaunchResolverManager().ensureResolved(serverId, reason);
   }
 
@@ -943,7 +943,7 @@ export class McpRuntime {
    * fields are unchanged; otherwise the raw command runs (npx may download).
    */
   async resolveToolDiscoveryLaunch(request: McpToolDiscoveryRequest): Promise<McpToolDiscoveryLaunch> {
-    if (!OTHER_REMOTE_SERVICES && (request.transportType !== 'stdio' || !isLocalMcpCommand(request.command))) {
+    if (!DESKTOP_FEATURES.mcp && (request.transportType !== 'stdio' || !isLocalMcpCommand(request.command))) {
       throw new Error('Remote MCP discovery is disabled');
     }
     if (request.transportType !== 'stdio') {
@@ -999,7 +999,7 @@ export class McpRuntime {
   private async getResolvedServers(): Promise<ResolvedMcpServer[]> {
     const startedAt = Date.now();
     const enabledServers = this.getStore().getEnabledServers().filter(server =>
-      OTHER_REMOTE_SERVICES || isLocalServer(server));
+      DESKTOP_FEATURES.mcp || isLocalServer(server));
     const resolved: ResolvedMcpServer[] = [];
     let optimizedCount = 0;
     let skippedCount = 0;
