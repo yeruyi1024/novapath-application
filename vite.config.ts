@@ -116,7 +116,7 @@ export default defineConfig(({ command }) => {
         // 主进程入口文件
         entry: 'src/main/main.ts',
         vite: {
-          define: { __LOBSTERAI_BUILD_REVISION__: JSON.stringify(buildRevision()) },
+          define: { __NOVAPATH_BUILD_REVISION__: JSON.stringify(buildRevision()) },
           plugins: [silkWasmAssetPlugin()],
           resolve: {
             // Force Node/CJS entries for audio WASM decoders:

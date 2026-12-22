@@ -1,10 +1,7 @@
 {
-  "name": "lobsterai",
+  "name": "novapath",
   "private": true,
-  "author": {
-    "name": "LobsterAI",
-    "email": "lobsterai.project@rd.netease.com"
-  },
+  "author": "NovaPath",
   "license": "MIT",
   "version": "2026.12.17",
   "dsh": {
