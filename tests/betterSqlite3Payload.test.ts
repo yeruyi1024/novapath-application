@@ -31,7 +31,7 @@ const packagedTargets = [
 const macTargets = packagedTargets.filter(target => target.platform === 'darwin');
 
 function tempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-sqlite-payload-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-sqlite-payload-'));
   tempDirs.push(dir);
   return dir;
 }
@@ -81,7 +81,7 @@ type Context = ReturnType<typeof fixture>;
 
 async function packagedFiles(context: Context) {
   const { packager, arch } = context;
-  const resources = path.join(tempDir(), '安装目录 with spaces #', 'LobsterAI.app/Contents/Resources');
+  const resources = path.join(tempDir(), '安装目录 with spaces #', 'Novapath.app/Contents/Resources');
   const matcher = getNodeModuleFileMatcher(
     packager.info.appDir, path.join(resources, 'app'),
     (pattern: string) => pattern.replaceAll('${arch}', Arch[arch]),

@@ -37,7 +37,7 @@ const RUNTIME_DEPENDENCIES: Record<string, string> = {
 const tempDirs: string[] = [];
 
 function tempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-app-files-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-app-files-'));
   tempDirs.push(dir);
   return dir;
 }

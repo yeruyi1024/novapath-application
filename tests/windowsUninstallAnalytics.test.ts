@@ -3,7 +3,6 @@ import { resolve } from 'node:path';
 
 import { describe, expect, test } from 'vitest';
 
-import { LogReporterEndpoint } from '../src/shared/analytics/constants';
 import { UninstallAnalytics, UninstallAnalyticsKey } from '../src/shared/analytics/uninstall';
 
 const read = (file: string) => readFileSync(resolve(process.cwd(), file), 'utf8').replace(/\r\n/g, '\n');
@@ -17,11 +16,13 @@ const macro = (source: string, name: string) => {
 };
 
 describe('Windows uninstall analytics integration contracts', () => {
-  test('keeps the app snapshot and NSIS reader on the same schema and fixed HTTPS destination', () => {
+  test('keeps the app snapshot and NSIS reader on the same schema and conditional destination', () => {
     expect(analytics).toContain(`!define LOBSTER_UNINSTALL_ANALYTICS_FILE "${UninstallAnalytics.Filename}"`);
     expect(analytics).toContain(`!define LOBSTER_UNINSTALL_ANALYTICS_SECTION "${UninstallAnalytics.Section}"`);
     expect(analytics).toContain(`!define LOBSTER_UNINSTALL_ANALYTICS_SCHEMA "${UninstallAnalytics.SchemaVersion}"`);
-    expect(analytics).toContain(`!define LOBSTER_UNINSTALL_ANALYTICS_ENDPOINT "${LogReporterEndpoint.YoudaoAnalyzer}"`);
+    expect(installer.match(/!ifdef LOBSTER_UNINSTALL_ANALYTICS_ENDPOINT/g)).toHaveLength(2);
+    expect(read('scripts/electron-builder-hooks.cjs')).toContain('otherRemoteServices');
+    expect(analytics).not.toContain('!define LOBSTER_UNINSTALL_ANALYTICS_ENDPOINT');
     for (const key of Object.values(UninstallAnalyticsKey)) expect(analytics).toContain(`"${key}"`);
     expect(installer).toContain('!include "${__FILEDIR__}\\nsis-uninstall-analytics.nsh"');
   });
@@ -43,7 +44,7 @@ describe('Windows uninstall analytics integration contracts', () => {
   test('captures only after confirmation/process stop, before file and optional user-data removal', () => {
     const check = macro(installer, 'customCheckAppRunning');
     expect(check.indexOf('!insertmacro LobsterPrepareUninstallAnalytics'))
-      .toBeGreaterThan(check.lastIndexOf('!insertmacro stopLobsterAIProcesses'));
+      .toBeGreaterThan(check.lastIndexOf('!insertmacro stopNovapathProcesses'));
     const section = uninstaller.slice(uninstaller.indexOf('Section "un.install"'));
     expect(section.indexOf('call un.checkAppRunning')).toBeGreaterThanOrEqual(0);
     expect(section.indexOf('RMDir /r $INSTDIR')).toBeGreaterThanOrEqual(0);

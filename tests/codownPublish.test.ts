@@ -15,7 +15,7 @@ const { release, releasePlan, assertReleaseCredentials } = require('../scripts/r
 const { verifyManifest, publishAndReport } = require('../scripts/codown-publish.cjs');
 
 const roots: string[] = [];
-const baseUrl = 'https://download.example.test/lobsterai';
+const baseUrl = 'https://download.example.test/novapath';
 const ticketUrl = 'https://ticket.example.test/create?processId=123';
 const identity = { version: '2026.9.14', keyfrom: 'dictbind', target: ReleaseTarget.WinWeb, silent: false };
 const hasSvn = ['svn', 'svnadmin', 'svnlook'].every(binary => spawnSync(binary, ['--version', '--quiet']).status === 0);
@@ -86,12 +86,12 @@ describe('codown release configuration and artifacts', () => {
 
   test('publishes simple names and isolates silent payloads', () => {
     expect(artifactPlan(identity).map((artifact: { name: string }) => artifact.name)).toEqual([
-      'lobsterai-2026.9.14.exe', 'lobsterai-2026.9.14-web.exe', 'lobsterai-2026.9.14.nsis.7z',
+      'novapath-2026.9.14.exe', 'novapath-2026.9.14-web.exe', 'novapath-2026.9.14.nsis.7z',
     ]);
     expect(artifactPlan({ ...identity, silent: true }).map((artifact: { name: string }) => artifact.name)).toEqual([
-      'lobsterai-2026.9.14-silent.exe', 'lobsterai-2026.9.14-web-silent.exe', 'lobsterai-2026.9.14-silent.nsis.7z',
+      'novapath-2026.9.14-silent.exe', 'novapath-2026.9.14-web-silent.exe', 'novapath-2026.9.14-silent.nsis.7z',
     ]);
-    expect(artifactPlan({ ...identity, target: ReleaseTarget.MacArm64 })[0].name).toBe('lobsterai-2026.9.14-arm64.dmg');
+    expect(artifactPlan({ ...identity, target: ReleaseTarget.MacArm64 })[0].name).toBe('novapath-2026.9.14-arm64.dmg');
   });
 
   test('rejects path traversal and non-Windows silent builds', () => {
@@ -101,9 +101,9 @@ describe('codown release configuration and artifacts', () => {
   });
 
   test.each([
-    { target: ReleaseTarget.MacArm64, silent: false, names: ['lobsterai-2026.9.14-arm64.dmg'] },
-    { target: ReleaseTarget.WinWeb, silent: true, names: ['lobsterai-2026.9.14-silent.exe', 'lobsterai-2026.9.14-web-silent.exe', 'lobsterai-2026.9.14-silent.nsis.7z'] },
-    { target: ReleaseTarget.LinuxX64, silent: false, names: ['lobsterai-2026.9.14-x64.AppImage', 'lobsterai-2026.9.14-amd64.deb'] },
+    { target: ReleaseTarget.MacArm64, silent: false, names: ['novapath-2026.9.14-arm64.dmg'] },
+    { target: ReleaseTarget.WinWeb, silent: true, names: ['novapath-2026.9.14-silent.exe', 'novapath-2026.9.14-web-silent.exe', 'novapath-2026.9.14-silent.nsis.7z'] },
+    { target: ReleaseTarget.LinuxX64, silent: false, names: ['novapath-2026.9.14-x64.AppImage', 'novapath-2026.9.14-amd64.deb'] },
   ])('records final download and manual deployment URLs for $target', async ({ target, silent, names }) => {
     const root = temporary();
     const output = path.join(root, 'output');
@@ -147,7 +147,7 @@ describe('codown release configuration and artifacts', () => {
   });
 
   test('requires release signing credentials while allowing Linux without them', () => {
-    expect(() => assertReleaseCredentials(releasePlan({ target: ReleaseTarget.WinWeb }, identity.version), {})).toThrow('YD_SIGN');
+    expect(() => assertReleaseCredentials(releasePlan({ target: ReleaseTarget.WinWeb }, identity.version), {})).toThrow('NOVAPATH_SIGN');
     expect(() => assertReleaseCredentials(releasePlan({ target: ReleaseTarget.MacArm64 }, identity.version), {})).toThrow('APPLE_ID');
     expect(() => assertReleaseCredentials(releasePlan({ target: ReleaseTarget.LinuxX64 }, identity.version), {})).not.toThrow();
   });
@@ -165,8 +165,8 @@ describe.skipIf(!hasSvn)('codown real SVN integration', () => {
     expect(second.uploaded).toEqual([]);
     expect(second.reused).toHaveLength(3);
     expect(command('svnlook', ['youngest', repository]).trim()).toBe('1');
-    const remotePayload = command('svn', ['cat', `${config.svnUrl}/${identity.keyfrom}/lobsterai-${identity.version}.nsis.7z`]);
-    expect(remotePayload).toBe(`fixture:lobsterai-${identity.version}.nsis.7z`);
+    const remotePayload = command('svn', ['cat', `${config.svnUrl}/${identity.keyfrom}/novapath-${identity.version}.nsis.7z`]);
+    expect(remotePayload).toBe(`fixture:novapath-${identity.version}.nsis.7z`);
   });
 
   test('dry run performs no working-copy mutation or commit', async () => {
@@ -276,9 +276,9 @@ describe.skipIf(!hasSvn)('codown real SVN integration', () => {
     const fetchImpl = vi.fn(async (url: string) => new Response(fs.readFileSync(path.join(path.dirname(manifestPath), path.basename(new URL(url).pathname)))));
     await verifyManifest(manifestPath, { fetchImpl });
     expect(fetchImpl.mock.calls.map(([url]) => url)).toEqual([
-      `${baseUrl}/${identity.keyfrom}/lobsterai-2026.9.14.exe`,
-      `${baseUrl}/${identity.keyfrom}/lobsterai-2026.9.14-web.exe`,
-      `${baseUrl}/${identity.keyfrom}/lobsterai-2026.9.14.nsis.7z`,
+      `${baseUrl}/${identity.keyfrom}/novapath-2026.9.14.exe`,
+      `${baseUrl}/${identity.keyfrom}/novapath-2026.9.14-web.exe`,
+      `${baseUrl}/${identity.keyfrom}/novapath-2026.9.14.nsis.7z`,
     ]);
   });
 });
@@ -290,15 +290,15 @@ describe('codown build orchestration and online verification', () => {
     const output = path.join(root, 'fresh output');
     fs.mkdirSync(shims);
     const configPath = path.resolve('scripts/electron-builder-config.cjs');
-    fs.writeFileSync(path.join(shims, 'npm'), `#!${process.execPath}\nconst config=require(${JSON.stringify(configPath)});\nconsole.log('PROBE='+JSON.stringify({args:process.argv.slice(2),url:config.nsisWeb.appPackageUrl,targets:config.win.target,output:config.directories.output,reuse:process.env.LOBSTERAI_REUSE_NSIS_WEB_PACKAGE}));\n`, { mode: 0o755 });
+    fs.writeFileSync(path.join(shims, 'npm'), `#!${process.execPath}\nconst config=require(${JSON.stringify(configPath)});\nconsole.log('PROBE='+JSON.stringify({args:process.argv.slice(2),url:config.nsisWeb.appPackageUrl,targets:config.win.target,output:config.directories.output,reuse:process.env.NOVAPATH_REUSE_NSIS_WEB_PACKAGE}));\n`, { mode: 0o755 });
     const result = spawnSync(process.execPath, ['scripts/dist-win-web.cjs', '--keyfrom', identity.keyfrom, '--silent', '--codown'], {
       encoding: 'utf8',
       env: {
         ...process.env,
         PATH: `${shims}${path.delimiter}${process.env.PATH}`,
         CODOWN_PUBLIC_BASE_URL: baseUrl,
-        LOBSTERAI_BUILD_OUTPUT_DIR: output,
-        LOBSTERAI_REUSE_NSIS_WEB_PACKAGE: '1',
+        NOVAPATH_BUILD_OUTPUT_DIR: output,
+        NOVAPATH_REUSE_NSIS_WEB_PACKAGE: '1',
       },
     });
     expect(result.status, result.stderr).toBe(0);
@@ -308,7 +308,7 @@ describe('codown build orchestration and online verification', () => {
     const version = require('../package.json').version;
     expect(probe).toEqual({
       args: ['run', 'dist:win'],
-      url: `${baseUrl}/${identity.keyfrom}/lobsterai-${version}-silent.nsis.7z`,
+      url: `${baseUrl}/${identity.keyfrom}/novapath-${version}-silent.nsis.7z`,
       targets: ['nsis', 'nsis-web'],
       output,
     });
@@ -330,9 +330,9 @@ describe('codown build orchestration and online verification', () => {
     const manifest = await readManifest(manifestPath);
     expect(manifest.deploymentTicketUrl).toBe(ticketUrl);
     expect(manifest.artifacts.map((artifact: { downloadUrl: string }) => artifact.downloadUrl)).toEqual([
-      `${baseUrl}/${identity.keyfrom}/lobsterai-2026.9.14.exe`,
-      `${baseUrl}/${identity.keyfrom}/lobsterai-2026.9.14-web.exe`,
-      `${baseUrl}/${identity.keyfrom}/lobsterai-2026.9.14.nsis.7z`,
+      `${baseUrl}/${identity.keyfrom}/novapath-2026.9.14.exe`,
+      `${baseUrl}/${identity.keyfrom}/novapath-2026.9.14-web.exe`,
+      `${baseUrl}/${identity.keyfrom}/novapath-2026.9.14.nsis.7z`,
     ]);
     expect(fs.readdirSync(path.join(root, '.work'))).toEqual([]);
   });
@@ -370,6 +370,6 @@ describe('codown build orchestration and online verification', () => {
   });
 
   test('publishes the payload as a dependency rather than a user installer', () => {
-    expect(artifactPlan(identity).find((artifact: { kind: string }) => artifact.kind === ArtifactKind.Payload)?.name).toBe('lobsterai-2026.9.14.nsis.7z');
+    expect(artifactPlan(identity).find((artifact: { kind: string }) => artifact.kind === ArtifactKind.Payload)?.name).toBe('novapath-2026.9.14.nsis.7z');
   });
 });

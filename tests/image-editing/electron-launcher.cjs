@@ -12,7 +12,7 @@ app.focus = function () {};
 const showMessageBox = electron.dialog.showMessageBox.bind(electron.dialog);
 electron.dialog.showMessageBox = (...args) => {
   const options = args.at(-1);
-  if (options?.message === '退出 LobsterAI？' || options?.message === 'Quit LobsterAI?') {
+  if (options?.message === '退出 novapath？' || options?.message === 'Quit novapath?') {
     return Promise.resolve({ response: 0, checkboxChecked: false });
   }
   return showMessageBox(...args);

@@ -10,7 +10,7 @@ const { classifyOutput, childEnvironment, runProbe } = require('../scripts/suppo
 const directories: string[] = [];
 
 function fixtureDirectory(): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-diagnostic-test-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-diagnostic-test-'));
   directories.push(root);
   return root;
 }
@@ -36,7 +36,7 @@ test('isolates OpenClaw state and native temporary files without inheriting appl
   const env = childEnvironment(root, {
     PATH: 'existing-path', USERPROFILE: 'C:\\Users\\customer',
     OPENCLAW_STATE_DIR: 'C:\\production-state', LOBSTER_APIKEY_CUSTOM_0: 'secret',
-    LOBSTERAI_OPENCLAW_ENTRY: 'production-entry', NODE_OPTIONS: '--require unsafe.cjs', NODE_PATH: 'external-modules',
+    NOVAPATH_OPENCLAW_ENTRY: 'production-entry', NODE_OPTIONS: '--require unsafe.cjs', NODE_PATH: 'external-modules',
   });
   expect(env.PATH).toBe('existing-path');
   expect(env.USERPROFILE).toBe('C:\\Users\\customer');
@@ -49,7 +49,7 @@ test('isolates OpenClaw state and native temporary files without inheriting appl
   expect(env.NODE_OPTIONS).toBeUndefined();
   expect(env.NODE_PATH).toBeUndefined();
   expect(env.LOBSTER_APIKEY_CUSTOM_0).toBeUndefined();
-  expect(env.LOBSTERAI_OPENCLAW_ENTRY).toBeUndefined();
+  expect(env.NOVAPATH_OPENCLAW_ENTRY).toBeUndefined();
   expect(fs.readFileSync(env.OPENCLAW_CONFIG_PATH, 'utf8')).toBe('{}\n');
 });
 

@@ -16,7 +16,7 @@ const shellArgs = ['-NoProfile', '-NonInteractive', '-Command'];
 const haveShell = windows || spawnSync(shell, [...shellArgs, 'exit 0']).status === 0;
 
 function fixtureDirectory() {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'LobsterAI 卡顿 & 测试 ! '));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'Novapath 卡顿 & 测试 ! '));
   directories.push(folder);
   return folder;
 }
@@ -60,15 +60,15 @@ function replay(dir: string) {
   const { script } = writeHangCollector(dir);
   const dest = path.join(dir, '报告');
   execFileSync(shell, [...shellArgs, [
-    '$source = [IO.File]::ReadAllText($env:LOBSTERAI_DIAG_SELF, [Text.Encoding]::UTF8)',
+    '$source = [IO.File]::ReadAllText($env:NOVAPATH_DIAG_SELF, [Text.Encoding]::UTF8)',
     '& ([ScriptBlock]::Create($source)) -LogDirectory $env:INPUT_LOGS -OutputDirectory $env:REPORT_DIR',
   ].join('; ')], {
-    env: { ...process.env, LOBSTERAI_DIAG_SELF: script, INPUT_LOGS: dir, REPORT_DIR: dest },
+    env: { ...process.env, NOVAPATH_DIAG_SELF: script, INPUT_LOGS: dir, REPORT_DIR: dest },
     timeout: 15000,
   });
   const reports = fs.readdirSync(dest);
   expect(reports).toHaveLength(1);
-  expect(reports[0]).toMatch(/^LobsterAI-Hang-Report-.*\.zip$/);
+  expect(reports[0]).toMatch(/^Novapath-Hang-Report-.*\.zip$/);
   const files = unzipSync(fs.readFileSync(path.join(dest, reports[0])));
   return { files, summary: JSON.parse(strFromU8(files['summary.json'])) };
 }

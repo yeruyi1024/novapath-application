@@ -6,7 +6,7 @@ const path = require('node:path');
 const readline = require('node:readline');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '../..');
-const evidence = path.resolve(process.env.IMAGE_EDITING_EVIDENCE_DIR || 'D:/project/lobsterai-server/build/image-editing-acceptance');
+const evidence = path.resolve(process.env.IMAGE_EDITING_EVIDENCE_DIR || 'D:/project/novapath-server/build/image-editing-acceptance');
 const rendererUrl = process.env.IMAGE_EDITING_RENDERER_URL || 'http://localhost:5191';
 if (process.env.IMAGE_EDITING_DATABASE_TEST !== 'true') throw new Error('Explicit test opt-in required');
 process.env.PW_TEST_SCREENSHOT_NO_FONTS_READY = '1';
@@ -14,7 +14,7 @@ let runningApp;
 (async () => {
   const app = await _electron.launch({ executablePath: require('electron'), args: [path.join(__dirname, 'electron-launcher.cjs')],
     cwd: root, timeout: 60000, env: { ...process.env, NODE_ENV: 'development', ELECTRON_START_URL: rendererUrl,
-      LOBSTERAI_DEV_USER_DATA_DIR: process.env.IMAGE_EDITING_DESKTOP_PROFILE || path.join(evidence, 'desktop-profile'), LOBSTER_SERVER_BASE_URL: 'http://127.0.0.1:18919' } });
+      NOVAPATH_DEV_USER_DATA_DIR: process.env.IMAGE_EDITING_DESKTOP_PROFILE || path.join(evidence, 'desktop-profile'), LOBSTER_SERVER_BASE_URL: 'http://127.0.0.1:18919' } });
   runningApp = app;
   let page;
   for (let i = 0; i < 300; i++) {

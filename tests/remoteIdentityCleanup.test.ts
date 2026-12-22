@@ -34,7 +34,7 @@ test.for([
   const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'identity cleanup-')));
   try {
     const appData = path.join(home, 'Library', 'Application Support');
-    const profile = path.join(appData, 'LobsterAI');
+    const profile = path.join(appData, 'novapath');
     const other = path.join(appData, 'other');
     fs.mkdirSync(profile, { recursive: true });
     fs.mkdirSync(other);
@@ -42,7 +42,7 @@ test.for([
     // A redirected restore namespace must never cause deletion outside this app's roots.
     const redirected = path.join(home, 'redirected');
     const outside = loadRemoteIdentity(redirected, profile, cipher);
-    fs.mkdirSync(path.join(appData, 'LobsterAI-remote-restores'), { recursive: true });
+    fs.mkdirSync(path.join(appData, 'novapath-remote-restores'), { recursive: true });
     fs.symlinkSync(redirected, remoteIdentityRoot(appData, randomUUID()), 'junction');
     const original = roots.map(root => loadRemoteIdentity(root, profile, cipher));
     const retained = roots.map(root => loadRemoteIdentity(root, other, cipher));

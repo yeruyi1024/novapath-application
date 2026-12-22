@@ -41,7 +41,7 @@ $changed = @(git diff --name-only -- '*.ts' '*.tsx') + @(git ls-files --others -
 npx eslint --ext ts,tsx --report-unused-disable-directives --max-warnings 0 @changed
 ```
 
-真实模型验证使用服务端测试启动器。在 `D:/project/lobsterai-server` 执行：
+真实模型验证使用服务端测试启动器。在 `D:/project/novapath-server` 执行：
 
 ```powershell
 $env:IMAGE_EDITING_DATABASE_TEST='true'
@@ -62,7 +62,7 @@ $env:IMAGE_EDITING_DATABASE_TEST='true'
 
 ## 留存的测试记录
 
-2026 年 10 月 19 日的测试账号为 `23014`，数据保存在测试库。证据目录为 `D:/project/lobsterai-server/build/image-editing-acceptance`：
+2026 年 10 月 19 日的测试账号为 `23014`，数据保存在测试库。证据目录为 `D:/project/novapath-server/build/image-editing-acceptance`：
 
 - `session.private.json` 保存测试账号凭据，仅留在忽略的 build 目录中。
 - `ledger.json` 保存账号、任务与扣费快照。
@@ -81,7 +81,7 @@ $env:IMAGE_EDITING_DATABASE_TEST='true'
 
 测试账号累计保留 11 个图片任务：9 个成功，实际图片费用共 198 积分；任务 `349` 和 `351` 超时退款，另有对话模型用量按正常流程记录。专用客户端数据目录为 `desktop-profile-final`，会话 ID 为 `817f641a-db05-45eb-9e78-67f08fb452d6`，标题为“图片编辑验收 · 20261019”。
 
-验收曾遇到测试集群的上游网络失败：任务 `349` 在 `2026-10-19 18:39:42 +08:00` 由 `lobsterai-server-6bc8f7c854-tdhvn` 领取，连接火山图片服务时收到 `Connection reset by peer`，随后超时并退款；下一次任务 `350` 成功。通过 `query-service-logs` 查询 `lobsterai-server-test2`、`indexPrefix=elk-component-log`，返回实际索引 `elk-component-log-2026.10.19-1`；18:39–18:43 的任务过滤返回 1 条记录，18:39:36–18:39:44 的实例工作线程过滤返回 37 条记录。CSV 留在证据目录，不包含在提交内容中。
+验收曾遇到测试集群的上游网络失败：任务 `349` 在 `2026-10-19 18:39:42 +08:00` 由 `novapath-server-6bc8f7c854-tdhvn` 领取，连接火山图片服务时收到 `Connection reset by peer`，随后超时并退款；下一次任务 `350` 成功。通过 `query-service-logs` 查询 `novapath-server-test2`、`indexPrefix=elk-component-log`，返回实际索引 `elk-component-log-2026.10.19-1`；18:39–18:43 的任务过滤返回 1 条记录，18:39:36–18:39:44 的实例工作线程过滤返回 37 条记录。CSV 留在证据目录，不包含在提交内容中。
 
 ## 发送快照与交互调整（2026 年 10 月 20 日）
 

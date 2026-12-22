@@ -15,7 +15,7 @@ const { MacSigningEnv, MacEntitlement, webAuthnEntitlementsForProfile, configure
 const { packagingEnv } = require('../scripts/codown-config.cjs');
 const scriptPath = path.resolve(__dirname, '../scripts/mac-webauthn-entitlements.cjs');
 const teamId = 'ABCDEFGHIJ';
-const appId = 'com.lobsterai.app';
+const appId = 'com.novapath.app';
 const certificate = Buffer.from('fixture signing certificate');
 const roots: string[] = [];
 
@@ -66,7 +66,7 @@ function fixture(signed: Record<string, unknown> = {}, authorization = profile()
     module, __dirname: path.dirname(scriptPath), process, Buffer,
     require: (id: string) => id === 'node:child_process' ? { execFileSync: command } : require(id),
   }, { filename: scriptPath });
-  const appPath = path.join(temporary(), 'LobsterAI.app');
+  const appPath = path.join(temporary(), 'novapath.app');
   const contents = path.join(appPath, 'Contents');
   fs.mkdirSync(contents, { recursive: true });
   fs.writeFileSync(path.join(contents, 'Info.plist'), plist.build({ CFBundleIdentifier: appId }));

@@ -7,7 +7,7 @@ const { pathToFileURL } = require('node:url');
 
 if (process.env.IMAGE_EDITING_DATABASE_TEST !== 'true') throw new Error('Explicit test opt-in required');
 const root = path.resolve(__dirname, '../..');
-const evidence = path.resolve(process.env.IMAGE_EDITING_EVIDENCE_DIR || 'D:/project/lobsterai-server/build/image-editing-acceptance');
+const evidence = path.resolve(process.env.IMAGE_EDITING_EVIDENCE_DIR || 'D:/project/novapath-server/build/image-editing-acceptance');
 const profile = path.resolve(process.env.IMAGE_EDITING_DESKTOP_PROFILE || path.join(evidence, 'desktop-profile'));
 const output = path.join(evidence, 'desktop-workspace');
 fs.mkdirSync(profile, { recursive: true }); fs.mkdirSync(output, { recursive: true });

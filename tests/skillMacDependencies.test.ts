@@ -66,7 +66,7 @@ function fixture() {
       projectDir: root,
       platform: 'mac',
       info: { options: { targets: new Map([['mac', new Map(universal ? [[Arch.universal, []]] : [])]]) } },
-      appInfo: { productFilename: 'LobsterAI' },
+      appInfo: { productFilename: 'Novapath' },
       platformSpecificBuildOptions: {
         extraResources: [{ from: 'SKILLs', to: 'SKILLs', filter: ['**/*'] }],
         x64ArchFiles: '',
@@ -130,7 +130,7 @@ describe('Mac skill dependency packaging', () => {
     const f = fixture();
     const context = f.context('x64');
     const payload = prepareMacSkills(context, { projectDir: f.root, install: f.install });
-    const resources = path.join(context.appOutDir, 'LobsterAI.app/Contents/Resources/SKILLs');
+    const resources = path.join(context.appOutDir, 'Novapath.app/Contents/Resources/SKILLs');
     fs.mkdirSync(path.dirname(resources), { recursive: true });
     fs.cpSync(payload, resources, { recursive: true });
     expect(() => verifyPackagedMacSkills(context)).not.toThrow();
@@ -175,7 +175,7 @@ describe('Mac skill dependency packaging', () => {
       .filter((resource: { to: string }) => resource.to === 'SKILLs');
     fs.writeFileSync(path.join(f.source, '.env'), 'fixture secret');
     prepareMacSkills(context, { projectDir: f.root, install: f.install });
-    const resources = path.join(context.appOutDir, 'LobsterAI.app/Contents/Resources');
+    const resources = path.join(context.appOutDir, 'Novapath.app/Contents/Resources');
     const matchers = getFileMatchers({}, 'extraResources', resources, {
       defaultSrc: f.root, globalOutDir: context.appOutDir,
       customBuildOptions: context.packager.platformSpecificBuildOptions,
@@ -231,7 +231,7 @@ describe('Mac skill dependency packaging', () => {
     expect(f.install).toHaveBeenCalledTimes(1);
 
     // afterPack validation uses the cached lockfile without regenerating.
-    const resources = path.join(context.appOutDir, 'LobsterAI.app/Contents/Resources/SKILLs');
+    const resources = path.join(context.appOutDir, 'Novapath.app/Contents/Resources/SKILLs');
     fs.mkdirSync(path.dirname(resources), { recursive: true });
     fs.cpSync(payload, resources, { recursive: true });
     expect(() => verifyPackagedMacSkills(context, f.root)).not.toThrow();

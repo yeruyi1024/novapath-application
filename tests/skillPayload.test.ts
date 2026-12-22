@@ -16,7 +16,7 @@ const {
 const tempDirs: string[] = [];
 
 function tempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-skill-payload-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-skill-payload-'));
   tempDirs.push(dir);
   return dir;
 }

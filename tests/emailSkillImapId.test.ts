@@ -11,7 +11,7 @@ const HAS_REAL_IMAP_DEPS = fs.existsSync(path.join(REPO_EMAIL_SKILL_DIR, 'node_m
 const tempDirs: string[] = [];
 
 function createTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-email-imap-id-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-email-imap-id-'));
   tempDirs.push(dir);
   return dir;
 }

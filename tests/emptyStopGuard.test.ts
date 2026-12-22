@@ -1,13 +1,13 @@
 import { describe, expect, test, vi } from 'vitest';
 
-// Pure ESM guard module inside LobsterAI's DSH host bundle.
+// Pure ESM guard module inside Novapath's DSH host bundle.
 import {
   DEFAULT_LOBSTER_RETRY_POLICY,
   EMPTY_RESPONSE_CODE,
   guardEmptyStopStream,
-} from '../dsh-bundles/lobsterai-host/plugins/empty-stop-guard.mjs';
+} from '../dsh-bundles/novapath-host/plugins/empty-stop-guard.mjs';
 
-async function collectChunks(chunks: unknown[], options = { provider: 'lobsterai-server', model: 'deepseek-flash' }) {
+async function collectChunks(chunks: unknown[], options = { provider: 'novapath-server', model: 'deepseek-flash' }) {
   const logger = { warn: vi.fn() };
   async function* source() {
     for (const chunk of chunks) {

@@ -17,7 +17,7 @@ const toolDirectory = path.resolve(__dirname, '../scripts/support/windows-gatewa
 const directories: string[] = [];
 
 function fixtureDirectory(): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-performance-probe-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-performance-probe-'));
   directories.push(root);
   return root;
 }
@@ -116,7 +116,7 @@ test('builds one launcher that still works when Explorer runs it from inside a Z
   expect(batch[0].startsWith('<# : ')).toBe(true);
   expect(batch.join('\n')).not.toMatch(/[^\x20-\x7e\n]/);
   expect(batch.findIndex(line => line.startsWith('exit /b'))).toBeGreaterThan(0);
-  expect(batch.join('\n')).toContain('ReadAllText($env:LOBSTERAI_DIAG_SELF, [Text.Encoding]::UTF8)');
+  expect(batch.join('\n')).toContain('ReadAllText($env:NOVAPATH_DIAG_SELF, [Text.Encoding]::UTF8)');
   expect(lines[batchEnd + 1]).toBe('param(');
   // Nothing next to the launcher is needed: helpers and probe are embedded.
   expect(text).toContain('function Protect-DiagnosticText');
@@ -154,7 +154,7 @@ test('picks database, disk-latency and Defender comparison targets from plain di
     installRoot, runtimeRoot: path.join(installRoot, 'resources', 'cfmind'), stateDir, userDataDir: path.join(root, 'userData'),
   });
   expect(targets.largeFiles.map((entry: { label: string }) => entry.label)).toEqual([
-    'runtime/gateway-bundle.mjs', 'state/agents/main/openclaw-agent.sqlite', 'state/openclaw.sqlite', 'userData/lobsterai.sqlite',
+    'runtime/gateway-bundle.mjs', 'state/agents/main/openclaw-agent.sqlite', 'state/openclaw.sqlite', 'userData/novapath.sqlite',
   ]);
   expect(targets.randomReads.map((entry: { label: string }) => entry.label)).toEqual([
     'install/resources/python-win/python312.dll', 'state/agents/main/openclaw-agent.sqlite',

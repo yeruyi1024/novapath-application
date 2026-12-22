@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
 
-import { apply } from '../dsh-bundles/lobsterai-host/plugins/netease-mail-quota.mjs';
+import { apply } from '../dsh-bundles/novapath-host/plugins/netease-mail-quota.mjs';
 import { NeteaseMail, NeteaseMailError, NeteaseMailTool } from '../src/shared/neteaseMail/constants';
 
 const read = `mcp__${NeteaseMail.RegistryId}__${NeteaseMailTool.ListMessages}`;

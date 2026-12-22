@@ -61,8 +61,8 @@ async function checkMemoDelivery(directory: string): Promise<void> {
 
 // For a model run, copy fixtures/cowork-docx-delivery/input/ into a fresh session cwd
 // and submit fixtures/cowork-docx-delivery/prompt.txt. Grade the untouched output with
-// LOBSTERAI_DOCX_DELIVERY_DIR=<cwd> npm test -- tests/coworkDocxDelivery.test.ts -t 'delivered memo'
-const deliveredDirectory = process.env.LOBSTERAI_DOCX_DELIVERY_DIR;
+// NOVAPATH_DOCX_DELIVERY_DIR=<cwd> npm test -- tests/coworkDocxDelivery.test.ts -t 'delivered memo'
+const deliveredDirectory = process.env.NOVAPATH_DOCX_DELIVERY_DIR;
 test.runIf(deliveredDirectory)('opens the delivered memo from the model run', async () => {
   await checkMemoDelivery(deliveredDirectory!);
 });

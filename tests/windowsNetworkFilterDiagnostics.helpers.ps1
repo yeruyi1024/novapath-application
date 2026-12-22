@@ -43,7 +43,7 @@ $eventsXml = @'
 <wfpdiag>
   <netEvents numItems="3">
     <item><header><timeStamp>2026-10-09T07:13:40.100Z</timeStamp><ipProtocol>6</ipProtocol><localAddrV4>127.0.0.1</localAddrV4><remoteAddrV4>127.0.0.1</remoteAddrV4><localPort>61989</localPort><remotePort>50111</remotePort><appId><asString>\device\harddiskvolume3\windows\system32\windowspowershell\v1.0\powershell.exe</asString></appId></header><type>FWPM_NET_EVENT_TYPE_CLASSIFY_DROP</type><classifyDrop><filterId>2002</filterId><layerId>44</layerId><isLoopback>true</isLoopback></classifyDrop></item>
-    <item><header><timeStamp>2026-10-09T07:13:43.200Z</timeStamp><ipProtocol>6</ipProtocol><localAddrV4>127.0.0.1</localAddrV4><remoteAddrV4>127.0.0.1</remoteAddrV4><localPort>18789</localPort><remotePort>50112</remotePort><appId><asString>\device\harddiskvolume3\program files\lobsterai\lobsterai.exe</asString></appId></header><type>FWPM_NET_EVENT_TYPE_CLASSIFY_DROP</type><classifyDrop><filterId>2002</filterId><layerId>44</layerId><isLoopback>true</isLoopback></classifyDrop></item>
+    <item><header><timeStamp>2026-10-09T07:13:43.200Z</timeStamp><ipProtocol>6</ipProtocol><localAddrV4>127.0.0.1</localAddrV4><remoteAddrV4>127.0.0.1</remoteAddrV4><localPort>18789</localPort><remotePort>50112</remotePort><appId><asString>\device\harddiskvolume3\program files\novapath\novapath.exe</asString></appId></header><type>FWPM_NET_EVENT_TYPE_CLASSIFY_DROP</type><classifyDrop><filterId>2002</filterId><layerId>44</layerId><isLoopback>true</isLoopback></classifyDrop></item>
     <item><header><timeStamp>2026-10-09T07:10:00.000Z</timeStamp><ipProtocol>17</ipProtocol><localAddrV4>192.168.1.20</localAddrV4><remoteAddrV4>192.168.1.1</remoteAddrV4></header><type>FWPM_NET_EVENT_TYPE_CLASSIFY_DROP</type><classifyDrop><filterId>1001</filterId><layerId>44</layerId><isLoopback>false</isLoopback></classifyDrop></item>
   </netEvents>
 </wfpdiag>
@@ -68,7 +68,7 @@ Assert-Condition (-not $suspects[1].orphanCallout) 'An inspection callout was tr
 Assert-Condition (-not (@($suspects | Where-Object { $_.filterId -in @('1001', '1002') }).Count)) 'Microsoft filters were reported as suspects.'
 $report = $findings.report -join "`n"
 Assert-Condition ($report -match '★ 规则 2002 NetGuard inbound accept' -and $report -match '所属：Example NetGuard Provider' -and $report -match '服务：ExampleNetGuard' -and $report -match '等同于阻止' -and $report -match '丢弃 2 次') ('Report: ' + $report)
-Assert-Condition ($report -match '条件：FWPM_CONDITION_FLAGS' -and $report -match '被拦程序：powershell\.exe、lobsterai\.exe' -and $report -match '系统标记为回环的连接：2/2 条') ('Drop details: ' + $report)
+Assert-Condition ($report -match '条件：FWPM_CONDITION_FLAGS' -and $report -match '被拦程序：powershell\.exe、novapath\.exe' -and $report -match '系统标记为回环的连接：2/2 条') ('Drop details: ' + $report)
 Assert-Condition ($report -match '非微软的过滤平台提供者：Example NetGuard Provider（ExampleNetGuard）') ('Providers line: ' + $report)
 Assert-Condition ($report -match '驱动未加载的非微软 callout：Example NetGuard Accept Callout') ('Unregistered callouts line: ' + $report)
 
@@ -87,7 +87,7 @@ $queryUserFilters = @(
     [pscustomobject]@{ filterId = '8846894'; key = '{g}'; name = 'Game Bar'; providerKey = '{4b153735-1049-4480-aab4-d1b9bdc03710}'; layer = 'FWPM_LAYER_ALE_AUTH_LISTEN_V4'; subLayer = '{b3cdd441-af90-41ba-a745-7c6008ff2302}'; action = 'FWP_ACTION_CALLOUT_TERMINATING'; calloutKey = '{c}'; flags = @(); conditions = @() }
 )
 $queryUserEvents = @(
-    [pscustomobject]@{ type = 'FWPM_NET_EVENT_TYPE_CLASSIFY_DROP'; filterId = '8846186'; layerId = '44'; app = '\device\harddiskvolume3\program files\lobsterai\lobsterai.exe'; loopbackFlag = 'true'; loopback = $true },
+    [pscustomobject]@{ type = 'FWPM_NET_EVENT_TYPE_CLASSIFY_DROP'; filterId = '8846186'; layerId = '44'; app = '\device\harddiskvolume3\program files\novapath\novapath.exe'; loopbackFlag = 'true'; loopback = $true },
     [pscustomobject]@{ type = 'FWPM_NET_EVENT_TYPE_CLASSIFY_DROP'; filterId = '8846186'; layerId = '44'; app = '\device\harddiskvolume3\windows\system32\windowspowershell\v1.0\powershell.exe'; loopbackFlag = 'false'; loopback = $true }
 )
 $noState = Get-WfpFindings (Get-WfpCatalog $null) $queryUserFilters $queryUserEvents

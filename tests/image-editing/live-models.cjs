@@ -7,7 +7,7 @@ const { buildSync } = require('esbuild');
 const Module = require('node:module');
 
 if (process.env.IMAGE_EDITING_DATABASE_TEST !== 'true') throw new Error('Explicit test opt-in required');
-const directory = path.resolve(process.env.IMAGE_EDITING_EVIDENCE_DIR || 'D:/project/lobsterai-server/build/image-editing-acceptance');
+const directory = path.resolve(process.env.IMAGE_EDITING_EVIDENCE_DIR || 'D:/project/novapath-server/build/image-editing-acceptance');
 const credentials = JSON.parse(fs.readFileSync(path.join(directory, 'session.private.json'), 'utf8'));
 if (!credentials.user.yid.startsWith('image-editing-acceptance-')) throw new Error('Not the isolated test identity');
 const bundled = buildSync({ stdin: { contents: "export * from './src/shared/imageEditing/prompts'; export * from './src/shared/imageEditing/geometry';", resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', write: false });

@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from 'vitest';
 
-import { ChannelManager } from '../dsh-bundles/lobsterai-channels/plugins/channel-registry.mjs';
-import { createMcpSseBridgeController } from '../dsh-bundles/lobsterai-host/plugins/mcp-sse-bridge-helpers.mjs';
+import { ChannelManager } from '../dsh-bundles/novapath-channels/plugins/channel-registry.mjs';
+import { createMcpSseBridgeController } from '../dsh-bundles/novapath-host/plugins/mcp-sse-bridge-helpers.mjs';
 
 function deferred<T = void>() {
   let resolve!: (value: T | PromiseLike<T>) => void;
@@ -62,10 +62,10 @@ describe('DSH startup bundle optimizations', () => {
     const gateB = deferred<void>();
 
     const { FeishuChannelDriver } = await import(
-      '../dsh-bundles/lobsterai-channels/plugins/drivers/feishu.mjs'
+      '../dsh-bundles/novapath-channels/plugins/drivers/feishu.mjs'
     );
     const { TelegramChannelDriver } = await import(
-      '../dsh-bundles/lobsterai-channels/plugins/drivers/telegram.mjs'
+      '../dsh-bundles/novapath-channels/plugins/drivers/telegram.mjs'
     );
 
     const feishuStart = vi

@@ -81,7 +81,7 @@ describe('unpack-dsh-resources.cjs', () => {
   });
 
   test('extracts a full real tar (long PAX paths, UTF-8 paths, nested dirs, multi-chunk binary) without any tar dependency', () => {
-    const workDir = makeTempDir('lobsterai-unpack-e2e-');
+    const workDir = makeTempDir('novapath-unpack-e2e-');
     const stagingDir = path.join(workDir, 'staging');
     const resourcesDir = path.join(workDir, 'resources');
     const logPath = path.join(workDir, 'install.log');
@@ -113,9 +113,9 @@ describe('unpack-dsh-resources.cjs', () => {
       'dsh-runtime/package.json': Buffer.from(JSON.stringify({ name: '@deepseek-ai/dsh', version: '0.2.2-rc.5' })),
       'dsh-runtime/lib/bin.js': Buffer.from('#!/usr/bin/env node\nexport async function runCli() {}\n'),
       'dsh-runtime/node_modules/@scope/pkg/binary.dat': binaryPayload,
-      'dsh-bundles/lobsterai-host/package.json': Buffer.from('{"name":"@lobsterai/dsh-host"}'),
-      'dsh-bundles/lobsterai-host/cordis.patch.yml': Buffer.from('plugins: {}\n'),
-      'dsh-bundles/lobsterai-channels/package.json': Buffer.from('{"name":"@lobsterai/dsh-channels"}'),
+      'dsh-bundles/novapath-host/package.json': Buffer.from('{"name":"@novapath/dsh-host"}'),
+      'dsh-bundles/novapath-host/cordis.patch.yml': Buffer.from('plugins: {}\n'),
+      'dsh-bundles/novapath-channels/package.json': Buffer.from('{"name":"@novapath/dsh-channels"}'),
       'SKILLs/empty-placeholder.txt': Buffer.alloc(0),
       [longAsciiRelPath]: Buffer.from(JSON.stringify({ ok: true, kind: 'long-ascii-pax' })),
       [longUtf8RelPath]: Buffer.from('你好，世界！PAX UTF-8 字节偏移校验通过。\n', 'utf8'),
@@ -131,7 +131,7 @@ describe('unpack-dsh-resources.cjs', () => {
     // Create win-resources.tar using the same tar.create + tar.replace workflow as pack-dsh-win-resources.cjs.
     const tarPath = path.join(resourcesDir, 'win-resources.tar');
     tar.create({ file: tarPath, cwd: path.join(stagingDir, 'dsh-runtime'), prefix: 'dsh-runtime', sync: true }, ['package.json', 'lib', 'node_modules']);
-    tar.replace({ file: tarPath, cwd: path.join(stagingDir, 'dsh-bundles'), prefix: 'dsh-bundles', sync: true }, ['lobsterai-host', 'lobsterai-channels']);
+    tar.replace({ file: tarPath, cwd: path.join(stagingDir, 'dsh-bundles'), prefix: 'dsh-bundles', sync: true }, ['novapath-host', 'novapath-channels']);
     tar.replace({ file: tarPath, cwd: path.join(stagingDir, 'SKILLs'), prefix: 'SKILLs', sync: true }, fs.readdirSync(path.join(stagingDir, 'SKILLs')));
     tar.replace({ file: tarPath, cwd: path.join(stagingDir, 'python-win'), prefix: 'python-win', sync: true }, ['python.exe']);
 
@@ -166,7 +166,7 @@ describe('unpack-dsh-resources.cjs', () => {
   });
 
   test('pure-Node extractor handles GNU LongName (type L) entries cleanly', () => {
-    const workDir = makeTempDir('lobsterai-unpack-gnu-');
+    const workDir = makeTempDir('novapath-unpack-gnu-');
     const destDir = path.join(workDir, 'dest');
     const tarPath = path.join(workDir, 'gnu-longname.tar');
 
@@ -200,7 +200,7 @@ describe('unpack-dsh-resources.cjs', () => {
   });
 
   test('pure-Node extractor rejects parent-traversal paths and corrupt tar checksums', () => {
-    const workDir = makeTempDir('lobsterai-unpack-sec-');
+    const workDir = makeTempDir('novapath-unpack-sec-');
     const destDir = path.join(workDir, 'dest');
 
     const traversalTar = path.join(workDir, 'traversal.tar');
