@@ -22,6 +22,7 @@ import { copyTextToClipboard } from '../../services/clipboard';
 import { coworkService } from '../../services/cowork';
 import { getEnterpriseMemberProfileUrl, getPortalTurnUsageUrl } from '../../services/endpoints';
 import { i18nService } from '../../services/i18n';
+import { formatWalletAmount } from '../../services/walletDisplay';
 import type { RootState } from '../../store';
 import { formatModelDisplayName } from '../../utils/modelDisplayName';
 import CreditsIcon from '../icons/CreditsIcon';
@@ -77,6 +78,13 @@ const TurnUsageChip: React.FC<TurnUsageChipProps> = ({ userMessageId, startedAt,
   const language = i18nService.getLanguage();
   const totalCredits = models.reduce((sum, model) => sum + model.creditsUsed, 0);
   const isEnterprise = turnUsage.billingScope === CoworkTurnUsageBillingScope.Enterprise;
+  const wallet = useSelector((state: RootState) => isEnterprise ? null : state.auth?.profileSummary);
+  const formatCost = (value: number, fixed = true) => formatWalletAmount(value, wallet, formatTurnCredits(value, fixed));
+  const turnCost = (fixed = false) => {
+    if (!wallet) return formatTurnUsageCredits(turnUsage, fixed);
+    const amount = formatCost(turnUsage.displayCreditsUsed ?? turnUsage.creditsUsed, fixed);
+    return turnUsage.status === CoworkTurnUsageStatus.Partial ? `≥${amount}` : amount;
+  };
   const canOpenDetails = !isEnterprise || enterpriseContext !== null;
 
   useEffect(() => {
@@ -227,7 +235,7 @@ const TurnUsageChip: React.FC<TurnUsageChipProps> = ({ userMessageId, startedAt,
 
   const isFailed = chipState === TurnUsageChipState.Failed;
   const chipLabel = isFailed ? i18nService.t('coworkTurnUsageFailedShort')
-    : i18nService.t(getTurnCreditsLabelKey(turnUsage)).replace('{credits}', formatTurnUsageCredits(turnUsage));
+    : i18nService.t(getTurnCreditsLabelKey(turnUsage)).replace('{credits}', turnCost());
   const refreshButton = sessionId ? (
     <button
       type="button"
@@ -287,8 +295,8 @@ const TurnUsageChip: React.FC<TurnUsageChipProps> = ({ userMessageId, startedAt,
             ) : (
               <>
                 <div className="mb-2 mt-1 flex items-baseline gap-1">
-                  <span className="text-[26px] font-semibold leading-tight tracking-tight tabular-nums">{formatTurnUsageCredits(turnUsage, true)}</span>
-                  <span className="text-secondary">{i18nService.t(isEnterprise ? 'coworkTurnUsageTeamCreditsUnit' : 'coworkTurnUsageCreditsUnit')}</span>
+                  <span className="text-[26px] font-semibold leading-tight tracking-tight tabular-nums">{turnCost(true)}</span>
+                  {isEnterprise && <span className="text-secondary">{i18nService.t('coworkTurnUsageTeamCreditsUnit')}</span>}
                 </div>
                 {totalCredits > 0 && (
                   <div className="mb-2 flex h-[3px] w-full gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
@@ -310,7 +318,7 @@ const TurnUsageChip: React.FC<TurnUsageChipProps> = ({ userMessageId, startedAt,
                           <div className="flex items-baseline justify-between gap-2">
                             <span className="font-medium">{modelLabel(model)}</span>
                             <span className="shrink-0 font-medium tabular-nums" title={String(model.creditsUsed)}>
-                              {formatTurnCredits(model.displayCreditsUsed ?? model.creditsUsed, true)}
+                              {formatCost(model.displayCreditsUsed ?? model.creditsUsed)}
                             </span>
                           </div>
                           {model.model && (
@@ -325,7 +333,7 @@ const TurnUsageChip: React.FC<TurnUsageChipProps> = ({ userMessageId, startedAt,
                                   <span>{i18nService.t(row.labelKey)} {formatTurnTokenAmount(row.tokens, language)}</span>
                                   {row.credits !== undefined && (
                                     <span className="shrink-0 tabular-nums" title={String(row.credits)}>
-                                      {formatTurnCredits(row.credits, true)}
+                                      {formatCost(row.credits)}
                                     </span>
                                   )}
                                 </div>
@@ -341,7 +349,7 @@ const TurnUsageChip: React.FC<TurnUsageChipProps> = ({ userMessageId, startedAt,
                   <div className="mt-2.5 flex items-start gap-1.5 text-secondary">
                     <InformationCircleIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span title={i18nService.t('coworkTurnUsageCacheSavingsExplanation')}>
-                      {i18nService.t('coworkTurnUsageCacheSavings').replace('{credits}', formatTurnCredits(cacheSavings))}
+                      {i18nService.t('coworkTurnUsageCacheSavings').replace('{credits}', formatCost(cacheSavings, false))}
                     </span>
                   </div>
                 )}

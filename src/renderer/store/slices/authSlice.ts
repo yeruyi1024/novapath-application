@@ -6,6 +6,7 @@ import {
 } from '@shared/auth/constants';
 
 import { type CreditQuotaSnapshot, getCreditQuotaSnapshot } from '../../services/lowCreditPurchaseOffer';
+import type { WalletDisplay } from '../../services/walletDisplay';
 
 export interface UserProfile {
   yid: string;
@@ -105,7 +106,7 @@ export interface CampaignPresentation {
   iconUrl?: string | null;
 }
 
-export interface ProfileSummary {
+export interface ProfileSummary extends WalletDisplay {
   id: number;
   nickname: string;
   avatarUrl: string | null;
