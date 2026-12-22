@@ -1,3 +1,4 @@
+import { mobileServices } from './MobileServices';
 import { audio } from '@kit.AudioKit';
 import { abilityAccessCtrl, common } from '@kit.AbilityKit';
 import { connection, http } from '@kit.NetworkKit';
@@ -163,6 +164,7 @@ export class VoiceCapture {
     const headers:Record<string,string> = {'Content-Type':'multipart/form-data','Accept':'application/json',
       'Accept-Language':language === 'en' ? 'en' : 'zh-Hans'};
     if (token) headers.Authorization = token;
+    if (!mobileServices.enabled) throw new Error('Remote service disabled');
     const req = http.createHttp();
     this.request = req;
     try {

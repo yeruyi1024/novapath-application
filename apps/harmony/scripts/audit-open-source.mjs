@@ -19,8 +19,8 @@ const forbidden = [
 ];
 const privateContent = [
   String.raw`@(netease|yidun|umeng)/|@tencent/(wechat_open_sdk)`,
-  String.raw`lobsterai-[a-z0-9-]+-internal|\.(corp|inner|intranet|internal|hz)\.(youdao|netease)\.com|lobsterai-(server)-(test|dev|staging)\.`,
-  String.raw`com\.(youdao)\.lobsterai\.hm|/Users/[[:alnum:]_.-]+/|[A-Z]:\\Users\\`,
+  String.raw`(lobsterai|novapath)-[a-z0-9-]+-internal|\.(corp|inner|intranet|internal|hz)\.(youdao|netease)\.com|novapath-(server)-(test|dev|staging)\.`,
+  String.raw`com\.(youdao)\.(lobsterai|novapath)\.hm|/Users/[[:alnum:]_.-]+/|[A-Z]:\\Users\\`,
   String.raw`-----BEGIN ([A-Z ]+ )?PRIVATE KEY-----|glpat-[a-z0-9_-]{20,}|wx[0-9a-f]{16}`,
   String.raw`["']?(signingConfigs|storePassword|keyPassword|appSign|accessId|appKey|clientSecret)["']?[[:space:]]*:`,
 ].join('|');

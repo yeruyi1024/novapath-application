@@ -15,7 +15,7 @@ export function usableAgent(agent:CatalogAgent):boolean {
 }
 export function agentLabel(id:string,name:string,main:boolean,mainLabel:string = '主 Agent'):string {
   const trimmed = name.trim();
-  const aliases = ['','main','lobster','lobsterai','lobster ai','主 agent','主agent','主助手','main agent','primary agent','default agent'];
+  const aliases = ['','main','lobster','novapath','lobster ai','主 agent','主agent','主助手','main agent','primary agent','default agent'];
   return main && aliases.includes(trimmed.toLowerCase()) ? mainLabel : trimmed || id;
 }
 export function catalogLabel(a:CatalogAgent,mainLabel:string = '主 Agent'):string { return agentLabel(a.agentId,a.name,a.kind === 'default' || a.agentId === 'main',mainLabel); }

@@ -1,3 +1,4 @@
+import { mobileServices } from './MobileServices';
 import { url } from '@kit.ArkTS';
 import * as nativeSocket from 'libdesktop_websocket.so';
 
@@ -17,6 +18,7 @@ export class NativeDesktopWebSocket {
   constructor(events: NativeDesktopEvents) { this.events = events; }
 
   async connect(target: string, expectedHttpsOrigin: string): Promise<boolean> {
+    if (!mobileServices.enabled) return false;
     if (this.handle || this.finished || target.length > 8192 || /[\x00-\x20\x7f\\]/.test(target)) return false;
     const endpoint = new url.URL(target);
     const origin = new url.URL(expectedHttpsOrigin);

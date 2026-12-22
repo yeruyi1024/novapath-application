@@ -1,7 +1,7 @@
 {
   "app": {
-    "bundleName": "com.example.lobsterai",
-    "vendor": "LobsterAI",
+    "bundleName": "com.example.novapath",
+    "vendor": "Novapath",
     "configuration": "$profile:configuration",
     "versionCode": 9,
     "versionName": "1.0.2",

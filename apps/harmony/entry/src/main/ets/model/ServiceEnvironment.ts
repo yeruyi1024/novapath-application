@@ -1,3 +1,4 @@
+import { mobileServices } from './MobileServices';
 const defaultTestOrigin = 'https://example.invalid';
 let testOrigin = defaultTestOrigin;
 
@@ -8,7 +9,7 @@ export function useTestServiceOrigin(origin:string = defaultTestOrigin):void {
 }
 
 export function serviceOrigin(test:boolean):string {
-  return test ? testOrigin : 'https://lobsterai-server.youdao.com';
+  return test ? testOrigin : mobileServices.apiOrigin;
 }
 
 export class TestModeGesture {

@@ -319,7 +319,7 @@ struct LoginFlow {
   hero() {
     Column({ space: 12 }) {
       LoginBrandMotion({running:this.brandMotionAllowed()})
-      Text('LobsterAI').fontSize(23).fontWeight(FontWeight.Bold)
+      Text('NovaPath').fontSize(23).fontWeight(FontWeight.Bold)
       LoginBrandMotion({eyebrow:true,label:this.tr('百万用户都喜欢的办公 Agent'),running:this.brandMotionAllowed()})
       Swiper(this.carousel) {
         ForEach(cards, (card: LoginCapability) => {
@@ -499,7 +499,7 @@ struct LoginFlow {
           Column().width('100%').height('100%').backgroundColor($r('app.color.modal_scrim')).onClick(() => {})
           Column({space:16}) {
             Text(this.tr('网易员工登录')).fontSize(18).fontWeight(600)
-            Text(this.tr('使用员工账号 %@ 登录 LobsterAI？').replace('%@',this.employeeConfirmation)).textAlign(TextAlign.Center)
+            Text(this.tr('使用员工账号 %@ 登录 novapath？').replace('%@',this.employeeConfirmation)).textAlign(TextAlign.Center)
             if (this.error) { Text(this.tr(this.error)).fontColor($r('app.color.login_error')) }
             this.dialogActions(this.tr('取消'), this.tr('登录'),
               () => accountService.browser?.cancel(this.getUIContext().getHostContext() as common.UIAbilityContext),

@@ -36,7 +36,7 @@ import { common } from '@kit.AbilityKit';
 import { AttachmentImport, fitSelection, readSelection } from '../model/HomeAttachmentPolicy';
 import { HomeAttachment, readHomeAttachment, attachmentIcon, attachmentColor } from '../model/HomeAttachment';
 
-const microphoneDenied = '未获得麦克风权限，请在系统设置中允许 LobsterAI 使用麦克风。';
+const microphoneDenied = '未获得麦克风权限，请在系统设置中允许 novapath 使用麦克风。';
 
 interface EditorTouchLayout { epoch:number; height:number; showResize:boolean }
 

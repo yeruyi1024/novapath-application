@@ -1,3 +1,4 @@
+import { mobileServices } from './MobileServices';
 import { analytics } from './AppAnalytics';
 import { CloudReadFailure } from './CloudFailure';
 import { CloudDownloadServerError } from './CloudDownload';
@@ -39,6 +40,7 @@ export function httpOriginal(file: OriginalVersion, origin: string, sessionHeade
 
 export function httpFileSource(file: OriginalVersion, url: string, sessionHeaders: Record<string,string>): OriginalSource {
   return { file: file, read: async (start: number, end: number, received: (bytes: number) => void): Promise<Chunk> => {
+    if (!mobileServices.enabled) throw new Error('Remote service disabled');
     const req = http.createHttp();
     const headers: Record<string,string> = {};
     Object.keys(sessionHeaders).forEach((k: string) => { headers[k] = sessionHeaders[k]; });

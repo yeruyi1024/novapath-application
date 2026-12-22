@@ -139,7 +139,7 @@ test('tool labels match host, media generation and search details',()=>{
   assert.equal(label('fetch',{url:'http://Example.org:8080/abc'}),'正在读取网页 example.org:8080');
   assert.equal(label('mcp__Web_Search',{q:'  开发   文档  '}),'正在搜索「开发 文档」');
   assert.equal(label('read',{content:'/project/a.ts\ntext'}),'正在读取 a.ts');
-  assert.equal(label('lobsterai_video_generate',{action:'status',taskId:'1'}),'视频生成中...');
+  assert.equal(label('novapath_video_generate',{action:'status',taskId:'1'}),'视频生成中...');
   assert.equal(label('CRON',{}),'正在使用 Cron');
 });
 

@@ -5,7 +5,7 @@ import { availableAppVersion, mobileVersionUrl } from '../entry/src/main/ets/mod
 const response = huawei => JSON.stringify({code:0,data:{value:{huawei,official:'8.0',ios:'9.0'}}});
 
 test('the AppGallery update check uses the matching environment and only its own release channel', () => {
-  const base = 'https://api-overmind.youdao.com/openapi/get/luna/hardware/lobsterai';
+  const base = 'https://api-overmind.shilijia.xyz/openapi/get/luna/hardware/novapath';
   assert.equal(mobileVersionUrl(false),base+'/prod/mobile-version');
   assert.equal(mobileVersionUrl(true),base+'/test/mobile-version');
   assert.equal(availableAppVersion(response(' 1.10.0 '),'1.9.9'),'1.10.0');

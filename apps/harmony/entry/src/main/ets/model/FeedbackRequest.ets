@@ -1,3 +1,4 @@
+import { mobileServices } from './MobileServices';
 import { feedbackDiagnostics } from './FeedbackDiagnostics';
 import { accountService } from '../auth/provider';
 import { BusinessError } from '@kit.BasicServicesKit';
@@ -57,6 +58,7 @@ export async function submitFeedback(ctx:common.UIAbilityContext,conn:InputConne
     // A rejected token can be replaced once. Reuse the exact multipart body and request ID.
     for (let attempt = 0; attempt < 2; attempt++) {
       if (!current()) throw new Error('账号已变化，请重新填写反馈');
+      if (!mobileServices.enabled) throw new Error('Remote service disabled');
       const req = http.createHttp();
       try {
         stage('正在提交反馈…');

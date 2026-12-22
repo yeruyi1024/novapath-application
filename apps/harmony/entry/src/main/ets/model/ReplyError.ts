@@ -1,3 +1,4 @@
+import { mobileServices } from './MobileServices';
 export interface ReplyError {
   title: string;
   model: string;
@@ -18,9 +19,9 @@ export function parseReplyError(text:string,language:string = 'zh-Hans'): ReplyE
   const first = lines[0] ?? '';
   const title = first && !fields.some(key => first.startsWith(key + ':')) ? first : (language === 'en' ? 'Execution error' : '执行出错');
   const source = field('modelSource');
-  const plan = source === undefined ? text.includes('(https://lobsterai.youdao.com/portal#/pricing)') : source === 'lobsterai-plan';
+  const plan = source === undefined ? text.includes('(' + mobileServices.website + '/portal#/pricing)') : source === 'novapath-plan';
   const exhausted = plan && [first,...lines.filter(line => line.startsWith('rawErrorPreview:'))]
     .some(line => exhaustedPhrases.some(phrase => line.toLowerCase().includes(phrase)));
-  return {title,model:[field('model'),source === 'lobsterai-plan' ? (language === 'en' ? 'LobsterAI Plan' : 'LobsterAI 套餐') : source].filter(Boolean).join(' · '),
+  return {title,model:[field('model'),source === 'novapath-plan' ? (language === 'en' ? 'novapath Plan' : 'novapath 套餐') : source].filter(Boolean).join(' · '),
     details:(first === title ? lines.slice(1) : lines).join('\n'),exhausted};
 }

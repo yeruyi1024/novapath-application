@@ -1,3 +1,4 @@
+import { mobileServices } from './MobileServices';
 import { http } from '@kit.NetworkKit';
 import { accountService } from '../auth/provider';
 import { InputConnection } from './RemoteInputFile';
@@ -18,6 +19,7 @@ function authorization(conn:InputConnection):string {
 }
 
 async function send(origin:string,path:string,token:string,body?:string):Promise<string> {
+  if (!mobileServices.enabled) throw new Error('Remote service disabled');
   const req = http.createHttp();
   try {
     const headers:Record<string,string> = {'Accept':'application/json','Cache-Control':'no-store'};

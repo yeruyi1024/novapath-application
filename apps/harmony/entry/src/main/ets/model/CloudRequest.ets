@@ -1,3 +1,4 @@
+import { mobileServices } from './MobileServices';
 import { CloudReadFailure,cloudResponseFailure } from './CloudFailure';
 import { http } from '@kit.NetworkKit';
 import { businessFormsConnection } from './BusinessFormsConnection';
@@ -60,6 +61,7 @@ export function cloudRead(conn:InputConnection,errorContractV2:boolean = false):
       if (body) headers['Content-Type'] = 'application/json';
       if (token) headers['Authorization'] = token;
       if (environment) headers['X-Cloud-Environment-Id'] = environment;
+      if (!mobileServices.enabled) throw new Error('Remote service disabled');
       const req = http.createHttp();
       try {
         const r = await req.request(sent.origin+'/api/cloud/v1/'+path,{method:body ? http.RequestMethod.POST : http.RequestMethod.GET,extraData:body,header:headers,maxRedirects:0,usingCache:false,

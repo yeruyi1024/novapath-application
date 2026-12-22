@@ -41,7 +41,7 @@ test('audit scopes checks to this app and reads staged content even after a loca
 test('the public manifest and entry point work without an account extension', () => {
   const read = name => JSON.parse(readFileSync(new URL('../' + name, import.meta.url), 'utf8'));
   const { app } = read('AppScope/app.json5');
-  assert.equal(app.bundleName, 'com.example.lobsterai');
+  assert.equal(app.bundleName, 'com.example.novapath');
   const { module } = read('entry/src/main/module.json5');
   assert.equal(module.pages, '$profile:main_pages');
   assert.equal(module.abilities.find(item => item.name === module.mainElement).srcEntry,

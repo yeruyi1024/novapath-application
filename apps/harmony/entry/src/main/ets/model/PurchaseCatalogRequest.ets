@@ -1,3 +1,4 @@
+import { mobileServices } from './MobileServices';
 import { http } from '@kit.NetworkKit';
 import { serviceOrigin } from './ServiceEnvironment';
 import { PlanCard, PlanCampaign, PlanDiscount, purchasePlans } from './PurchasePlans';
@@ -6,6 +7,7 @@ export interface PurchaseCatalog { plans:PlanCard[]; baseline:PlanCard[]; expire
 export async function loadPurchasePlans(language:string):Promise<PurchaseCatalog> {
   const origin = serviceOrigin(AppStorage.get<boolean>('testEnvironment') === true);
   const request = async (path:string):Promise<string> => {
+    if (!mobileServices.enabled) throw new Error('Remote service disabled');
     const conn = http.createHttp();
     try {
       const response = await conn.request(origin+path,{header:{Accept:'application/json','Accept-Language':language === 'en' ? 'en' : 'zh-CN'},

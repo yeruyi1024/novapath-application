@@ -1,3 +1,4 @@
+import { mobileServices } from './MobileServices';
 interface StoreVersions { huawei?:string }
 interface VersionData { value?:StoreVersions }
 interface VersionCatalog { code?:number; data?:VersionData }
@@ -11,7 +12,7 @@ function versionParts(version:string):number[] | undefined {
 }
 
 export function mobileVersionUrl(test:boolean):string {
-  return 'https://api-overmind.youdao.com/openapi/get/luna/hardware/lobsterai/' + (test ? 'test' : 'prod') + '/mobile-version';
+  return mobileServices.catalogs + '/' + (test ? 'test' : 'prod') + '/mobile-version';
 }
 
 export function availableAppVersion(body:string, installed:string):string {

@@ -1,3 +1,4 @@
+import { mobileServices } from './MobileServices';
 import { common } from '@kit.AbilityKit';
 import { http } from '@kit.NetworkKit';
 import { fileIo as fs } from '@kit.CoreFileKit';
@@ -35,9 +36,10 @@ export function loadModelIcons(ctx:common.Context):void {
 }
 
 async function refreshIcons(environment:string,file:string):Promise<void> {
+  if (!mobileServices.enabled) return;
   const req = http.createHttp();
   try {
-    const result = await req.request('https://api-overmind.youdao.com/openapi/get/luna/hardware/lobsterai/'+environment+'/models-by-id',{
+    const result = await req.request(mobileServices.catalogs + '/'+environment+'/models-by-id',{
       usingCache:false,maxRedirects:0,maxLimit:limit,connectTimeout:15000,readTimeout:15000,expectDataType:http.HttpDataType.STRING
     });
     if (result.responseCode !== 200 || scope !== environment) return;

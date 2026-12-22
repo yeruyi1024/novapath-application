@@ -38,7 +38,7 @@ export async function renderActivityCard(ctx:common.UIAbilityContext, chart:Acti
     const logo = await source.createPixelMap();
     try { canvas.drawImage(logo,left,57,60,60); } finally { await logo.release(); }
   } finally { await source.release(); }
-  label(interfaceText('LobsterAI 有道龙虾',language),left+76,90,width-76,36,true,false,false);
+  label(interfaceText('novapath 有道龙虾',language),left+76,90,width-76,36,true,false,false);
   label('@'+name,left+76,120,width-76,24,false,true,false);
   weeks.forEach((week,col) => week.cells.forEach(c => rect(left+col*31,148+c.row*31,25,25,7,activityColors[c.level])));
   const names = ['累计 Token','峰值 Token','当前连续','最长连续'];

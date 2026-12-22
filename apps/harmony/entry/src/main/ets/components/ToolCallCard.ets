@@ -12,7 +12,7 @@ export function activityToolIcon(toolName:string, displayKind?:string): Resource
     if (['write', 'writefile', 'edit', 'editfile', 'multiedit', 'applypatch'].includes(name)) { return $r('app.media.activity_edit'); }
     if (['glob', 'grep', 'find', 'ls', 'search', 'searchfiles', 'filesearch', 'listdir', 'memorysearch', 'memoryget'].includes(name)) { return $r('app.media.activity_search'); }
     if (['cloudsearch', 'cloudwebfetch', 'websearch', 'searchweb', 'webfetch', 'fetch', 'fetchurl', 'fetchpage', 'browser', 'agentbrowser'].includes(name)) { return $r('app.media.activity_web'); }
-    if (['lobsteraivideogenerate', 'lobsteraiimagegenerate', 'image', 'viewimage'].includes(name)) { return $r('app.media.activity_media'); }
+    if (['novapathvideogenerate', 'novapathimagegenerate', 'image', 'viewimage'].includes(name)) { return $r('app.media.activity_media'); }
     if (['sessionsspawn', 'sessionsyield', 'sessionssend', 'sessionsread', 'sessionshistory', 'sessionslist', 'sessionsresume'].includes(name)) { return $r('app.media.activity_agent'); }
     if (['progresscard', 'updateplan', 'todowrite'].includes(name)) { return $r('app.media.activity_todo'); }
     if (['cron'].includes(name)) { return $r('app.media.activity_schedule'); }

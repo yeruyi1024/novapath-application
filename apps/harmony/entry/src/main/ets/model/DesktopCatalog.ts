@@ -95,7 +95,7 @@ export function deviceMetadata(d: Desktop): string {
   const instance = (d.instanceLabel ?? '').trim();
   const name = deviceName(d);
   return [platform,version && !/^v/i.test(version) ? 'v' + version : version,
-    d.hostName !== name ? d.hostName : '', instance !== name && !['默认配置','default','lobsterai'].includes(instance.toLowerCase()) ? instance : '']
+    d.hostName !== name ? d.hostName : '', instance !== name && !['默认配置','default','novapath'].includes(instance.toLowerCase()) ? instance : '']
     .filter(s => !!s?.trim()).join(' · ');
 }
 

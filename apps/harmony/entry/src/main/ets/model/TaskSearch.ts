@@ -83,7 +83,7 @@ export function searchSubtitle(device?:string,agentId?:string,agentName?:string,
   const host = raw.length > 6 && raw.toLowerCase().endsWith('.local') ? raw.slice(0,-6).trim() || raw : raw;
   const id = agentId?.trim() || 'main';
   const name = agentName?.trim() || '';
-  const main = ['','main','lobster','lobsterai','lobster ai','主 agent','主agent','主助手','main agent','primary agent','default agent'];
+  const main = ['','main','lobster','novapath','lobster ai','主 agent','主agent','主助手','main agent','primary agent','default agent'];
   const agent = agentName == null ? '' : id === 'main' && main.includes(name.toLowerCase()) ? mainLabel : name || id;
   return [host,agent].filter(value => !!value).join(' · ');
 }

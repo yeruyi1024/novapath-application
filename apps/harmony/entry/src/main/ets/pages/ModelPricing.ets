@@ -175,7 +175,7 @@ struct ModelPricing {
         Column({space:12}) {
           Column({space:8}) {
             Text(this.tr('选择适合你的模型')).fontSize(20).lineHeight('28fp').fontWeight(600).fontColor($r('app.color.pricing_primary'))
-            Text(this.tr('对比 LobsterAI 提供的文本、图片、视频模型的能力与价格，帮你快速匹配你的工作流')).fontSize(14).lineHeight('20fp').fontColor($r('app.color.pricing_secondary'))
+            Text(this.tr('对比 novapath 提供的文本、图片、视频模型的能力与价格，帮你快速匹配你的工作流')).fontSize(14).lineHeight('20fp').fontColor($r('app.color.pricing_secondary'))
           }.width('100%').alignItems(HorizontalAlign.Start)
           if (numberText(this.catalog?.creditsPerYuan) !== '—') { this.label(this.tr('价格换算：1元 = %@ 积分').replace('%@',numberText(this.catalog?.creditsPerYuan))) }
           if (this.failed) {

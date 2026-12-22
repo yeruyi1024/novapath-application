@@ -99,7 +99,7 @@ test('double taps cannot skip either confirmation or reuse a dismissed dialog',a
   assert.deepEqual(f.routes,['pages/LoginMethod']);
 });
 
-test('LobsterAI balance and subscription are checked again before committing',async()=>{
+test('novapath balance and subscription are checked again before committing',async()=>{
   const f=fixture();await f.page.load();
   f.plan='active';f.credits='0.01';f.offset=200;
   await f.confirm();

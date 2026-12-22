@@ -1,3 +1,4 @@
+import { mobileServices } from '../model/MobileServices';
 import { analytics } from '../model/AppAnalytics';
 import { orderedDevices } from '../model/DeviceListOrder';
 import { moreHorizontalIcon } from './MoreHorizontalIcon';
@@ -27,7 +28,7 @@ import { pasteboard } from '@kit.BasicServicesKit';
 interface MobileIdentity { shortLabel:string; registeredName?:string }
 interface MobileConnectionPage { currentDevice?:MobileIdentity }
 
-const website = 'https://lobsterai.youdao.com/';
+const website = mobileServices.website + '/';
 
 @Component
 export struct DeviceSetup {
@@ -206,7 +207,7 @@ export struct DeviceSetup {
   }
   private async share(): Promise<void> {
     const data = new systemShare.SharedData({utd:'general.plain-text',
-      content:this.tr('在电脑浏览器打开下载 LobsterAI，即可用手机远程控制电脑执行任务：')+' '+website});
+      content:this.tr('在电脑浏览器打开下载 novapath，即可用手机远程控制电脑执行任务：')+' '+website});
     try {
       await new systemShare.ShareController(data).show(this.getUIContext().getHostContext() as common.UIAbilityContext,{});
     } catch (_) { this.getUIContext().getPromptAction().showToast({message:this.tr('分享失败')}); }
@@ -251,7 +252,7 @@ export struct DeviceSetup {
       this.feature($r('app.media.device_check_circle_filled'),'后台长时执行，手机随时审批','离开工位也能实时查看进度并远程确认操作')
       }
       if (!compact || this.expanded) {
-      if (compact) { Divider().strokeWidth(0.5).color($r('app.color.border')); Text(this.tr('在电脑端安装 LobsterAI、登录同一账号并开启“手机控制电脑”，回到此页刷新即可自动关联。')).fontSize(12.5).lineHeight('17fp') }
+      if (compact) { Divider().strokeWidth(0.5).color($r('app.color.border')); Text(this.tr('在电脑端安装 novapath、登录同一账号并开启“手机控制电脑”，回到此页刷新即可自动关联。')).fontSize(12.5).lineHeight('17fp') }
       Button({type:ButtonType.Normal,stateEffect:false}) {
         Row({space:8}) {
           this.glyph($r('app.media.device_share'),16,$r('app.color.primary_action_text'))
@@ -261,12 +262,12 @@ export struct DeviceSetup {
         .backgroundColor($r('app.color.primary_action_surface')).onClick(() => this.share())
       Button({type:ButtonType.Normal,stateEffect:false}) {
         Row({space:4}) {
-          Text('lobsterai.youdao.com').fontSize(14).lineHeight('20fp').layoutWeight(1).fontColor($r('app.color.ink'))
+          Text(website).fontSize(14).lineHeight('20fp').layoutWeight(1).fontColor($r('app.color.ink'))
           Image(this.copied ? $r('app.media.device_check') : $r('app.media.preview_copy')).width(15).height(15).scale({x:1.05,y:1.05}).accessibilityLevel('no').colorFilter(iconTint($r('app.color.ink')))
           Text(this.tr(this.copied ? '已复制' : '复制链接')).fontSize(12.5).lineHeight('17fp').fontColor($r('app.color.ink'))
         }.width('100%').padding({left:12,right:12})
       }.padding(0).id('device-copy').width('100%').constraintSize({minHeight:44}).borderRadius(12).backgroundColor($r('app.color.device_auxiliary'))
-        .accessibilityText('lobsterai.youdao.com, ' + this.tr(this.copied ? '已复制' : '复制链接')).onClick(() => this.copy())
+        .accessibilityText(website + ', ' + this.tr(this.copied ? '已复制' : '复制链接')).onClick(() => this.copy())
       }
     }.width('100%').padding({left:compact ? 16 : 18,right:compact ? 16 : 18,top:compact ? 14 : 18,bottom:compact ? 14 : 18}).alignItems(HorizontalAlign.Start).backgroundColor($r('app.color.surface')).borderRadius(18).border({width:0.5,color:$r('app.color.border'),radius:18})
   }
@@ -274,7 +275,7 @@ export struct DeviceSetup {
   steps() {
     Column({space:12}) {
       Text(this.tr('3 步连接你的电脑')).fontSize(15.5).fontWeight(600)
-      this.item('1.  '+this.tr('电脑安装 LobsterAI 桌面版'),'在电脑浏览器打开 lobsterai.youdao.com 下载安装')
+      this.item('1.  '+this.tr('电脑安装 novapath 桌面版'),'请联系管理员获取桌面版安装包')
       this.item('2.  '+this.tr('登录同一账号并开启远控'),'在电脑端设置中开启“手机控制电脑”')
       this.item('3.  '+this.tr('回到 App 立即开始遥控'),'同账号电脑会自动关联，随时切过去发任务')
       Button(this.tr(this.loading ? '正在检测电脑…' : '我已开启，检查连接'),{type:ButtonType.Normal,stateEffect:false}).borderRadius(12).fontSize(15.5).fontWeight(600).enabled(this.canRefresh()).id('device-check').width('100%').constraintSize({minHeight:44})
@@ -307,14 +308,14 @@ export struct DeviceSetup {
     this.helpDialog.open();
   }
   private openRecoveryHelp(d:Desktop):void {
-    const message = d.connection?.resumeRequiresUpgrade ? '请先将这台电脑上的 LobsterAI 更新至支持恢复连接的版本，再进入“手机控制电脑”相关设置，恢复远程连接。完成后，回到 App，点击右上角刷新查看连接状态。' :
-      d.connection?.connectionState === 'removed' ? '请在这台电脑上打开 LobsterAI，进入“手机控制电脑”相关设置，恢复远程连接。完成后，回到 App，点击右上角刷新查看连接状态。App 暂不支持直接重新连接电脑。' :
-      '请确认电脑已联网，并在 LobsterAI 中检查“手机控制电脑”相关设置。如果此前断开过电脑连接，请先在电脑端恢复；若提示需要更新，请先更新电脑版。完成后回到 App，点击右上角刷新。';
+    const message = d.connection?.resumeRequiresUpgrade ? '请先将这台电脑上的 novapath 更新至支持恢复连接的版本，再进入“手机控制电脑”相关设置，恢复远程连接。完成后，回到 App，点击右上角刷新查看连接状态。' :
+      d.connection?.connectionState === 'removed' ? '请在这台电脑上打开 novapath，进入“手机控制电脑”相关设置，恢复远程连接。完成后，回到 App，点击右上角刷新查看连接状态。App 暂不支持直接重新连接电脑。' :
+      '请确认电脑已联网，并在 novapath 中检查“手机控制电脑”相关设置。如果此前断开过电脑连接，请先在电脑端恢复；若提示需要更新，请先更新电脑版。完成后回到 App，点击右上角刷新。';
     this.showNotice('如何恢复', message);
   }
   private openSyncHelp(d:Desktop):void {
-    this.showNotice('记录同步异常', canCreate(d) ? '电脑当前在线，仍可正常发送新任务，但历史记录同步暂时失败。请检查电脑网络是否稳定、确认桌面版 LobsterAI 正在运行，然后回到 App 点击刷新重试。' :
-      '电脑当前在线，但历史记录同步暂时失败。请检查电脑网络是否稳定、确认桌面版 LobsterAI 正在运行，然后回到 App 点击刷新重试。');
+    this.showNotice('记录同步异常', canCreate(d) ? '电脑当前在线，仍可正常发送新任务，但历史记录同步暂时失败。请检查电脑网络是否稳定、确认桌面版 novapath 正在运行，然后回到 App 点击刷新重试。' :
+      '电脑当前在线，但历史记录同步暂时失败。请检查电脑网络是否稳定、确认桌面版 novapath 正在运行，然后回到 App 点击刷新重试。');
   }
   @Link managementId:string;
   @State menuX:number = 0;

@@ -1,3 +1,4 @@
+import { mobileServices } from '../model/MobileServices';
 import { navigationPadding } from '../components/GlassSurface';
 import { playTapFeedback } from '../components/CopyFeedback';
 import { analytics } from '../model/AppAnalytics';
@@ -30,17 +31,15 @@ import { webview } from '@kit.ArkWeb';
 import { url } from '@kit.ArkTS';
 import { SystemBarLayer, chooseTheme, restoreTheme, themeLabels } from '../model/AppTheme';
 
-const REPOSITORY_URL = 'https://github.com/netease-youdao/LobsterAI';
-const LICENSE_URL = REPOSITORY_URL + '/blob/main/LICENSE';
-const FORK_URL = REPOSITORY_URL + '/fork';
-const MANUAL_CLOSURE_URL:string = 'https://shared.ydstatic.com/dict/market/cancel_dict_account/index.html';
+const LICENSE_URL = mobileServices.opensource_org + '/license/mit';
+const MANUAL_CLOSURE_URL:string = mobileServices.closureManual;
 interface ProfileParams { account?: string; showAbout?:boolean; showUsage?:boolean; policyFile?: string; feedbackPolicy?: boolean }
 interface PolicyDocument { title:string; file:string; url?:string }
 const policies: PolicyDocument[] = [
   {title:'服务协议',file:'service_agreement.html'},
   {title:'个人信息处理规则',file:'personal_information_processing.html'},
   {title:'个人信息收集清单',file:'personal_information.html'},
-  {title:'第三方信息共享清单',file:'lobsterai-sdk.html'}
+  {title:'第三方信息共享清单',file:'novapath-sdk.html'}
 ];
 const themeIcons: Resource[] = [$r('app.media.profile_appearance'),$r('app.media.profile_sun'),$r('app.media.profile_moon')];
 
@@ -97,7 +96,7 @@ struct Profile {
     AppStorage.setOrCreate('profileSection',this.page);
     const page = this.policy ? 'legal_document' : this.page === '积分与用量' ? 'usage' :
       this.page === '语言' ? 'language' : this.page === '字体大小' ? 'fontSize' : this.page === '隐私与权限' ? 'privacy' :
-      this.page === '帮助与反馈' ? 'help' : this.page === '关于LobsterAI' ? 'about' : 'profile';
+      this.page === '帮助与反馈' ? 'help' : this.page === '关于novapath' ? 'about' : 'profile';
     analytics.page(page);
     if (this.pageVisible && this.page === '我的') this.loadSummary(true);
   }
@@ -208,7 +207,7 @@ struct Profile {
     const params = router.getParams() as ProfileParams;
     this.account = params?.account || '未登录';
     if (params?.showUsage) this.page = '积分与用量';
-    if (params?.showAbout) this.page = '关于LobsterAI';
+    if (params?.showAbout) this.page = '关于novapath';
     const additionalPolicies:PolicyDocument[] = [{title:'注销须知',file:'cancel_account.html'},
       {title:'人工注销方式',file:'closure-manual',url:MANUAL_CLOSURE_URL},
       {title:'订阅服务条款',file:'service_terms.html'},{title:'会员自动续费规则',file:'auto_penewal.html'}];
@@ -229,7 +228,7 @@ struct Profile {
     this.resetGesture();
     const params = router.getParams() as ProfileParams;
     if (params?.feedbackPolicy || params?.policyFile || params?.showUsage && this.page === '积分与用量') { router.back(); return; }
-    if (this.policy) { this.policy = ''; this.page = '关于LobsterAI'; }
+    if (this.policy) { this.policy = ''; this.page = '关于novapath'; }
     else if (this.page !== '我的') { this.page = '我的'; }
     else { router.back(); }
   }
@@ -238,7 +237,7 @@ struct Profile {
   private openPolicy(item:PolicyDocument):void {
     this.resetGesture();
     this.progress = 0;
-    this.policy = item.url || 'https://c.youdao.com/dict/hardware/law/' + item.file;
+    this.policy = item.url || mobileServices.legalPages + '/' + item.file;
     this.page = item.title;
   }
   private allowed(raw: string): boolean {
@@ -410,12 +409,12 @@ struct Profile {
         }.backgroundColor($r('app.color.surface')).borderRadius(18).border({width:.5,color:$r('app.color.border'),radius:18}).clip(true)
         Column() {
           Column() {
-            this.row('关于LobsterAI',$r('app.media.profile_about_circle'),$r('app.media.profile_disclosure'))
-          }.id('profile-about').onClick(() => { this.page = '关于LobsterAI'; })
+            this.row('关于novapath',$r('app.media.profile_about_circle'),$r('app.media.profile_disclosure'))
+          }.id('profile-about').onClick(() => { this.page = '关于novapath'; })
           Divider().strokeWidth(0.5).color($r('app.color.profile_separator')).margin({left:52,right:18})
           Column() { this.row(this.tr('当前版本')+' '+this.version,$r('app.media.profile_version'),$r('app.media.profile_disclosure'),true) }
             .id('profile-version').accessibilityRole(AccessibilityRoleType.BUTTON)
-            .accessibilityDescription(this.availableVersion ? this.tr('LobsterAI %s 已发布，可前往更新。').replace('%s',this.availableVersion) : '')
+            .accessibilityDescription(this.availableVersion ? this.tr('novapath %s 已发布，可前往更新。').replace('%s',this.availableVersion) : '')
             .onClick(() => this.openVersion())
         }.backgroundColor($r('app.color.surface')).borderRadius(18).border({width:.5,color:$r('app.color.border'),radius:18}).clip(true)
         if (!localPreview && accountService.signOut && this.account !== '未登录') {
@@ -504,46 +503,11 @@ struct Profile {
       .id(id).accessibilityGroup(true).accessibilityRole(AccessibilityRoleType.BUTTON).onClick(action)
   }
   @Builder
-  openSourceButton(label:string,icon:Resource,uri:string) {
-    Row({space:6}) {
-      Image(icon).width(16).height(16)
-      Text(label).fontSize(14).lineHeight('20fp').fontWeight(500).fontColor($r('app.color.ink'))
-    }.width(this.fontScale >= 1.4 ? '100%' : 'calc(50% - 5vp)').constraintSize({minHeight:48})
-      .justifyContent(FlexAlign.Center).backgroundColor($r('app.color.profile_canvas')).borderRadius(12)
-      .id('about-'+label.toLowerCase()).accessibilityGroup(true).accessibilityRole(AccessibilityRoleType.BUTTON)
-      .onClick(() => this.openAboutLink(uri))
-  }
-  @Builder
-  openSourceCard() {
-    Column({space:14}) {
-      Row({space:12}) {
-        Image($r('app.media.profile_github_mark')).width(24).height(24)
-        Column({space:6}) {
-          Text(this.tr('LobsterAI 已基于 MIT 协议开源')).fontSize(15.5).lineHeight('22fp').fontWeight(600).fontColor($r('app.color.ink'))
-          Text(this.tr('如果它帮到了你，欢迎到 GitHub 点个 Star，也欢迎 Fork 一起共建。'))
-            .fontSize(14).lineHeight('20fp').fontColor($r('app.color.secondary'))
-        }.layoutWeight(1).alignItems(HorizontalAlign.Start)
-      }.width('100%').alignItems(VerticalAlign.Top)
-      if (this.fontScale >= 1.4) {
-        Column({space:10}) {
-          this.openSourceButton('Star',$r('app.media.profile_star'),REPOSITORY_URL)
-          this.openSourceButton('Fork',$r('app.media.profile_repo_forked'),FORK_URL)
-        }.width('100%')
-      } else {
-        Row({space:10}) {
-          this.openSourceButton('Star',$r('app.media.profile_star'),REPOSITORY_URL)
-          this.openSourceButton('Fork',$r('app.media.profile_repo_forked'),FORK_URL)
-        }.width('100%')
-      }
-    }.id('about-open-source').width('100%').margin({top:16}).padding({left:18,right:18,top:16,bottom:16})
-      .backgroundColor($r('app.color.surface')).borderRadius(18).border({width:0.5,color:$r('app.color.border'),radius:18})
-  }
-  @Builder
   about() {
     Scroll() {
       Column() {
         Image($r('app.media.login_brand')).width(64).height(64).border({width:0.5,color:$r('app.color.profile_separator'),radius:16})
-          .id('about-logo').borderRadius(16).clip(true).accessibilityRole(AccessibilityRoleType.BUTTON).accessibilityText('LobsterAI')
+          .id('about-logo').borderRadius(16).clip(true).accessibilityRole(AccessibilityRoleType.BUTTON).accessibilityText('NovaPath')
           .onClick(() => {
             if (!this.testMode && !this.testUnlocked && this.unlockGesture.tap(systemDateTime.getUptime(systemDateTime.TimeType.ACTIVE))) this.testUnlocked=true;
           })
@@ -568,18 +532,10 @@ struct Profile {
             })
             Divider().strokeWidth(0.5).color($r('app.color.profile_separator')).margin({left:18,right:18})
           },(item: PolicyDocument) => item.file)
-          this.aboutRow('about-repository','开源地址',REPOSITORY_URL,'',() => this.openAboutLink(REPOSITORY_URL))
-          Divider().strokeWidth(0.5).color($r('app.color.profile_separator')).margin({left:18,right:18})
           this.aboutRow('about-license','开源协议','','MIT 协议',() => this.openAboutLink(LICENSE_URL))
         }.width('100%').margin({top:16}).backgroundColor($r('app.color.surface')).borderRadius(18).clip(true).border({width:0.5,color:$r('app.color.border'),radius:18})
-        this.openSourceCard()
       }.width('100%').padding({left:16,right:16,top:16,bottom:24})
     }.width('100%').layoutWeight(1).align(Alignment.Top)
-    Row({space:4}) {
-      Text('浙ICP备2023037206号-67A').fontSize(12.5).lineHeight('17fp').fontColor($r('app.color.secondary'))
-      Image($r('app.media.profile_disclosure')).width(11).height(11).colorFilter(iconTint($r('app.color.profile_tertiary')))
-    }.id('profile-registration').accessibilityGroup(true).accessibilityRole(AccessibilityRoleType.BUTTON).constraintSize({minHeight:48}).margin({bottom:20})
-      .onClick(() => this.openAboutLink('https://beian.miit.gov.cn/'))
   }
   build() {
     Column() {
@@ -610,7 +566,7 @@ struct Profile {
             .onLoadIntercept(e => this.policy === MANUAL_CLOSURE_URL ? e.data.getRequestUrl().split('#')[0] !== MANUAL_CLOSURE_URL : !this.allowed(e.data.getRequestUrl())).onProgressChange(e => { this.progress = Math.max(0,Math.min(100,e.newProgress)); })
           if (this.progress < 100) { Progress({value:this.progress,total:100}).width('100%').height(4) }
         }.width('100%').layoutWeight(1).padding({bottom:1}).backgroundColor($r('app.color.profile_canvas'))
-      } else if (this.page === '关于LobsterAI') { this.about() }
+      } else if (this.page === '关于novapath') { this.about() }
       else if (this.page === '积分与用量') { ProfileUsage({initialBalance:this.balance,pageVisible:this.pageVisible,
         onDialogVisible:(visible:boolean) => { this.dialogOpen = visible; },
         canUpgrade:freePlan(this.plan),

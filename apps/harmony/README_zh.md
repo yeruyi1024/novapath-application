@@ -1,12 +1,12 @@
-# LobsterAI 鸿蒙版
+# novapath 鸿蒙版
 
 [English](README.md)
 
-这是 [LobsterAI 桌面端](https://github.com/netease-youdao/LobsterAI)的 HarmonyOS 客户端。桌面端运行 Agent 和工具，客户端通过 HTTPS 和 WebSocket 同步会话、发送指令并查看交付文件。
+这是 [novapath 桌面端](../../README.md)的 HarmonyOS 客户端。桌面端运行 Agent 和工具，客户端通过 HTTPS 和 WebSocket 同步会话、发送指令并查看交付文件。
 
 ## 公开版范围
 
-公开版使用示例包名 `com.example.lobsterai`。同意隐私协议后可进入首页、浏览界面和设置。默认账号实现不提供登录，客户端不发送行为统计。在线会话、设备发现和远控需要账号服务与桌面授权，订阅支付需要接入支付渠道。
+公开版使用示例包名 `com.example.novapath`。同意隐私协议后可进入首页、浏览界面和设置。默认账号实现不提供登录，客户端不发送行为统计。在线会话、设备发现和远控需要账号服务与桌面授权，订阅支付需要接入支付渠道。
 
 ## 构建与运行
 

@@ -791,7 +791,7 @@ export struct ConversationTimeline {
             detail:interfaceText(this.runState.notice.detail,this.appLanguage)}).id('detail-run-notice')
         } else if (this.controlNotice==='syncOnly' && !this.runState.banner) {
           DesktopRunNotice({title:interfaceText('电脑未开启手机远程控制',this.appLanguage),
-            detail:interfaceText('当前仅开启云端同步，草稿已保留。请在电脑端 LobsterAI 点击左下角“连接手机”并开启“允许手机连接此电脑”，或在“设置 → 设备管理”中开启。',this.appLanguage),
+            detail:interfaceText('当前仅开启云端同步，草稿已保留。请在电脑端 novapath 点击左下角“连接手机”并开启“允许手机连接此电脑”，或在“设置 → 设备管理”中开启。',this.appLanguage),
             actionId:'detail-control-refresh',retryLabel:this.refreshingDevice ? '' : interfaceText('刷新状态',this.appLanguage),
             retryEnabled:!this.refreshingDevice,retryStop:()=>this.refreshDevice()})
         } else if (this.controlNotice==='unavailable' && !this.runState.banner) {

@@ -1,3 +1,4 @@
+import { mobileServices } from './MobileServices';
 import { http } from '@kit.NetworkKit';
 import { Artifact, validArtifactBytes } from './Artifacts';
 import { ArtifactHistory } from './ArtifactHistory';
@@ -26,6 +27,7 @@ export function remoteArtifactPages(origin: string, session: string, headers: Re
   return async (cursor: string | null): Promise<ArtifactPage> => {
     const url = origin + '/api/remote/v1/sessions/' + encodeURIComponent(session) + '/artifacts?limit=50' +
       (cursor === null ? '' : '&cursor=' + encodeURIComponent(cursor));
+    if (!mobileServices.enabled) throw new Error('Remote service disabled');
     const request = http.createHttp();
     try {
       const response = await request.request(url,{header:headers, usingCache:false,maxRedirects:0,readTimeout:15000,

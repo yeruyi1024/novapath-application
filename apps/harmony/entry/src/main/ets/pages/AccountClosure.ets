@@ -138,7 +138,7 @@ struct AccountClosure {
       const risks = closureRisks(await accountService.closePhoneAccount(this.connection!.owner,true));
       this.reason = await this.eligibility();
       if (!this.current()) throw new Error();
-      this.risks = [{name:'网易有道龙虾（LobsterAI）',tips:['丢失会员权益和账号余额','丢失相关联的数据']},...risks];
+      this.risks = [{name:'novapath',tips:['丢失会员权益和账号余额','丢失相关联的数据']},...risks];
       this.phase = 'ready';
     } catch (_) { this.readFailed(); }
   }

@@ -1,3 +1,4 @@
+import { mobileServices } from '../model/MobileServices';
 import { navigationPadding } from '../components/GlassSurface';
 import { SheetIconButton } from '../components/SheetIconButton';
 import { analytics } from '../model/AppAnalytics';
@@ -299,8 +300,8 @@ struct Billing {
   }
   @Builder
   appleLinks() {
-    this.link('查看 Apple 购买记录','https://reportaproblem.apple.com/')
-    this.link('联系 Apple 支持','https://support.apple.com/zh-cn/contact')
+    this.link('查看 Apple 购买记录',mobileServices.reportaproblem_apple_com + '/')
+    this.link('联系 Apple 支持',mobileServices.support_apple_com + '/zh-cn/contact')
   }
   private statusInk(status?:string):Resource {
     if (status === 'issued') return $r('app.color.history_success');

@@ -1,3 +1,4 @@
+import { mobileServices } from './MobileServices';
 import { bundleManager, common } from '@kit.AbilityKit';
 import { productViewManager } from '@kit.AppGalleryKit';
 import { http } from '@kit.NetworkKit';
@@ -6,6 +7,7 @@ import { availableAppVersion, mobileVersionUrl } from './AppVersion';
 export async function checkAppUpdate():Promise<void> {
   const test = AppStorage.get<boolean>('testEnvironment') === true;
   AppStorage.setOrCreate('availableAppVersion','');
+  if (!mobileServices.enabled) return;
   const request = http.createHttp();
   let expired = false;
   const timeout = setTimeout(() => { expired = true; request.destroy(); },8000);
@@ -27,6 +29,7 @@ export async function checkAppUpdate():Promise<void> {
 }
 
 export function openUpdatePage(ctx:common.UIAbilityContext, unavailable:() => void):void {
+  if (!mobileServices.enabled) { unavailable(); return; }
   const bundleName = ctx.abilityInfo.bundleName;
   const openMarket = ():void => {
     ctx.startAbility({action:'ohos.want.action.viewData',uri:'appmarket://details?id='+bundleName}).catch(unavailable);

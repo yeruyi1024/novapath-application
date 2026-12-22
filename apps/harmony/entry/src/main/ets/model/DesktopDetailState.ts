@@ -45,7 +45,7 @@ export function emptyDetail(input:DetailRead):DetailPlaceholder|undefined {
     const label = [name,age].filter(v=>!!v).join(' · ');
     if (state==='retired') return {kind:state,deviceLabel:label,title:'电脑已移除',detail:'该电脑已从账号中移除，无法继续加载未同步的消息。'};
     if (state==='disabled') return {kind:state,deviceLabel:label,title:'电脑已关闭远程控制',detail:'该任务记录暂未同步。请在电脑端开启远程控制后重新查看。'};
-    return {kind:state,deviceLabel:label,title:'电脑已离线',detail:'该任务记录暂未同步。在电脑上打开 LobsterAI 并保持联网，上线后将自动加载。'};
+    return {kind:state,deviceLabel:label,title:'电脑已离线',detail:'该任务记录暂未同步。在电脑上打开 novapath 并保持联网，上线后将自动加载。'};
   }
   if (input.error || input.earlier) return undefined;
   const status = input.status || '';

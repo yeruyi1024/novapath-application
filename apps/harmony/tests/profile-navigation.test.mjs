@@ -22,7 +22,7 @@ test('policy pages return to About or to the external caller and reset the hidde
   view.openPolicy({title:'服务协议',file:'service_agreement.html'});
   assert.equal(view.policy,'https://c.youdao.com/dict/hardware/law/service_agreement.html');
   view.back();
-  assert.equal(view.page,'关于LobsterAI');
+  assert.equal(view.page,'关于novapath');
   assert.equal(view.policy,'');
   view.back();
   assert.equal(view.page,'我的');
@@ -53,14 +53,14 @@ test('help opens a single external browser action per tap burst and reports fail
     visited.push(uri);
     return new Promise((_,fail)=>{reject=fail;});
   }})});
-  const pending=view.open('docs/lobsterai_user_manual');
+  const pending=view.open('docs/novapath_user_manual');
   await view.open('about');
-  assert.deepEqual(visited,['https://lobsterai.youdao.com/#/docs/lobsterai_user_manual']);
+  assert.deepEqual(visited,['https://ai.shilijia.xyz/#/docs/novapath_user_manual']);
   reject(Error('browser unavailable'));
   await pending;
   assert.equal(errors,1);
   const next=view.open('about');
-  assert.equal(visited.at(-1),'https://lobsterai.youdao.com/#/about');
+  assert.equal(visited.at(-1),'https://ai.shilijia.xyz/#/about');
   view.active=false;
   reject(Error('browser unavailable'));
   await next;
@@ -84,7 +84,7 @@ test('help feedback and browser actions share one navigation while opening and c
   assert.equal(routes.length,1);
   view.pageVisible=true;
   await view.open('about');
-  assert.equal(routes.at(-1),'https://lobsterai.youdao.com/#/about');
+  assert.equal(routes.at(-1),'https://ai.shilijia.xyz/#/about');
 });
 
 for(const [child,section,action] of [['ProfileHelp','帮助与反馈','showLinkError'],['ProfileUsage','积分与用量','showRange']]){
@@ -123,7 +123,7 @@ for(const [child,section,action] of [['ProfileHelp','帮助与反馈','showLinkE
 test('profile and policy navigation use fixed page names and omit arbitrary titles and URLs',()=>{
   const log=recordingAnalytics();
   const view=handlers('pages/Profile',['rememberSection'],{analytics:log,AppStorage:{setOrCreate(){}}});
-  for(const page of ['我的','语言','字体大小','隐私与权限','帮助与反馈','积分与用量','关于LobsterAI']){
+  for(const page of ['我的','语言','字体大小','隐私与权限','帮助与反馈','积分与用量','关于novapath']){
     view.page=page;view.rememberSection();view.rememberSection();
   }
   view.policy='https://example.invalid/private';view.page='private';view.rememberSection();
@@ -137,7 +137,7 @@ test('help link attempts distinguish a rejected browser from a successful handof
   Object.assign(view,{active:true,pageVisible:true,showLinkError(){},getUIContext:()=>({getHostContext:()=>({
     startAbility:async({uri})=>{if(uri.includes('user_manual'))throw Error('private URL');}
   })})});
-  await view.open('docs/lobsterai_user_manual');await view.open('about');await view.open('');
+  await view.open('docs/novapath_user_manual');await view.open('about');await view.open('');
   assert.deepEqual(log.events.map(({action,fields})=>[action,fields.page,fields.operation,fields.outcome]),[
     ['help_action','help','open_manual','started'],['help_action','help','open_manual','failed'],
     ['help_action','help','open_community','started'],['help_action','help','open_community','accepted']
@@ -179,23 +179,17 @@ test('privacy opens system settings once per tap burst and distinguishes accepta
   assert.doesNotMatch(JSON.stringify(log.events),/example.test|private-error/);
 });
 
-test('About uses public browser links for the repository, license, Star, Fork and filing',async()=>{
+test('About links to the MIT license without upstream promotion',async()=>{
   const source=readFileSync(new URL('../entry/src/main/ets/pages/Profile.ets',import.meta.url),'utf8');
-  const urls=source.slice(source.indexOf('const REPOSITORY_URL'),source.indexOf('const MANUAL_CLOSURE_URL'));
-  const links=runInNewContext(urls+'\n;({REPOSITORY_URL,LICENSE_URL,FORK_URL})');
-  const repo='https://github.com/netease-youdao/LobsterAI';
-  assert.deepEqual([links.REPOSITORY_URL,links.LICENSE_URL,links.FORK_URL],[repo,repo+'/blob/main/LICENSE',repo+'/fork']);
+  const links={LICENSE_URL:source.match(/const LICENSE_URL = '([^']+)'/)[1]};
+  assert.doesNotMatch(source,/REPOSITORY_URL|FORK_URL|profile-registration/);
   const requests=[];
   const view=handlers('pages/Profile',['openAboutLink'],{});
   view.ctx=()=>({startAbility:async want=>requests.push(want)});
   for(const [,target] of source.matchAll(/this\.aboutRow\('about-[^\n]*?this\.openAboutLink\((\w+)\)/g)){
     await view.openAboutLink(links[target]);
   }
-  const buttons=[...source.matchAll(/this\.openSourceButton\('(Star|Fork)',.*?,(\w+_URL)\)/g)];
-  assert.deepEqual(buttons.map(([,label])=>label),['Star','Fork','Star','Fork']);
-  for(const [,,target] of buttons)await view.openAboutLink(links[target]);
-  await view.openAboutLink(source.match(/this\.openAboutLink\('(https:\/\/beian\.miit\.gov\.cn\/)'\)/)[1]);
-  assert.deepEqual(requests.map(r=>r.uri),[repo,repo+'/blob/main/LICENSE',repo,repo+'/fork',repo,repo+'/fork','https://beian.miit.gov.cn/']);
+  assert.deepEqual(requests.map(r=>r.uri),['https://opensource.org/license/mit']);
   for(const request of requests){
     assert.equal(request.action,'ohos.want.action.viewData');
     assert.deepEqual([...request.entities],['entity.system.browsable']);
@@ -218,29 +212,15 @@ test('About handles browser rejection and synchronous failures without leaving s
   assert.deepEqual(toasts,['Couldn’t open this link.','Couldn’t open this link.']);
 });
 
-test('About uses the Android open-source copy, compact logo, themed icons and large-text button layout',()=>{
+test('About shows a localized MIT license and a compact logo',()=>{
   const source=readFileSync(new URL('../entry/src/main/ets/pages/Profile.ets',import.meta.url),'utf8');
   for(const [zh,en] of [
-    ['开源地址','Source Code'],['开源协议','License'],['MIT 协议','MIT License'],
-    ['LobsterAI 已基于 MIT 协议开源','LobsterAI is open source under the MIT License'],
-    ['如果它帮到了你，欢迎到 GitHub 点个 Star，也欢迎 Fork 一起共建。','If it has helped you, please star it on GitHub. Forks and contributions are welcome too.']
+    ['开源协议','License'],['MIT 协议','MIT License']
   ]){
     assert.ok(source.includes(zh));
     assert.equal(interfaceText(zh,'en'),en);
     assert.equal(interfaceText(zh,'zh-Hans'),zh);
   }
   assert.match(source,/app\.media\.login_brand'\)\)\.width\(64\)\.height\(64\).*radius:16/);
-  assert.match(source,/if \(this.fontScale >= 1\.4\) \{\s+Column\(\{space:10\}\)/);
-  for(const [icon,size] of [['profile_github_mark',24],['profile_star',24],['profile_repo_forked',16]]){
-    const svg=readFileSync(new URL('../entry/src/main/resources/base/media/'+icon+'.svg',import.meta.url),'utf8');
-    assert.ok(source.includes('app.media.'+icon));
-    if(icon==='profile_star') assert.ok(svg.includes('fill="#FBBF24"'));
-    else {
-      const night=readFileSync(new URL('../entry/src/main/resources/dark/media/'+icon+'.svg',import.meta.url),'utf8');
-      assert.ok(svg.includes('fill="#141720"'));
-      assert.equal(night,svg.replace('#141720','#F1F3F8'));
-    }
-    assert.ok(svg.includes('viewBox="0 0 '+size+' '+size+'"'));
-    assert.match(svg,/<path [^>]*d="M[^"]+"/);
-  }
+
 });

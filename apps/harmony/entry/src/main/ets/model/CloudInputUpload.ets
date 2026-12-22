@@ -1,3 +1,4 @@
+import { mobileServices } from './MobileServices';
 import { analytics } from './AppAnalytics';
 import { fileIo,fileUri } from '@kit.CoreFileKit';
 import { cryptoFramework } from '@kit.CryptoArchitectureKit';
@@ -77,6 +78,7 @@ async function uploadPreparedCloudInputs(conn:InputConnection,environment:string
             headers['Content-Type'] = 'application/octet-stream';
             headers['X-Cloud-Environment-Id'] = environment;
             headers['X-Content-SHA256'] = partHash;
+            if (!mobileServices.enabled) throw new Error('Remote service disabled');
             const req = http.createHttp();
             try {
               check();

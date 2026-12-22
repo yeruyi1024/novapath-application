@@ -1,12 +1,12 @@
-# LobsterAI for HarmonyOS
+# novapath for HarmonyOS
 
 [简体中文](README_zh.md)
 
-This is the HarmonyOS companion for [LobsterAI Desktop](https://github.com/netease-youdao/LobsterAI). The desktop runs agents and tools. The app uses HTTPS and WebSocket to sync sessions, send commands and view delivered files.
+This is the HarmonyOS companion for [novapath Desktop](../../README.md). The desktop runs agents and tools. The app uses HTTPS and WebSocket to sync sessions, send commands and view delivered files.
 
 ## Public build
 
-The default bundle name is `com.example.lobsterai`. After accepting the privacy notice you can explore the home screen, navigation and settings. The default provider has no sign-in implementation and the app sends no client analytics. Live sessions, device discovery and remote control require an account service and desktop authorization. Subscriptions require a checkout provider.
+The default bundle name is `com.example.novapath`. After accepting the privacy notice you can explore the home screen, navigation and settings. The default provider has no sign-in implementation and the app sends no client analytics. Live sessions, device discovery and remote control require an account service and desktop authorization. Subscriptions require a checkout provider.
 
 ## Build and run
 

@@ -675,7 +675,7 @@ export struct SessionDrawer {
       Scroll() {
         Column({ space: 2 }) {
           Row() {
-            Text('LobsterAI').fontSize(21).fontColor($r('app.color.ink')).fontWeight(FontWeight.Bold).layoutWeight(1)
+            Text('NovaPath').fontSize(21).fontColor($r('app.color.ink')).fontWeight(FontWeight.Bold).layoutWeight(1)
             Button({ type: ButtonType.Circle, stateEffect: false }) {
               Stack() { this.icon($r('app.media.drawer_search'), 17) }
                 .width(36).height(36).borderRadius(18).backgroundColor($r('app.color.surface'))

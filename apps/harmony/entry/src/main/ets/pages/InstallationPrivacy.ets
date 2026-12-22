@@ -1,3 +1,4 @@
+import { mobileServices } from '../model/MobileServices';
 import { common } from '@kit.AbilityKit';
 import { acceptInstallationPrivacy } from '../auth/InstallationConsent';
 import { accountService } from '../auth/provider';
@@ -27,7 +28,7 @@ struct InstallationPrivacy {
   private openPolicy(filename:string):void {
     if (this.saving) return;
     this.host().startAbility({action:'ohos.want.action.viewData',entities:['entity.system.browsable'],
-      uri:'https://c.youdao.com/dict/hardware/law/'+filename})
+      uri:mobileServices.legalPages + '/'+filename})
       .catch(() => this.toast('暂时无法打开链接，请稍后重试。'));
   }
   private async accept():Promise<void> {
@@ -53,25 +54,25 @@ struct InstallationPrivacy {
   build() {
     Stack() {
       Column() {
-        Text('LobsterAI').fontSize(34).fontWeight(700).fontColor($r('app.color.ink')).margin({top:64})
+        Text('NovaPath').fontSize(34).fontWeight(700).fontColor($r('app.color.ink')).margin({top:64})
       }.width('100%').height('100%').backgroundColor($r('app.color.device_auxiliary')).accessibilityLevel('no-hide-descendants')
       Rect().width('100%').height('100%').foregroundColor($r('app.color.modal_scrim')).accessibilityLevel('no')
       Column({space:24}) {
         Scroll() {
           Column({space:16}) {
-            Text(this.tr('欢迎使用 LobsterAI')).id('installation-title').fontSize(22).fontWeight(600)
+            Text(this.tr('欢迎使用 novapath')).id('installation-title').fontSize(22).fontWeight(600)
               .fontColor($r('app.color.ink')).textAlign(TextAlign.Center).width('100%').padding({bottom:8})
-            this.paragraph('感谢您选择 LobsterAI。我们重视您的隐私与个人信息安全。')
+            this.paragraph('感谢您选择 novapath。我们重视您的隐私与个人信息安全。')
             Text() {
               Span(this.tr('开始使用前，请阅读并了解'))
-              Span(this.tr('《LobsterAI服务协议》')).fontWeight(600).decoration({type:TextDecorationType.Underline})
+              Span(this.tr('《novapath服务协议》')).fontWeight(600).decoration({type:TextDecorationType.Underline})
                 .onClick(() => this.openPolicy('service_agreement.html'))
               Span(this.tr('与'))
-              Span(this.tr('《LobsterAI个人信息处理规则》')).fontWeight(600).decoration({type:TextDecorationType.Underline})
+              Span(this.tr('《novapath个人信息处理规则》')).fontWeight(600).decoration({type:TextDecorationType.Underline})
                 .onClick(() => this.openPolicy('personal_information_processing.html'))
               Span(this.tr('。'))
             }.fontSize(16).lineHeight('24fp').fontColor($r('app.color.ink')).width('100%').enabled(!this.saving)
-            this.paragraph('这两份文件介绍了 LobsterAI 的服务内容和使用规则，以及个人信息的收集、使用、存储、保护和对外提供方式。您也可以从中了解如何管理个人信息、行使相关权利。')
+            this.paragraph('这两份文件介绍了 novapath 的服务内容和使用规则，以及个人信息的收集、使用、存储、保护和对外提供方式。您也可以从中了解如何管理个人信息、行使相关权利。')
             this.paragraph('点击“同意”，表示您接受上述协议与政策，并同意我们在提供基本服务所必需的范围内处理您的个人信息。涉及额外的信息处理或设备权限时，我们会在您使用相应功能前说明用途，并另行征求您的同意。')
           }.width('100%')
         }.width('100%').constraintSize({maxHeight:Math.max(64,Math.min(680,this.availableHeight-32)-128)}).scrollBar(BarState.Auto)

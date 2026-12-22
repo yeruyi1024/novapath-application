@@ -31,7 +31,7 @@ test('public test mode is isolated until an extension supplies its HTTPS origin'
   assert.equal(serviceOrigin(true),'https://example.invalid');
   useTestServiceOrigin('https://test.example');
   assert.equal(serviceOrigin(true),'https://test.example');
-  assert.equal(serviceOrigin(false),'https://lobsterai-server.youdao.com');
+  assert.equal(serviceOrigin(false),'https://novapath-server.shilijia.xyz');
   useTestServiceOrigin(undefined);
   assert.equal(serviceOrigin(true),'https://example.invalid');
 });

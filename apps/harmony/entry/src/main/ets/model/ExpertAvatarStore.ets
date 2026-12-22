@@ -1,3 +1,4 @@
+import { mobileServices } from './MobileServices';
 import { util } from '@kit.ArkTS';
 import { cryptoFramework } from '@kit.CryptoArchitectureKit';
 import { systemDateTime } from '@kit.BasicServicesKit';
@@ -15,6 +16,7 @@ function keyOf(url:string):string { return 'expert_url_v1_'+digest(new util.Text
 function now():number { return systemDateTime.getUptime(systemDateTime.TimeType.STARTUP); }
 function decode(bytes:ArrayBuffer):string { return util.TextDecoder.create('utf-8',{fatal:true}).decodeToString(new Uint8Array(bytes)); }
 async function get(url:string,limit:number,cache:boolean = false):Promise<ArrayBuffer> {
+  if (!mobileServices.enabled) throw new Error('Remote service disabled');
   const request = http.createHttp();
   try {
     const result = await request.request(url,{usingCache:cache,maxRedirects:0,maxLimit:limit,connectTimeout:15000,
@@ -54,7 +56,7 @@ export class ExpertAvatars {
   }
   private async refresh():Promise<void> {
     try {
-      const manifest = expertManifest(decode(await get('https://api-overmind.youdao.com/openapi/get/luna/hardware/lobsterai/'+this.environment+'/expert-store',32768)));
+      const manifest = expertManifest(decode(await get(mobileServices.catalogs + '/'+this.environment+'/expert-store',32768)));
       if (manifest.version!==this.mapping?.version || manifest.sha256!==this.mapping?.sha256) {
         const bytes = await get(manifest.catalogUrl,4*1024*1024);
         const next = expertMapping(decode(bytes),manifest,digest(new Uint8Array(bytes)),keyOf);

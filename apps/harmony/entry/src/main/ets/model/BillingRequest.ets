@@ -1,3 +1,4 @@
+import { mobileServices } from './MobileServices';
 import { http } from '@kit.NetworkKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { accountService } from '../auth/provider';
@@ -25,6 +26,7 @@ export async function requestBilling(initial:InputConnection,path:string,current
     const headers:Record<string,string> = {'Accept':'application/json','Accept-Language':AppStorage.get<string>('appLanguage') || 'zh-Hans'};
     if (token) headers.Authorization = token;
     if (body !== undefined) headers['Content-Type'] = 'application/json; charset=utf-8';
+    if (!mobileServices.enabled && !mobileServices.allowedPaths.includes(path.split("?")[0])) throw new Error('Remote service disabled');
     const request = http.createHttp();
     let reply:BillingReply;
     try {

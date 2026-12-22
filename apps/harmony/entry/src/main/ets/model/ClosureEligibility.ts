@@ -22,9 +22,9 @@ export function closureRisks(raw:string):ClosureRisk[] {
 export interface ClosureBlock { title:string; message:string }
 
 // The account service's 2005 concerns the shared Youdao account. A local
-// LobsterAI eligibility failure has a separate, product-specific explanation.
+// Novapath eligibility failure has a separate, product-specific explanation.
 export function closureBlocks(reason:string):ClosureBlock[] {
-  if (reason) return [{title:'网易有道龙虾（LobsterAI）',message:reason}];
+  if (reason) return [{title:'novapath',message:reason}];
   return [
     {title:'有道词典',message:'账户余额未提取，无法注销'},
     {title:'有道翻译官',message:'账户余额未提取，无法注销'},

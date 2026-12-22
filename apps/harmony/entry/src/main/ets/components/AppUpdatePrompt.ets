@@ -61,7 +61,7 @@ export struct AppUpdatePrompt {
     this.dialog = new CustomDialogController({
       onWillDisappear:() => dialogBars.hide(),
       builder:CompactConfirmationDialog({bars:dialogBars,showBrand:true,
-        title:this.tr('发现新版本'),message:this.tr('LobsterAI %s 已发布，可前往更新。').replace('%s',this.version),
+        title:this.tr('发现新版本'),message:this.tr('novapath %s 已发布，可前往更新。').replace('%s',this.version),
         cancelLabel:this.tr('暂不更新'),confirmLabel:this.tr('立即更新'),
         cancelId:'app-update-later',confirmId:'app-update-now',cancelAction:dismiss,confirmAction:() => {
           dismiss();

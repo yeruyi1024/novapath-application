@@ -15,7 +15,7 @@ test('the collector query uses deterministic Java form encoding, event time and 
   const query=new URL(encoded).searchParams;
   assert.deepEqual([...query.keys()],[...query.keys()].sort());
   assert.deepEqual(Object.fromEntries(query),{
-    _npid:'wisdom',_ncat:'actions',client_schema_version:'3',action:'lobsterai_harmony_navigation',
+    _npid:'wisdom',_ncat:'actions',client_schema_version:'3',action:'novapath_harmony_navigation',
     os_platform:'harmony',uuid:installation.uuid,eventId:event.id,uts:String(event.createdAt),
     keyfrom:'huawei',firstKeyfrom:'official',latestKeyfrom:'huawei',distribution_channel:'huawei',
     ...event.context,...event.fields});

@@ -1,3 +1,4 @@
+import { mobileServices } from './MobileServices';
 import { analytics } from './AppAnalytics';
 import { fileIo,fileUri } from '@kit.CoreFileKit';
 import { cryptoFramework } from '@kit.CryptoArchitectureKit';
@@ -115,6 +116,7 @@ async function uploadPreparedInputs(conn:InputConnection,device:string,draftId:s
           partHeaders['Content-Type'] = 'application/octet-stream';
           partHeaders['X-Content-SHA256'] = hex((await digest.digest()).data);
           check();
+          if (!mobileServices.enabled) throw new Error('Remote service disabled');
           const req = http.createHttp();
           try {
             const response = await req.request(conn.origin+path+'/parts/'+n,{method:http.RequestMethod.PUT,header:partHeaders,

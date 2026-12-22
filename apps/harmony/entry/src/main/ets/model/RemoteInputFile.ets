@@ -1,3 +1,4 @@
+import { mobileServices } from './MobileServices';
 import { image } from '@kit.ImageKit';
 import { common } from '@kit.AbilityKit';
 import { http } from '@kit.NetworkKit';
@@ -13,6 +14,7 @@ export interface InputConnection { accountOwner?:string; maxReplyContentBytes?:n
 export async function downloadInputFile(ctx:common.Context, connection:InputConnection, session:string,
   message:string, block:ToolBlock): Promise<string> {
   const asset = block.assetId ?? '';
+  if (!mobileServices.enabled) throw new Error('Remote service disabled');
   const request = http.createHttp();
   let metadata: InputMetadata;
   try {
@@ -36,6 +38,7 @@ export async function downloadInputImage(connection:InputConnection, session:str
   const headers: Record<string,string> = {};
   Object.keys(connection.headers).forEach((k:string) => { headers[k] = connection.headers[k]; });
   headers['Accept'] = 'application/octet-stream';
+  if (!mobileServices.enabled) throw new Error('Remote service disabled');
   const request = http.createHttp();
   try {
     const response = await request.request(url,{header:headers,maxRedirects:0,maxLimit:limit,usingCache:false,

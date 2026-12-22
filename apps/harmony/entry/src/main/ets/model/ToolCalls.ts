@@ -642,8 +642,8 @@ export function callTitle(call:ToolCall,language:string = 'zh-Hans'):string {
   }
   if (name === 'sessionsyield') { return english ? 'Waiting for subagents' : (live ? '正在等待子 Agent 完成' : '等待子 Agent 完成'); }
   if (name === 'sessionsspawn') { return english ? (live ? 'Starting a subagent' : 'Started a subagent') : (live ? '正在启动子 Agent' : '启动了子 Agent'); }
-  if (name === 'lobsteraiimagegenerate' || name === 'lobsteraivideogenerate') {
-    const medium = name === 'lobsteraiimagegenerate' ? '图片' : '视频';
+  if (name === 'novapathimagegenerate' || name === 'novapathvideogenerate') {
+    const medium = name === 'novapathimagegenerate' ? '图片' : '视频';
     if (!live) return english ? (medium === '图片' ? 'Generated an image' : 'Generated a video') : '生成了' + medium;
     if (field(obj,['action']) === 'status' && typeof obj['taskId'] === 'string') return english ? (medium === '图片' ? 'Generating image...' : 'Generating video...') : medium + '生成中...';
   }

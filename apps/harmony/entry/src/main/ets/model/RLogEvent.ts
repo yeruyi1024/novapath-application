@@ -1,3 +1,4 @@
+import { mobileServices } from './MobileServices';
 // Business telemetry accepts only stable action names and protocol fields.
 // Runtime context is separate so a caller cannot override identity or attribution.
 export interface RLogEvent {
@@ -78,14 +79,15 @@ export function rlogUrl(event:RLogEvent,installation:RLogInstallation,channel:st
   if (!validRLogEvent(event) || !validRLogUuid(installation.uuid) || !validRLogChannel(installation.firstChannel) ||
     !validRLogChannel(channel)) return undefined;
   const values:Record<string,string> = {
-    _npid:'wisdom', _ncat:'actions', action:'lobsterai_harmony_'+event.action, uuid:installation.uuid,
+    _npid:'wisdom', _ncat:'actions', action:'novapath_harmony_'+event.action, uuid:installation.uuid,
     eventId:event.id, uts:String(event.createdAt), os_platform:'harmony', client_schema_version:'3',
     firstKeyfrom:installation.firstChannel, latestKeyfrom:channel, keyfrom:channel, distribution_channel:channel
   };
   Object.assign(values,event.context,event.fields);
   try {
     const query = Object.keys(values).sort().map(key => formEncode(key)+'='+formEncode(values[key])).join('&');
-    const url = 'https://rlogs.youdao.com/rlog.php?'+query;
+    if (!mobileServices.enabled) return undefined;
+    const url = mobileServices.analytics + '?'+query;
     // All bytes in an encoded query are ASCII.
     return url.length <= maxUrlBytes ? url : undefined;
   } catch {

@@ -121,8 +121,8 @@ export struct ProfilePrivacy {
         this.section('数据与隐私')
         Column({space:8}) {
           Row({space:12}) {
-            Text(this.tr('帮助改进 LobsterAI')).fontSize(15.5).lineHeight('22fp').fontWeight(600).fontColor($r('app.color.ink')).layoutWeight(1)
-            ProfileSwitch({checked:this.analytics,controlId:'privacy-analytics',label:this.tr('帮助改进 LobsterAI'),
+            Text(this.tr('帮助改进 novapath')).fontSize(15.5).lineHeight('22fp').fontWeight(600).fontColor($r('app.color.ink')).layoutWeight(1)
+            ProfileSwitch({checked:this.analytics,controlId:'privacy-analytics',label:this.tr('帮助改进 novapath'),
               onChanged:(on:boolean) => this.setAnalytics(on)}).enabled(!this.savingAnalytics && !this.analyticsUnavailable)
           }.width('100%').constraintSize({minHeight:48})
           if (this.analyticsUnavailable) {

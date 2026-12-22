@@ -1,3 +1,4 @@
+import { mobileServices } from './MobileServices';
 import { http } from '@kit.NetworkKit';
 import { accountService } from '../auth/provider';
 import { InputConnection } from './RemoteInputFile';
@@ -43,6 +44,7 @@ export async function requestRemoteJson(conn:InputConnection,path:string,body?:s
     if (body) headers['Content-Type'] = 'application/json';
     if (conn.supportsSessionReads && path === '/api/remote/v1/connection-tickets') headers['X-Remote-Session-Reads'] = '1';
     if (projection) headers['X-Remote-Projection-Version'] = projection;
+    if (!mobileServices.enabled && !mobileServices.allowedPaths.includes(path.split("?")[0])) throw new Error('Remote service disabled');
     const req = http.createHttp();
     let response:http.HttpResponse;
     try {
