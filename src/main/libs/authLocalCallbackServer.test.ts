@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
+import { SERVER_CONFIG } from '../../shared/config/server';
 import {
   appendCallbackReturnTo,
   appendLoginParams,
@@ -10,7 +11,7 @@ import {
 describe('appendLoginParams', () => {
   test('appends params inside hash route query for portal URLs', () => {
     const result = appendLoginParams(
-      'https://lobsterai.youdao.com/portal#/login',
+      'https://ai.shilijia.xyz/portal#/login',
       {
         source: 'electron',
         redirect_uri: 'http://127.0.0.1:43210/auth/callback',
@@ -19,18 +20,18 @@ describe('appendLoginParams', () => {
     );
 
     expect(result).toBe(
-      'https://lobsterai.youdao.com/portal#/login?source=electron&redirect_uri=http%3A%2F%2F127.0.0.1%3A43210%2Fauth%2Fcallback&state=test-state',
+      'https://ai.shilijia.xyz/portal#/login?source=electron&redirect_uri=http%3A%2F%2F127.0.0.1%3A43210%2Fauth%2Fcallback&state=test-state',
     );
   });
 
   test('preserves existing hash route params', () => {
     const result = appendLoginParams(
-      'https://lobsterai.youdao.com/portal#/login?invitationCode=ABC123',
+      'https://ai.shilijia.xyz/portal#/login?invitationCode=ABC123',
       { source: 'electron' },
     );
 
     expect(result).toBe(
-      'https://lobsterai.youdao.com/portal#/login?invitationCode=ABC123&source=electron',
+      'https://ai.shilijia.xyz/portal#/login?invitationCode=ABC123&source=electron',
     );
   });
 
@@ -47,11 +48,11 @@ describe('appendCallbackReturnTo', () => {
   test('adds portal return URL to the local callback redirect URI', () => {
     const result = appendCallbackReturnTo(
       'http://127.0.0.1:43210/auth/callback',
-      'https://lobsterai.youdao.com/portal#/login?source=electron&electronLogin=success',
+      'https://ai.shilijia.xyz/portal#/login?source=electron&electronLogin=success',
     );
 
     expect(result).toBe(
-      'http://127.0.0.1:43210/auth/callback?return_to=https%3A%2F%2Flobsterai.youdao.com%2Fportal%23%2Flogin%3Fsource%3Delectron%26electronLogin%3Dsuccess',
+      'http://127.0.0.1:43210/auth/callback?return_to=https%3A%2F%2Fai.shilijia.xyz%2Fportal%23%2Flogin%3Fsource%3Delectron%26electronLogin%3Dsuccess',
     );
   });
 });
@@ -133,11 +134,9 @@ describe('startAuthLocalCallback', () => {
     expect(codes).toEqual(['abc123']);
   });
 
-  test('returns a success page that redirects back to the portal when return_to is safe', async () => {
+  test.each(Object.values(SERVER_CONFIG))('returns to the configured login origin $loginUrl', async ({ loginUrl }) => {
     const callback = await startAuthLocalCallback({ onCode: () => {} });
-    const returnTo = encodeURIComponent(
-      'https://lobsterai.youdao.com/portal#/login?source=electron&electronLogin=success',
-    );
+    const returnTo = encodeURIComponent(appendLoginParams(loginUrl, { source: 'electron', electronLogin: 'success' }));
 
     const response = await fetch(
       `${callback.redirectUri}?return_to=${returnTo}&code=abc123&state=${callback.state}`,
@@ -165,10 +164,10 @@ describe('startAuthLocalCallback', () => {
     expect(body).toContain('127.0.0.1:5180');
   });
 
-  test('does not redirect to unsafe return_to URLs', async () => {
+  test.each(['https://example.invalid', 'https://unrelated.youdao.com'])('does not redirect to %s', async origin => {
     const callback = await startAuthLocalCallback({ onCode: () => {} });
     const returnTo = encodeURIComponent(
-      'https://example.com/login?source=electron&electronLogin=success',
+      `${origin}/login?source=electron&electronLogin=success`,
     );
 
     const response = await fetch(
@@ -178,7 +177,7 @@ describe('startAuthLocalCallback', () => {
 
     expect(response.status).toBe(200);
     expect(body).not.toContain('window.location.replace');
-    expect(body).not.toContain('example.com');
+    expect(body).not.toContain(origin);
   });
 
   test('rejects callback when state does not match', async () => {

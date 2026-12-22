@@ -23,7 +23,7 @@ import {
 const tempDirs: string[] = [];
 
 function createTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-auth-policy-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-auth-policy-'));
   tempDirs.push(dir);
   return dir;
 }

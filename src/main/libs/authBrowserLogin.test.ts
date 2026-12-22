@@ -4,8 +4,8 @@ import { AuthLoginFailureReason } from '../../shared/auth/constants';
 import { openBrowserLogin } from './authBrowserLogin';
 import type { AuthLocalCallback } from './authLocalCallbackServer';
 
-const BASE_URL = 'https://lobsterai.youdao.com/portal#/login';
-const DEEP_LINK_URL = 'https://lobsterai.youdao.com/portal#/login?source=electron';
+const BASE_URL = 'https://ai.shilijia.xyz/portal#/login';
+const DEEP_LINK_URL = 'https://ai.shilijia.xyz/portal#/login?source=electron';
 
 const localCallback: AuthLocalCallback = {
   redirectUri: 'http://127.0.0.1:43210/auth/callback',

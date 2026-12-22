@@ -1,3 +1,4 @@
+import serviceSettings from '../config/services.json';
 export const SubscriptionProvider = {
   Legacy: 'legacy',
   Apple: 'apple',
@@ -15,7 +16,7 @@ export interface SubscriptionManagement {
   appleRenewalDate?: string | null;
 }
 
-export const APPLE_SUBSCRIPTION_MANAGEMENT_URL = 'https://apps.apple.com/account/subscriptions';
+export const APPLE_SUBSCRIPTION_MANAGEMENT_URL = `${serviceSettings.integrationOrigins.apps_apple_com}/account/subscriptions`;
 
 export function hasAppleSubscription(info?: SubscriptionManagement | null): boolean {
   if (typeof info?.hasAppleSubscription === 'boolean') return info.hasAppleSubscription;

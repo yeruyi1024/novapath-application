@@ -585,7 +585,7 @@ test('an active remote HTTP 401 refresh waits only on platform-backed Cowork tur
   const transition = new RemoteAccountTransition();
   const ready = vi.fn();
   const wait = () => manager.waitForPendingRefresh();
-  const plan = waitForCoworkAccount(transition, () => usesLobsterPlanAuth('lobsterai-server'), wait).then(ready);
+  const plan = waitForCoworkAccount(transition, () => usesLobsterPlanAuth('novapath-server'), wait).then(ready);
   await waitForCoworkAccount(transition, () => usesLobsterPlanAuth('local-provider'), wait);
   expect(ready).not.toHaveBeenCalled();
   response.resolve(new Response(JSON.stringify({ code: 0, data: { accessToken: 'new', refreshToken: 'new-refresh' } })));

@@ -3,7 +3,7 @@ import {
   AuthSessionChangeReason,
   AuthSessionStatus,
 } from '@shared/auth/constants';
-import { LobsterAIRequestCapability, ProviderName } from '@shared/providers';
+import { NovapathRequestCapability, ProviderName } from '@shared/providers';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import {
@@ -45,8 +45,8 @@ describe('pricing catalog model mapping', () => {
       {
         modelId: 'qwen3.7-plus',
         modelName: 'Qwen3.7-Plus',
-        provider: 'LobsterAI',
-        providerLabel: 'LobsterAI Plan',
+        provider: 'Novapath',
+        providerLabel: 'Novapath Plan',
         description: 'Strong multimodal model',
         supportsImage: true,
         supportsThinking: true,
@@ -67,8 +67,8 @@ describe('pricing catalog model mapping', () => {
     expect(model).toMatchObject({
       id: 'qwen3.7-plus',
       name: 'Qwen3.7-Plus',
-      provider: 'LobsterAI Plan',
-      providerKey: ProviderName.LobsteraiServer,
+      provider: 'Novapath Plan',
+      providerKey: ProviderName.NovapathServer,
       isServerModel: true,
       accessible: false,
       description: 'Strong multimodal model',
@@ -134,7 +134,7 @@ describe('authenticated server model mapping', () => {
         ],
         defaultLevel: 'high',
       },
-      requestCapabilities: [LobsterAIRequestCapability.OptionsV1],
+      requestCapabilities: [NovapathRequestCapability.OptionsV1],
       supportsToolCalling: true,
       agenticReady: false,
       contextWindow: 1_048_576,
@@ -145,7 +145,7 @@ describe('authenticated server model mapping', () => {
 
     expect(model).toMatchObject({
       id: 'kimi-k3-YoudaoInner',
-      providerKey: ProviderName.LobsteraiServer,
+      providerKey: ProviderName.NovapathServer,
       isServerModel: true,
       serverApiFormat: 'openai',
       runtimeProfile: 'moonshot-kimi-k3',
@@ -160,7 +160,7 @@ describe('authenticated server model mapping', () => {
         ],
         defaultLevel: 'high',
       },
-      requestCapabilities: [LobsterAIRequestCapability.OptionsV1],
+      requestCapabilities: [NovapathRequestCapability.OptionsV1],
       supportsToolCalling: true,
       agenticReady: false,
       contextWindow: 1_048_576,
@@ -174,7 +174,7 @@ describe('authenticated server model mapping', () => {
     const [model] = mapAvailableServerModelsToModels([{
       modelId: 'deepseek-v4-flash',
       modelName: 'DeepSeek V4 Flash',
-      provider: 'LobsterAI',
+      provider: 'Novapath',
       apiFormat: 'openai',
       supportsThinking: true,
       thinkingConfig: {
@@ -195,29 +195,29 @@ describe('authenticated server model mapping', () => {
     const [model] = mapAvailableServerModelsToModels([{
       modelId: 'capability-test',
       modelName: 'Capability Test',
-      provider: 'LobsterAI',
+      provider: 'Novapath',
       apiFormat: 'openai',
       requestCapabilities: [
-        LobsterAIRequestCapability.OptionsV1,
+        NovapathRequestCapability.OptionsV1,
         'future-unknown-capability',
       ],
     }]);
 
-    expect(model.requestCapabilities).toEqual([LobsterAIRequestCapability.OptionsV1]);
+    expect(model.requestCapabilities).toEqual([NovapathRequestCapability.OptionsV1]);
   });
 
   test('maps the server custom tag and drops malformed parts', () => {
     const [tagged, malformed, untagged] = mapAvailableServerModelsToModels([
       {
-        modelId: 'tagged', modelName: 'Tagged', provider: 'LobsterAI', apiFormat: 'openai',
+        modelId: 'tagged', modelName: 'Tagged', provider: 'Novapath', apiFormat: 'openai',
         customTag: { text: ' 限时5折 ', textEn: ' 50% off ', iconUrl: 'https://cdn.example/tag.png', color: '#EF4444' },
       },
       {
-        modelId: 'malformed', modelName: 'Malformed', provider: 'LobsterAI', apiFormat: 'openai',
+        modelId: 'malformed', modelName: 'Malformed', provider: 'Novapath', apiFormat: 'openai',
         customTag: { text: '新品', iconUrl: 'javascript:alert(1)', color: 'red' },
       },
       {
-        modelId: 'untagged', modelName: 'Untagged', provider: 'LobsterAI', apiFormat: 'openai',
+        modelId: 'untagged', modelName: 'Untagged', provider: 'Novapath', apiFormat: 'openai',
         customTag: { text: '  ' },
       },
     ]);
@@ -291,26 +291,19 @@ describe('auth-scoped renderer requests', () => {
 
 describe('browser login cancellation and callback ordering', () => {
   const setup = () => {
-    const apiFetch = vi.fn().mockResolvedValue({
-      ok: true, data: { data: { value: 'https://lobsterai.youdao.com/portal#/login' } },
-    });
     const login = vi.fn().mockResolvedValue({ success: true, redirectUrl: 'https://example.com/login' });
     const exchange = vi.fn().mockResolvedValue({ success: false });
     const cancelLogin = vi.fn().mockResolvedValue({ success: true });
     vi.stubGlobal('window', {
-      electron: { api: { fetch: apiFetch }, auth: { login, exchange, cancelLogin }, log: { fromRenderer: vi.fn() } },
+      electron: { auth: { login, exchange, cancelLogin }, log: { fromRenderer: vi.fn() } },
     });
-    return { apiFetch, login, exchange, cancelLogin };
+    return { login, exchange, cancelLogin };
   };
 
-  test('cancel while resolving the URL prevents a delayed browser launch', async () => {
+  test('cancelling before browser handoff prevents a delayed launch', async () => {
     const mocks = setup();
-    let resolveLookup: (value: unknown) => void = () => {};
-    mocks.apiFetch.mockImplementationOnce(() => new Promise(resolve => { resolveLookup = resolve; }));
     const pending = authService.login();
-    await vi.waitFor(() => expect(mocks.apiFetch).toHaveBeenCalled());
     await authService.cancelLogin();
-    resolveLookup({ ok: true, data: { data: { value: 'https://example.com/login' } } });
     await expect(pending).resolves.toMatchObject({ reason: AuthLoginFailureReason.Cancelled });
     expect(mocks.login).not.toHaveBeenCalled();
     expect(browserLoginSession.getSnapshot()).toBeNull();
@@ -362,7 +355,7 @@ describe('login diagnostics', () => {
     const fromRenderer = vi.fn();
     const loginResult = {
       success: true,
-      redirectUrl: 'https://lobsterai.youdao.com/portal#/login?source=electron',
+      redirectUrl: 'https://ai.shilijia.xyz/portal#/login?source=electron',
     };
     const login = vi.fn().mockResolvedValue(loginResult);
     vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -372,7 +365,7 @@ describe('login diagnostics', () => {
         api: {
           fetch: vi.fn().mockResolvedValue({
             ok: true,
-            data: { data: { value: 'https://lobsterai.youdao.com/portal#/login' } },
+            data: { data: { value: 'https://ai.shilijia.xyz/portal#/login' } },
           }),
         },
         auth: { login, cancelLogin: vi.fn().mockResolvedValue({ success: true }) },
@@ -382,7 +375,7 @@ describe('login diagnostics', () => {
 
     await expect(authService.login()).resolves.toEqual(loginResult);
 
-    expect(login).toHaveBeenCalledWith('https://lobsterai.youdao.com/portal#/login');
+    expect(login).toHaveBeenCalledWith(getPortalLoginUrl());
     expect(fromRenderer).toHaveBeenCalledWith(
       'info',
       'AuthService',
@@ -393,7 +386,7 @@ describe('login diagnostics', () => {
       'AuthService',
       expect.stringMatching(/^login attempt \d+ handed off to the system browser$/),
     );
-    expect(fromRenderer.mock.calls.flat().join(' ')).not.toContain('lobsterai.youdao.com');
+    expect(fromRenderer.mock.calls.flat().join(' ')).not.toContain('ai.shilijia.xyz');
   });
 
   test('returns the IPC failure result without throwing and records a warning', async () => {
@@ -406,7 +399,7 @@ describe('login diagnostics', () => {
         api: {
           fetch: vi.fn().mockResolvedValue({
             ok: true,
-            data: { data: { value: 'https://lobsterai.youdao.com/portal#/login' } },
+            data: { data: { value: 'https://ai.shilijia.xyz/portal#/login' } },
           }),
         },
         auth: { login: vi.fn().mockResolvedValue({ success: false, error: 'open failed' }) },
@@ -432,13 +425,13 @@ describe('login diagnostics', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'debug').mockImplementation(() => {});
     vi.spyOn(console, 'log').mockImplementation(() => {});
-    const manualUrl = 'https://lobsterai.youdao.com/portal#/login?source=electron&state=s';
+    const manualUrl = 'https://ai.shilijia.xyz/portal#/login?source=electron&state=s';
     vi.stubGlobal('window', {
       electron: {
         api: {
           fetch: vi.fn().mockResolvedValue({
             ok: true,
-            data: { data: { value: 'https://lobsterai.youdao.com/portal#/login' } },
+            data: { data: { value: 'https://ai.shilijia.xyz/portal#/login' } },
           }),
         },
         auth: {
@@ -463,14 +456,14 @@ describe('login diagnostics', () => {
   test('keeps the login wait visible until the account signs in', async () => {
     vi.spyOn(console, 'debug').mockImplementation(() => {});
     vi.spyOn(console, 'log').mockImplementation(() => {});
-    const loginUrl = 'https://lobsterai.youdao.com/portal#/login?source=electron&state=s';
+    const loginUrl = 'https://ai.shilijia.xyz/portal#/login?source=electron&state=s';
     let resolveLogin: (value: { success: boolean; redirectUrl: string }) => void = () => {};
     vi.stubGlobal('window', {
       electron: {
         api: {
           fetch: vi.fn().mockResolvedValue({
             ok: true,
-            data: { data: { value: 'https://lobsterai.youdao.com/portal#/login' } },
+            data: { data: { value: 'https://ai.shilijia.xyz/portal#/login' } },
           }),
         },
         auth: { login: vi.fn(() => new Promise(resolve => { resolveLogin = resolve; })) },
@@ -493,38 +486,8 @@ describe('login diagnostics', () => {
     expect(browserLoginSession.getSnapshot()).toBeNull();
   });
 
-  test('uses the portal login URL when the overmind lookup stalls', async () => {
-    vi.useFakeTimers();
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-    vi.spyOn(console, 'debug').mockImplementation(() => {});
-    vi.spyOn(console, 'log').mockImplementation(() => {});
-    const login = vi.fn().mockResolvedValue({ success: true });
-    vi.stubGlobal('window', {
-      electron: {
-        api: { fetch: vi.fn(() => new Promise(() => {})) },
-        auth: { login, cancelLogin: vi.fn().mockResolvedValue({ success: true }) },
-        log: { fromRenderer: vi.fn() },
-      },
-    });
-
-    const pending = authService.login();
-    await vi.advanceTimersByTimeAsync(2_999);
-    expect(login).not.toHaveBeenCalled();
-    await vi.advanceTimersByTimeAsync(1);
-    await pending;
-
-    expect(login).toHaveBeenCalledWith(getPortalLoginUrl());
-  });
-
-  test('reuses the last resolved login URL when a later lookup stalls', async () => {
-    vi.useFakeTimers();
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-    vi.spyOn(console, 'debug').mockImplementation(() => {});
-    vi.spyOn(console, 'log').mockImplementation(() => {});
-    const resolvedUrl = 'https://lobsterai.youdao.com/portal#/login?from=overmind';
-    const fetch = vi.fn()
-      .mockResolvedValueOnce({ ok: true, data: { data: { value: resolvedUrl } } })
-      .mockImplementation(() => new Promise(() => {}));
+  test('opens the configured login URL on every attempt without a remote lookup', async () => {
+    const fetch = vi.fn();
     const login = vi.fn().mockResolvedValue({ success: true });
     vi.stubGlobal('window', {
       electron: {
@@ -535,12 +498,12 @@ describe('login diagnostics', () => {
     });
 
     await authService.login();
-    const pending = authService.login();
-    await vi.advanceTimersByTimeAsync(3_000);
-    await pending;
+    await authService.login();
 
-    expect(login).toHaveBeenNthCalledWith(1, resolvedUrl);
-    expect(login).toHaveBeenNthCalledWith(2, resolvedUrl);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(login).toHaveBeenCalledTimes(2);
+    expect(login).toHaveBeenNthCalledWith(1, getPortalLoginUrl());
+    expect(login).toHaveBeenNthCalledWith(2, getPortalLoginUrl());
   });
 });
 
@@ -588,7 +551,7 @@ describe('quota checks', () => {
       models: [{
         modelId: 'qwen3.7-plus',
         modelName: 'Qwen3.7 Plus',
-        provider: 'LobsterAI',
+        provider: 'Novapath',
         apiFormat: 'openai',
         accessible: true,
       }],
@@ -624,7 +587,7 @@ describe('quota checks', () => {
     expect(store.getState().model.availableModels).toEqual(expect.arrayContaining([
       expect.objectContaining({
         id: 'qwen3.7-plus',
-        providerKey: ProviderName.LobsteraiServer,
+        providerKey: ProviderName.NovapathServer,
         accessible: true,
       }),
     ]));
@@ -797,7 +760,7 @@ describe('server model loading', () => {
   const serverModel = {
     modelId: 'qwen3.7-plus',
     modelName: 'Qwen3.7 Plus',
-    provider: 'LobsterAI',
+    provider: 'Novapath',
     apiFormat: 'openai',
     accessible: true,
   };
@@ -1630,7 +1593,7 @@ describe('auth state restoration', () => {
       {
         modelId: 'deepseek-v4',
         modelName: 'DeepSeek V4',
-        provider: 'LobsterAI',
+        provider: 'Novapath',
         apiFormat: 'openai',
         accessible: true,
       },
@@ -1753,7 +1716,7 @@ describe('auth state restoration', () => {
         modelId: modelPresetModelId(ModelPresetId.Balanced),
         presetId: ModelPresetId.Balanced,
         modelName: '快速',
-        provider: 'LobsterAI',
+        provider: 'Novapath',
         apiFormat: 'openai',
         accessible: true,
       }],

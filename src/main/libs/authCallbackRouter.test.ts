@@ -28,7 +28,7 @@ describe('AuthCallbackRouter', () => {
     allowed = false;
     router.clearPending();
     expect(router.markListenerReadyAndConsumePending()).toBeNull();
-    router.handleDeepLink('lobsterai://auth/callback?code=late');
+    router.handleDeepLink('novapath://auth/callback?code=late');
     expect(sent).toEqual([]);
     allowed = true;
     router.handleAuthCode('new-attempt');
@@ -40,7 +40,7 @@ describe('AuthCallbackRouter', () => {
     const router = new AuthCallbackRouter({ getTarget: () => target });
 
     expect(router.markListenerReadyAndConsumePending()).toBeNull();
-    router.handleDeepLink('lobsterai://auth/callback?code=ready-code');
+    router.handleDeepLink('novapath://auth/callback?code=ready-code');
 
     expect(sent).toEqual([
       { channel: AuthIpcChannel.Callback, payload: { code: 'ready-code' } },
@@ -51,7 +51,7 @@ describe('AuthCallbackRouter', () => {
     const { target, sent } = createTarget();
     const router = new AuthCallbackRouter({ getTarget: () => target });
 
-    router.handleDeepLink('lobsterai://auth/callback?code=pending-code');
+    router.handleDeepLink('novapath://auth/callback?code=pending-code');
 
     expect(sent).toEqual([]);
     expect(router.markListenerReadyAndConsumePending()).toBe('pending-code');
@@ -86,7 +86,7 @@ describe('AuthCallbackRouter', () => {
 
     router.markListenerReadyAndConsumePending();
     router.handleNavigationStarted({ isMainFrame: false, isInPlace: false });
-    router.handleDeepLink('lobsterai://auth/callback?code=iframe-code');
+    router.handleDeepLink('novapath://auth/callback?code=iframe-code');
 
     expect(sent).toEqual([
       { channel: AuthIpcChannel.Callback, payload: { code: 'iframe-code' } },
@@ -99,7 +99,7 @@ describe('AuthCallbackRouter', () => {
 
     router.markListenerReadyAndConsumePending();
     router.handleNavigationStarted({ isMainFrame: true, isInPlace: false });
-    router.handleDeepLink('lobsterai://auth/callback?code=reload-code');
+    router.handleDeepLink('novapath://auth/callback?code=reload-code');
 
     expect(sent).toEqual([]);
     expect(router.markListenerReadyAndConsumePending()).toBe('reload-code');
