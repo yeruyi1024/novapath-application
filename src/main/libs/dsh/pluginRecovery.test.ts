@@ -31,8 +31,8 @@ async function verifyContents(version: string) {
 }
 
 beforeEach(async () => {
-  root = await fs.mkdtemp(path.join(os.tmpdir(), 'lobsterai-recovery-'));
-  profile = path.join(root, 'profiles', 'lobsterai');
+  root = await fs.mkdtemp(path.join(os.tmpdir(), 'novapath-recovery-'));
+  profile = path.join(root, 'profiles', 'novapath');
   await fs.mkdir(path.join(profile, 'node_modules'), { recursive: true });
   for (const name of [manifest, moduleFile]) await fs.writeFile(path.join(profile, name), change.from);
   for (const name of untouched) await fs.writeFile(path.join(profile, name), name);
@@ -141,7 +141,7 @@ describe('plugin recovery', () => {
     await recovery.stage(change, prepare);
     const journal = path.join(recovery.root, 'change.json');
     const data = JSON.parse(await fs.readFile(journal, 'utf8'));
-    await fs.writeFile(journal, JSON.stringify({ ...data, id: '../lobsterai' }));
+    await fs.writeFile(journal, JSON.stringify({ ...data, id: '../novapath' }));
     await expect(recovery.discard()).rejects.toThrow('Invalid');
     expect((await recovery.status()).error).toBe(RecoveryError.Failed);
     await recovery.setSafe(true);

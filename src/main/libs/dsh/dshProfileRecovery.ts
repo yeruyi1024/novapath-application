@@ -18,7 +18,7 @@ const Slot = { Manifest: 'manifest', Profile: 'profile', Home: 'home' } as const
 type Slot = typeof Slot[keyof typeof Slot];
 const slots = Object.values(Slot);
 const MAX_BYTES = 128 * 1024;
-const RECOVERY_DIR = '.lobsterai-recovery';
+const RECOVERY_DIR = '.novapath-recovery';
 const SNAPSHOT = 'last-good.json';
 
 export function profileRecoveryDirectory(profile: string): string {
@@ -109,7 +109,7 @@ export class DshProfileRecovery {
     assertProfileDirectory(path.dirname(this.profile));
     assertProfileDirectory(this.profile);
     assertProfileDirectory(path.join(this.profile, 'node_modules'));
-    assertProfileDirectory(path.join(this.profile, 'node_modules', '@lobsterai'));
+    assertProfileDirectory(path.join(this.profile, 'node_modules', '@novapath'));
   }
 
   private read(): Images {

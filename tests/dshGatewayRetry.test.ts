@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 
-import { DEFAULT_LOBSTER_RETRY_POLICY } from '../dsh-bundles/lobsterai-host/plugins/empty-stop-guard.mjs';
-import { createGatewayRetryPolicy } from '../dsh-bundles/lobsterai-host/plugins/gateway-retry.mjs';
+import { DEFAULT_LOBSTER_RETRY_POLICY } from '../dsh-bundles/novapath-host/plugins/empty-stop-guard.mjs';
+import { createGatewayRetryPolicy } from '../dsh-bundles/novapath-host/plugins/gateway-retry.mjs';
 import { getGatewayHttpCode, MODEL_SERVER_ERROR } from '../src/shared/cowork/modelGateway';
 
 describe('managed model gateway retry policy', () => {

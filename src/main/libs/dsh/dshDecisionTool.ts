@@ -115,7 +115,7 @@ export const DECISION_EVALUATE_TOOL_DESCRIPTOR: DshHostToolDescriptor = {
 
 /**
  * Exposes `decision_evaluate` as a dynamic DSH host tool whenever the
- * decision model is enabled and configured in LobsterAI.
+ * decision model is enabled and configured in Novapath.
  */
 export function createDshDecisionToolProvider(deps: DecisionToolDeps): HostToolProvider {
   return {

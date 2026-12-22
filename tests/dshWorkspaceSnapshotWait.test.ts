@@ -11,7 +11,7 @@ test.skipIf(!existsSync(entry))('a resumed read finishes during a pending snapsh
   const { apply } = await import(pathToFileURL(entry).href);
   const git = Promise.withResolvers<string>();
   const read = vi.fn();
-  const readMarker = Symbol.for('lobsterai.workspaceReadExecute');
+  const readMarker = Symbol.for('novapath.workspaceReadExecute');
   let definition = { execute: read, [readMarker]: read };
   const hooks = new Map<string, (...args: unknown[]) => unknown>();
   const session = { id: 'workspace-test', header: { cwd: process.cwd() } };

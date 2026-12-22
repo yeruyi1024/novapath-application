@@ -14,7 +14,7 @@ let Progress: new (turn: number) => Progress;
 let failure: string;
 let state: string;
 beforeAll(async () => {
-  const url = pathToFileURL(path.resolve('dsh-bundles/lobsterai-host/plugins/edit-progress-policy.mjs'));
+  const url = pathToFileURL(path.resolve('dsh-bundles/novapath-host/plugins/edit-progress-policy.mjs'));
   ({ EditProgress: Progress, REPEATED_FAILURE: failure, REPEATED_STATE: state } = await import(url.href));
 });
 

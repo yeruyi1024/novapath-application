@@ -402,7 +402,7 @@ function parseScheduleFromArgs(
 
 /**
  * Execute the built-in `lobster_schedule` host tool directly against
- * LobsterAI's SQLite-backed `LobsterScheduler`.
+ * Novapath's SQLite-backed `LobsterScheduler`.
  */
 export function executeLobsterScheduleTool(
   scheduler: LobsterSchedulerBridgePort,

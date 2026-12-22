@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url';
 
 import { describe, expect, test, vi } from 'vitest';
 
-const url = pathToFileURL(resolve('dsh-bundles/lobsterai-host/plugins/goal-round-context.mjs'));
+const url = pathToFileURL(resolve('dsh-bundles/novapath-host/plugins/goal-round-context.mjs'));
 const goal = { id: 'a', roundsStarted: 3 };
 const ctx = { get: () => ({ get: () => goal }) };
 const goalMessage = (round: number, goalId = goal.id) => ({

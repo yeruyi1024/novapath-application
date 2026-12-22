@@ -88,7 +88,7 @@ export class PluginRecovery {
   private busy = false;
 
   constructor(private readonly profile: string, private readonly automaticBase = () => false) {
-    this.root = path.join(path.dirname(profile), '.lobsterai-recovery');
+    this.root = path.join(path.dirname(profile), '.novapath-recovery');
     this.marker = path.join(this.root, 'change.json');
     this.safeMarker = path.join(this.root, 'base-only');
   }

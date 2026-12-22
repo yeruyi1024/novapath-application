@@ -14,7 +14,7 @@ function reportPendingBootEntries(loader, since) {
     else if (entry.fiber?.inertia) activations++;
     else continue;
     const name = entry.options.name;
-    if (packages.size < 5 && /^@(?:deepseek-ai|lobsterai)\/[a-z0-9-]{1,64}$/.test(name)) packages.add(name);
+    if (packages.size < 5 && /^@(?:deepseek-ai|novapath)\/[a-z0-9-]{1,64}$/.test(name)) packages.add(name);
   }
   const waitMs = Math.round(performance.now() - since);
   process.stderr.write(`[dsh-logger][info][dsh-startup] [DshStartup] pid=${process.pid} stage=tree-pending waitMs=${waitMs} pendingImports=${imports} pendingActivations=${activations} packages=${[...packages].join(',') || '-'}\n`);
@@ -26,7 +26,7 @@ const bootHeader = 'async function boot(binName, absoluteConfigPath, patches, pr
 const timing = [
   '\tlet lastWallMs = 0, lastCpuMs = 0;',
   '\tconst markBoot = (stage) => {',
-  '\t\tif (!process.env.LOBSTERAI_DSH_BRIDGE_URL) return;',
+  '\t\tif (!process.env.NOVAPATH_DSH_BRIDGE_URL) return;',
   '\t\tconst elapsedMs = Math.round(process.uptime() * 1000);',
   '\t\tconst cpu = process.cpuUsage();',
   '\t\tconst cpuMs = Math.round((cpu.user + cpu.system) / 1000);',
@@ -41,7 +41,7 @@ const timedWait = [
   '\t\tmarkBoot("root-mounted");',
   '\t\tconst loader = ctx.get("loader");',
   '\t\tconst since = performance.now();',
-  '\t\tconst pendingTimer = loader && process.env.LOBSTERAI_DSH_BRIDGE_URL',
+  '\t\tconst pendingTimer = loader && process.env.NOVAPATH_DSH_BRIDGE_URL',
   '\t\t\t? setTimeout(() => reportPendingBootEntries(loader, since), 5000).unref() : undefined;',
   '\t\ttry {',
   '\t\t\tawait loader?.await();',

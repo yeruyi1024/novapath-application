@@ -2,7 +2,7 @@ import { createCipheriv } from 'node:crypto';
 
 import { afterEach, expect, test, vi } from 'vitest';
 
-const driverDirectory = '../dsh-bundles/lobsterai-channels/plugins/drivers/';
+const driverDirectory = '../dsh-bundles/novapath-channels/plugins/drivers/';
 const bytes = Buffer.from([0, 13, 38, 92, 124, 252]);
 const name = '月报 (1).docx';
 const file = { name, dataBase64: bytes.toString('base64') };

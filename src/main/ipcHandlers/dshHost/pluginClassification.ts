@@ -1,6 +1,6 @@
 // Pure Node helpers for classifying DSH bundle capabilities (native host vs
 // hybrid vs DSH Web-only / theme skins) and enriching live `pluginManager`
-// bundle snapshots into LobsterAI's plugin list contract.
+// bundle snapshots into Novapath's plugin list contract.
 //
 // Zero Electron imports — directly unit-testable under Node Vitest.
 
@@ -657,7 +657,7 @@ export function detectThemeOrWebUiHint(
 /**
  * Classifies whether a DSH bundle provides native Host capabilities, a hybrid
  * of Host + DSH Web panel, or DSH Web-only UI / theme extensions that cannot
- * take effect on LobsterAI's native Electron UI.
+ * take effect on Novapath's native Electron UI.
  */
 export function classifyBundleSurface(options: {
   name?: string;
@@ -867,10 +867,10 @@ function readLocalPackageLocaleMeta(pkgDir: string): {
 
 /**
  * Merges live DSH `pluginManager/listBundles` results (when available) with
- * profile manifest fallback entries into LobsterAI's enriched plugin list.
+ * profile manifest fallback entries into Novapath's enriched plugin list.
  * Uninstalled & disabled DSH optional/on-demand catalog bundles are excluded
  * from the installed view so users only see what they actually installed plus
- * LobsterAI's managed core bundles (hidden in a collapsed section by the UI).
+ * Novapath's managed core bundles (hidden in a collapsed section by the UI).
  */
 export function buildEnrichedPluginEntries(options: {
   liveBundles?: readonly DshPluginBundleInfo[] | null;

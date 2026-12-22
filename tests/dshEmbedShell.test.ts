@@ -10,7 +10,7 @@ const EMBED_SHELL_CLIENT_PATH = path.resolve(
   __dirname,
   '..',
   'dsh-bundles',
-  'lobsterai-host',
+  'novapath-host',
   'plugins',
   'embed-shell',
   'client.js',
@@ -236,7 +236,7 @@ function createEmbedShellHarness(initialHash: string) {
     dataset,
     expire: () => vi.advanceTimersByTime(4000),
     selectPanel,
-    getStyleText: () => styleNodes.get('lobsterai-dsh-embed-shell-style')?.textContent ?? '',
+    getStyleText: () => styleNodes.get('novapath-dsh-embed-shell-style')?.textContent ?? '',
   };
 }
 

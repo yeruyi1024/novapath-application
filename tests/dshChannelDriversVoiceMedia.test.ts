@@ -2,13 +2,13 @@ import { createCipheriv } from 'node:crypto';
 
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
-const DINGTALK_DRIVER_PATH = '../dsh-bundles/lobsterai-channels/plugins/drivers/dingtalk.mjs';
-const FEISHU_DRIVER_PATH = '../dsh-bundles/lobsterai-channels/plugins/drivers/feishu.mjs';
-const WECOM_DRIVER_PATH = '../dsh-bundles/lobsterai-channels/plugins/drivers/wecom.mjs';
-const QQ_DRIVER_PATH = '../dsh-bundles/lobsterai-channels/plugins/drivers/qq.mjs';
-const TELEGRAM_DRIVER_PATH = '../dsh-bundles/lobsterai-channels/plugins/drivers/telegram.mjs';
-const DISCORD_DRIVER_PATH = '../dsh-bundles/lobsterai-channels/plugins/drivers/discord.mjs';
-const MEDIA_UTILS_PATH = '../dsh-bundles/lobsterai-channels/plugins/drivers/media-utils.mjs';
+const DINGTALK_DRIVER_PATH = '../dsh-bundles/novapath-channels/plugins/drivers/dingtalk.mjs';
+const FEISHU_DRIVER_PATH = '../dsh-bundles/novapath-channels/plugins/drivers/feishu.mjs';
+const WECOM_DRIVER_PATH = '../dsh-bundles/novapath-channels/plugins/drivers/wecom.mjs';
+const QQ_DRIVER_PATH = '../dsh-bundles/novapath-channels/plugins/drivers/qq.mjs';
+const TELEGRAM_DRIVER_PATH = '../dsh-bundles/novapath-channels/plugins/drivers/telegram.mjs';
+const DISCORD_DRIVER_PATH = '../dsh-bundles/novapath-channels/plugins/drivers/discord.mjs';
+const MEDIA_UTILS_PATH = '../dsh-bundles/novapath-channels/plugins/drivers/media-utils.mjs';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -660,7 +660,7 @@ describe('DSH IM Channel Drivers — Voice & Image Inbound Support', () => {
       'http://sub.localhost:8080/secret',
       'http://service.internal/meta',
       'http://printer.local/status',
-      'http://127.0.0.1:9000/api/lobsterai/ops',
+      'http://127.0.0.1:9000/api/novapath/ops',
       'http://0x7f000001/secret',
       'http://10.0.0.1/internal',
       'http://172.16.5.4/internal',
@@ -695,7 +695,7 @@ describe('DSH IM Channel Drivers — Voice & Image Inbound Support', () => {
         if (url === 'https://cdn-a.example.test/evil-redirect') {
           return new Response(null, {
             status: 302,
-            headers: { location: 'http://127.0.0.1:8080/api/lobsterai/ops' },
+            headers: { location: 'http://127.0.0.1:8080/api/novapath/ops' },
           });
         }
         throw new Error(`Unexpected URL: ${url}`);

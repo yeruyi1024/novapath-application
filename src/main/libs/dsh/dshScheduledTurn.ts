@@ -223,7 +223,7 @@ export async function deliverScheduledTaskWebhook(
       method: 'POST',
       headers: {
         'content-type': 'application/json',
-        'user-agent': 'LobsterAI-Scheduler/1.0',
+        'user-agent': 'novapath-Scheduler/1.0',
       },
       body: JSON.stringify(payload),
       signal: controller.signal,

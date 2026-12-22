@@ -5,7 +5,7 @@ import { parsePrimaryModelRef, type ProviderModelCatalog } from '../openclawAgen
  * A session model override can outlive the provider it points to. Removing or
  * disabling a provider drops it from openclaw.json, but the override stays in
  * the OpenClaw session entry and every run of that session then fails with
- * "Unknown model". LobsterAI writes a model allowlist from the same provider
+ * "Unknown model". Novapath writes a model allowlist from the same provider
  * set, so a model outside it can never run.
  */
 
@@ -28,7 +28,7 @@ export function resolveSessionModelOverrideAvailability(
   const target = parsePrimaryModelRef(modelRef);
   // Plan models come from the signed-in account's catalog, which is empty until
   // it loads; the server model run gate owns that case.
-  if (!target || target.providerId === OpenClawProviderId.LobsteraiServer) {
+  if (!target || target.providerId === OpenClawProviderId.NovapathServer) {
     return SessionModelOverrideAvailability.Unknown;
   }
   const provider = catalog[target.providerId];
@@ -73,7 +73,7 @@ export type StaleSessionModelOverrideResetterDeps = {
 
 /**
  * Moves sessions off a removed or disabled model. OpenClaw runs IM messages
- * from its own session entry without LobsterAI, so the stored override is
+ * from its own session entry without Novapath, so the stored override is
  * patched away there before the local override is cleared.
  */
 export class StaleSessionModelOverrideResetter {

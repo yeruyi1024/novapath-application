@@ -3,9 +3,9 @@ import { createServer } from 'node:net';
 
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
-const driverPath = '../dsh-bundles/lobsterai-channels/plugins/drivers/popo.mjs';
-const protocolPath = '../dsh-bundles/lobsterai-channels/plugins/drivers/popo-protocol.mjs';
-const webhookPath = '../dsh-bundles/lobsterai-channels/plugins/drivers/popo-webhook.mjs';
+const driverPath = '../dsh-bundles/novapath-channels/plugins/drivers/popo.mjs';
+const protocolPath = '../dsh-bundles/novapath-channels/plugins/drivers/popo-protocol.mjs';
+const webhookPath = '../dsh-bundles/novapath-channels/plugins/drivers/popo-webhook.mjs';
 const key = '1234567890abcdef0123456789abcdef';
 const account = { appKey: 'test', appSecret: 'secret', aesKey: key, textChunkLimit: 3 };
 

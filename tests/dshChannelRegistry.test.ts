@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from 'vitest';
 
-const REGISTRY_PATH = '../dsh-bundles/lobsterai-channels/plugins/channel-registry.mjs';
+const REGISTRY_PATH = '../dsh-bundles/novapath-channels/plugins/channel-registry.mjs';
 
 function makeFakeEntry(label: string) {
   return {
@@ -17,11 +17,11 @@ function makeFakeEntry(label: string) {
 }
 
 test('a remounted channels service restores configured instances before handling requests', async () => {
-  const servicePath = '../dsh-bundles/lobsterai-channels/plugins/channels-service.mjs';
+  const servicePath = '../dsh-bundles/novapath-channels/plugins/channels-service.mjs';
   const { apply } = await import(servicePath);
   const register = vi.fn();
   const effect = vi.fn();
-  vi.stubEnv('LOBSTERAI_DSH_BRIDGE_URL', 'http://localhost');
+  vi.stubEnv('NOVAPATH_DSH_BRIDGE_URL', 'http://localhost');
   vi.stubGlobal('fetch', vi.fn(async (_url: string, init: RequestInit) =>
     Response.json(JSON.parse(String(init.body)).type === 'channelsReady'
       ? { instances: [{ platform: 'wecom', config: { webhookUrl: 'https://test.invalid/' } }] } : {})));
@@ -40,12 +40,12 @@ test('a remounted channels service restores configured instances before handling
 });
 
 test('an explicit channel sync proceeds while the mount snapshot is pending and wins over stale settings', async () => {
-  const servicePath = '../dsh-bundles/lobsterai-channels/plugins/channels-service.mjs';
+  const servicePath = '../dsh-bundles/novapath-channels/plugins/channels-service.mjs';
   const { apply } = await import(servicePath);
   const register = vi.fn();
   const effect = vi.fn();
   const snapshot = Promise.withResolvers<Response>();
-  vi.stubEnv('LOBSTERAI_DSH_BRIDGE_URL', 'http://localhost');
+  vi.stubEnv('NOVAPATH_DSH_BRIDGE_URL', 'http://localhost');
   vi.stubGlobal('fetch', () => snapshot.promise);
   try {
     apply({ connection: { fetch: { register } }, effect });

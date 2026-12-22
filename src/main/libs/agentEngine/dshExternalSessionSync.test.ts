@@ -482,7 +482,7 @@ describe('DshExternalSessionSync', () => {
             data: { source: { kind: 'user' }, message: { content: [{ type: 'text', text: 'Old desktop question' }] } },
           },
         },
-        // Local LobsterAI prompt with known rpcId should be suppressed even with newer timestamp.
+        // Local Novapath prompt with known rpcId should be suppressed even with newer timestamp.
         {
           event: {
             seq: 2,

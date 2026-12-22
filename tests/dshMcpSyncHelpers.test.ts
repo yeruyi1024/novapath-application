@@ -3,7 +3,7 @@ import { pathToFileURL } from 'url';
 import { describe, expect, test, vi } from 'vitest';
 
 const HELPERS_URL = pathToFileURL(
-  path.resolve('dsh-bundles/lobsterai-host/plugins/mcp-sync-helpers.mjs'),
+  path.resolve('dsh-bundles/novapath-host/plugins/mcp-sync-helpers.mjs'),
 ).href;
 
 type ReconcileResult = {

@@ -12,13 +12,13 @@ import {
 } from './dshPluginModelCatalog';
 
 describe('dshPluginModelCatalog', () => {
-  test('extracts third-party plugin models while excluding LobsterAI synced and built-in providers', () => {
+  test('extracts third-party plugin models while excluding Novapath synced and built-in providers', () => {
     const snapshot = extractDshPluginModels(
       {
         groups: [
           {
-            id: 'lobsterai-server',
-            name: 'LobsterAI',
+            id: 'novapath-server',
+            name: 'Novapath',
             models: [{ id: 'yd-fast', name: 'Fast' }],
           },
           {

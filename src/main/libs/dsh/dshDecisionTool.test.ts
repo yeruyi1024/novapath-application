@@ -320,9 +320,9 @@ describe('createDshDecisionToolProvider', () => {
   });
 
   test('preserves migrated kv[decision_model_config] across OpenClaw -> DSH v2 upgrade and immediately exposes decision_evaluate', async () => {
-    const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-decision-upgrade-'));
+    const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-decision-upgrade-'));
     tempDirs.push(userDataDir);
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
     const openclawStateDir = path.join(userDataDir, 'openclaw', 'state');
     fs.mkdirSync(openclawStateDir, { recursive: true });
     fs.writeFileSync(path.join(openclawStateDir, 'openclaw.json'), JSON.stringify({ plugins: {} }), 'utf8');

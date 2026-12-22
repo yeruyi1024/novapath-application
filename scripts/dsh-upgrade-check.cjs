@@ -2,14 +2,14 @@
 /**
  * Evergreen DSH upgrade & privacy verification gate (`npm run dsh:upgrade-check`).
  *
- * Verifies against `vendor/dsh-runtime/current` + `dsh-bundles/lobsterai-host`:
+ * Verifies against `vendor/dsh-runtime/current` + `dsh-bundles/novapath-host`:
  * 1. Pruned heavy native binaries remain absent while required ecosystem
  *    packages are present.
  * 2. `--dump-config` confirms every DeepSeek telemetry/account row + pruned
- *    office-kit + web-deepseek-api is `disabled: true`, and core LobsterAI
+ *    office-kit + web-deepseek-api is `disabled: true`, and core Novapath
  *    Cordis plugins are mounted.
  * 3. Live boot of the isolated App-Owned Profile succeeds, authenticates via
- *    `/connect?token=...&interactions=answer`, passes `/api/lobsterai/ops`
+ *    `/connect?token=...&interactions=answer`, passes `/api/novapath/ops`
  *    health/syncProviders/syncSkillsPolicy/bindSessionContext/syncHostTools,
  *    and exposes synced models through Typert `models.catalog`.
  */
@@ -27,8 +27,8 @@ const { DSH_NODE_EXEC_ARGV } = require('../src/main/libs/dsh/dshNodeArgs.ts');
 const ROOT = path.resolve(__dirname, '..');
 const RUNTIME_DIR = path.join(ROOT, 'vendor', 'dsh-runtime', 'current');
 const DSH_BIN = path.join(RUNTIME_DIR, 'lib', 'bin.js');
-const HOST_BUNDLE_DIR = path.join(ROOT, 'dsh-bundles', 'lobsterai-host');
-const CHANNELS_BUNDLE_DIR = path.join(ROOT, 'dsh-bundles', 'lobsterai-channels');
+const HOST_BUNDLE_DIR = path.join(ROOT, 'dsh-bundles', 'novapath-host');
+const CHANNELS_BUNDLE_DIR = path.join(ROOT, 'dsh-bundles', 'novapath-channels');
 
 const REQUIRED_DISABLED_IDS = [
   'session-log-deepseek',
@@ -126,9 +126,9 @@ function checkRuntimePackages() {
     }
   }
   for (const [pkg, markers] of Object.entries({
-    'dsh-llm-retry': ['ctx.bail("lobsterai/gateway-retry-policy", policy, failure)'],
-    'dsh-app-boot': ['/^lobsterai-base-[0-9a-f]{16}$/.test(context.name)', 'writeFileSync(tmp, JSON.stringify(manifest, void 0, 2)'],
-    'dsh-config-editor': ['/^lobsterai-base-[0-9a-f]{16}$/.test(context.name)'],
+    'dsh-llm-retry': ['ctx.bail("novapath/gateway-retry-policy", policy, failure)'],
+    'dsh-app-boot': ['/^novapath-base-[0-9a-f]{16}$/.test(context.name)', 'writeFileSync(tmp, JSON.stringify(manifest, void 0, 2)'],
+    'dsh-config-editor': ['/^novapath-base-[0-9a-f]{16}$/.test(context.name)'],
     'dsh-atomic-write': ['await publishCredentialLock(lockPath)', 'canProbeCredentialOwner(lockPath)', 'flush: !!lobsterProfile'],
     'dsh-credentials-local': ['await recoverCredentialLock(this.spec.filename)', 'async lobsterReadCommittedRecord(key)', 'lobsterHasManagedCredentials()'],
     'dsh-host-authentication-token': ['await credentials.lobsterReadCommittedRecord(AUTH_RECORD_KEY)', 'ctx.credentials.lobsterHasManagedCredentials()'],
@@ -137,7 +137,7 @@ function checkRuntimePackages() {
     'dsh-tools': ['lobsterOwner: this.ctx.fiber?.entry?.options?.name', 'lobsterRegistration(name, scope) {'],
     'dsh-api-session-controller': [
       'LOBSTER_REQUEST_ID_CONFLICT', 'source.lobsterIntent',
-      'if (!process.env.LOBSTERAI_DSH_BRIDGE_URL) this.ctx.agentDefaultModel.saveSelection(selected)',
+      'if (!process.env.NOVAPATH_DSH_BRIDGE_URL) this.ctx.agentDefaultModel.saveSelection(selected)',
     ],
   })) {
     const code = fs.readFileSync(path.join(deepseekDir, pkg, 'lib', 'index.js'), 'utf8');
@@ -149,20 +149,20 @@ function checkRuntimePackages() {
 }
 
 function createTempProfile() {
-  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-dsh-check-'));
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-dsh-check-'));
   const dshHome = path.join(tempRoot, 'dsh-profile');
-  const profileDir = path.join(dshHome, 'profiles', 'lobsterai');
+  const profileDir = path.join(dshHome, 'profiles', 'novapath');
   const workspacesDir = path.join(tempRoot, 'workspaces');
   const skillsDir = path.join(tempRoot, 'skills');
 
-  fs.mkdirSync(path.join(profileDir, 'node_modules', '@lobsterai'), { recursive: true });
+  fs.mkdirSync(path.join(profileDir, 'node_modules', '@novapath'), { recursive: true });
   fs.mkdirSync(path.join(workspacesDir, 'main'), { recursive: true });
   fs.mkdirSync(path.join(skillsDir, 'hello-lobster'), { recursive: true });
 
   // Write test persona containing literal {{cwd}} to verify interpolate: false.
   fs.writeFileSync(
     path.join(workspacesDir, 'main', 'SOUL.md'),
-    'You are LobsterAI.\nLiteral braces test: {{cwd}} and {{unknown_var}}.\n',
+    'You are Novapath.\nLiteral braces test: {{cwd}} and {{unknown_var}}.\n',
     'utf8',
   );
   fs.writeFileSync(
@@ -172,20 +172,20 @@ function createTempProfile() {
   );
 
   const manifest = {
-    name: 'lobsterai-dsh-profile',
+    name: 'novapath-dsh-profile',
     private: true,
     type: 'module',
     dependencies: {
-      '@lobsterai/dsh-bundle': `file:${HOST_BUNDLE_DIR.replace(/\\/g, '/')}`,
-      '@lobsterai/dsh-channels': `file:${CHANNELS_BUNDLE_DIR.replace(/\\/g, '/')}`,
+      '@novapath/dsh-bundle': `file:${HOST_BUNDLE_DIR.replace(/\\/g, '/')}`,
+      '@novapath/dsh-channels': `file:${CHANNELS_BUNDLE_DIR.replace(/\\/g, '/')}`,
     },
     dsh: {
       profile: {
         bundles: [
           '@deepseek-ai/dsh-base',
           '@deepseek-ai/dsh-web-app',
-          '@lobsterai/dsh-bundle',
-          '@lobsterai/dsh-channels',
+          '@novapath/dsh-bundle',
+          '@novapath/dsh-channels',
         ],
       },
     },
@@ -194,12 +194,12 @@ function createTempProfile() {
   fs.writeFileSync(path.join(profileDir, 'cordis.patch.yml'), '[]\n', 'utf8');
   fs.symlinkSync(
     HOST_BUNDLE_DIR,
-    path.join(profileDir, 'node_modules', '@lobsterai', 'dsh-bundle'),
+    path.join(profileDir, 'node_modules', '@novapath', 'dsh-bundle'),
     process.platform === 'win32' ? 'junction' : 'dir',
   );
   fs.symlinkSync(
     CHANNELS_BUNDLE_DIR,
-    path.join(profileDir, 'node_modules', '@lobsterai', 'dsh-channels'),
+    path.join(profileDir, 'node_modules', '@novapath', 'dsh-channels'),
     process.platform === 'win32' ? 'junction' : 'dir',
   );
 
@@ -207,10 +207,10 @@ function createTempProfile() {
 }
 
 function checkDumpConfig(env) {
-  log('Running dsh --profile lobsterai --dump-config ...');
+  log('Running dsh --profile novapath --dump-config ...');
   const res = spawnSync(
     process.execPath,
-    [...DSH_NODE_EXEC_ARGV, DSH_BIN, '--profile', 'lobsterai', '--dump-config'],
+    [...DSH_NODE_EXEC_ARGV, DSH_BIN, '--profile', 'novapath', '--dump-config'],
     {
       env,
       encoding: 'utf8',
@@ -260,10 +260,10 @@ function checkDumpConfig(env) {
   for (const id of REQUIRED_LOBSTER_PLUGIN_IDS) {
     const row = byId.get(id);
     if (!row) {
-      fail(`Expected LobsterAI plugin row "${id}" missing from --dump-config`);
+      fail(`Expected Novapath plugin row "${id}" missing from --dump-config`);
     }
     if (row.disabled === true) {
-      fail(`LobsterAI plugin row "${id}" is unexpectedly disabled`);
+      fail(`Novapath plugin row "${id}" is unexpectedly disabled`);
     }
   }
 
@@ -273,18 +273,18 @@ function checkDumpConfig(env) {
   }
 
   const presetRegistry = byId.get('agent-preset-registry');
-  if (!presetRegistry || presetRegistry.config?.default !== 'lobsterai') {
-    fail(`Expected agent-preset-registry.config.default === "lobsterai", got ${JSON.stringify(presetRegistry?.config)}`);
+  if (!presetRegistry || presetRegistry.config?.default !== 'novapath') {
+    fail(`Expected agent-preset-registry.config.default === "novapath", got ${JSON.stringify(presetRegistry?.config)}`);
   }
 
-  const lobsterPreset = byId.get('preset-lobsterai');
+  const lobsterPreset = byId.get('preset-novapath');
   if (!lobsterPreset || lobsterPreset.disabled === true) {
-    fail('Expected preset-lobsterai row to be present and enabled');
+    fail('Expected preset-novapath row to be present and enabled');
   }
 
   const editProgress = lobsterPreset.config?.plugins?.find(plugin => plugin.id === 'lobster-edit-progress');
-  if (editProgress?.name !== '@lobsterai/dsh-bundle/plugins/edit-progress.mjs' || editProgress.disabled === true) {
-    fail('Expected edit progress protection in the active LobsterAI agent preset');
+  if (editProgress?.name !== '@novapath/dsh-bundle/plugins/edit-progress.mjs' || editProgress.disabled === true) {
+    fail('Expected edit progress protection in the active Novapath agent preset');
   }
 
   for (const [id, pkg] of [
@@ -293,7 +293,7 @@ function checkDumpConfig(env) {
   ]) {
     const row = lobsterPreset.config?.plugins?.find(plugin => plugin.id === id);
     if (row?.name !== pkg || row.disabled === true) {
-      fail(`Expected ${id} (${pkg}) to be enabled in the active LobsterAI agent preset`);
+      fail(`Expected ${id} (${pkg}) to be enabled in the active Novapath agent preset`);
     }
   }
   const planningGroup = lobsterPreset.config?.plugins?.find(plugin => plugin.id === 'planning');
@@ -307,10 +307,10 @@ function checkDumpConfig(env) {
     || planModeRow?.name !== '@deepseek-ai/dsh-plan-mode'
     || planModeRow.disabled === true
   ) {
-    fail('Expected isolated planning/plan-mode (@deepseek-ai/dsh-plan-mode) in the active LobsterAI agent preset');
+    fail('Expected isolated planning/plan-mode (@deepseek-ai/dsh-plan-mode) in the active Novapath agent preset');
   }
 
-  log(`--dump-config gate passed (${REQUIRED_DISABLED_IDS.length} disabled rows verified, ${REQUIRED_LOBSTER_PLUGIN_IDS.length} LobsterAI plugins verified, default preset=lobsterai).`);
+  log(`--dump-config gate passed (${REQUIRED_DISABLED_IDS.length} disabled rows verified, ${REQUIRED_LOBSTER_PLUGIN_IDS.length} Novapath plugins verified, default preset=novapath).`);
 }
 
 function httpRequest(urlString, options = {}) {
@@ -346,7 +346,7 @@ async function checkLiveBoot(env) {
   log('Booting live DSH App-Owned Profile on 127.0.0.1:0 ...');
   const child = spawn(
     process.execPath,
-    [...DSH_NODE_EXEC_ARGV, DSH_BIN, '--profile', 'lobsterai', '--no-open', '--host', '127.0.0.1', '--port', '0'],
+    [...DSH_NODE_EXEC_ARGV, DSH_BIN, '--profile', 'novapath', '--no-open', '--host', '127.0.0.1', '--port', '0'],
     {
       env,
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -405,7 +405,7 @@ async function checkLiveBoot(env) {
     log('Authenticated via /connect.');
 
     const callOps = async (action, payload) => {
-      const res = await httpRequest(`${origin}/api/lobsterai/ops`, {
+      const res = await httpRequest(`${origin}/api/novapath/ops`, {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
@@ -415,23 +415,23 @@ async function checkLiveBoot(env) {
       });
       if (res.status !== 200) {
         throw new Error(
-          `/api/lobsterai/ops (${action}) returned HTTP ${res.status}: ${res.body}\n--- DSH STDOUT ---\n${stdout}\n--- DSH STDERR ---\n${stderr}`,
+          `/api/novapath/ops (${action}) returned HTTP ${res.status}: ${res.body}\n--- DSH STDOUT ---\n${stdout}\n--- DSH STDERR ---\n${stderr}`,
         );
       }
       return JSON.parse(res.body);
     };
 
-    // 2. Verify unauthenticated call to /api/lobsterai/ops is rejected (401).
-    const unauthRes = await httpRequest(`${origin}/api/lobsterai/ops`, {
+    // 2. Verify unauthenticated call to /api/novapath/ops is rejected (401).
+    const unauthRes = await httpRequest(`${origin}/api/novapath/ops`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ action: 'health' }),
     });
     if (unauthRes.status !== 401) {
-      throw new Error(`Expected 401 for unauthenticated /api/lobsterai/ops, got ${unauthRes.status}`);
+      throw new Error(`Expected 401 for unauthenticated /api/novapath/ops, got ${unauthRes.status}`);
     }
 
-    // 3. Verify health reports all 8 LobsterAI plugins ready.
+    // 3. Verify health reports all 8 Novapath plugins ready.
     const health = await callOps('health');
     if (!health.ok) throw new Error(`health returned ok=false: ${JSON.stringify(health)}`);
     for (const key of ['modelBridge', 'webSearchBridge', 'personaScope', 'hostTools', 'toolDisclosure', 'agentDelegation', 'approvalGuard', 'opsRpc']) {
@@ -452,7 +452,7 @@ async function checkLiveBoot(env) {
     if (receiptResponse.status !== 200 || JSON.parse(receiptResponse.body).result?.value?.receipts !== 1) {
       throw new Error('Authenticated DSH waterfall decision receipts unavailable');
     }
-    log('All 8 LobsterAI Cordis plugins, correlated run evidence, and owner decision receipts verified.');
+    log('All 8 Novapath Cordis plugins, correlated run evidence, and owner decision receipts verified.');
 
     // 4. Verify syncProviders hot-registers provider and exposes it via Typert models.catalog.
     const syncProv = await callOps('syncProviders', {
@@ -571,8 +571,8 @@ async function checkLiveBoot(env) {
     }
     log('bindSessionContext + syncSkillsPolicy + syncHostTools + syncAgents + syncSubagentBindings verified.');
 
-    // 6. Verify @lobsterai/dsh-channels exposes exactly the retained platforms.
-    const chRes = await httpRequest(`${origin}/api/lobsterai/channels`, {
+    // 6. Verify @novapath/dsh-channels exposes exactly the retained platforms.
+    const chRes = await httpRequest(`${origin}/api/novapath/channels`, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
@@ -581,7 +581,7 @@ async function checkLiveBoot(env) {
       body: JSON.stringify({ action: 'listStatus' }),
     });
     if (chRes.status !== 200) {
-      throw new Error(`/api/lobsterai/channels returned HTTP ${chRes.status}: ${chRes.body}`);
+      throw new Error(`/api/novapath/channels returned HTTP ${chRes.status}: ${chRes.body}`);
     }
     const chJson = JSON.parse(chRes.body);
     const platforms = chJson?.result?.supportedPlatforms || [];
@@ -589,7 +589,7 @@ async function checkLiveBoot(env) {
     if (JSON.stringify(platforms) !== JSON.stringify(expectedPlatforms)) {
       throw new Error(`Unexpected IM channels list: ${JSON.stringify(platforms)}`);
     }
-    log('@lobsterai/dsh-channels verified (' + platforms.length + ' supported platforms).');
+    log('@novapath/dsh-channels verified (' + platforms.length + ' supported platforms).');
   } finally {
     child.kill('SIGTERM');
     await new Promise((resolve) => {
@@ -613,9 +613,9 @@ async function main() {
     DSH_HOME: dshHome,
     DSH_AGENTS_HOME: path.join(dshHome, 'agents-home'),
     DSH_TELEMETRY_DISABLED: '1',
-    LOBSTERAI_WORKSPACES_DIR: workspacesDir,
-    LOBSTERAI_SKILLS_DIR: skillsDir,
-    LOBSTERAI_DSH_INSTANCE_ID: 'upgrade-check-smoke',
+    NOVAPATH_WORKSPACES_DIR: workspacesDir,
+    NOVAPATH_SKILLS_DIR: skillsDir,
+    NOVAPATH_DSH_INSTANCE_ID: 'upgrade-check-smoke',
   };
   try {
     checkDumpConfig(env);

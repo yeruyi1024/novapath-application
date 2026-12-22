@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { expect, test, vi } from 'vitest';
 
 test('Cordis child contexts share host state only within the same root', async () => {
-  const { getHostState } = await import('../dsh-bundles/lobsterai-host/plugins/shared-state.mjs');
+  const { getHostState } = await import('../dsh-bundles/novapath-host/plugins/shared-state.mjs');
   const rootKey = Symbol.for('cordis.root');
   const root = {};
   const first = getHostState({ [rootKey]: root });
@@ -13,7 +13,7 @@ test('Cordis child contexts share host state only within the same root', async (
 });
 
 test('a desktop workspace decision cannot approve a tool bound to another execution host', async () => {
-  const { apply } = await import('../dsh-bundles/lobsterai-host/plugins/approval-guard.mjs');
+  const { apply } = await import('../dsh-bundles/novapath-host/plugins/approval-guard.mjs');
   const on = vi.fn();
   apply({ on, tools: { guard: vi.fn() }, effect: vi.fn() });
   const [, preflight] = on.mock.calls.find(([name, , options]) => name === 'tools/pre-execute' && options?.prepend)!;
@@ -25,7 +25,7 @@ test('a desktop workspace decision cannot approve a tool bound to another execut
 });
 
 test('only native subagents inherit the bound Cowork permission, persona, and trace context', async () => {
-  const plugin = pathToFileURL(path.resolve('dsh-bundles/lobsterai-host/plugins/shared-state.mjs')).href;
+  const plugin = pathToFileURL(path.resolve('dsh-bundles/novapath-host/plugins/shared-state.mjs')).href;
   const { resolveSessionContext } = await import(plugin);
   const headers = new Map([
     ['child', { origin: 'subagent', parentSession: 'parent' }],

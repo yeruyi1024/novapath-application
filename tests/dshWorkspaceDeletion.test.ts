@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { expect, test } from 'vitest';
 
 test('binds literal rm arguments to the workspace and original target identities', async () => {
-  const { workspaceDeletion } = await import(pathToFileURL(path.resolve('dsh-bundles/lobsterai-host/plugins/workspace-deletion.mjs')).href);
+  const { workspaceDeletion } = await import(pathToFileURL(path.resolve('dsh-bundles/novapath-host/plugins/workspace-deletion.mjs')).href);
   const dir = mkdtempSync(path.join(tmpdir(), 'lobster-workspace-delete-'));
   try {
     const root = path.join(dir, 'workspace');

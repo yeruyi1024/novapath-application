@@ -1,4 +1,4 @@
-// Pure Node operations for managing LobsterAI's DSH App-Owned Profile plugins
+// Pure Node operations for managing Novapath's DSH App-Owned Profile plugins
 // (listing, enable/disable toggling, specifier validation, and bundled-pnpm CLI
 // invocation). Kept free of Electron imports so unit and live-runtime E2E tests
 // can exercise it directly under Node Vitest.
@@ -87,7 +87,7 @@ function readStringMap(raw: unknown): Record<string, string> {
 }
 
 export function isManagedDshBundle(name: string): boolean {
-  return MANAGED_BUNDLES.has(name) || name.startsWith('@lobsterai/');
+  return MANAGED_BUNDLES.has(name) || name.startsWith('@novapath/');
 }
 
 /**
@@ -125,7 +125,7 @@ export function validatePluginPackageName(raw: unknown): string | null {
 /**
  * Reads all profile plugins by combining `pkg.dsh.profile.bundles` (enabled
  * layers) with `pkg.dependencies` and `pkg.optionalDependencies` so user
- * plugins disabled in either LobsterAI UI or the DSH Ecosystem Web View remain
+ * plugins disabled in either Novapath UI or the DSH Ecosystem Web View remain
  * listed with `enabled: false` instead of vanishing.
  */
 export function readInstalledProfilePlugins(profileDir: string): DshProfilePluginInfo[] {
@@ -292,7 +292,7 @@ export function setProfilePluginEnabled(
 }
 
 /**
- * Invokes `dsh plugin --profile lobsterai <args...>` through the shared
+ * Invokes `dsh plugin --profile novapath <args...>` through the shared
  * `<dshHomeDir>/dsh-launcher/launch.mjs` bundled-pnpm launcher so plugin
  * install/remove works with no global system `pnpm` on `PATH`.
  */

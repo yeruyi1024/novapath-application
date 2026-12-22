@@ -4,10 +4,10 @@ import { pathToFileURL } from 'url';
 import { describe, expect, test } from 'vitest';
 
 const FILTER_HELPERS_URL = pathToFileURL(
-  path.resolve('dsh-bundles/lobsterai-host/plugins/mcp-tool-filter-helpers.mjs'),
+  path.resolve('dsh-bundles/novapath-host/plugins/mcp-tool-filter-helpers.mjs'),
 ).href;
 const DISCLOSURE_HELPERS_URL = pathToFileURL(
-  path.resolve('dsh-bundles/lobsterai-host/plugins/tool-disclosure-helpers.mjs'),
+  path.resolve('dsh-bundles/novapath-host/plugins/tool-disclosure-helpers.mjs'),
 ).href;
 
 type McpFilterSpec = {

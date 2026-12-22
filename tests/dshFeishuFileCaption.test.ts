@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
-const driverPath = '../dsh-bundles/lobsterai-channels/plugins/drivers/feishu.mjs';
+const driverPath = '../dsh-bundles/novapath-channels/plugins/drivers/feishu.mjs';
 const fileContent = { file_key: 'resource', file_name: 'notes.txt' };
 const bytes = Buffer.from('contents of the uploaded file');
 

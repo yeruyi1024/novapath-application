@@ -7,7 +7,7 @@ const path = require('node:path');
 // *home* overlay as well as the profile overlay on boot and HMR. A different
 // DSH_HOME would also switch the user's stores. Ordinary CLI profiles are unchanged.
 const homeLayer = '...loadOptionalPatches(binName, join(context.home, "cordis.patch.yml")) ?? [],';
-const isBase = 'process.env.LOBSTERAI_DSH_BRIDGE_URL && /^lobsterai-base-[0-9a-f]{16}$/.test(context.name)';
+const isBase = 'process.env.NOVAPATH_DSH_BRIDGE_URL && /^novapath-base-[0-9a-f]{16}$/.test(context.name)';
 const baseLayer = [
   '...' + isBase,
   '\t\t\t? [] : loadOptionalPatches(binName, join(context.home, "cordis.patch.yml")) ?? [],',
@@ -23,7 +23,7 @@ const saveSelection = 'this.ctx.agentDefaultModel.saveSelection(selected).catch(
 const tempWrite = 'await writeFile(temp, content, {\n\t\t\tmode: options.mode,';
 const configWrite = [
   'const lobsterHome = process.env.DSH_HOME;',
-  '\t\tconst lobsterProfile = lobsterHome && join(lobsterHome, "profiles", "lobsterai");',
+  '\t\tconst lobsterProfile = lobsterHome && join(lobsterHome, "profiles", "novapath");',
   '\t\tawait writeFile(temp, content, {',
   '\t\t\tflush: !!lobsterProfile && (filename === join(lobsterProfile, "package.json")',
   '\t\t\t\t|| filename === join(lobsterProfile, "cordis.patch.yml") || filename === join(lobsterHome, "cordis.patch.yml")),',
@@ -31,7 +31,7 @@ const configWrite = [
 ].join('\n');
 const writeManifest = 'writeFileSync(join(dir, "package.json"), JSON.stringify(manifest, void 0, 2) + "\\n");';
 const saveManifest = [
-  'if (process.env.DSH_HOME && dir === join(process.env.DSH_HOME, "profiles", "lobsterai")) {',
+  'if (process.env.DSH_HOME && dir === join(process.env.DSH_HOME, "profiles", "novapath")) {',
   '\t\tconst file = join(dir, "package.json");',
   '\t\tconst tmp = file + "." + randomUUID();',
   '\t\ttry {',
@@ -48,7 +48,7 @@ module.exports = {
   apply(root) {
     const edits = {
       'dsh-app-boot': [[homeLayer, baseLayer], [writeManifest, saveManifest]],
-      'dsh-api-session-controller': [[saveSelection, 'if (!process.env.LOBSTERAI_DSH_BRIDGE_URL) ' + saveSelection]],
+      'dsh-api-session-controller': [[saveSelection, 'if (!process.env.NOVAPATH_DSH_BRIDGE_URL) ' + saveSelection]],
       // Settings forms read the home layer separately from the boot path.
       'dsh-config-editor': [[
         'const home = loadOptionalPatches("dsh", this.homePatchPath) ?? [];',

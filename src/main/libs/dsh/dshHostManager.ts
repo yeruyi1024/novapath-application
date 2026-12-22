@@ -1,7 +1,7 @@
 // Primary DeepSeek Harness (DSH) Host Process & Local Callback Bridge Manager.
 //
 // Owns:
-// 1. Preparing LobsterAI's isolated App-Owned Profile (`<userData>/dsh-profile`)
+// 1. Preparing Novapath's isolated App-Owned Profile (`<userData>/dsh-profile`)
 //    and `dsh` CLI shim.
 // 2. Running Electron Main's authenticated local loopback bridge for host tools
 //    (Memory, Office, Browser, Credentials, Computer Use, Media, Decision),
@@ -43,12 +43,12 @@ import type {
   ProviderConnectionTestRequest,
   ProviderConnectionTestResult,
 } from '../../../shared/providers';
-import type { LOBSTERAI_REQUEST_OPTIONS_VERSION } from '../../../shared/providers/lobsterAIRequestOptions';
 import type { ModelRuntimeProfile } from '../../../shared/providers/modelRuntimeProfiles';
 import type {
   ModelThinkingConfig,
   ModelThinkingLevel,
 } from '../../../shared/providers/modelThinking';
+import type { NOVAPATH_REQUEST_OPTIONS_VERSION } from '../../../shared/providers/novapathRequestOptions';
 import { EMAIL_SKILL_CONFIG_DIR_NAME } from '../../../shared/skills/constants';
 import { DSH_NODE_EXEC_ARGV, DSH_RUNTIME_ENTRY_RELPATH } from '../dshRuntime';
 import { removeTreeNoFollowSync } from '../removeTreeNoFollow';
@@ -111,7 +111,7 @@ export interface DshHostProviderModelSpec {
   thinkingLevelMap?: Partial<Record<ModelThinkingLevel, string | null>> | Record<string, string | null>;
   runtimeProfile?: ModelRuntimeProfile;
   thinkingConfig?: ModelThinkingConfig;
-  requestOptionsVersion?: typeof LOBSTERAI_REQUEST_OPTIONS_VERSION;
+  requestOptionsVersion?: typeof NOVAPATH_REQUEST_OPTIONS_VERSION;
   customParams?: Record<string, unknown>;
   compat?: Record<string, unknown>;
 }
@@ -419,11 +419,11 @@ export interface DshHostManagerOptions {
   userDataDir: string;
   /** Bundled DSH runtime directory containing `lib/bin.js` and `node_modules/`. */
   runtimeDir: string;
-  /** Bundled `@lobsterai/dsh-bundle` directory. */
+  /** Bundled `@novapath/dsh-bundle` directory. */
   hostBundleDir: string;
-  /** Optional bundled `@lobsterai/dsh-channels` directory. */
+  /** Optional bundled `@novapath/dsh-channels` directory. */
   channelsBundleDir?: string | null;
-  /** Path to LobsterAI's `SKILLs` directory. */
+  /** Path to Novapath's `SKILLs` directory. */
   skillsDir: string;
   /** Optional directory storing decoupled email skill credentials (`accounts.json` / `.env`). */
   emailConfigDir?: string;
@@ -437,9 +437,9 @@ export interface DshHostManagerOptions {
   npmBinDir?: string | null;
   /** Optional callback resolving Electron/bundled runtime PATH and env additions at spawn time. */
   resolveChildEnvAdditions?: () => DshChildEnvAdditions;
-  /** Optional stable instance ID sent via `X-LobsterAI-Instance`. */
+  /** Optional stable instance ID sent via `X-Novapath-Instance`. */
   instanceId?: string;
-  /** Search routing policy passed to `@lobsterai/dsh-bundle`. */
+  /** Search routing policy passed to `@novapath/dsh-bundle`. */
   searchPolicy?: DshSearchPolicy;
   /** Boot timeout in ms (default 90_000 on Windows, 45_000 elsewhere). */
   bootTimeoutMs?: number;
@@ -559,8 +559,8 @@ export function resolveBundledDshPaths(options: {
   const runtimeDir = options.isPackaged && options.resourcesDir
     ? resolvePackagedDshRuntimeDir(options.resourcesDir)
     : path.join(options.appRootDir, 'vendor', 'dsh-runtime', 'current');
-  const hostBundleDir = path.join(baseDir, 'dsh-bundles', 'lobsterai-host');
-  const candidateChannels = path.join(baseDir, 'dsh-bundles', 'lobsterai-channels');
+  const hostBundleDir = path.join(baseDir, 'dsh-bundles', 'novapath-host');
+  const candidateChannels = path.join(baseDir, 'dsh-bundles', 'novapath-channels');
   const channelsBundleDir = fs.existsSync(path.join(candidateChannels, 'package.json'))
     ? candidateChannels
     : null;
@@ -568,10 +568,10 @@ export function resolveBundledDshPaths(options: {
 }
 
 /**
- * Build a strictly isolated environment for LobsterAI's embedded DSH child
+ * Build a strictly isolated environment for Novapath's embedded DSH child
  * process so a co-installed standalone native DSH (using `~/.dsh`, `~/.agents`,
  * or exported `DSH_*` / `DEEPSEEK_API_KEY` / pnpm/npm config env vars) never
- * interferes with LobsterAI, and LobsterAI never mutates the user's standalone
+ * interferes with Novapath, and Novapath never mutates the user's standalone
  * DSH data or plugins.
  */
 export function buildIsolatedDshChildEnv(params: {
@@ -623,7 +623,7 @@ export function buildIsolatedDshChildEnv(params: {
   env[DshHostBundleEnvVar.WorkspacesDir] = params.workspacesDir;
   env[DshHostBundleEnvVar.SkillsDir] = params.skillsDir;
   env.SKILLS_ROOT = normalizedSkillsRoot;
-  env.LOBSTERAI_SKILLS_ROOT = normalizedSkillsRoot;
+  env.NOVAPATH_SKILLS_ROOT = normalizedSkillsRoot;
   env[DshHostBundleEnvVar.SearchPolicy] = params.searchPolicy;
   if (params.emailAccountsPath?.trim()) {
     env.EMAIL_ACCOUNTS_PATH = params.emailAccountsPath.trim();
@@ -633,10 +633,10 @@ export function buildIsolatedDshChildEnv(params: {
   }
 
   if (params.executablePath?.trim()) {
-    env.LOBSTERAI_ELECTRON_PATH = params.executablePath.trim();
+    env.NOVAPATH_ELECTRON_PATH = params.executablePath.trim();
   }
   if (params.npmBinDir?.trim()) {
-    env.LOBSTERAI_NPM_BIN_DIR = params.npmBinDir.trim();
+    env.NOVAPATH_NPM_BIN_DIR = params.npmBinDir.trim();
   }
   if (!env.TZ?.trim()) {
     const resolvedTz = params.timeZone?.trim() || resolveSystemTimeZone();
@@ -833,8 +833,8 @@ export class DshHostManager extends EventEmitter {
   }
 
   /**
-   * Ensures LobsterAI's App-Owned Profile manifest and managed bundle symlinks
-   * (`@lobsterai/dsh-bundle`, `@lobsterai/dsh-channels`) remain intact after
+   * Ensures Novapath's App-Owned Profile manifest and managed bundle symlinks
+   * (`@novapath/dsh-bundle`, `@novapath/dsh-channels`) remain intact after
    * external package-manager operations such as `dsh plugin add/remove`.
    */
   ensureProfileIntegrity(): EnsureAppOwnedProfileResult {
@@ -1336,7 +1336,7 @@ export class DshHostManager extends EventEmitter {
       const base = manualBase || isAutomaticBaseMode(this.profileRecovery);
       preparingProfile = !base;
       if (base && this.pluginRecovery.switching) throw new Error('Cannot verify a plugin update in base mode');
-      this.launchProfile = base ? `lobsterai-base-${randomBytes(8).toString('hex')}` : DSH_PROFILE_NAME;
+      this.launchProfile = base ? `novapath-base-${randomBytes(8).toString('hex')}` : DSH_PROFILE_NAME;
       if (base) {
         const parent = path.dirname(this.profileDir);
         fs.mkdirSync(parent, { recursive: true, mode: 0o700 });
@@ -1601,8 +1601,10 @@ export class DshHostManager extends EventEmitter {
   private spawnAndWaitForLaunchUrl(
     launchEntryPath: string, childEnv: NodeJS.ProcessEnv, startRequestedAt: number,
   ): Promise<string> {
+    const policy = path.resolve(this.options.hostBundleDir, '../../src/shared/config/node-policy.cjs');
     const args = [
       ...DSH_NODE_EXEC_ARGV,
+      ...(fs.existsSync(policy) ? ['--require', policy] : []),
       launchEntryPath,
       '--profile',
       this.launchProfile,
@@ -2051,7 +2053,7 @@ export class DshHostManager extends EventEmitter {
         }
         if (!this.webSearchHandler) {
           res.writeHead(503, { 'content-type': 'application/json' });
-          res.end(JSON.stringify({ error: 'LobsterAI in-app web search handler is not registered' }));
+          res.end(JSON.stringify({ error: 'novapath in-app web search handler is not registered' }));
           return;
         }
         const maxResults = typeof body.maxResults === 'number' && Number.isFinite(body.maxResults)

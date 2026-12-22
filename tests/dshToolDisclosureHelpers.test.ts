@@ -3,7 +3,7 @@ import { pathToFileURL } from 'url';
 import { describe, expect, test } from 'vitest';
 
 const HELPERS_URL = pathToFileURL(
-  path.resolve('dsh-bundles/lobsterai-host/plugins/tool-disclosure-helpers.mjs'),
+  path.resolve('dsh-bundles/novapath-host/plugins/tool-disclosure-helpers.mjs'),
 ).href;
 
 type DisclosureHelpers = {
@@ -54,8 +54,8 @@ describe('tool-disclosure-helpers', () => {
     expect(h.resolveCapabilityForToolName('mcp__lobster-word__word_edit')).toBe('word');
     expect(h.resolveCapabilityForToolName('mcp__lobster-excel__excel_read')).toBe('excel');
     expect(h.resolveCapabilityForToolName('mcp__lobster-ppt__ppt_add_slide')).toBe('ppt');
-    expect(h.resolveCapabilityForToolName('lobsterai_render_html_to_image')).toBe('html-render');
-    expect(h.resolveCapabilityForToolName('lobsterai_skin_manage')).toBe('skin-manage');
+    expect(h.resolveCapabilityForToolName('novapath_render_html_to_image')).toBe('html-render');
+    expect(h.resolveCapabilityForToolName('novapath_skin_manage')).toBe('skin-manage');
 
     // DSH built-ins, general host tools, and user-installed custom MCP servers must NOT be gated.
     expect(h.resolveCapabilityForToolName('bash')).toBeNull();

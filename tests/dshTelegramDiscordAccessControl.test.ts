@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
-const TELEGRAM_MODULE = '../dsh-bundles/lobsterai-channels/plugins/drivers/telegram.mjs';
-const DISCORD_MODULE = '../dsh-bundles/lobsterai-channels/plugins/drivers/discord.mjs';
-const BASE_DRIVER_MODULE = '../dsh-bundles/lobsterai-channels/plugins/drivers/base-driver.mjs';
+const TELEGRAM_MODULE = '../dsh-bundles/novapath-channels/plugins/drivers/telegram.mjs';
+const DISCORD_MODULE = '../dsh-bundles/novapath-channels/plugins/drivers/discord.mjs';
+const BASE_DRIVER_MODULE = '../dsh-bundles/novapath-channels/plugins/drivers/base-driver.mjs';
 
 afterEach(() => vi.unstubAllGlobals());
 

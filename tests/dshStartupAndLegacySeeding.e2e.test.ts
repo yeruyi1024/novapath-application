@@ -231,13 +231,13 @@ describe.skipIf(!hasBundledDshRuntime)('Real DSH Runtime E2E: Fresh Startup & Up
       const mockServer = await startMockOpenAiServer('Fresh E2E reply OK', failures);
       cleanups.push(() => mockServer.close());
 
-      const userDataDir = createTempDir('lobsterai-e2e-fresh-');
+      const userDataDir = createTempDir('novapath-e2e-fresh-');
       const projectDir = path.join(userDataDir, 'workspace');
       fs.mkdirSync(projectDir, { recursive: true });
       const skillsDir = path.join(userDataDir, 'SKILLs');
       fs.mkdirSync(skillsDir, { recursive: true });
 
-      const db = new Database(path.join(userDataDir, 'lobsterai.sqlite'));
+      const db = new Database(path.join(userDataDir, 'novapath.sqlite'));
       cleanups.push(async () => { db.close(); });
 
       const bootstrap = new DshBootstrap({
@@ -361,7 +361,7 @@ describe.skipIf(!hasBundledDshRuntime)('Real DSH Runtime E2E: Fresh Startup & Up
       const mockServer = await startMockOpenAiServer('Confirmed ZEPHYR-7741 and port 9482');
       cleanups.push(() => mockServer.close());
 
-      const userDataDir = createTempDir('lobsterai-e2e-upgrade-');
+      const userDataDir = createTempDir('novapath-e2e-upgrade-');
       const projectDir = path.join(userDataDir, 'workspace');
       const skillsDir = path.join(userDataDir, 'SKILLs');
       fs.mkdirSync(projectDir, { recursive: true });
@@ -372,7 +372,7 @@ describe.skipIf(!hasBundledDshRuntime)('Real DSH Runtime E2E: Fresh Startup & Up
       fs.mkdirSync(path.join(openclawStateDir, 'workspace-main'), { recursive: true });
       fs.writeFileSync(path.join(openclawStateDir, 'workspace-main', 'SOUL.md'), 'Be precise.\n');
 
-      const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+      const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
       const db = new Database(sqlitePath);
       db.exec(`
         CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER);

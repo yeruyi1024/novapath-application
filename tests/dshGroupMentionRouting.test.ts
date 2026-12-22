@@ -1,7 +1,7 @@
 import { afterEach, expect, test, vi } from 'vitest';
 
-const telegramModule = '../dsh-bundles/lobsterai-channels/plugins/drivers/telegram.mjs';
-const discordModule = '../dsh-bundles/lobsterai-channels/plugins/drivers/discord.mjs';
+const telegramModule = '../dsh-bundles/novapath-channels/plugins/drivers/telegram.mjs';
+const discordModule = '../dsh-bundles/novapath-channels/plugins/drivers/discord.mjs';
 const telegramGroup = { id: -1200, type: 'supergroup' };
 const telegramMessage = { message_id: 7, from: { id: 40 }, chat: telegramGroup, text: 'hello' };
 const discordMessage = { id: '7', author: { id: '40' }, guild_id: '80', channel_id: '81', content: 'hello' };

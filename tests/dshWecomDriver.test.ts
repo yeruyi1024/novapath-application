@@ -5,7 +5,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { expect, test, vi } from 'vitest';
 import { type WebSocket, WebSocketServer } from 'ws';
 
-const WECOM_DRIVER_PATH = '../dsh-bundles/lobsterai-channels/plugins/drivers/wecom.mjs';
+const WECOM_DRIVER_PATH = '../dsh-bundles/novapath-channels/plugins/drivers/wecom.mjs';
 
 test('accepts the WeCom handshake, waits for subscription, and replies to a direct message', async () => {
   const { WeComChannelDriver } = await import(WECOM_DRIVER_PATH);
@@ -93,7 +93,7 @@ test('accepts the WeCom handshake, waits for subscription, and replies to a dire
 
 async function exerciseSubscriptions(
   onSubscribe: (socket: WebSocket, reply: (code: number) => void, attempt: number) => void,
-  check: (driver: InstanceType<typeof import('../dsh-bundles/lobsterai-channels/plugins/drivers/wecom.mjs').WeComChannelDriver>, attempts: () => number) => Promise<void>,
+  check: (driver: InstanceType<typeof import('../dsh-bundles/novapath-channels/plugins/drivers/wecom.mjs').WeComChannelDriver>, attempts: () => number) => Promise<void>,
 ) {
   const { WeComChannelDriver } = await import(WECOM_DRIVER_PATH);
   const server = new WebSocketServer({ port: 0, host: '127.0.0.1' });

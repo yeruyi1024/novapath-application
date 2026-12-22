@@ -150,7 +150,7 @@ describe('buildDshHostAgentSpecs', () => {
       makeAgent({
         id: 'copilot-specialist',
         name: 'Copilot 专家',
-        model: 'lobsterai-copilot/gpt-5-mini',
+        model: 'novapath-copilot/gpt-5-mini',
       }),
       makeAgent({
         id: 'minimax-specialist',
@@ -201,7 +201,7 @@ describe('buildDshHostAgentSpecs', () => {
         id: 'folder-only',
         name: '项目助手',
         description: '',
-        workingDirectory: '/Users/dev/lobsterai/',
+        workingDirectory: '/Users/dev/novapath/',
       }),
     ];
 
@@ -209,7 +209,7 @@ describe('buildDshHostAgentSpecs', () => {
     expect(specs.map(s => ({ id: s.id, description: s.description }))).toEqual([
       { id: 'rules-only', description: '将零散工作资料整理成结论先行的结构化周报。' },
       { id: 'identity-only', description: '专注维护和检索个人 Obsidian 知识库。' },
-      { id: 'folder-only', description: 'workspace: lobsterai' },
+      { id: 'folder-only', description: 'workspace: novapath' },
     ]);
   });
 });
@@ -307,7 +307,7 @@ describe('resolveAllowedSkillIdsForTurn', () => {
       makeAgent({
         id: 'poster-expert',
         name: '海报专家',
-        systemPrompt: 'Use lobsterai_render_html_to_image to export posters.',
+        systemPrompt: 'Use novapath_render_html_to_image to export posters.',
       }),
     )).toEqual([DshProgressiveCapability.HtmlRender]);
 

@@ -67,10 +67,10 @@ const PRUNE_FILE_PATTERNS = [
 
 const PRUNE_DIR_NAMES = new Set(['test', 'tests', '__tests__', '__mocks__', '.github', 'example', 'examples', 'coverage']);
 
-// Large optional platform binaries that LobsterAI replaces with native
+// Large optional platform binaries that Novapath replaces with native
 // implementations (Office editors/PDF preview, speech). Keep the tiny JS
 // wrapper packages so untouched DSH manifests still resolve if loaded bare;
-// `@lobsterai/dsh-bundle` disables the corresponding Cordis rows.
+// `@novapath/dsh-bundle` disables the corresponding Cordis rows.
 const PRUNE_HEAVY_SCOPED_PREFIXES = [
   { scope: '@deepseek-ai', prefix: 'libreoffice-kit-' },
 ];
@@ -84,9 +84,9 @@ const PRUNE_HEAVY_UNSCOPED_PREFIXES = [
 // build instead of shipping a runtime that quietly lost the fix.
 const PATCH_SENTINELS = [
   ...[
-    ['dsh-app-boot', '/^lobsterai-base-[0-9a-f]{16}$/.test(context.name)'],
-    ['dsh-config-editor', '/^lobsterai-base-[0-9a-f]{16}$/.test(context.name)'],
-    ['dsh-api-session-controller', 'if (!process.env.LOBSTERAI_DSH_BRIDGE_URL) this.ctx.agentDefaultModel.saveSelection(selected)'],
+    ['dsh-app-boot', '/^novapath-base-[0-9a-f]{16}$/.test(context.name)'],
+    ['dsh-config-editor', '/^novapath-base-[0-9a-f]{16}$/.test(context.name)'],
+    ['dsh-api-session-controller', 'if (!process.env.NOVAPATH_DSH_BRIDGE_URL) this.ctx.agentDefaultModel.saveSelection(selected)'],
     ['dsh-app-boot', 'writeFileSync(tmp, JSON.stringify(manifest, void 0, 2)'],
     ['dsh-atomic-write', 'flush: !!lobsterProfile'],
   ].map(([pkg, expect]) => ({
@@ -98,7 +98,7 @@ const PATCH_SENTINELS = [
   {
     patch: '20-gateway-retry.cjs',
     file: 'node_modules/@deepseek-ai/dsh-llm-retry/lib/index.js',
-    expect: 'ctx.bail("lobsterai/gateway-retry-policy", policy, failure)',
+    expect: 'ctx.bail("novapath/gateway-retry-policy", policy, failure)',
     occurrences: 1,
   },
   ...[
@@ -150,13 +150,13 @@ const PATCH_SENTINELS = [
   {
     patch: '17-continue-truncated-step.cjs',
     file: 'node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js',
-    expect: 'lobsterai/native-output-limit',
+    expect: 'novapath/native-output-limit',
     occurrences: 1,
   },
   {
     patch: '17-continue-truncated-step.cjs',
     file: 'node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js',
-    expect: 'plugin:lobsterai/passive-context',
+    expect: 'plugin:novapath/passive-context',
     occurrences: 1,
   },
   {
@@ -172,9 +172,9 @@ const PATCH_SENTINELS = [
     occurrences: 1,
   },
   ...[
-    ['dsh-tool-fs', 'lobsteraiReadImage: true'],
+    ['dsh-tool-fs', 'novapathReadImage: true'],
     ['dsh-llm', 'projectedMessages = projectRepeatedImageReads(projectedMessages)'],
-    ['dsh-token-meter', 'lobsteraiReadImage: _readImage, ...reference'],
+    ['dsh-token-meter', 'novapathReadImage: _readImage, ...reference'],
     ['dsh-compaction-image-offload', 'const targets = collectImageOffloadTargets(session, sourceEventSeqs, count)'],
   ].map(([pkg, expect]) => ({
     patch: '14-reuse-read-images.cjs',
@@ -219,44 +219,44 @@ const PATCH_SENTINELS = [
   {
     patch: '11-bind-pwsh-approval.cjs',
     file: 'node_modules/@deepseek-ai/dsh-tool-pwsh/lib/index.js',
-    expect: 'lobsterai.pwshApproval.v1',
+    expect: 'novapath.pwshApproval.v1',
     occurrences: 1,
   },
   {
     patch: '10-bind-bash-escalation.cjs',
     file: 'node_modules/@deepseek-ai/dsh-tool-bash/lib/index.js',
-    expect: 'lobsterai.bashEscalationArguments.v1',
+    expect: 'novapath.bashEscalationArguments.v1',
     occurrences: 1,
   },
   {
     patch: '09-attest-quiet-job-receipt.cjs',
     file: 'node_modules/@deepseek-ai/dsh-tool-jobs/lib/index.js',
-    expect: 'plugin:lobsterai/quiet-job-receipt',
+    expect: 'plugin:novapath/quiet-job-receipt',
     occurrences: 1,
   },
   ...['dsh-tool-skill', 'dsh-agent', 'dsh-working-directory', 'dsh-repeat-tool-reminder', 'dsh-tool-registry-ptc'].map((pkg) => ({
     patch: '06-remote-passive-context.cjs',
     file: 'node_modules/@deepseek-ai/' + pkg + '/lib/index.js',
-    expect: 'plugin:lobsterai/passive-context',
+    expect: 'plugin:novapath/passive-context',
     occurrences: 1,
   })),
   {
     patch: '06-remote-passive-context.cjs',
     platform: 'darwin',
     file: 'node_modules/@deepseek-ai/dsh-cua-macos/lib/index.js',
-    expect: 'plugin:lobsterai/passive-context',
+    expect: 'plugin:novapath/passive-context',
     occurrences: 1,
   },
   {
     patch: '08-attest-requested-skill.cjs',
     file: 'node_modules/@deepseek-ai/dsh-tool-skill/lib/index.js',
-    expect: 'plugin:lobsterai/skill-invocation',
+    expect: 'plugin:novapath/skill-invocation',
     occurrences: 1,
   },
   {
     patch: '05-bash-approval-workdir.cjs',
     file: 'node_modules/@deepseek-ai/dsh-tool-bash/lib/index.js',
-    expect: 'lobsterai.bashApprovalWorkdir.v1',
+    expect: 'novapath.bashApprovalWorkdir.v1',
     occurrences: 1,
   },
   {
@@ -312,7 +312,7 @@ const PATCH_SENTINELS = [
   {
     patch: '04-preserve-session-images.cjs',
     file: 'node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js',
-    expect: '// LobsterAI keeps admitted images in session history across model switches.',
+    expect: '// Novapath keeps admitted images in session history across model switches.',
     occurrences: 1,
   },
   {
@@ -577,7 +577,7 @@ if (firstInstall.status !== 0) {
 // node_modules prune both stay untouched).
 bundlePnpm();
 
-// [6/7] Apply LobsterAI patches pinned to this dsh version. Patches target the
+// [6/7] Apply Novapath patches pinned to this dsh version. Patches target the
 // installed tree (published lib/*.js under the root or node_modules), so they
 // run after install. Each patch is a module exporting apply(runtimeRoot) — the
 // published bundles carry content-hashed filenames, and `git apply` resolves

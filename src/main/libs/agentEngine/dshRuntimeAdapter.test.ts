@@ -145,7 +145,7 @@ function createInMemoryStore(initialSession: DshAdapterSessionRecord): {
       revision: 1,
       updatedAt: Date.now(),
       lastSource: ContinuityCapsuleSource.PostRun,
-      currentObjective: 'Migrate LobsterAI from OpenClaw to DSH',
+      currentObjective: 'Migrate Novapath from OpenClaw to DSH',
       userConstraints: ['Keep user data safe'],
       decisions: ['Use App-Owned Profile'],
       completedFacts: ['Built DSH 0.2.2-rc.5 runtime'],
@@ -337,12 +337,12 @@ describe('DshRuntimeAdapter', () => {
   });
 
   test.each([
-    ['lobsterai-server', 'deepseek-flash', 'lobsterai-server', '', true],
-    ['lobsterai-server', 'deepseek-v4-pro', 'lobsterai-server', 'Partial answer', true],
-    ['lobsterai-server', 'qwen4-max', 'lobsterai-server', 'Unchanged', false],
+    ['novapath-server', 'deepseek-flash', 'novapath-server', '', true],
+    ['novapath-server', 'deepseek-v4-pro', 'novapath-server', 'Partial answer', true],
+    ['novapath-server', 'qwen4-max', 'novapath-server', 'Unchanged', false],
     ['custom', 'deepseek-flash', 'custom', 'Unchanged', false],
-    ['lobsterai-server', 'deepseek-flash', null, '', true],
-    ['custom', 'deepseek-flash', 'lobsterai-server', 'Unchanged', false],
+    ['novapath-server', 'deepseek-flash', null, '', true],
+    ['custom', 'deepseek-flash', 'novapath-server', 'Unchanged', false],
   ] as const)('handles the native limit on %s/%s with initial provider %s', async (provider, model, initialProvider, text, showNotice) => {
     const { store, messages } = createInMemoryStore({ id: 'limit', cwd: '/tmp/work', messages: [] });
     const content = text ? [{ type: 'text', text }] : [{ type: 'reasoning', text: 'Thinking' }];
@@ -610,7 +610,7 @@ describe('DshRuntimeAdapter', () => {
         sessionTitle: { desktopTitle: nativeTitle },
       }));
       expect(sentText).toContain('<previous_conversation_context>');
-      expect(sentText).toContain('Migrate LobsterAI from OpenClaw to DSH');
+      expect(sentText).toContain('Migrate Novapath from OpenClaw to DSH');
       expect(sentText).toContain('Old request');
       expect(sentText).toContain('Continue where we left off');
       expect(fakeClient.createSession).toHaveBeenCalledOnce();
@@ -625,8 +625,8 @@ describe('DshRuntimeAdapter', () => {
     });
 
     const selectModel = vi.fn()
-      .mockRejectedValueOnce(new Error('provider "lobsterai-server" model "yd-fast" does not support reasoning effort "high"'))
-      .mockResolvedValueOnce({ selected: { provider: 'lobsterai-server', model: 'yd-fast' } });
+      .mockRejectedValueOnce(new Error('provider "novapath-server" model "yd-fast" does not support reasoning effort "high"'))
+      .mockResolvedValueOnce({ selected: { provider: 'novapath-server', model: 'yd-fast' } });
 
     const adapter = new DshRuntimeAdapter({
       hostManager: {
@@ -644,24 +644,24 @@ describe('DshRuntimeAdapter', () => {
     });
 
     const patched = await adapter.patchSession('cw-switch', {
-      model: 'lobsterai-server/yd-fast',
+      model: 'novapath-server/yd-fast',
       thinkingLevel: 'high',
     });
 
     expect(selectModel).toHaveBeenNthCalledWith(1, {
       sessionId: 'dsh-switch-1',
-      provider: 'lobsterai-server',
+      provider: 'novapath-server',
       model: 'yd-fast',
       reasoningEffort: 'high',
     });
     expect(selectModel).toHaveBeenNthCalledWith(2, {
       sessionId: 'dsh-switch-1',
-      provider: 'lobsterai-server',
+      provider: 'novapath-server',
       model: 'yd-fast',
     });
     expect(patched).toEqual({
-      modelOverride: 'lobsterai-server/yd-fast',
-      resolvedModelRef: 'lobsterai-server/yd-fast',
+      modelOverride: 'novapath-server/yd-fast',
+      resolvedModelRef: 'novapath-server/yd-fast',
       thinkingLevel: 'high',
     });
   });
@@ -671,13 +671,13 @@ describe('DshRuntimeAdapter', () => {
       id: 'cw-think',
       cwd: '/tmp/work',
       claudeSessionId: `${DSH_SESSION_ID_PREFIX}dsh-think-1`,
-      modelOverride: 'lobsterai-server/glm-5.3-flash-YoudaoInner',
+      modelOverride: 'novapath-server/glm-5.3-flash-YoudaoInner',
       thinkingLevel: 'max',
     });
 
     const selectModel = vi.fn(async () => ({ selected: {} }));
     const resolveModelSelection = vi.fn((_sid: string, _override?: string | null, thinkingOverride?: string | null) => ({
-      provider: 'lobsterai-server',
+      provider: 'novapath-server',
       model: 'glm-5.3-flash-YoudaoInner',
       reasoningEffort: thinkingOverride === null ? 'high' : (thinkingOverride || 'max'),
     }));
@@ -698,7 +698,7 @@ describe('DshRuntimeAdapter', () => {
     expect(resolveModelSelection).toHaveBeenNthCalledWith(1, 'cw-think', undefined, 'off');
     expect(selectModel).toHaveBeenNthCalledWith(1, {
       sessionId: 'dsh-think-1',
-      provider: 'lobsterai-server',
+      provider: 'novapath-server',
       model: 'glm-5.3-flash-YoudaoInner',
       reasoningEffort: 'off',
     });
@@ -707,7 +707,7 @@ describe('DshRuntimeAdapter', () => {
     expect(resolveModelSelection).toHaveBeenNthCalledWith(2, 'cw-think', undefined, null);
     expect(selectModel).toHaveBeenNthCalledWith(2, {
       sessionId: 'dsh-think-1',
-      provider: 'lobsterai-server',
+      provider: 'novapath-server',
       model: 'glm-5.3-flash-YoudaoInner',
       reasoningEffort: 'high',
     });
@@ -758,7 +758,7 @@ describe('DshRuntimeAdapter', () => {
         deleteSessionFiles: vi.fn(async () => ({ ok: true })),
       },
       store,
-      resolveModelSelection: () => ({ provider: 'lobsterai-server', model: 'yd-fast' }),
+      resolveModelSelection: () => ({ provider: 'novapath-server', model: 'yd-fast' }),
     });
 
     await adapter.startSession('cw-fresh', 'Hello credits', { skipInitialUserMessage: true });
@@ -985,7 +985,7 @@ describe('DshRuntimeAdapter', () => {
       id: 'cw-reconnect-fail',
       cwd: '/tmp/work',
       claudeSessionId: `${DSH_SESSION_ID_PREFIX}dsh-reconnect-fail`,
-      modelOverride: 'lobsterai-server/gpt-6.1-sol-hc-YoudaoInner',
+      modelOverride: 'novapath-server/gpt-6.1-sol-hc-YoudaoInner',
     });
 
     const fakeClient = {
@@ -1085,9 +1085,9 @@ describe('DshRuntimeAdapter', () => {
       error: errors[0],
       modelStreamInterrupted: true,
       errorDetail: {
-        provider: 'lobsterai-server',
+        provider: 'novapath-server',
         model: 'gpt-6.1-sol-hc-YoudaoInner',
-        modelSource: 'lobsterai-plan',
+        modelSource: 'novapath-plan',
         providerErrorType: 'TRANSPORT',
       },
     });
@@ -1312,7 +1312,7 @@ describe('DshRuntimeAdapter', () => {
     const emitted: CoworkMessage[] = [];
     adapter.on('message', (_sid, msg) => emitted.push(msg));
 
-    const localPath = '/Users/demo/Library/Application Support/LobsterAI/cowork-image-originals/sess/abc.png';
+    const localPath = '/Users/demo/Library/Application Support/Novapath/cowork-image-originals/sess/abc.png';
     await adapter.startSession('cw-im-img', '请查看这张图片。', {
       userMessageContent: '',
       imageAttachments: [
@@ -1802,7 +1802,7 @@ describe('DshRuntimeAdapter', () => {
     expect(toolResult?.metadata?.subagentRunId).toBe('dsh:child-blog-1');
   });
 
-  test('translates LobsterAI /goal syntax to DSH parseGoalCommand grammar for fresh, active, and complete goals', () => {
+  test('translates Novapath /goal syntax to DSH parseGoalCommand grammar for fresh, active, and complete goals', () => {
     const activeGoal: CoworkGoal = {
       id: 'goal-1',
       objective: 'Old goal',
@@ -3630,7 +3630,7 @@ describe('DshRuntimeAdapter', () => {
       id: 'cw-ctx',
       cwd: '/tmp/work',
       claudeSessionId: `${DSH_SESSION_ID_PREFIX}dsh-ctx-1`,
-      modelOverride: 'lobsterai-server/deepseek-v4',
+      modelOverride: 'novapath-server/deepseek-v4',
     });
 
     const bindSessionContext = vi.fn(async () => ({ ok: true }));
@@ -3678,7 +3678,7 @@ describe('DshRuntimeAdapter', () => {
     const { store, messages } = createInMemoryStore({
       id: 'cw-preset-attr',
       cwd: '/tmp/work',
-      modelOverride: modelPresetId ? 'lobsterai-server/yd-fast' : 'lobsterai-server/deepseek-v4-flash',
+      modelOverride: modelPresetId ? 'novapath-server/yd-fast' : 'novapath-server/deepseek-v4-flash',
     });
 
     const fakeClient = {
@@ -3701,7 +3701,7 @@ describe('DshRuntimeAdapter', () => {
       },
       store,
       resolveModelSelection: async () => ({
-        provider: 'lobsterai-server',
+        provider: 'novapath-server',
         model: 'deepseek-v4-flash',
         modelPresetId,
       }),
@@ -4719,7 +4719,7 @@ describe('DshRuntimeAdapter', () => {
     expect(permissionRequests).toHaveLength(0);
   });
 
-  test('forwards non-default dshAgentPreset to client.createSession and omits default lobsterai preset', async () => {
+  test('forwards non-default dshAgentPreset to client.createSession and omits default novapath preset', async () => {
     const createSession = vi.fn(async () => ({ sessionId: 'dsh-pi-1' }));
     const promptSession = vi.fn(async () => ({ accepted: true }));
     const fakeClient = {
@@ -4752,7 +4752,7 @@ describe('DshRuntimeAdapter', () => {
     const defaultStore = createInMemoryStore({
       id: 'cw-default',
       cwd: '/tmp/work',
-      dshAgentPreset: 'lobsterai',
+      dshAgentPreset: 'novapath',
       messages: [],
     });
     const defaultAdapter = new DshRuntimeAdapter({ store: defaultStore.store, hostManager });
@@ -4885,7 +4885,7 @@ describe('DshRuntimeAdapter', () => {
       contextWindowOverride: 1_000_000,
     });
     let currentSelection: { provider: string; model: string; contextWindow?: number; modelPresetId?: ModelPresetId } = {
-      provider: 'lobsterai-server',
+      provider: 'novapath-server',
       model: 'deepseek-flash',
       contextWindow: 1_000_000,
       modelPresetId: ModelPresetId.Fast,
@@ -4922,9 +4922,9 @@ describe('DshRuntimeAdapter', () => {
     });
 
     // Patching model to a custom provider without passing contextWindow also clears stale plan override.
-    currentSelection = { provider: 'lobsterai-server', model: 'deepseek-flash', contextWindow: 1_000_000 };
+    currentSelection = { provider: 'novapath-server', model: 'deepseek-flash', contextWindow: 1_000_000 };
     await adapter.patchSession('cw-clear-override', {
-      model: 'lobsterai-server/deepseek-flash',
+      model: 'novapath-server/deepseek-flash',
       contextWindow: 'user-context:1000000',
     });
     currentSelection = { provider: 'custom_1', model: 'deepseek-flash' };
@@ -4978,7 +4978,7 @@ describe('DshRuntimeAdapter', () => {
         deleteSessionFiles: async () => ({}),
       },
       resolveModelSelection: async () => ({
-        provider: 'lobsterai-server',
+        provider: 'novapath-server',
         model: 'qwen4-max',
         contextWindow: 1_000_000,
       }),
@@ -5090,7 +5090,7 @@ describe('DshRuntimeAdapter', () => {
             turn: 2,
             reason: {
               kind: 'error',
-              error: { code: 'CONTEXT_WINDOW_EXCEEDED', message: 'LobsterAI context preflight: exceeds' },
+              error: { code: 'CONTEXT_WINDOW_EXCEEDED', message: 'Novapath context preflight: exceeds' },
             },
           },
         },
@@ -5296,7 +5296,7 @@ describe('DshRuntimeAdapter', () => {
         deleteSessionFiles,
       },
       store,
-      resolveModelSelection: () => ({ provider: 'lobsterai-server', model: 'yd-fast' }),
+      resolveModelSelection: () => ({ provider: 'novapath-server', model: 'yd-fast' }),
     });
 
     const excludeDshSession = vi.fn();

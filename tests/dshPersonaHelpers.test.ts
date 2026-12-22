@@ -5,7 +5,7 @@ import { pathToFileURL } from 'url';
 import { afterEach, describe, expect, test } from 'vitest';
 
 const HELPERS_URL = pathToFileURL(
-  path.resolve('dsh-bundles/lobsterai-host/plugins/persona-helpers.mjs'),
+  path.resolve('dsh-bundles/novapath-host/plugins/persona-helpers.mjs'),
 ).href;
 
 type PersonaHelpers = {
@@ -98,13 +98,13 @@ describe('persona-helpers', () => {
       assembleWorkspacePersona,
     } = await loadHelpers();
 
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-persona-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-persona-'));
     tempDirs.push(dir);
     const agentDir = path.join(dir, 'main');
     fs.mkdirSync(agentDir, { recursive: true });
 
     fs.writeFileSync(path.join(agentDir, 'SOUL.md'), '简洁专业', 'utf8');
-    fs.writeFileSync(path.join(agentDir, 'IDENTITY.md'), '你是 LobsterAI', 'utf8');
+    fs.writeFileSync(path.join(agentDir, 'IDENTITY.md'), '你是 Novapath', 'utf8');
     fs.writeFileSync(
       path.join(agentDir, 'AGENTS.md'),
       [
@@ -136,12 +136,12 @@ describe('persona-helpers', () => {
     expect(stripLegacyOpenClawAgentsBoilerplate('# AGENTS.md — 业务规则\n- 保持中文')).toBe(
       '# AGENTS.md — 业务规则\n- 保持中文',
     );
-    // User sections appended AFTER a legacy `<!-- LobsterAI managed: ... -->` block must be preserved.
+    // User sections appended AFTER a legacy `<!-- Novapath managed: ... -->` block must be preserved.
     const mixedManagedAndUser = [
       '# 团队规范',
       '- 先校验再提交',
       '',
-      '<!-- LobsterAI managed: do not edit below this line -->',
+      '<!-- Novapath managed: do not edit below this line -->',
       '## Managed OpenClaw Instructions',
       'Legacy internal policy text',
       '',
@@ -160,7 +160,7 @@ describe('persona-helpers', () => {
 
     const assembled = assembleWorkspacePersona(dir, 'main', '# 回复风格\n- 简洁直接');
     expect(assembled).toContain('## 角色设定\n\n简洁专业');
-    expect(assembled).toContain('## 身份信息\n\n你是 LobsterAI');
+    expect(assembled).toContain('## 身份信息\n\n你是 Novapath');
     expect(assembled).toContain('## 长期记忆');
     expect(assembled).toContain('- 喜欢简洁中文回复');
     expect(assembled).not.toContain('openclaw-memory-promotion');
@@ -205,7 +205,7 @@ describe('persona-helpers', () => {
   test('builds KV-cache-safe standing rules reminders for in-session rule saves and post-compaction re-anchoring', async () => {
     const { buildStandingRulesReminder } = await loadHelpers();
 
-    const wsRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-anchor-'));
+    const wsRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-anchor-'));
     tempDirs.push(wsRoot);
     const agentDir = path.join(wsRoot, 'dev');
     fs.mkdirSync(agentDir, { recursive: true });
@@ -271,9 +271,9 @@ describe('persona-helpers', () => {
       resolveProjectMemoryKeys,
     } = await loadHelpers();
 
-    const wsRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-persona-iso-'));
-    const projA = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-persona-proj-a-'));
-    const projB = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-persona-proj-b-'));
+    const wsRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-persona-iso-'));
+    const projA = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-persona-proj-a-'));
+    const projB = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-persona-proj-b-'));
     tempDirs.push(wsRoot, projA, projB);
 
     fs.mkdirSync(path.join(projA, '.git'), { recursive: true });
@@ -404,7 +404,7 @@ describe('persona-helpers', () => {
   test('discovers skills with policy filtering, expert allowlists, Plan Mode suppression, and no project-root shadowing of disabled skills', async () => {
     const { discoverLobsterSkills } = await loadHelpers();
 
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-skill-discover-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-skill-discover-'));
     tempDirs.push(root);
 
     const skillsDir = path.join(root, 'SKILLs');
@@ -466,7 +466,7 @@ describe('persona-helpers', () => {
   test('injects concise web-search routing guidance and hides web-search from the model-facing skill catalog', async () => {
     const { buildWebSearchRoutingGuidance, discoverLobsterSkills, WEB_SEARCH_ROUTING_GUIDANCE } = await loadHelpers();
 
-    const skillsRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-skills-'));
+    const skillsRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-skills-'));
     tempDirs.push(skillsRoot);
     fs.mkdirSync(path.join(skillsRoot, 'web-search'), { recursive: true });
     fs.writeFileSync(path.join(skillsRoot, 'web-search', 'SKILL.md'), '---\nname: web-search\n---\n', 'utf8');
@@ -503,7 +503,7 @@ describe('persona-helpers', () => {
     ).toBe('');
 
     // Missing from skills root -> omitted.
-    const emptyRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-skills-empty-'));
+    const emptyRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-skills-empty-'));
     tempDirs.push(emptyRoot);
     expect(buildWebSearchRoutingGuidance([emptyRoot], { enabledIds: null, disabledIds: new Set() }, null)).toBe('');
   });
@@ -532,7 +532,7 @@ describe('persona-helpers', () => {
       WEB_SEARCH_ROUTING_GUIDANCE: string;
     };
 
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-bundled-skills-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-bundled-skills-'));
     tempDirs.push(root);
     const bundledDir = path.join(root, 'bundled');
     const userDir = path.join(root, 'user');
@@ -545,7 +545,7 @@ describe('persona-helpers', () => {
     writeSkill(bundledDir, 'web-search', 'description: Built-in web search');
     writeSkill(bundledDir, 'docx', 'description: Built-in docx');
     writeSkill(bundledDir, 'skill-creator', 'description: Create skills\ndisable-model-invocation: true');
-    writeSkill(bundledDir, 'lobsterai-image-processing', 'description: Image tools\nuser-invocable: false');
+    writeSkill(bundledDir, 'novapath-image-processing', 'description: Image tools\nuser-invocable: false');
     writeSkill(bundledDir, 'imap-smtp-email', 'description: Email tools');
     writeSkill(bundledDir, 'unlisted-dir', 'description: Should not load');
     // User tries to shadow built-in docx
@@ -559,7 +559,7 @@ describe('persona-helpers', () => {
       enabledIds: new Set(['weather']),
       disabledIds: new Set(['docx', 'web-search']), // stale disabled IDs cannot turn off core built-ins
       bundledDir,
-      bundledIds: new Set(['web-search', 'docx', 'skill-creator', 'lobsterai-image-processing', 'imap-smtp-email']),
+      bundledIds: new Set(['web-search', 'docx', 'skill-creator', 'novapath-image-processing', 'imap-smtp-email']),
       modelHiddenIds: new Set(['imap-smtp-email']),
     };
 
@@ -568,19 +568,19 @@ describe('persona-helpers', () => {
 
     // Default turn: bundled docx wins over user docx, unlisted-dir ignored,
     // skill-creator & unconfigured imap-smtp-email have modelInvocable=false,
-    // lobsterai-image-processing has userInvocable=false.
+    // novapath-image-processing has userInvocable=false.
     const defaultTurn = discoverLobsterSkills([userDir], policy, null);
     const byName = new Map(defaultTurn.map((c) => [c.name, c]));
     expect([...byName.keys()].sort()).toEqual([
       'docx',
       'imap-smtp-email',
-      'lobsterai-image-processing',
+      'novapath-image-processing',
       'skill-creator',
       'weather',
     ]);
     expect(byName.get('docx')?.source).toBe(path.join(bundledDir, 'docx', 'SKILL.md'));
     expect(byName.get('skill-creator')?.invocation).toEqual({ modelInvocable: false, userInvocable: true });
-    expect(byName.get('lobsterai-image-processing')?.invocation).toEqual({ modelInvocable: true, userInvocable: false });
+    expect(byName.get('novapath-image-processing')?.invocation).toEqual({ modelInvocable: true, userInvocable: false });
     expect(byName.get('imap-smtp-email')?.invocation).toEqual({ modelInvocable: false, userInvocable: true });
 
     // Turn where user explicitly selected skill-creator & imap-smtp-email elevates both to modelInvocable=true
@@ -622,11 +622,11 @@ describe('persona-helpers', () => {
       resolveAssemblyAgentPresetId: (ctx: unknown, assemblyCtx: unknown) => string | undefined;
     };
 
-    expect(DEFAULT_LOBSTER_AGENT_PRESET_ID).toBe('lobsterai');
+    expect(DEFAULT_LOBSTER_AGENT_PRESET_ID).toBe('novapath');
     expect(isDefaultLobsterAgentPreset(undefined)).toBe(true);
     expect(isDefaultLobsterAgentPreset('')).toBe(true);
     expect(isDefaultLobsterAgentPreset('  ')).toBe(true);
-    expect(isDefaultLobsterAgentPreset('lobsterai')).toBe(true);
+    expect(isDefaultLobsterAgentPreset('novapath')).toBe(true);
     expect(isDefaultLobsterAgentPreset('pi')).toBe(false);
     expect(isDefaultLobsterAgentPreset('pi-plus')).toBe(false);
 
@@ -635,7 +635,7 @@ describe('persona-helpers', () => {
       get: (key: string) => (key === 'agentPresets'
         ? {
             composedPreset: () => 'pi',
-            presetForSession: () => 'lobsterai',
+            presetForSession: () => 'novapath',
           }
         : undefined),
     };

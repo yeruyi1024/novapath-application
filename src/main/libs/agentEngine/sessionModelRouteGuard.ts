@@ -5,7 +5,7 @@ import { t } from '../../i18n';
  * A model the user picked must never be silently replaced by a plan model:
  * plan runs spend plan quota and fail with plan-only errors ("free quota used
  * up") that make no sense for a custom provider. This happens when the gateway
- * runs a config LobsterAI did not author, e.g. one it restored from a backup.
+ * runs a config Novapath did not author, e.g. one it restored from a backup.
  */
 
 type ModelRef = { provider: string; model: string };
@@ -31,7 +31,7 @@ export function readResolvedSessionModelRef(patchResult: unknown): ModelRef | nu
   return provider && model ? { provider, model } : null;
 }
 
-const isPlanProvider = (provider: string): boolean => provider === OpenClawProviderId.LobsteraiServer;
+const isPlanProvider = (provider: string): boolean => provider === OpenClawProviderId.NovapathServer;
 
 /** The user selected a non-plan model, but the gateway resolved or ran a plan model. */
 export function isPlanModelSubstitution(requestedModelRef: string, actualProvider: string | null | undefined): boolean {

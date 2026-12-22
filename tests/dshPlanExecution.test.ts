@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { describe, expect, test, vi } from 'vitest';
 
 const plugin = (name: string) =>
-  import(pathToFileURL(resolve('dsh-bundles/lobsterai-host/plugins', name + '.mjs')).href);
+  import(pathToFileURL(resolve('dsh-bundles/novapath-host/plugins', name + '.mjs')).href);
 const Tool = { Read: 'read', Write: 'write', Review: 'exit_plan_mode', Ask: 'ask_user_question' } as const;
 type Session = { id: string; header?: { origin: string; parentSession: string } };
 type Exec = { name: string; agent: { session: Session }; arguments: Record<string, string> };
@@ -119,7 +119,7 @@ describe('native plan review fallback', () => {
   });
 
   test('retains pi-ai reasoning replay for feedback while replacing only text signatures', async () => {
-    const response = { kind: 'pi-ai', version: 2, provider: 'lobsterai-server', model: 'deepseek-flash', stopReason: 'stop' };
+    const response = { kind: 'pi-ai', version: 2, provider: 'novapath-server', model: 'deepseek-flash', stopReason: 'stop' };
     const thinking = { type: 'reasoning', thinkingSignature: 'fixture' };
     const replayState = { response, blocks: [thinking, { type: Kind.Text, textSignature: 'stale' }] };
     const chunks = await convert([

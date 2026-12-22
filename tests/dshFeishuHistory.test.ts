@@ -2,8 +2,8 @@ import { describe, expect, test, vi } from 'vitest';
 
 import { createFeishuHistoryToolProvider, FEISHU_HISTORY_TOOL } from '../src/main/im/feishuHistoryTool';
 
-const driverPath = '../dsh-bundles/lobsterai-channels/plugins/drivers/feishu.mjs';
-const historyPath = '../dsh-bundles/lobsterai-channels/plugins/drivers/feishu-history.mjs';
+const driverPath = '../dsh-bundles/novapath-channels/plugins/drivers/feishu.mjs';
+const historyPath = '../dsh-bundles/novapath-channels/plugins/drivers/feishu-history.mjs';
 const chatId = 'oc_chat';
 const current = 'command';
 const request = { chatId, currentMessageId: current, createTime: '4050', direction: 'from_quote', parentMessageId: 'anchor', limit: 5 };

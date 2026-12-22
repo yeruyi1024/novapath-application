@@ -1,4 +1,4 @@
-// Persistence helpers for resolving LobsterAI's initial DSH default
+// Persistence helpers for resolving Novapath's initial DSH default
 // permission preset from SQLite `kv` with legacy `cowork_config.executionMode`
 // fallback. Zero Electron imports so it stays directly unit-testable in Node.
 

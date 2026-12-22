@@ -312,12 +312,12 @@ describe('executeDshScheduledTask', () => {
   });
 
   test('fails before starting a turn when the bound workspace is missing, relative, or obstructed by a file', async () => {
-    const tempDir = mkdtempSync(join(tmpdir(), 'lobsterai-sched-cwd-'));
+    const tempDir = mkdtempSync(join(tmpdir(), 'novapath-sched-cwd-'));
     const regularFile = join(tempDir, 'not-a-dir');
     writeFileSync(regularFile, 'plain file', 'utf8');
     try {
       const invalidPaths = [
-        join(tmpdir(), `lobsterai-missing-${randomUUID()}`),
+        join(tmpdir(), `novapath-missing-${randomUUID()}`),
         'relative/project/path',
         regularFile,
         join(regularFile, 'nested-child'),

@@ -70,7 +70,7 @@ const tempDirs: string[] = [];
 const openDbs: Database.Database[] = [];
 
 function createTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-dsh-bootstrap-test-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-dsh-bootstrap-test-'));
   tempDirs.push(dir);
   return dir;
 }
@@ -81,7 +81,7 @@ function createTestBootstrap(options: {
   detectLoopbackBlock?: () => Promise<LoopbackBlockCheck>;
 } = {}) {
   const userDataDir = createTempDir();
-  const db = new Database(path.join(userDataDir, 'lobsterai.sqlite'));
+  const db = new Database(path.join(userDataDir, 'novapath.sqlite'));
   db.exec('CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER)');
 
   const bootstrap = new DshBootstrap({
@@ -180,7 +180,7 @@ describe('DSH Quick Repair', () => {
       expect((await bootstrap.repair(desktopIdle)).success).toBe(false);
       expect(restart).toHaveBeenCalledWith({ repairProfile: true });
       expect(await bootstrap.repair(desktopIdle)).toMatchObject({
-        success: true, backupPath: path.join(status.profileDir, '.lobsterai-recovery'),
+        success: true, backupPath: path.join(status.profileDir, '.novapath-recovery'),
       });
       vi.mocked(manager.getStatus).mockReturnValue({ ...status, profileRecovery: State.BaseBlocked });
       await bootstrap.repair(desktopIdle);
@@ -541,7 +541,7 @@ describe('DshBootstrap.syncAllConfig', () => {
   });
 
   test('calls syncDynamicHostTools so toggling decision model hot-syncs without restart', async () => {
-    const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-dsh-bootstrap-'));
+    const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-dsh-bootstrap-'));
     tempDirs.push(userDataDir);
     const db = new Database(':memory:');
     openDbs.push(db);
@@ -606,7 +606,7 @@ describe('DshBootstrap.syncAllConfig', () => {
   });
 
   test('deferExternalSync resolves critical sync immediately without waiting for slow IM sync or OAuth MCP', async () => {
-    const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-dsh-bootstrap-'));
+    const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-dsh-bootstrap-'));
     tempDirs.push(userDataDir);
     const db = new Database(':memory:');
     openDbs.push(db);

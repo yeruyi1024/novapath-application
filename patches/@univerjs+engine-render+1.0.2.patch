@@ -7,7 +7,7 @@ index 255f64d..df3cbab 100644
  	return Math.max(1 / fontSize, availableWidth / contentWidth);
  }
 +/**
-+* LobsterAI patch: like Excel's General format, a number too wide for its column first loses
++* Novapath patch: like Excel's General format, a number too wide for its column first loses
 +* decimal places in fixed notation; scientific notation is the fallback when even the integer
 +* part does not fit or rounding would leave no significant digit.
 +*/
@@ -42,7 +42,7 @@ index 04f7bc0..7b396e1 100644
  	return Math.max(1 / fontSize, availableWidth / contentWidth);
  }
 +/**
-+* LobsterAI patch: like Excel's General format, a number too wide for its column first loses
++* Novapath patch: like Excel's General format, a number too wide for its column first loses
 +* decimal places in fixed notation; scientific notation is the fallback when even the integer
 +* part does not fit or rounding would leave no significant digit.
 +*/
@@ -77,7 +77,7 @@ index 04f7bc0..7b396e1 100644
  	return Math.max(1 / fontSize, availableWidth / contentWidth);
  }
 +/**
-+* LobsterAI patch: like Excel's General format, a number too wide for its column first loses
++* Novapath patch: like Excel's General format, a number too wide for its column first loses
 +* decimal places in fixed notation; scientific notation is the fallback when even the integer
 +* part does not fit or rounding would leave no significant digit.
 +*/

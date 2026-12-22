@@ -11,7 +11,7 @@ vi.mock('node:timers/promises', () => ({ setTimeout: vi.fn().mockResolvedValue(u
 const name = MediaGenerationTool.Image;
 const context = { agentId: 'artist', coworkSessionId: 'conversation', callId: 'call-1' };
 
-describe('LobsterAI media generation in dsh', () => {
+describe('Novapath media generation in dsh', () => {
   test('uses the bound conversation and native call ID, preserving the desktop response', async () => {
     const response = { content: [{ type: 'text', text: 'Task 1' }], details: { taskId: '1', status: 'pending' } };
     const submit = vi.fn().mockResolvedValue(response);
@@ -20,7 +20,7 @@ describe('LobsterAI media generation in dsh', () => {
     expect(provider.listDescriptors().map(tool => tool.name)).toEqual([name, MediaGenerationTool.Video, SkinToolName.Manage]);
     expect(await provider.execute(name, args, context)).toEqual(response);
     expect(submit).toHaveBeenCalledTimes(1);
-    expect(submit.mock.calls[0][0].context).toEqual({ sessionKey: 'agent:artist:lobsterai:conversation', toolCallId: 'call-1' });
+    expect(submit.mock.calls[0][0].context).toEqual({ sessionKey: 'agent:artist:novapath:conversation', toolCallId: 'call-1' });
   });
 
   test('forwards a skin action once to the workflow bound to this desktop conversation', async () => {
@@ -31,7 +31,7 @@ describe('LobsterAI media generation in dsh', () => {
     expect(await provider.execute(SkinToolName.Manage, args, context)).toBe(response);
     expect(submit).toHaveBeenCalledTimes(1);
     expect(submit).toHaveBeenCalledWith(expect.objectContaining({
-      tool: SkinToolName.Manage, args, context: { sessionKey: 'agent:artist:lobsterai:conversation', toolCallId: 'call-1' },
+      tool: SkinToolName.Manage, args, context: { sessionKey: 'agent:artist:novapath:conversation', toolCallId: 'call-1' },
     }));
     await expect(provider.execute(SkinToolName.Manage, args, { ...context, coworkSessionId: undefined })).rejects.toThrow('bound');
     await expect(provider.execute(SkinToolName.Manage, args, { ...context, signal: AbortSignal.abort() })).rejects.toThrow();
@@ -50,7 +50,7 @@ describe('LobsterAI media generation in dsh', () => {
     expect(buildDshMediaTurnInstruction(undefined, undefined, SkinWorkflowKind.SkinPack)).not.toContain('create_draft');
     const directOnly = buildDshMediaTurnInstruction(undefined, [ref], SkinWorkflowKind.SkinPack);
     expect(directOnly).toContain('"@image1"');
-    expect(directOnly).toContain('Do NOT call lobsterai_image_generate');
+    expect(directOnly).toContain('Do NOT call novapath_image_generate');
   });
 
   test('rejects unbound and aborted submissions before invoking the account service', async () => {
@@ -86,7 +86,7 @@ describe('LobsterAI media generation in dsh', () => {
     await provider.execute(MediaGenerationTool.Video, args, context);
     expect(submit).toHaveBeenCalledTimes(1);
     expect(submit.mock.calls[0][0]).toMatchObject({ tool: MediaGenerationTool.Video, args,
-      context: { sessionKey: 'agent:artist:lobsterai:conversation', toolCallId: context.callId } });
+      context: { sessionKey: 'agent:artist:novapath:conversation', toolCallId: context.callId } });
     await provider.execute(MediaGenerationTool.Video, { action: MediaGenerationAction.Cancel, taskId: '2' }, context);
     expect(submit.mock.calls[1][0].args).toEqual({ action: MediaGenerationAction.Cancel, taskId: '2' });
     await expect(provider.execute(MediaGenerationTool.Image, { action: MediaGenerationAction.Cancel }, context)).rejects.toThrow();

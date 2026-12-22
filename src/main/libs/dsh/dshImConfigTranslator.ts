@@ -1,5 +1,5 @@
-// Pure translator mapping LobsterAI's SQLite IMGatewayConfig into the
-// retained channel instance configs consumed by `@lobsterai/dsh-channels`.
+// Pure translator mapping Novapath's SQLite IMGatewayConfig into the
+// retained channel instance configs consumed by `@novapath/dsh-channels`.
 // Retired platforms (`nim`, `netease-bee`, `email`) are excluded.
 
 import path from 'node:path';

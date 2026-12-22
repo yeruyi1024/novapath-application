@@ -15,7 +15,7 @@ function projectRepeatedImageReads(messages) {
     for (const [position, block] of message.content.entries()) {
       if (block.type !== 'image' || block.offloaded === true) continue;
       const id = block.attachment.attachmentId;
-      if (message.role === 'tool' && block.lobsteraiReadImage === true && visible.has(id)) {
+      if (message.role === 'tool' && block.novapathReadImage === true && visible.has(id)) {
         content ??= message.content.slice();
         content[position] = { type: 'text', text: `[File read succeeded. Use image ${visible.get(id)} above for this result. Its pixels match exactly.]` };
       } else {
@@ -48,7 +48,7 @@ function collectImageOffloadTargets(session, sourceEventSeqs, count) {
       const index = imageIndex++;
       if (block.offloaded === true) continue;
       const id = block.attachment.attachmentId;
-      const followsOmitted = message.role === 'tool' && block.lobsteraiReadImage === true && omitted.has(id);
+      const followsOmitted = message.role === 'tool' && block.novapathReadImage === true && omitted.has(id);
       if (count > 0 || followsOmitted) {
         imageIndexes.push(index);
         omitted.add(id);
@@ -76,7 +76,7 @@ module.exports = {
     const lib = (pkg) => path.join(root, 'node_modules', '@deepseek-ai', pkg, 'lib', 'index.js');
     const tool = lib('dsh-tool-fs');
     const marker = 'attachment: imageRefFromValue(value.image)';
-    const toolSource = replaceOnce(fs.readFileSync(tool, 'utf8'), marker, marker + ',\n\t\tlobsteraiReadImage: true');
+    const toolSource = replaceOnce(fs.readFileSync(tool, 'utf8'), marker, marker + ',\n\t\tnovapathReadImage: true');
 
     const llm = lib('dsh-llm');
     const dispatch = 'const projectedTools = projectToolUpdates(projectedMessages,';
@@ -89,7 +89,7 @@ module.exports = {
     const meter = lib('dsh-token-meter');
     const meterSource = replaceOnce(fs.readFileSync(meter, 'utf8'),
       'const { offloaded: _offloaded, ...reference } = block;',
-      'const { offloaded: _offloaded, lobsteraiReadImage: _readImage, ...reference } = block;');
+      'const { offloaded: _offloaded, novapathReadImage: _readImage, ...reference } = block;');
 
     const offload = lib('dsh-compaction-image-offload');
     const original = fs.readFileSync(offload, 'utf8');

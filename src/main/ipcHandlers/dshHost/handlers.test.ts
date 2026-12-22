@@ -79,7 +79,7 @@ vi.mock('electron', () => ({
 const tempDirs: string[] = [];
 
 function createTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-dsh-host-ipc-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-dsh-host-ipc-'));
   tempDirs.push(dir);
   return dir;
 }
@@ -205,7 +205,7 @@ describe('validatePluginPackageName', () => {
     expect(validatePluginPackageName(DSH_WEB_APP_BUNDLE_NAME)).toBeNull();
     expect(validatePluginPackageName(DSH_HOST_BUNDLE_NAME)).toBeNull();
     expect(validatePluginPackageName(DSH_CHANNELS_BUNDLE_NAME)).toBeNull();
-    expect(validatePluginPackageName('@lobsterai/any-internal')).toBeNull();
+    expect(validatePluginPackageName('@novapath/any-internal')).toBeNull();
     expect(validatePluginPackageName('--global')).toBeNull();
     expect(validatePluginPackageName('foo bar')).toBeNull();
     expect(validatePluginPackageName('foo;bar')).toBeNull();
@@ -217,11 +217,11 @@ describe('readInstalledProfilePlugins', () => {
   test('lists enabled bundles and retains disabled user plugins from dependencies and optionalDependencies', () => {
     const profileDir = createTempDir();
     writeProfileManifest(profileDir, {
-      name: 'lobsterai-dsh-profile',
+      name: 'novapath-dsh-profile',
       private: true,
       dependencies: {
-        [DSH_HOST_BUNDLE_NAME]: 'file:/app/dsh-bundles/lobsterai-host',
-        [DSH_CHANNELS_BUNDLE_NAME]: 'file:/app/dsh-bundles/lobsterai-channels',
+        [DSH_HOST_BUNDLE_NAME]: 'file:/app/dsh-bundles/novapath-host',
+        [DSH_CHANNELS_BUNDLE_NAME]: 'file:/app/dsh-bundles/novapath-channels',
         'enabled-user-plugin': '^1.0.0',
         'disabled-user-plugin': 'file:/tmp/disabled-plugin',
       },
@@ -244,7 +244,7 @@ describe('readInstalledProfilePlugins', () => {
     expect(plugins).toEqual([
       { name: DSH_BASE_BUNDLE_NAME, specifier: 'bundled', managed: true, enabled: true },
       { name: DSH_WEB_APP_BUNDLE_NAME, specifier: 'bundled', managed: true, enabled: true },
-      { name: DSH_HOST_BUNDLE_NAME, specifier: 'file:/app/dsh-bundles/lobsterai-host', managed: true, enabled: true },
+      { name: DSH_HOST_BUNDLE_NAME, specifier: 'file:/app/dsh-bundles/novapath-host', managed: true, enabled: true },
       { name: 'enabled-user-plugin', specifier: '^1.0.0', managed: false, enabled: true },
       { name: 'optional-disabled-plugin', specifier: '^2.3.0', managed: false, enabled: false },
       { name: 'disabled-user-plugin', specifier: 'file:/tmp/disabled-plugin', managed: false, enabled: false },
@@ -276,10 +276,10 @@ describe('setProfilePluginEnabled', () => {
   test('toggles a user plugin off and back on without dropping its dependency entry', () => {
     const profileDir = createTempDir();
     writeProfileManifest(profileDir, {
-      name: 'lobsterai-dsh-profile',
+      name: 'novapath-dsh-profile',
       private: true,
       dependencies: {
-        [DSH_HOST_BUNDLE_NAME]: 'file:/app/dsh-bundles/lobsterai-host',
+        [DSH_HOST_BUNDLE_NAME]: 'file:/app/dsh-bundles/novapath-host',
         'demo-plugin': 'file:/tmp/demo-plugin',
       },
       dsh: {
@@ -326,10 +326,10 @@ describe('setProfilePluginEnabled', () => {
   test('rejects managed bundles and packages not present in dependencies', () => {
     const profileDir = createTempDir();
     writeProfileManifest(profileDir, {
-      name: 'lobsterai-dsh-profile',
+      name: 'novapath-dsh-profile',
       private: true,
       dependencies: {
-        [DSH_HOST_BUNDLE_NAME]: 'file:/app/dsh-bundles/lobsterai-host',
+        [DSH_HOST_BUNDLE_NAME]: 'file:/app/dsh-bundles/novapath-host',
       },
       dsh: {
         profile: {
@@ -410,8 +410,8 @@ describe('registerDshHostHandlers plugin IPC', () => {
   });
   test('only exposes active recovery once ready and keeps real backups accessible on subsequent starts', async () => {
     const temp = createTempDir();
-    const profileDir = path.join(temp, 'profiles', 'lobsterai');
-    const dir = path.join(profileDir, '.lobsterai-recovery');
+    const profileDir = path.join(temp, 'profiles', 'novapath');
+    const dir = path.join(profileDir, '.novapath-recovery');
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'last-good.json'), '{}');
     const status: { phase: DshHostPhase; profileRecovery?: DshProfileRecoveryState } = {
@@ -467,12 +467,12 @@ describe('registerDshHostHandlers plugin IPC', () => {
   test('handles SetPluginEnabled with integrity restoration and host restart', async () => {
     const temp = createTempDir();
     const dshHomeDir = path.join(temp, 'dsh-profile');
-    const profileDir = path.join(dshHomeDir, 'profiles', 'lobsterai');
+    const profileDir = path.join(dshHomeDir, 'profiles', 'novapath');
     writeProfileManifest(profileDir, {
-      name: 'lobsterai-dsh-profile',
+      name: 'novapath-dsh-profile',
       private: true,
       dependencies: {
-        [DSH_HOST_BUNDLE_NAME]: 'file:/app/dsh-bundles/lobsterai-host',
+        [DSH_HOST_BUNDLE_NAME]: 'file:/app/dsh-bundles/novapath-host',
         'demo-plugin': 'file:/tmp/demo-plugin',
       },
       dsh: {
@@ -533,6 +533,22 @@ describe('registerDshHostHandlers plugin IPC', () => {
     expect(noopRes.ok).toBe(true);
     expect(noopRes.changed).toBe(false);
     expect(callOrder).toEqual([]);
+  });
+
+  test('offline mode blocks registry probes, plugin installs and updates before reaching the runtime', async () => {
+    serviceMode.enabled = false;
+    try {
+      const getHostManager = vi.fn(() => null);
+      registerDshHostHandlers({ getHostManager, getRuntimeDir: () => '', getExecutablePath: () => process.execPath });
+      getHostManager.mockClear();
+      for (const channel of [DshHostIpc.InspectPlugin, DshHostIpc.InstallPlugin, DshHostIpc.UpdatePlugin, DshHostIpc.CheckPluginVersions]) {
+        expect(await registeredHandlers.get(channel)!({}, 'test-plugin')).toMatchObject({ ok: false });
+      }
+      expect(await registeredHandlers.get(DshHostIpc.GetPluginRegistries)!({})).toMatchObject({ fallbackRegistries: [] });
+      expect(getHostManager).not.toHaveBeenCalled();
+    } finally {
+      serviceMode.enabled = true;
+    }
   });
 
   test('InstallPlugin rejects flag injection and shell metacharacters without invoking runtime', async () => {
@@ -605,7 +621,7 @@ describe('runDshPluginCommand', () => {
     expect(parsed.packageManager?.command).toBe(process.execPath);
     expect(parsed.packageManager?.args.map((p) => fs.realpathSync(p))).toEqual([fs.realpathSync(pnpmEntry)]);
     expect(parsed.packageManager?.env.ELECTRON_RUN_AS_NODE).toBe('1');
-    expect(parsed.packageManager?.env.LOBSTERAI_NPM_BIN_DIR).toBe('/fake/npm-bin');
+    expect(parsed.packageManager?.env.NOVAPATH_NPM_BIN_DIR).toBe('/fake/npm-bin');
     expect(parsed.packageManager?.env.PATH).toBe('/fake/node-shims');
     expect(parsed.env).toEqual({
       DSH_HOME: dshHomeDir,
@@ -1288,10 +1304,10 @@ describe('registerDshHostHandlers live HMR Typert RPC path', () => {
     const dshHomeDir = path.join(temp, 'dsh-profile');
     const profileDir = path.join(dshHomeDir, 'profiles', DSH_PROFILE_NAME);
     writeProfileManifest(profileDir, {
-      name: 'lobsterai-dsh-profile',
+      name: 'novapath-dsh-profile',
       private: true,
       dependencies: {
-        [DSH_HOST_BUNDLE_NAME]: 'file:/app/dsh-bundles/lobsterai-host',
+        [DSH_HOST_BUNDLE_NAME]: 'file:/app/dsh-bundles/novapath-host',
       },
       dsh: {
         profile: {
@@ -1683,7 +1699,7 @@ describe('registerDshHostHandlers live HMR Typert RPC path', () => {
     fs.writeFileSync(
       path.join(profileDir, 'package.json'),
       JSON.stringify({
-        name: 'lobsterai-dsh-profile',
+        name: 'novapath-dsh-profile',
         private: true,
         dependencies: {
           '@acme/demo-tools': '1.0.0',
@@ -1955,7 +1971,7 @@ describe('registerDshHostHandlers live HMR Typert RPC path', () => {
       { id: 'pi-plus', name: 'Pi+模式', order: 6, isDefault: false },
       { id: 'standard', name: 'standard', order: 1, isDefault: false },
       { id: 'broken-mode', name: 'Broken', order: 1, broken: 'missing', isDefault: false },
-      { id: 'lobsterai', name: 'LobsterAI', order: 0, isDefault: true },
+      { id: 'novapath', name: 'Novapath', order: 0, isDefault: true },
       { id: 'pi', name: 'Pi 模式', order: 5, isDefault: false },
     ]);
     const listPluginSkills = vi.fn(async () => [
@@ -1983,15 +1999,15 @@ describe('registerDshHostHandlers live HMR Typert RPC path', () => {
     expect(presetRes).toMatchObject({
       ok: true,
       hasThirdPartyPresets: true,
-      defaultPresetId: 'lobsterai',
+      defaultPresetId: 'novapath',
     });
     expect(
       (presetRes as { usablePresets: Array<{ id: string }> }).usablePresets.map((p) => p.id),
-    ).toEqual(['lobsterai', 'standard', 'pi', 'pi-plus']);
+    ).toEqual(['novapath', 'standard', 'pi', 'pi-plus']);
 
     // Built-in DSH developer presets alone do not count as third-party presets.
     listAgentPresets.mockResolvedValueOnce([
-      { id: 'lobsterai', name: 'LobsterAI', order: 0, isDefault: true },
+      { id: 'novapath', name: 'Novapath', order: 0, isDefault: true },
       { id: 'standard', name: 'standard', order: 1, isDefault: false },
       { id: 'chat', order: 2, isDefault: false },
       { id: 'ptc', name: 'ptc', order: 3, isDefault: false },
@@ -2028,3 +2044,9 @@ describe('registerDshHostHandlers live HMR Typert RPC path', () => {
     });
   });
 });
+
+const serviceMode = vi.hoisted(() => ({ enabled: true }));
+vi.mock('../../../shared/config/server', async importOriginal => ({
+  ...await importOriginal<typeof import('../../../shared/config/server')>(),
+  get OTHER_REMOTE_SERVICES() { return serviceMode.enabled; },
+}));

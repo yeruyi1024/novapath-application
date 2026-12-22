@@ -1,4 +1,4 @@
-// Finds and stops dsh runtimes that an earlier LobsterAI run left behind.
+// Finds and stops dsh runtimes that an earlier Novapath run left behind.
 //
 // The runtime is Electron in Node mode started as a plain child process, so
 // nothing ties its lifetime to ours: a main process that exits without
@@ -32,7 +32,7 @@ export interface ProcessTableRow {
 }
 
 // Matches both the App-Owned Profile host (through `lib/bin.js` or the generated
-// `dsh-launcher/launch.mjs`: `--expose-internals <entry> --profile lobsterai --no-open ...`)
+// `dsh-launcher/launch.mjs`: `--expose-internals <entry> --profile novapath --no-open ...`)
 // and legacy `web --port <n> --no-open` runs spawned by this executable, while
 // excluding `dsh plugin --profile ...` CLI invocations.
 const DSH_WEB_COMMAND_TAIL = /^ --expose-internals (?!.+ plugin --profile ).+ (?:web --port \d+ --no-open|--profile \S+ --no-open\b.*)$/;

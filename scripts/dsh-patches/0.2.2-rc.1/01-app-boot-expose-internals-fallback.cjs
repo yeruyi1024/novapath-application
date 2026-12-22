@@ -10,7 +10,7 @@
 // fingerprint"), so dsh exits during boot.
 //
 // The Cordis loader and dsh-hmr already try `--expose-internals` first and fall
-// back to the addon; LobsterAI always launches dsh with that flag (see
+// back to the addon; Novapath always launches dsh with that flag (see
 // DSH_NODE_EXEC_ARGV). This patch gives internalModules() the same lookup
 // order. Drop it once upstream does the same or the addon supports the pinned
 // Electron; the build fails here when the target text changes.

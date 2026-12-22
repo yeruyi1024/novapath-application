@@ -18,7 +18,7 @@ const check = [
 ].join('\n\t\t\t\t\t');
 
 const controllerEdits = [
-  [check, '// LobsterAI keeps admitted images in session history across model switches.'],
+  [check, '// Novapath keeps admitted images in session history across model switches.'],
 ];
 
 // Keep the managed file available to tools on text-only routes, using the

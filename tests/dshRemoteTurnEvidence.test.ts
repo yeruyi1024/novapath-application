@@ -8,7 +8,7 @@ import { expect, test, vi } from 'vitest';
 import { dsh } from '../package.json';
 import { DshRemoteTurnUnknownReason, DshSessionIdleReason, DshStepContextSource } from '../src/shared/dshEngine/hostConstants';
 
-const plugin = pathToFileURL(path.resolve('dsh-bundles/lobsterai-host/plugins/remote-turn.mjs')).href;
+const plugin = pathToFileURL(path.resolve('dsh-bundles/novapath-host/plugins/remote-turn.mjs')).href;
 const { inspectRemoteTurn, inspectSessionIdle, remoteTurnOperation, repairInterruptedRemoteTurn } = await import(plugin);
 const input = (id: string) => ({ id, source: { kind: 'user', rpcId: id } });
 const row = (seq: number, type: string, data: object) => ({ seq, type, data });
@@ -428,7 +428,7 @@ test.each([
   { kind: 'repeat-tool-reminder', form: 'notice', summary: 'tool repeated' },
 ])('native $kind context in the inbox or step preserves ownership only with its producer receipt', source => {
   const notice = { id: 'context', source };
-  const proof = { ...row(1, 'plugin:lobsterai/passive-context', { id: notice.id, kind: source.kind }), ignorable: true };
+  const proof = { ...row(1, 'plugin:novapath/passive-context', { id: notice.id, kind: source.kind }), ignorable: true };
   const prefix = [inbox(0, [input('a')]), proof, start(2, 1), inbox(3, [], 1),
     inbox(4, [notice]), inbox(5, [], 1), row(6, 'user/message', input('a')), row(7, 'user/message', notice)];
   expect(inspectRemoteTurn(prefix, 0, 'a').canCancel).toBe(true);
@@ -441,7 +441,7 @@ test.each([
 test('a macOS activity projection with a producer receipt preserves desktop stop and completion', async () => {
   const notice = { id: 'window-notice', role: 'user', content: [{ type: 'text', text: 'Window activity' }],
     source: { kind: DshStepContextSource.CuaActivity, form: 'notice', summary: 'Computer use activity update' } };
-  const proof = { ...row(4, 'plugin:lobsterai/passive-context', { id: notice.id, kind: notice.source.kind }), ignorable: true };
+  const proof = { ...row(4, 'plugin:novapath/passive-context', { id: notice.id, kind: notice.source.kind }), ignorable: true };
   const prefix = [inbox(0, [input('a')]), start(1, 1), inbox(2, [], 1), row(3, 'user/message', input('a'))];
   const projection = row(5, 'user/message', notice);
   expect(inspectRemoteTurn([...prefix, projection], 0, 'a', undefined, undefined, undefined, true))
@@ -532,7 +532,7 @@ test('only a verified reset of the CUA environment can follow a cancelled tool w
     inbox(8, [input(requestId)]), start(9, 2), inbox(10, [], 1),
     row(11, 'step/start', { turn: 2, step: 1 }), append(12, { ...input(requestId), role: 'user' }),
   ];
-  const receipt = { ...row(13, 'plugin:lobsterai/passive-context', { id: reset.id, kind: reset.source.kind }), ignorable: true };
+  const receipt = { ...row(13, 'plugin:novapath/passive-context', { id: reset.id, kind: reset.source.kind }), ignorable: true };
   const live = [...prefix, receipt, append(14, reset)];
   expect(inspectRemoteTurn(live, 0, requestId).canCancel).toBe(true);
   expect(inspectRemoteTurn([...live, end(15, 2)], 0, requestId).status).toBe('succeeded');
@@ -648,7 +648,7 @@ test('cached root replay follows its direct child settlement and keeps grandchil
 test('a user-invoked skill must have both the native producer receipt and its original input in this turn', () => {
   const skill = { id: 'injected', source: { kind: 'skill-invocation', form: 'instructions', name: 'demo' } };
   const prefix = [inbox(0, [input('a')]), start(1, 1), inbox(2, [], 1)];
-  const marker = (cause: string, rpc = 'a') => ({ ...row(3, 'plugin:lobsterai/skill-invocation',
+  const marker = (cause: string, rpc = 'a') => ({ ...row(3, 'plugin:novapath/skill-invocation',
     { id: skill.id, name: 'demo', inputId: cause, requestId: rpc }), ignorable: true });
   const entry = row(4, 'user/message', skill);
   for (const invalid of [[], [marker('wrong')], [marker('a', 'other')]]) {
@@ -662,7 +662,7 @@ test('an authenticated status-only idle job receipt can precede a new mobile app
   const summary = 'Background job settled: ' + jobId;
   const notice = { id: 'notice', role: 'user', source: { kind: 'tool-jobs', form: 'notice', summary },
     content: [{ type: 'text', text: summary }] };
-  const proof = { ...row(0, 'plugin:lobsterai/quiet-job-receipt', { id: notice.id, jobId }), ignorable: true };
+  const proof = { ...row(0, 'plugin:novapath/quiet-job-receipt', { id: notice.id, jobId }), ignorable: true };
   const ownership = (attested: boolean, text: string) => {
     const message = { ...notice, content: [{ type: 'text', text }] };
     const events = [...attested ? [proof] : [], inbox(1, [message, input('mobile')]), start(2, 1), inbox(3, [], 2),
@@ -1351,7 +1351,7 @@ test('unauthorized post-settlement relays, rpcId settlements, failed re-wakes, a
   expect(inspectRemoteTurn(canceledThenReplayed, 0, 'req-sec')).toMatchObject({ status: 'unknown', hasActiveRun: false });
 });
 
-test('attested lobsterai-output-continuation preserves ownership, replay, and cancellation in root and subagent turns', async () => {
+test('attested novapath-output-continuation preserves ownership, replay, and cancellation in root and subagent turns', async () => {
   const step = (seq: number, inserted: object[], removedCount = 0) =>
     row(seq, 'agent/inbox/spliced', { target: 'next-step', start: 0, removedCount, inserted });
   const continuationText = 'Your previous response reached its output limit. Continue the original task from the cutoff. '
@@ -1359,10 +1359,10 @@ test('attested lobsterai-output-continuation preserves ownership, replay, and ca
   const notice = {
     id: 'cont-1',
     role: 'user',
-    source: { kind: 'lobsterai-output-continuation', withoutText: true },
+    source: { kind: 'novapath-output-continuation', withoutText: true },
     content: [{ type: 'text', text: continuationText }],
   };
-  const proof = { ...row(5, 'plugin:lobsterai/passive-context', { id: notice.id, kind: 'lobsterai-output-continuation' }), ignorable: true };
+  const proof = { ...row(5, 'plugin:novapath/passive-context', { id: notice.id, kind: 'novapath-output-continuation' }), ignorable: true };
   const truncated = row(4, 'assistant/message', {
     turn: 1,
     step: 0,
@@ -1399,8 +1399,8 @@ test('attested lobsterai-output-continuation preserves ownership, replay, and ca
   // Invalid shape or rpcId fails closed even with a passive-context proof.
   for (const bad of [
     { ...notice, role: 'assistant' },
-    { ...notice, source: { kind: 'lobsterai-output-continuation', withoutText: 'yes' } },
-    { ...notice, source: { kind: 'lobsterai-output-continuation', withoutText: true, rpcId: 'other' } },
+    { ...notice, source: { kind: 'novapath-output-continuation', withoutText: 'yes' } },
+    { ...notice, source: { kind: 'novapath-output-continuation', withoutText: true, rpcId: 'other' } },
   ]) {
     const events = [
       ...openEvents.slice(0, 6),
@@ -1457,7 +1457,7 @@ test('legacy unattested max-tokens continuation recovers stuck turns while rejec
   const makeNotice = (id: string, withoutText: boolean) => ({
     id,
     role: 'user',
-    source: { kind: 'lobsterai-output-continuation', withoutText },
+    source: { kind: 'novapath-output-continuation', withoutText },
     content: [{ type: 'text', text: continuationText }],
   });
   const makeTruncated = (seq: number, content: object[], finishKind = 'max-tokens', extra: object = {}) =>
@@ -1578,7 +1578,7 @@ test('legacy unattested max-tokens continuation recovers stuck turns while rejec
 
 test('17-continue-truncated-step patch attests passive-context before injecting continuation notice and is idempotent', () => {
   const patch = require(`../scripts/dsh-patches/${dsh.version}/17-continue-truncated-step.cjs`);
-  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-patch17-'));
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-patch17-'));
   try {
     const targetFile = path.join(tmpRoot, 'node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js');
     fs.mkdirSync(path.dirname(targetFile), { recursive: true });
@@ -1593,7 +1593,7 @@ test('17-continue-truncated-step patch attests passive-context before injecting 
     const once = fs.readFileSync(targetFile, 'utf8');
     expect(once).toContain('import { appendPluginRecord as appendLobsterContinuationContext } from "@deepseek-ai/dsh-session-store";');
     expect(once).toContain('if (finish.kind === "max-tokens") return continueTruncatedStep(this, decision, message, signal);');
-    const attestIdx = once.indexOf("appendLobsterContinuationContext(agent.session, 'plugin:lobsterai/passive-context', { id: notice.id, kind: sourceKind });");
+    const attestIdx = once.indexOf("appendLobsterContinuationContext(agent.session, 'plugin:novapath/passive-context', { id: notice.id, kind: sourceKind });");
     const injectIdx = once.indexOf('agent.inject(notice);');
     expect(attestIdx).toBeGreaterThan(-1);
     expect(injectIdx).toBeGreaterThan(attestIdx);

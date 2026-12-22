@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'vitest';
 
 async function loadHelpers() {
-  return import('../dsh-bundles/lobsterai-host/plugins/compaction-helpers.mjs');
+  return import('../dsh-bundles/novapath-host/plugins/compaction-helpers.mjs');
 }
 
 async function loadBridgeHelpers() {
-  return import('../dsh-bundles/lobsterai-host/plugins/model-bridge-helpers.mjs');
+  return import('../dsh-bundles/novapath-host/plugins/model-bridge-helpers.mjs');
 }
 
 describe('dsh compaction-helpers', () => {
@@ -142,41 +142,41 @@ describe('dsh compaction-helpers', () => {
     const { resolveCompactionTarget, COMPACTION_TRIGGER } = await loadHelpers();
 
     const windows: Record<string, number> = {
-      'lobsterai-server/deepseek-flash': 400_000,
-      'lobsterai-server/deepseek-pro': 1_000_000,
+      'novapath-server/deepseek-flash': 400_000,
+      'novapath-server/deepseek-pro': 1_000_000,
       'custom/small-64k': 64_000,
     };
     const resolveWindow = (provider: string, model: string) => windows[`${provider}/${model}`];
 
     // Manual /compact after switching from 400K flash -> 1M pro uses new 1M pro.
     expect(resolveCompactionTarget({
-      selected: { provider: 'lobsterai-server', model: 'deepseek-pro' },
-      routed: { provider: 'lobsterai-server', model: 'deepseek-flash' },
+      selected: { provider: 'novapath-server', model: 'deepseek-pro' },
+      routed: { provider: 'novapath-server', model: 'deepseek-flash' },
       trigger: COMPACTION_TRIGGER.Manual,
       resolveWindow,
-    })).toEqual({ provider: 'lobsterai-server', model: 'deepseek-pro' });
+    })).toEqual({ provider: 'novapath-server', model: 'deepseek-pro' });
 
     // Manual /compact after switching to a strictly smaller 64K model still uses larger routed model.
     expect(resolveCompactionTarget({
       selected: { provider: 'custom', model: 'small-64k' },
-      routed: { provider: 'lobsterai-server', model: 'deepseek-flash' },
+      routed: { provider: 'novapath-server', model: 'deepseek-flash' },
       trigger: COMPACTION_TRIGGER.Manual,
       resolveWindow,
-    })).toEqual({ provider: 'lobsterai-server', model: 'deepseek-flash' });
+    })).toEqual({ provider: 'novapath-server', model: 'deepseek-flash' });
 
     // Model-switch compaction always summarizes on the previous routed model.
     expect(resolveCompactionTarget({
-      selected: { provider: 'lobsterai-server', model: 'deepseek-pro' },
-      routed: { provider: 'lobsterai-server', model: 'deepseek-flash' },
+      selected: { provider: 'novapath-server', model: 'deepseek-pro' },
+      routed: { provider: 'novapath-server', model: 'deepseek-flash' },
       trigger: COMPACTION_TRIGGER.ModelSwitch,
       resolveWindow,
-    })).toEqual({ provider: 'lobsterai-server', model: 'deepseek-flash' });
+    })).toEqual({ provider: 'novapath-server', model: 'deepseek-flash' });
 
     // Explicit configured summarization policy always takes priority.
     expect(resolveCompactionTarget({
       configured: { provider: 'dedicated', model: 'summarizer' },
-      selected: { provider: 'lobsterai-server', model: 'deepseek-pro' },
-      routed: { provider: 'lobsterai-server', model: 'deepseek-flash' },
+      selected: { provider: 'novapath-server', model: 'deepseek-pro' },
+      routed: { provider: 'novapath-server', model: 'deepseek-flash' },
       trigger: COMPACTION_TRIGGER.Manual,
       resolveWindow,
     })).toEqual({ provider: 'dedicated', model: 'summarizer' });

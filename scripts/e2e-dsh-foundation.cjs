@@ -182,7 +182,7 @@ async function verifyProfileRecovery(host, sessionId, cwd) {
   assert(!phases.includes(DshHostPhase.Failed), 'Displayed a failed state during recovery');
   assert.deepEqual(fs.readFileSync(credentials), account);
   const profiles = path.dirname(profileDir);
-  const leftovers = fs.readdirSync(profiles).filter(name => name.startsWith('lobsterai-base-'));
+  const leftovers = fs.readdirSync(profiles).filter(name => name.startsWith('novapath-base-'));
   assert.deepEqual(leftovers.map(name => fs.readdirSync(path.join(profiles, name))), []);
   log('Profile recovery, base-mode turns, history, permissions, credentials and normal restart passed.');
 }
@@ -192,7 +192,7 @@ async function verifyProfileRecovery(host, sessionId, cwd) {
 // Importing it writes a marker that records the Node switches/environment, so
 // a passing HTTP probe cannot hide a loader that skipped the external row.
 function prepareExternalPluginProfile(dshHome) {
-  const profileDir = path.join(dshHome, 'profiles', 'lobsterai');
+  const profileDir = path.join(dshHome, 'profiles', 'novapath');
   const pluginDir = path.join(profileDir, 'node_modules', '@dsh-external', 'dsh-e2e-loader-probe');
   const markerPath = path.join(dshHome, 'e2e-external-plugin-loaded.json');
   fs.mkdirSync(pluginDir, { recursive: true });
@@ -200,7 +200,7 @@ function prepareExternalPluginProfile(dshHome) {
     path.join(profileDir, 'package.json'),
     `${JSON.stringify(
       {
-        name: 'lobsterai-dsh-profile',
+        name: 'novapath-dsh-profile',
         private: true,
         dependencies: { [E2E_EXTERNAL_PLUGIN_NAME]: '0.0.0-e2e' },
         dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'] } },

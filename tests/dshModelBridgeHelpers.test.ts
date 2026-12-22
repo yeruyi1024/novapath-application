@@ -4,7 +4,7 @@ import { pathToFileURL } from 'url';
 import { describe, expect, test, vi } from 'vitest';
 
 const HELPERS_URL = pathToFileURL(
-  path.resolve('dsh-bundles/lobsterai-host/plugins/model-bridge-helpers.mjs'),
+  path.resolve('dsh-bundles/novapath-host/plugins/model-bridge-helpers.mjs'),
 ).href;
 
 type ModelBridgeHelpers = {
@@ -126,7 +126,7 @@ describe('model-bridge-helpers', () => {
 
     expect(isNativeOpenAIEndpoint('https://api.openai.com/v1')).toBe(true);
     expect(isNativeOpenAIEndpoint('https://API.OPENAI.COM/v1/')).toBe(true);
-    expect(isNativeOpenAIEndpoint('http://127.0.0.1:49277/v1/lobsterai-server')).toBe(false);
+    expect(isNativeOpenAIEndpoint('http://127.0.0.1:49277/v1/novapath-server')).toBe(false);
     expect(isNativeOpenAIEndpoint('https://dashscope.aliyuncs.com/compatible-mode/v1')).toBe(false);
     expect(isNativeOpenAIEndpoint('https://api.openai.com.evil.com/v1')).toBe(false);
     expect(isNativeOpenAIEndpoint('')).toBe(false);
@@ -139,7 +139,7 @@ describe('model-bridge-helpers', () => {
     expect(
       resolveModelCompat(
         'openai-completions',
-        'http://127.0.0.1:49277/v1/lobsterai-server',
+        'http://127.0.0.1:49277/v1/novapath-server',
         undefined,
         undefined,
       ),
@@ -207,7 +207,7 @@ describe('model-bridge-helpers', () => {
     expect(
       resolveModelCompat(
         'anthropic-messages',
-        'http://127.0.0.1:49277/v1/lobsterai-server',
+        'http://127.0.0.1:49277/v1/novapath-server',
         { supportsDeveloperRole: false, supportsStore: false },
         undefined,
         'openai-completions',
@@ -217,7 +217,7 @@ describe('model-bridge-helpers', () => {
     expect(
       resolveModelCompat(
         'openai-completions',
-        'http://127.0.0.1:49277/v1/lobsterai-server',
+        'http://127.0.0.1:49277/v1/novapath-server',
         { supportsDeveloperRole: false, supportsStore: false },
         { maxTokensField: 'max_tokens', supportsUsageInStreaming: false },
         'openai-completions',
@@ -279,8 +279,8 @@ describe('model-bridge-helpers', () => {
     const { normalizeProviderBaseUrl } = await loadHelpers();
 
     expect(
-      normalizeProviderBaseUrl('https://openapi.youdao.com/llmgateway/api/v1/chat/completions/', 'openai-completions'),
-    ).toBe('https://openapi.youdao.com/llmgateway/api/v1');
+      normalizeProviderBaseUrl('https://openapi.shilijia.xyz/llmgateway/api/v1/chat/completions/', 'openai-completions'),
+    ).toBe('https://openapi.shilijia.xyz/llmgateway/api/v1');
     expect(
       normalizeProviderBaseUrl('https://api.xiaomimimo.com/v1/chat/completions', 'openai-completions'),
     ).toBe('https://api.xiaomimimo.com/v1');
@@ -300,10 +300,10 @@ describe('model-bridge-helpers', () => {
 
     expect(canonicalizeProviderId('zai')).toBe('zhipu');
     expect(canonicalizeProviderId('google')).toBe('gemini');
-    expect(canonicalizeProviderId('lobsterai-copilot')).toBe('github-copilot');
+    expect(canonicalizeProviderId('novapath-copilot')).toBe('github-copilot');
     expect(canonicalizeProviderId('minimax-portal')).toBe('minimax');
     expect(canonicalizeProviderId('openai-codex')).toBe('openai');
-    expect(canonicalizeProviderId('lobsterai-server')).toBe('lobsterai-server');
+    expect(canonicalizeProviderId('novapath-server')).toBe('novapath-server');
   });
 
   test('selects and caches protocol implementations per model api', async () => {
@@ -445,7 +445,7 @@ describe('model-bridge-helpers', () => {
     expect(resolveCatalogProviderCandidates('openai')).toEqual(['openai']);
     expect(resolveCatalogProviderCandidates('gemini')).toEqual(['google']);
     expect(resolveCatalogProviderCandidates('zhipu')).toEqual(['zai', 'zai-coding-cn']);
-    expect(resolveCatalogProviderCandidates('lobsterai-server')).toEqual([]);
+    expect(resolveCatalogProviderCandidates('novapath-server')).toEqual([]);
     expect(resolveCatalogProviderCandidates('custom_0')).toEqual([]);
 
     const catalog: Record<string, Record<string, Record<string, unknown>>> = {
@@ -541,13 +541,13 @@ describe('model-bridge-helpers', () => {
     };
     const apiImplCache = new Map();
 
-    const spec = { provider: 'lobsterai-server', api: 'openai-completions' };
+    const spec = { provider: 'novapath-server', api: 'openai-completions' };
     const r1 = dispatchProviderStream({
       method: 'streamSimple',
       spec,
       protocols,
       apiImplCache,
-      model: { id: 'glm-5.3-flash-YoudaoInner', provider: 'lobsterai-server', api: 'openai-completions' },
+      model: { id: 'glm-5.3-flash-YoudaoInner', provider: 'novapath-server', api: 'openai-completions' },
       context: {},
       options: {},
     });
@@ -556,7 +556,7 @@ describe('model-bridge-helpers', () => {
       spec,
       protocols,
       apiImplCache,
-      model: { id: 'claude-sonnet-5-5-hc-YoudaoInner', provider: 'lobsterai-server', api: 'anthropic-messages' },
+      model: { id: 'claude-sonnet-5-5-hc-YoudaoInner', provider: 'novapath-server', api: 'anthropic-messages' },
       context: {},
       options: {},
     });
@@ -594,7 +594,7 @@ describe('model-bridge-helpers', () => {
       invokeModelApiStream({
         method: 'streamSimple',
         apiImpl,
-        model: { id: 'glm-5.3-flash-YoudaoInner', provider: 'lobsterai-server', api: 'openai-completions' },
+        model: { id: 'glm-5.3-flash-YoudaoInner', provider: 'novapath-server', api: 'openai-completions' },
         context: {},
         options: piReasoning ? { reasoning: piReasoning } : {},
         modelMeta: { thinkingConfig, requestOptionsVersion: 1 },
@@ -647,7 +647,7 @@ describe('model-bridge-helpers', () => {
     invokeModelApiStream({
       method: 'streamSimple',
       apiImpl,
-      model: { id: 'kimi-k3-YoudaoInner', provider: 'lobsterai-server', api: 'openai-completions', reasoning: false },
+      model: { id: 'kimi-k3-YoudaoInner', provider: 'novapath-server', api: 'openai-completions', reasoning: false },
       context: {},
       options: {},
       modelMeta: { runtimeProfile: 'moonshot-kimi-k3' },
@@ -688,7 +688,7 @@ describe('model-bridge-helpers', () => {
       invokeModelApiStream({
         method: 'streamSimple',
         apiImpl,
-        model: { id: 'kimi-k3-YoudaoInner', provider: 'lobsterai-server', api: 'anthropic-messages' },
+        model: { id: 'kimi-k3-YoudaoInner', provider: 'novapath-server', api: 'anthropic-messages' },
         context: {},
         options: {},
         modelMeta: { runtimeProfile: 'moonshot-kimi-k3' },
@@ -733,7 +733,7 @@ describe('model-bridge-helpers', () => {
     };
 
     // Anthropic: omits synthetic disabled thinking on default turns, preserves adaptive thinking.
-    const anthropicModel = { id: 'claude-sonnet-5-5-hc-YoudaoInner', provider: 'lobsterai-server', api: 'anthropic-messages' };
+    const anthropicModel = { id: 'claude-sonnet-5-5-hc-YoudaoInner', provider: 'novapath-server', api: 'anthropic-messages' };
     expect(
       (await runPayload(anthropicModel, { model: anthropicModel.id, thinking: { type: 'disabled' }, messages: [] })).thinking,
     ).toBeUndefined();
@@ -812,7 +812,7 @@ describe('model-bridge-helpers', () => {
     expect(
       resolveModelCompat(
         'openai-completions',
-        'https://openapi.youdao.com/llmgateway/api/v1',
+        'https://openapi.shilijia.xyz/llmgateway/api/v1',
         undefined,
         undefined,
         'openai-completions',
@@ -831,7 +831,7 @@ describe('model-bridge-helpers', () => {
     expect(
       resolveModelCompat(
         'openai-completions',
-        'https://openapi.youdao.com/llmgateway/api/v1',
+        'https://openapi.shilijia.xyz/llmgateway/api/v1',
         undefined,
         undefined,
         'openai-completions',
@@ -847,7 +847,7 @@ describe('model-bridge-helpers', () => {
     expect(
       resolveModelCompat(
         'openai-completions',
-        'https://openapi-idc.youdao.com/llmgateway/api/v1',
+        'https://openapi-idc.shilijia.xyz/llmgateway/api/v1',
         undefined,
         { maxTokensField: 'max_completion_tokens', thinkingFormat: 'openai' },
         'openai-completions',
@@ -904,7 +904,7 @@ describe('model-bridge-helpers', () => {
       defaultLevel: 'high',
     };
     const planOff = await runPostHooks(
-      { id: 'deepseek-flash', provider: 'lobsterai-server', api: 'openai-completions', baseUrl: 'http://127.0.0.1:43019/v1/lobsterai-server' },
+      { id: 'deepseek-flash', provider: 'novapath-server', api: 'openai-completions', baseUrl: 'http://127.0.0.1:43019/v1/novapath-server' },
       { model: 'deepseek-flash', messages: [] },
       {
         modelMeta: {
@@ -919,7 +919,7 @@ describe('model-bridge-helpers', () => {
     expect(planOff.reasoning_effort).toBeUndefined();
 
     // 3. BYOK Zhiyun & Official DeepSeek convert customParams reasoning_effort: 'off' | 'none' -> thinking: { type: 'disabled' }.
-    for (const baseUrl of ['https://openapi.youdao.com/llmgateway/api/v1', 'https://api.deepseek.com/v1']) {
+    for (const baseUrl of ['https://openapi.shilijia.xyz/llmgateway/api/v1', 'https://api.deepseek.com/v1']) {
       for (const effort of ['off', 'none', 'OFF']) {
         const result = await runPostHooks(
           { id: 'deepseek-flash', provider: 'youdaozhiyun', api: 'openai-completions', baseUrl },
@@ -962,7 +962,7 @@ describe('model-bridge-helpers', () => {
 
     // 5. Non-DeepSeek model on Zhiyun preserves explicit customParams reasoning_effort: 'none'.
     const zhiyunGpt = await runPostHooks(
-      { id: 'gpt-6.1-sol-hc', provider: 'youdaozhiyun', api: 'openai-completions', baseUrl: 'https://openapi.youdao.com/llmgateway/api/v1' },
+      { id: 'gpt-6.1-sol-hc', provider: 'youdaozhiyun', api: 'openai-completions', baseUrl: 'https://openapi.shilijia.xyz/llmgateway/api/v1' },
       { model: 'gpt-6.1-sol-hc', messages: [] },
       { modelMeta: { customParams: { reasoning_effort: 'none' } } },
     );
@@ -1056,8 +1056,9 @@ describe('model-bridge-helpers', () => {
     const origin = 'http://127.0.0.1:43019';
     const request = { provider: 'test', baseURL: origin + '/v1/test' };
     const headers = new Headers({
-      'X-LobsterAI-External-User-Message': 'sensitive',
+      'X-Novapath-External-User-Message': 'sensitive',
       'x-lobster-session-id': 'sensitive',
+      'x-novapath-instance': 'sensitive',
       'x-lobsterai-instance': 'sensitive',
       traceparent: 'override',
       'X-Api-Version': 'keep',
@@ -1099,8 +1100,8 @@ describe('model-bridge-helpers', () => {
       bound: { coworkSessionId: 'cw-1', traceId },
       buildTraceParent,
     });
-    expect(mainHeaders.get('x-lobsterai-instance')).toBe('inst-1');
-    expect(mainHeaders.get('x-lobsterai-session')).toBe('cw-1');
+    expect(mainHeaders.get('x-novapath-instance')).toBe('inst-1');
+    expect(mainHeaders.get('x-novapath-session')).toBe('cw-1');
     expect(mainHeaders.get('traceparent')).toBe(`00-${normalizedTraceId}-1111222233334444-01`);
 
     // Unbilled session-title call keeps correlation headers but omits turn traceparent.
@@ -1112,8 +1113,8 @@ describe('model-bridge-helpers', () => {
       bound: { coworkSessionId: 'cw-1', traceId },
       buildTraceParent,
     });
-    expect(titleHeaders.get('x-lobsterai-instance')).toBe('inst-1');
-    expect(titleHeaders.get('x-lobsterai-session')).toBe('cw-1');
+    expect(titleHeaders.get('x-novapath-instance')).toBe('inst-1');
+    expect(titleHeaders.get('x-novapath-session')).toBe('cw-1');
     expect(titleHeaders.has('traceparent')).toBe(false);
 
     // Compaction call still bills to the active turn trace.
@@ -1191,7 +1192,7 @@ describe('model-bridge-helpers', () => {
         return 'ok';
       }),
     };
-    const model = { id: 'deepseek-flash', provider: 'lobsterai-server', api: 'openai-completions' };
+    const model = { id: 'deepseek-flash', provider: 'novapath-server', api: 'openai-completions' };
 
     // Compaction without explicit reasoningEffort -> downgraded from default 'high' to 'off'.
     invokeModelApiStream({
@@ -1273,7 +1274,7 @@ describe('model-bridge-helpers', () => {
     const { resolveModelCompat } = await loadHelpers();
     const api = 'openai-completions';
     const url = 'http://127.0.0.1:1234/v1';
-    const route = { provider: 'lobsterai-server', model: 'deepseek-flash-tx-YoudaoInner' };
+    const route = { provider: 'novapath-server', model: 'deepseek-flash-tx-YoudaoInner' };
     expect(resolveModelCompat(api, url, undefined, undefined, api, undefined, route).maxTokensField).toBe('max_tokens');
     expect(resolveModelCompat(api, url, undefined, { maxTokensField: 'max_completion_tokens' }, api, undefined, route).maxTokensField)
       .toBe('max_completion_tokens');
@@ -1286,8 +1287,8 @@ describe('model-bridge-helpers', () => {
     const content = '中文长文本内容测试。'.repeat(7_000); // 70,000 CJK chars (42,000 preflight tokens + 4 overhead)
     const messages = [{ role: 'user', content }];
     for (const [provider, model] of [
-      ['lobsterai-server', 'deepseek-flash'],
-      ['lobsterai-server', 'qwen4-max'],
+      ['novapath-server', 'deepseek-flash'],
+      ['novapath-server', 'qwen4-max'],
       ['custom-proxy', 'my-custom-model'],
     ]) {
       const options = { provider, model, messages };
@@ -1306,18 +1307,18 @@ describe('model-bridge-helpers', () => {
       Array.from({ length: lines }, (_, i) => `编号 ${String(i + 1).padStart(6, '0')} 状态为正常。`).join('\n');
 
     expect(evaluatePreflightContextBudget({
-      options: { provider: 'lobsterai-server', model: 'deepseek-flash', messages: [{ role: 'user', content: makeNumbered(47_400) }] },
+      options: { provider: 'novapath-server', model: 'deepseek-flash', messages: [{ role: 'user', content: makeNumbered(47_400) }] },
       contextWindow: 400_000,
       defaultMaxTokens: 16_384,
     }).allowed).toBe(false);
     expect(evaluatePreflightContextBudget({
-      options: { provider: 'lobsterai-server', model: 'deepseek-flash', messages: [{ role: 'user', content: makeNumbered(41_900) }] },
+      options: { provider: 'novapath-server', model: 'deepseek-flash', messages: [{ role: 'user', content: makeNumbered(41_900) }] },
       contextWindow: 400_000,
       defaultMaxTokens: 16_384,
     }).allowed).toBe(true);
 
     for (const [provider, model] of [
-      ['lobsterai-server', 'qwen4-max'],
+      ['novapath-server', 'qwen4-max'],
       ['custom-proxy', 'qwen/qwen3-coder'],
     ]) {
       expect(evaluatePreflightContextBudget({
@@ -1350,7 +1351,7 @@ describe('model-bridge-helpers', () => {
       (_, i) => `sha256 ${createHash('sha256').update(`E2E-checksum-manifest-v1-${i}`).digest('base64')}`,
     ).join('\n');
     const flashB64 = evaluatePreflightContextBudget({
-      options: { provider: 'lobsterai-server', model: 'deepseek-flash', messages: [{ role: 'user', content: sha256B64Manifest }] },
+      options: { provider: 'novapath-server', model: 'deepseek-flash', messages: [{ role: 'user', content: sha256B64Manifest }] },
       contextWindow: 400_000,
       defaultMaxTokens: 16_384,
     });
@@ -1359,7 +1360,7 @@ describe('model-bridge-helpers', () => {
     expect(flashB64.estimatedInputTokens).toBeLessThan(530_000);
 
     const qwenB64 = evaluatePreflightContextBudget({
-      options: { provider: 'lobsterai-server', model: 'qwen4-max', messages: [{ role: 'user', content: sha256B64Manifest }] },
+      options: { provider: 'novapath-server', model: 'qwen4-max', messages: [{ role: 'user', content: sha256B64Manifest }] },
       contextWindow: 400_000,
       defaultMaxTokens: 16_384,
     });
@@ -1372,17 +1373,17 @@ describe('model-bridge-helpers', () => {
     // - Qwen 71,500 lines (996K+ actual) blocks at 1M
     const systemOverhead = { role: 'system', content: 'System prompt rules. '.repeat(1_600) }; // ~8.6K tokens
     expect(evaluatePreflightContextBudget({
-      options: { provider: 'lobsterai-server', model: 'deepseek-flash', messages: [systemOverhead, { role: 'user', content: makeNumbered(43_700) }] },
+      options: { provider: 'novapath-server', model: 'deepseek-flash', messages: [systemOverhead, { role: 'user', content: makeNumbered(43_700) }] },
       contextWindow: 400_000,
       defaultMaxTokens: 16_384,
     }).allowed).toBe(false);
     expect(evaluatePreflightContextBudget({
-      options: { provider: 'lobsterai-server', model: 'qwen4-max', messages: [systemOverhead, { role: 'user', content: makeNumbered(28_800) }] },
+      options: { provider: 'novapath-server', model: 'qwen4-max', messages: [systemOverhead, { role: 'user', content: makeNumbered(28_800) }] },
       contextWindow: 400_000,
       defaultMaxTokens: 16_384,
     }).allowed).toBe(false);
     expect(evaluatePreflightContextBudget({
-      options: { provider: 'lobsterai-server', model: 'qwen4-max', messages: [systemOverhead, { role: 'user', content: makeNumbered(71_500) }] },
+      options: { provider: 'novapath-server', model: 'qwen4-max', messages: [systemOverhead, { role: 'user', content: makeNumbered(71_500) }] },
       contextWindow: 1_000_000,
       defaultMaxTokens: 16_384,
     }).allowed).toBe(false);
@@ -1429,7 +1430,7 @@ describe('model-bridge-helpers', () => {
     const reconciled = await collect(silentOverflowChunks, {
       sessionWindow: 1_000_000,
       adapterCatalogWindow: 400_000,
-      provider: 'lobsterai-server',
+      provider: 'novapath-server',
       model: 'deepseek-flash',
     });
     expect((reconciled[2].reason as { kind: string }).kind).toBe('stop');
@@ -1453,7 +1454,7 @@ describe('model-bridge-helpers', () => {
       {
         sessionWindow: 1_000_000,
         adapterCatalogWindow: 400_000,
-        provider: 'lobsterai-server',
+        provider: 'novapath-server',
         model: 'deepseek-flash',
       },
     );
@@ -1468,7 +1469,7 @@ describe('model-bridge-helpers', () => {
       {
         sessionWindow: 1_000_000,
         adapterCatalogWindow: 400_000,
-        provider: 'lobsterai-server',
+        provider: 'novapath-server',
         model: 'deepseek-flash',
       },
     );
@@ -1483,7 +1484,7 @@ describe('model-bridge-helpers', () => {
       {
         sessionWindow: 400_000,
         adapterCatalogWindow: 1_000_000,
-        provider: 'lobsterai-server',
+        provider: 'novapath-server',
         model: 'deepseek-flash',
       },
     );
@@ -1505,7 +1506,7 @@ describe('model-bridge-helpers', () => {
       {
         sessionWindow: 400_000,
         adapterCatalogWindow: 1_000_000,
-        provider: 'lobsterai-server',
+        provider: 'novapath-server',
         model: 'deepseek-flash',
       },
     );

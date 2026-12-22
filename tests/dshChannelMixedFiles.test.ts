@@ -2,7 +2,7 @@ import { createCipheriv } from 'node:crypto';
 
 import { afterEach, expect, test, vi } from 'vitest';
 
-const drivers = '../dsh-bundles/lobsterai-channels/plugins/drivers/';
+const drivers = '../dsh-bundles/novapath-channels/plugins/drivers/';
 afterEach(() => vi.unstubAllGlobals());
 
 test.each([false, true])('Feishu keeps caption and files on a mixed post, quoted=%s', async quoted => {

@@ -1,6 +1,6 @@
-// Pure helpers for preparing LobsterAI's App-Owned DSH Profile and built-in
+// Pure helpers for preparing Novapath's App-Owned DSH Profile and built-in
 // `dsh` CLI shim. Keeps user-installed DSH bundles and `cordis.patch.yml`
-// intact across LobsterAI upgrades (no Electron imports; fully unit-testable).
+// intact across Novapath upgrades (no Electron imports; fully unit-testable).
 
 import * as fs from 'fs';
 import * as path from 'path';
@@ -67,7 +67,7 @@ export function shouldStripDshInheritedEnvKey(key: string): boolean {
 }
 
 /**
- * Build the base isolated environment shared by LobsterAI's embedded DSH host
+ * Build the base isolated environment shared by Novapath's embedded DSH host
  * process and `dsh plugin` child commands.
  */
 export function buildIsolatedDshBaseEnv(params: {
@@ -227,11 +227,11 @@ export interface DshProfileManifest {
 }
 
 export interface EnsureAppOwnedProfileOptions {
-  /** Directory of LobsterAI's App-Owned Profile (e.g. `<userData>/dsh-profile`). */
+  /** Directory of Novapath's App-Owned Profile (e.g. `<userData>/dsh-profile`). */
   profileDir: string;
-  /** Absolute path to the bundled `@lobsterai/dsh-bundle` directory. */
+  /** Absolute path to the bundled `@novapath/dsh-bundle` directory. */
   hostBundleDir: string;
-  /** Optional absolute path to `@lobsterai/dsh-channels` when enabled. */
+  /** Optional absolute path to `@novapath/dsh-channels` when enabled. */
   channelsBundleDir?: string | null;
 }
 
@@ -352,7 +352,7 @@ const ALL_MANAGED_BUNDLE_NAMES = new Set<string>([
 ]);
 
 /**
- * Pure merge of LobsterAI's required bundle stack with any existing profile
+ * Pure merge of Novapath's required bundle stack with any existing profile
  * manifest. Always keeps core bundles first in deterministic order while
  * preserving every user-installed third-party or official optional bundle and
  * its dependency specifier across app upgrades.
@@ -409,7 +409,7 @@ export function mergeAppOwnedProfileManifest(
 
   const manifest: DshProfileManifest = {
     ...base,
-    name: typeof base.name === 'string' && base.name.trim() ? base.name : 'lobsterai-dsh-profile',
+    name: typeof base.name === 'string' && base.name.trim() ? base.name : 'novapath-dsh-profile',
     private: true,
     type: 'module',
     dependencies,
@@ -435,7 +435,7 @@ export function ensureAppOwnedProfile(options: EnsureAppOwnedProfileOptions): En
   assertProfileDirectory(path.dirname(profileDir));
   assertProfileDirectory(profileDir);
   assertProfileDirectory(path.join(profileDir, 'node_modules'));
-  assertProfileDirectory(path.join(profileDir, 'node_modules', '@lobsterai'));
+  assertProfileDirectory(path.join(profileDir, 'node_modules', '@novapath'));
   // DSH writes this generated loader root on every boot.
   profileFileStat(path.join(profileDir, ProfileFile.Root));
   fs.mkdirSync(profileDir, { recursive: true, mode: 0o700 });
@@ -472,7 +472,7 @@ export function ensureAppOwnedProfile(options: EnsureAppOwnedProfileOptions): En
     writeProfileFile(pnpmWorkspacePath, PROFILE_PNPM_WORKSPACE, null);
   }
 
-  // Link LobsterAI-managed local bundles into `<profileDir>/node_modules/` so
+  // Link Novapath-managed local bundles into `<profileDir>/node_modules/` so
   // `dsh-app-boot` resolves them immediately without invoking pnpm or network.
   ensureScopedBundleLink(profileDir, DSH_HOST_BUNDLE_NAME, hostBundleDir);
   ensureScopedBundleLink(profileDir, DSH_CHANNELS_BUNDLE_NAME, channelsBundleDir);
@@ -486,18 +486,18 @@ export function isDisposableBaseProfile(dir: string): boolean {
   const generated = new Set<string>([ProfileFile.Manifest, ProfileFile.Workspace, ProfileFile.Root, 'node_modules']);
   if (fs.readdirSync(dir).some(name => !generated.has(name))) return false;
   const modules = path.join(dir, 'node_modules');
-  const scope = path.join(modules, '@lobsterai');
+  const scope = path.join(modules, '@novapath');
   assertProfileDirectory(modules);
   assertProfileDirectory(scope);
   if (fs.existsSync(modules) && fs.readdirSync(modules).some(name => name !== path.basename(scope))) return false;
   return !fs.existsSync(scope) || fs.readdirSync(scope).every(name =>
-    ALL_MANAGED_BUNDLE_NAMES.has('@lobsterai/' + name) && fs.lstatSync(path.join(scope, name)).isSymbolicLink());
+    ALL_MANAGED_BUNDLE_NAMES.has('@novapath/' + name) && fs.lstatSync(path.join(scope, name)).isSymbolicLink());
 }
 
 /**
  * Generates a lightweight `dsh` CLI shim under `<dshHomeDir>/bin/` so power
  * users and community tutorials can invoke `dsh plugin add ...`, `dsh --dump-config`,
- * `dsh headless`, or `dsh acp` directly against LobsterAI's isolated runtime
+ * `dsh headless`, or `dsh acp` directly against Novapath's isolated runtime
  * and bundled pnpm launcher without inheriting official `dsh` environment state.
  */
 export function writeDshCliShim(options: WriteDshCliShimOptions): string {
@@ -550,7 +550,7 @@ export function writeDshCliShim(options: WriteDshCliShimOptions): string {
       `set "pnpm_config_cache_dir=${cacheEnv.pnpm_config_cache_dir}"`,
       `set "npm_config_store_dir=${cacheEnv.npm_config_store_dir}"`,
       `set "npm_config_cache=${cacheEnv.npm_config_cache}"`,
-      `set "LOBSTERAI_DSH_PROFILE_DIR=${options.profileDir}"`,
+      `set "NOVAPATH_DSH_PROFILE_DIR=${options.profileDir}"`,
       'set "_DSH_HAS_PROFILE=0"',
       'set "_DSH_IS_HELP=0"',
       'call :scan_args %*',
@@ -634,7 +634,7 @@ export function writeDshCliShim(options: WriteDshCliShimOptions): string {
     `export pnpm_config_cache_dir=${shellQuotePosix(cacheEnv.pnpm_config_cache_dir)}`,
     `export npm_config_store_dir=${shellQuotePosix(cacheEnv.npm_config_store_dir)}`,
     `export npm_config_cache=${shellQuotePosix(cacheEnv.npm_config_cache)}`,
-    `export LOBSTERAI_DSH_PROFILE_DIR=${shellQuotePosix(options.profileDir)}`,
+    `export NOVAPATH_DSH_PROFILE_DIR=${shellQuotePosix(options.profileDir)}`,
     '_dsh_has_profile=0',
     'for _dsh_arg in "$@"; do',
     '  case "$_dsh_arg" in',

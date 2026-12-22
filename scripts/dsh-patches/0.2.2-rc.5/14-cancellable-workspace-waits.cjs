@@ -22,7 +22,7 @@ async function waitForWorkspaceSnapshot(work, signal) {
 // "read" must still wait for the baseline before it can change any files.
 function defineWorkspaceReadTool(options) {
   const tool = defineTool(options);
-  Object.defineProperty(tool, Symbol.for('lobsterai.workspaceReadExecute'), { value: tool.execute });
+  Object.defineProperty(tool, Symbol.for('novapath.workspaceReadExecute'), { value: tool.execute });
   return tool;
 }
 
@@ -68,7 +68,7 @@ module.exports = {
     source = replaceOnce(source, 'mutations.set(exec, recorder);\n\t\t\tawait recorder.settled();',
       `mutations.set(exec, recorder);
       const definition = ctx.get("tools")?.executable(exec.name, exec.agent, exec.toolSet);
-      if (definition?.execute && definition[Symbol.for("lobsterai.workspaceReadExecute")] === definition.execute) {
+      if (definition?.execute && definition[Symbol.for("novapath.workspaceReadExecute")] === definition.execute) {
         recorder.state.onlyWorkspaceReads ??= true;
         exec.signal.throwIfAborted();
       } else {

@@ -40,7 +40,7 @@ describe('standalone DSH plugin discovery', () => {
   });
 
   test('pins exact versions and commits, skips managed bundles and rechecks conflicts before install', async () => {
-    const deps = { 'a-plugin': '^1.0.0', '@demo/work': 'github:Demo/work', '@lobsterai/managed': 'link:.', '../escape': '*' };
+    const deps = { 'a-plugin': '^1.0.0', '@demo/work': 'github:Demo/work', '@novapath/managed': 'link:.', '../escape': '*' };
     save(source, { dependencies: deps, account: 'not-returned' });
     save(target, { dependencies: { 'a-plugin': '^0.8.0' } });
     for (const name of ['a-plugin', '@demo/work']) save(path.join(source, 'node_modules', name), bundle(name));

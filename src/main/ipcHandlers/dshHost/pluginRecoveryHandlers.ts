@@ -1,5 +1,6 @@
 import { ipcMain, type IpcMainInvokeEvent } from 'electron';
 
+import { OTHER_REMOTE_SERVICES } from '../../../shared/config/server';
 import { DshHostIpc, DshHostPhase, DshOpsAction, DshPluginUpdateOutcomeKind } from '../../../shared/dshEngine/hostConstants';
 import { type PluginRecoveryStatus, RecoveryAction, RecoveryError, RecoveryPhase } from '../../../shared/dshEngine/pluginRecovery';
 import { t } from '../../i18n';
@@ -92,6 +93,7 @@ export function registerPluginRecovery(
         ok: false, error: t('dshPluginChangeUnavailable'), outcome: DshPluginUpdateOutcomeKind.CheckRefused,
         plugins: [] as never[], from: '', to: '',
       };
+      if (!OTHER_REMOTE_SERVICES && (channel === DshHostIpc.InstallPlugin || channel === DshHostIpc.UpdatePlugin)) return failure;
       if (!allowed(event)) return failure;
       const manager = getManager();
       if (!manager?.pluginRecovery) return run(event, ...args);

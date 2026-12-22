@@ -11,5 +11,5 @@ const PLAN_DEEPSEEK_MODELS = new Set([
 ]);
 
 export function isDshPlanDeepSeek(provider?: string, model?: string): boolean {
-  return provider === OpenClawProviderId.LobsteraiServer && !!model && PLAN_DEEPSEEK_MODELS.has(model);
+  return provider === OpenClawProviderId.NovapathServer && !!model && PLAN_DEEPSEEK_MODELS.has(model);
 }

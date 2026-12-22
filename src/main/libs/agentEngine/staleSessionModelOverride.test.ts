@@ -11,7 +11,7 @@ import {
 
 const catalog = {
   qwen: { models: [{ id: 'qwen3.6-plus' }] },
-  [OpenClawProviderId.LobsteraiServer]: { models: [] },
+  [OpenClawProviderId.NovapathServer]: { models: [] },
 };
 
 describe('resolveSessionModelOverrideAvailability', () => {
@@ -37,7 +37,7 @@ describe('resolveSessionModelOverrideAvailability', () => {
 
   test('does not judge plan models, whose catalog loads after sign-in', () => {
     expect(resolveSessionModelOverrideAvailability(
-      `${OpenClawProviderId.LobsteraiServer}/qwen3.7-max-YoudaoInner`,
+      `${OpenClawProviderId.NovapathServer}/qwen3.7-max-YoudaoInner`,
       catalog,
     )).toBe(SessionModelOverrideAvailability.Unknown);
   });
@@ -114,7 +114,7 @@ describe('StaleSessionModelOverrideResetter', () => {
       overrides: {
         im: 'deepseek/deepseek-v4-flash',
         available: 'qwen/qwen3.6-plus',
-        plan: `${OpenClawProviderId.LobsteraiServer}/qwen3.7-max-YoudaoInner`,
+        plan: `${OpenClawProviderId.NovapathServer}/qwen3.7-max-YoudaoInner`,
         running: 'deepseek/deepseek-v4-flash',
         desktop: 'deepseek/deepseek-v4-flash',
       },
@@ -133,7 +133,7 @@ describe('StaleSessionModelOverrideResetter', () => {
     expect(cleared).toEqual([{ sessionId: 'im', modelRef: 'deepseek/deepseek-v4-flash' }]);
     expect(Object.fromEntries(overrides)).toMatchObject({
       available: 'qwen/qwen3.6-plus',
-      plan: `${OpenClawProviderId.LobsteraiServer}/qwen3.7-max-YoudaoInner`,
+      plan: `${OpenClawProviderId.NovapathServer}/qwen3.7-max-YoudaoInner`,
       running: 'deepseek/deepseek-v4-flash',
       // The picker flags a desktop session's model; a re-enabled provider keeps working.
       desktop: 'deepseek/deepseek-v4-flash',

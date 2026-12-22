@@ -9,7 +9,7 @@ import { PluginToolId, PluginToolMode } from '../src/shared/dshEngine/workbench'
 
 interface Group { name: string; tools: string[]; id: string; digest: string }
 type Registry = Map<string, { lobsterOwner: string }>;
-const url = pathToFileURL(path.resolve('dsh-bundles/lobsterai-host/plugins/plugin-tool-groups.mjs')).href;
+const url = pathToFileURL(path.resolve('dsh-bundles/novapath-host/plugins/plugin-tool-groups.mjs')).href;
 const lib = await import(url) as {
   reviewedGroups: Group[];
   preferenceType: string;

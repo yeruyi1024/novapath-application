@@ -10,7 +10,7 @@ module.exports = {
   apply(runtimeRoot) {
     const file = path.join(runtimeRoot, 'node_modules/@deepseek-ai/dsh-tool-bash/lib/index.js');
     let source = fs.readFileSync(file, 'utf8');
-    const symbol = 'lobsterai.bashApprovalWorkdir.v1';
+    const symbol = 'novapath.bashApprovalWorkdir.v1';
     if (source.includes(symbol)) return 'Bash workdir attestation already installed';
     const replace = (from, to) => {
       if (source.split(from).length !== 2) throw new Error('Pinned Bash workdir implementation changed');

@@ -12,8 +12,8 @@ import {
 } from '../../../common/coworkErrorClassify';
 import { DshPermissionPreset, DshSearchPolicy } from '../../../shared/dshEngine/hostConstants';
 import {
-  LobsterAIRequestCapability,
   ModelThinkingLevel,
+  NovapathRequestCapability,
   OpenClawProviderId,
   OpenClawThinkingLevel,
 } from '../../../shared/providers';
@@ -23,7 +23,7 @@ import { buildDshProvidersPayload } from './dshProviderSync';
 
 const ROOT_DIR = process.cwd();
 const RUNTIME_DIR = path.join(ROOT_DIR, 'vendor', 'dsh-runtime', 'current');
-const HOST_BUNDLE_DIR = path.join(ROOT_DIR, 'dsh-bundles', 'lobsterai-host');
+const HOST_BUNDLE_DIR = path.join(ROOT_DIR, 'dsh-bundles', 'novapath-host');
 const HAS_DSH_RUNTIME =
   process.platform !== 'win32'
   && fs.existsSync(path.join(RUNTIME_DIR, 'lib', 'bin.js'))
@@ -36,7 +36,7 @@ interface CapturedGatewayCall {
   tools?: unknown[];
   maxTokens?: number;
   maxTokensField?: string;
-  lobsteraiOptions?: { version?: number; thinking?: { level?: string } };
+  novapathOptions?: { version?: number; thinking?: { level?: string } };
   isCompaction: boolean;
 }
 
@@ -221,8 +221,8 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
   const buildProvidersPayload = (editableCustomWindow = 200_000) => ({
     providers: [
       {
-        id: 'lobsterai-server',
-        displayName: 'LobsterAI Plan',
+        id: 'novapath-server',
+        displayName: 'Novapath Plan',
         api: 'openai-completions',
         // Both fixture routes terminate at our test gateway, which keys its responders by session.
         planProxyOrigin: origin,
@@ -359,7 +359,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
   });
 
   beforeAll(async () => {
-    tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-dsh-overflow-e2e-'));
+    tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-dsh-overflow-e2e-'));
     const userDataDir = path.join(tempRoot, 'userData');
     const skillsDir = path.join(tempRoot, 'skills');
     workspaceDir = path.join(tempRoot, 'workspace');
@@ -380,7 +380,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
           max_completion_tokens?: number;
           lobsterai_options?: { version?: number; thinking?: { level?: string } };
         };
-        const sessionHeader = String(req.headers['x-lobsterai-session'] ?? req.headers['x-test-session'] ?? '');
+        const sessionHeader = String(req.headers['x-novapath-session'] ?? req.headers['x-test-session'] ?? '');
         const messages = Array.isArray(body.messages) ? body.messages : [];
         const call: CapturedGatewayCall = {
           sessionHeader,
@@ -391,7 +391,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
           maxTokensField: body.max_completion_tokens !== undefined
             ? 'max_completion_tokens'
             : body.max_tokens !== undefined ? 'max_tokens' : undefined,
-          lobsteraiOptions: body.lobsterai_options,
+          novapathOptions: body.lobsterai_options,
           isCompaction: isCompactionRequest(messages),
         };
         const list = callsByCoworkSession.get(sessionHeader) ?? [];
@@ -461,7 +461,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
     respondersByCoworkSession.set(params.coworkSessionId, params.responder);
     callsByCoworkSession.set(params.coworkSessionId, []);
     const client = manager!.getClient();
-    const created = await client.createSession({ cwd: workspaceDir, agentPreset: 'lobsterai' });
+    const created = await client.createSession({ cwd: workspaceDir, agentPreset: 'novapath' });
     await manager!.bindSessionContext({
       sessionId: created.sessionId,
       agentId: 'main',
@@ -485,7 +485,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
     // 1a: Named 1M slider selection with server-authorized contextWindows.
     const sid1a = await createBoundSession({
       coworkSessionId: 'cw-s1a',
-      provider: 'lobsterai-server',
+      provider: 'novapath-server',
       model: 'deepseek-flash',
       contextWindowSelection: '1m',
       responder: (call, res) => {
@@ -509,7 +509,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
     // 1b: Explicit contextWindowOverride=1_000_000 when model lacks contextWindows array.
     const sid1b = await createBoundSession({
       coworkSessionId: 'cw-s1b',
-      provider: 'lobsterai-server',
+      provider: 'novapath-server',
       model: 'deepseek-flash-no-presets',
       contextWindowOverride: 1_000_000,
       responder: (call, res) => {
@@ -530,7 +530,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
     const cwId = 'cw-s2';
     const sid = await createBoundSession({
       coworkSessionId: cwId,
-      provider: 'lobsterai-server',
+      provider: 'novapath-server',
       model: 'deepseek-flash',
       responder: (call, res) => {
         if (call.isCompaction) {
@@ -572,7 +572,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
   test('preflight uses the replacement persona and compaction rebuilds only the active instructions', async () => {
     const coworkSessionId = 'cw-prompt-sections';
     const sessionId = await createBoundSession({
-      coworkSessionId, provider: 'lobsterai-server', model: 'deepseek-small-20k',
+      coworkSessionId, provider: 'novapath-server', model: 'deepseek-small-20k',
       responder: (call, res) => sendSse(res, {
         model: call.model, text: call.isCompaction ? 'Prior conversation summary.' : 'Done.', promptTokens: 2_000,
       }),
@@ -611,7 +611,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
 
     const sid = await createBoundSession({
       coworkSessionId: cwId,
-      provider: 'lobsterai-server',
+      provider: 'novapath-server',
       model: 'deepseek-small-20k',
       reasoningEffort: 'off',
       responder: (call, res) => {
@@ -684,7 +684,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
     expect(extractMessageText(compactionCalls[2].messages.at(-1)?.content)).toContain('The previous summary hit its output limit');
     // Every compaction call must downgrade thinking from defaultLevel 'high' to 'off'!
     for (const cCall of compactionCalls) {
-      expect(cCall.lobsteraiOptions?.thinking?.level).toBe('off');
+      expect(cCall.novapathOptions?.thinking?.level).toBe('off');
     }
   }, 40_000);
 
@@ -696,7 +696,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
     const secondRequest = Promise.withResolvers<void>();
     let seedReply = true;
     const sid = await createBoundSession({
-      coworkSessionId: cwId, provider: 'lobsterai-server', model: 'deepseek-small-20k',
+      coworkSessionId: cwId, provider: 'novapath-server', model: 'deepseek-small-20k',
       responder: (call, res) => {
         if (!call.isCompaction) {
           sendSse(res, { model: call.model, text: seedReply ? 'a'.repeat(100_000) : 'OK',
@@ -759,7 +759,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
     let intermediateCalls = 0;
     let finalCalls = 0;
     const sid = await createBoundSession({
-      coworkSessionId: cwId, provider: 'lobsterai-server', model: 'deepseek-flash',
+      coworkSessionId: cwId, provider: 'novapath-server', model: 'deepseek-flash',
       responder: (call, res) => {
         let text = 'OK';
         if (call.isCompaction) {
@@ -798,9 +798,9 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
     const cwId = 'cw-summary-reasoning';
     let mainCalls = 0;
     const sid = await createBoundSession({
-      coworkSessionId: cwId, provider: 'lobsterai-server', model: 'deepseek-small-20k', reasoningEffort: 'high',
+      coworkSessionId: cwId, provider: 'novapath-server', model: 'deepseek-small-20k', reasoningEffort: 'high',
       responder: (call, res) => {
-        if (call.isCompaction && call.lobsteraiOptions?.thinking?.level === 'off') {
+        if (call.isCompaction && call.novapathOptions?.thinking?.level === 'off') {
           res.writeHead(400, { 'content-type': 'application/json' });
           res.end(JSON.stringify({ error: { code: '1210', message: '该模型始终思考，不支持关闭思考；请使用 low、high 或 max。' } }));
         } else if (call.isCompaction) {
@@ -819,10 +819,10 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
     expect(next.assistantTexts.join('')).toContain('continued');
     const calls = callsByCoworkSession.get(cwId) ?? [];
     const summaries = calls.filter(call => call.isCompaction);
-    expect(summaries[0].lobsteraiOptions?.thinking?.level).toBe('off');
+    expect(summaries[0].novapathOptions?.thinking?.level).toBe('off');
     expect(summaries[1].messages).toEqual(summaries[0].messages);
-    expect(summaries.slice(1).every(call => call.lobsteraiOptions?.thinking?.level === 'low')).toBe(true);
-    expect(calls.filter(call => !call.isCompaction).map(call => call.lobsteraiOptions?.thinking?.level))
+    expect(summaries.slice(1).every(call => call.novapathOptions?.thinking?.level === 'low')).toBe(true);
+    expect(calls.filter(call => !call.isCompaction).map(call => call.novapathOptions?.thinking?.level))
       .toEqual(['high', 'high']);
   }, 40_000);
 
@@ -831,7 +831,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
     let truncate = true;
     let mainCalls = 0;
     const sid = await createBoundSession({
-      coworkSessionId: cwId, provider: 'lobsterai-server', model: 'deepseek-small-20k',
+      coworkSessionId: cwId, provider: 'novapath-server', model: 'deepseek-small-20k',
       responder: (call, res) => {
         if (call.isCompaction) {
           sendSse(res, { model: call.model, text: truncate ? 'Unfinished summary' : 'Saved history',
@@ -863,7 +863,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
     const cwId = 'cw-s4';
     const sid = await createBoundSession({
       coworkSessionId: cwId,
-      provider: 'lobsterai-server',
+      provider: 'novapath-server',
       model: 'deepseek-flash',
       responder: (call, res) => {
         if (call.isCompaction) {
@@ -904,7 +904,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
     const client = manager!.getClient();
     await client.selectModel({
       sessionId: sid,
-      provider: 'lobsterai-server',
+      provider: 'novapath-server',
       model: 'deepseek-1m',
     });
 
@@ -914,7 +914,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
     const compactionCalls = (callsByCoworkSession.get(cwId) ?? []).filter((c) => c.isCompaction);
     expect(compactionCalls.length).toBeGreaterThanOrEqual(1);
     expect(compactionCalls[0].model).toBe('deepseek-1m');
-    expect(compactionCalls[0].lobsteraiOptions?.thinking?.level).toBe('off');
+    expect(compactionCalls[0].novapathOptions?.thinking?.level).toBe('off');
   }, 40_000);
 
   test('Scenario 5: default 400K on 1M-authorized model preserves completed 406K stop answer and compacts before next step', async () => {
@@ -923,7 +923,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
 
     const sid = await createBoundSession({
       coworkSessionId: cwId,
-      provider: 'lobsterai-server',
+      provider: 'novapath-server',
       model: 'deepseek-flash',
       responder: (call, res) => {
         if (call.isCompaction) {
@@ -1007,7 +1007,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
 
     const sid = await createBoundSession({
       coworkSessionId: cwId,
-      provider: 'lobsterai-server',
+      provider: 'novapath-server',
       model: 'deepseek-flash',
       contextWindowOverride: 64_000,
       responder: (call, res) => {
@@ -1129,7 +1129,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
   test('Scenario 9: both custom and plan models with Chinese text trust live provider usage and do NOT prematurely compact at ~52-55%', async () => {
     const cases = [
       { id: 's9-custom-zh', provider: 'custom-proxy', model: 'custom-100k-zh', chars: 85_000, usageTokens: 52_000 },
-      { id: 's9-plan-zh', provider: 'lobsterai-server', model: 'deepseek-pro', chars: 175_000, usageTokens: 110_000 },
+      { id: 's9-plan-zh', provider: 'novapath-server', model: 'deepseek-pro', chars: 175_000, usageTokens: 110_000 },
     ];
 
     for (const c of cases) {
@@ -1182,7 +1182,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
     let planMainCount = 0;
     const planSid = await createBoundSession({
       coworkSessionId: 'cw-s10-plan',
-      provider: 'lobsterai-server',
+      provider: 'novapath-server',
       model: 'deepseek-flash',
       contextWindowSelection: '1m',
       contextWindowOverride: 1_000_000,
@@ -1249,7 +1249,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
     const cwId = 'cw-s11';
     const sid = await createBoundSession({
       coworkSessionId: cwId,
-      provider: 'lobsterai-server',
+      provider: 'novapath-server',
       model: 'deepseek-1m',
       responder: (call, res) => {
         if (call.isCompaction) {
@@ -1305,7 +1305,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
 
     const sid = await createBoundSession({
       coworkSessionId: cwId,
-      provider: 'lobsterai-server',
+      provider: 'novapath-server',
       model: 'deepseek-1m',
       responder: (call, res) => {
         if (call.isCompaction) {
@@ -1347,13 +1347,13 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
     const compCalls = allCalls.filter((c) => c.isCompaction);
     expect(compCalls.length).toBeGreaterThanOrEqual(1);
     expect(new Set(compCalls.map(call => call.model))).toEqual(new Set([previousAvailable ? 'deepseek-1m' : 'custom-64k-64k']));
-    if (previousAvailable) expect(compCalls[0].lobsteraiOptions?.thinking?.level).toBe('off');
+    if (previousAvailable) expect(compCalls[0].novapathOptions?.thinking?.level).toBe('off');
   }, 40_000);
 
   test('Scenario 13: distinguishes near-window zero-output overflow from recoverable partial output', async () => {
     const sidOverflow = await createBoundSession({
       coworkSessionId: 'cw-s13-zero',
-      provider: 'lobsterai-server',
+      provider: 'novapath-server',
       model: 'deepseek-flash',
       responder: (call, res) => {
         sendSse(res, {
@@ -1373,7 +1373,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
     let partialSent = false;
     const sidPartial = await createBoundSession({
       coworkSessionId: 'cw-s13-partial',
-      provider: 'lobsterai-server',
+      provider: 'novapath-server',
       model: 'deepseek-flash',
       responder: (call, res) => {
         if (partialSent) {
@@ -1401,18 +1401,18 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
     await manager!.syncProviders(buildDshProvidersPayload({
       modelAuthProxyUrl: origin,
       providers: {
-        // Same ID on a direct API-key route. Only plan requests get a LobsterAI session header.
+        // Same ID on a direct API-key route. Only plan requests get a Novapath session header.
         'custom-proxy': {
           apiFormat: 'openai', baseUrl: `${origin}/v1`, apiKey: 'mock-proxy-key',
           headers: { 'x-test-session': customSession },
           models: [{ id: model, contextWindow: 400_000, maxTokens: 256_000 }],
         },
-        [OpenClawProviderId.LobsteraiServer]: {
+        [OpenClawProviderId.NovapathServer]: {
           authType: 'lobster_plan', apiFormat: 'openai',
           models: [{
             id: model, maxTokens, contextWindow: 400_000, supportsThinking: true,
             contextWindows: [{ id: '1m', contextWindow: 1_000_000 }],
-            requestCapabilities: [LobsterAIRequestCapability.OptionsV1],
+            requestCapabilities: [NovapathRequestCapability.OptionsV1],
             thinkingConfig: {
               defaultLevel: ModelThinkingLevel.High,
               options: [
@@ -1438,7 +1438,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
     const coworkSessionId = `cw-native-${model}-${variant}`;
     let requests = 0;
     const sid = await createBoundSession({
-      coworkSessionId, provider: OpenClawProviderId.LobsteraiServer, model, reasoningEffort: effort,
+      coworkSessionId, provider: OpenClawProviderId.NovapathServer, model, reasoningEffort: effort,
       responder: (call, res) => {
         requests++;
         sendSse(res, requests === 1 ? {
@@ -1455,7 +1455,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
     expect(calls).toHaveLength(1);
     expect(calls[0]).toMatchObject({
       model, maxTokensField: 'max_tokens', maxTokens: cap ?? 256_000,
-      lobsteraiOptions: { thinking: { level: effort } },
+      novapathOptions: { thinking: { level: effort } },
     });
     expect(first.turnEndReason).toEqual({ kind: 'max-tokens' });
     expect(first.toolCallCount).toBe(0);
@@ -1477,7 +1477,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
     const first = Promise.withResolvers<http.ServerResponse>();
     let requests = 0;
     const sid = await createBoundSession({
-      coworkSessionId, provider: OpenClawProviderId.LobsteraiServer, model,
+      coworkSessionId, provider: OpenClawProviderId.NovapathServer, model,
       responder: (_call, res) => {
         if (++requests === 1) first.resolve(res);
         else sendSse(res, { model, text: 'Short answer', promptTokens: 600 });
@@ -1510,7 +1510,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
     const run = async (selection: string) => {
       const coworkSessionId = 'cw-plan-window-' + selection;
       const sid = await createBoundSession({
-        coworkSessionId, provider: OpenClawProviderId.LobsteraiServer, model, contextWindowSelection: selection,
+        coworkSessionId, provider: OpenClawProviderId.NovapathServer, model, contextWindowSelection: selection,
         responder: (call, res) => sendSse(res, { model: call.model, text: 'OK', promptTokens: 225_000 }),
       });
       const turn = await runPromptTurn(manager!, sid, prompt, coworkSessionId);
@@ -1540,7 +1540,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
     expect(result.turnEndReason?.kind).toBe('completed');
     const calls = callsByCoworkSession.get(customSession)!;
     expect(calls.map(call => call.maxTokens)).toEqual([131_072, 131_072]);
-    expect(calls.every(call => !call.lobsteraiOptions)).toBe(true);
+    expect(calls.every(call => !call.novapathOptions)).toBe(true);
     expect(JSON.stringify(calls[1].messages)).toContain('Your previous response reached its output limit');
   }, 40_000);
 
@@ -1552,7 +1552,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
     const closed = Promise.withResolvers<void>();
     let requests = 0;
     const sid = await createBoundSession({
-      coworkSessionId, provider: 'lobsterai-server', model,
+      coworkSessionId, provider: 'novapath-server', model,
       responder: (call, res) => {
         requests++;
         if (requests === 2 && outcome === 'cancel') {
@@ -1607,7 +1607,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
     let attempts = 0;
     let failuresRemaining = 1;
     const sid = await createBoundSession({
-      coworkSessionId, provider: 'lobsterai-server', model: 'deepseek-flash',
+      coworkSessionId, provider: 'novapath-server', model: 'deepseek-flash',
       responder: (call, res) => {
         attempts++;
         if (failuresRemaining > 0) {
@@ -1645,7 +1645,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
     const id = 'call_cutoff';
     let requests = 0;
     const sid = await createBoundSession({
-      coworkSessionId, provider: 'lobsterai-server', model: 'deepseek-flash',
+      coworkSessionId, provider: 'novapath-server', model: 'deepseek-flash',
       responder: (call, res) => {
         requests++;
         sendSse(res, requests === 1 ? {
@@ -1679,7 +1679,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
       const cwId = `cw-s14-block-${model}`;
       const sid = await createBoundSession({
         coworkSessionId: cwId,
-        provider: 'lobsterai-server',
+        provider: 'novapath-server',
         model,
         responder: (call, res) => {
           sendSse(res, { model: call.model, text: 'should not be called', promptTokens: 450_000 });
@@ -1696,7 +1696,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
       const cwB64 = `cw-s14-b64-${model}`;
       const sidB64 = await createBoundSession({
         coworkSessionId: cwB64,
-        provider: 'lobsterai-server',
+        provider: 'novapath-server',
         model,
         responder: (call, res) => {
           sendSse(res, { model: call.model, text: 'should not be called', promptTokens: 570_000 });
@@ -1712,7 +1712,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
       const cwHist = `cw-s14-hist-${model}`;
       const sidHist = await createBoundSession({
         coworkSessionId: cwHist,
-        provider: 'lobsterai-server',
+        provider: 'novapath-server',
         model,
         responder: (call, res) => {
           sendSse(res, { model: call.model, text: 'HANDOFF_SHORT_OK', promptTokens: 12_000 });
@@ -1731,7 +1731,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
     const qwen1mOkId = 'cw-s14-qwen1m-ok';
     const qwen1mOkSid = await createBoundSession({
       coworkSessionId: qwen1mOkId,
-      provider: 'lobsterai-server',
+      provider: 'novapath-server',
       model: 'qwen4-max',
       contextWindowSelection: '1m',
       contextWindowOverride: 1_000_000,
@@ -1746,7 +1746,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
     const qwen1mBlockId = 'cw-s14-qwen1m-block';
     const qwen1mBlockSid = await createBoundSession({
       coworkSessionId: qwen1mBlockId,
-      provider: 'lobsterai-server',
+      provider: 'novapath-server',
       model: 'qwen4-max',
       contextWindowSelection: '1m',
       contextWindowOverride: 1_000_000,
@@ -1820,7 +1820,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
       hostManager: manager!,
       store: store as never,
       resolveModelSelection: async () => ({
-        provider: 'lobsterai-server',
+        provider: 'novapath-server',
         model: 'qwen4-max',
         contextWindow: 1_000_000,
       }),
@@ -1878,8 +1878,8 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
       claudeSessionId: null,
       executionMode: 'auto',
       permissionPreset: DshPermissionPreset.WorkspaceWrite,
-      dshAgentPreset: 'lobsterai',
-      modelOverride: 'lobsterai-server/qwen4-max',
+      dshAgentPreset: 'novapath',
+      modelOverride: 'novapath-server/qwen4-max',
       modelPresetId: null,
       thinkingLevel: null,
       contextWindowOverride: 1_000_000,
@@ -1925,8 +1925,8 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
       claudeSessionId: null,
       executionMode: 'auto',
       permissionPreset: DshPermissionPreset.WorkspaceWrite,
-      dshAgentPreset: 'lobsterai',
-      modelOverride: 'lobsterai-server/qwen4-max',
+      dshAgentPreset: 'novapath',
+      modelOverride: 'novapath-server/qwen4-max',
       modelPresetId: null,
       thinkingLevel: null,
       contextWindowOverride: 1_000_000,
@@ -1985,8 +1985,8 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: context overflow & Lobs
       claudeSessionId: null,
       executionMode: 'auto',
       permissionPreset: DshPermissionPreset.WorkspaceWrite,
-      dshAgentPreset: 'lobsterai',
-      modelOverride: 'lobsterai-server/qwen4-max',
+      dshAgentPreset: 'novapath',
+      modelOverride: 'novapath-server/qwen4-max',
       modelPresetId: null,
       thinkingLevel: null,
       contextWindowOverride: 400_000,

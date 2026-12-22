@@ -4,10 +4,10 @@ import { pathToFileURL } from 'node:url';
 import { describe, expect, test } from 'vitest';
 
 const helpersUrl = pathToFileURL(
-  path.resolve('dsh-bundles/lobsterai-host/plugins/agent-delegation-helpers.mjs'),
+  path.resolve('dsh-bundles/novapath-host/plugins/agent-delegation-helpers.mjs'),
 ).href;
 const sharedStateUrl = pathToFileURL(
-  path.resolve('dsh-bundles/lobsterai-host/plugins/shared-state.mjs'),
+  path.resolve('dsh-bundles/novapath-host/plugins/shared-state.mjs'),
 ).href;
 
 describe('dsh agent-delegation helpers', () => {

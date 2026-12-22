@@ -26,7 +26,7 @@ import type { DshTypertClient } from './dshTypertClient';
 const tempDirs: string[] = [];
 
 function createTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-dsh-host-test-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-dsh-host-test-'));
   tempDirs.push(dir);
   return dir;
 }
@@ -64,8 +64,8 @@ describe('profile recovery through the host lifecycle', () => {
     const { profileDir } = manager.getStatus();
     fs.mkdirSync(profileDir, { recursive: true });
     const patch = path.join(profileDir, ProfileFile.Patch);
-    const snapshot = path.join(profileDir, '.lobsterai-recovery', 'last-good.json');
-    const bases = () => fs.readdirSync(path.dirname(profileDir)).filter(name => name.startsWith('lobsterai-base-'));
+    const snapshot = path.join(profileDir, '.novapath-recovery', 'last-good.json');
+    const bases = () => fs.readdirSync(path.dirname(profileDir)).filter(name => name.startsWith('novapath-base-'));
     return { manager, health, callOps, phases, launch, profileDir, patch, snapshot, bases };
   }
 
@@ -227,15 +227,15 @@ describe('resolveBundledDshPaths', () => {
     const root = createTempDir();
     const res = resolveBundledDshPaths({ isPackaged: false, appRootDir: root });
     expect(res.runtimeDir).toBe(path.join(root, 'vendor', 'dsh-runtime', 'current'));
-    expect(res.hostBundleDir).toBe(path.join(root, 'dsh-bundles', 'lobsterai-host'));
+    expect(res.hostBundleDir).toBe(path.join(root, 'dsh-bundles', 'novapath-host'));
     expect(res.channelsBundleDir).toBeNull();
   });
 
   test('resolves packaged layout inside app.asar by default and detects channels bundle when present', () => {
     const resources = createTempDir();
-    const channelsDir = path.join(resources, 'dsh-bundles', 'lobsterai-channels');
+    const channelsDir = path.join(resources, 'dsh-bundles', 'novapath-channels');
     fs.mkdirSync(channelsDir, { recursive: true });
-    fs.writeFileSync(path.join(channelsDir, 'package.json'), '{"name":"@lobsterai/dsh-channels"}');
+    fs.writeFileSync(path.join(channelsDir, 'package.json'), '{"name":"@novapath/dsh-channels"}');
 
     const res = resolveBundledDshPaths({
       isPackaged: true,
@@ -243,7 +243,7 @@ describe('resolveBundledDshPaths', () => {
       resourcesDir: resources,
     });
     expect(res.runtimeDir).toBe(path.join(resources, 'app.asar', 'dsh-runtime'));
-    expect(res.hostBundleDir).toBe(path.join(resources, 'dsh-bundles', 'lobsterai-host'));
+    expect(res.hostBundleDir).toBe(path.join(resources, 'dsh-bundles', 'novapath-host'));
     expect(res.channelsBundleDir).toBe(channelsDir);
   });
 
@@ -683,14 +683,14 @@ describe('DshHostManager', () => {
       skillsDir,
       searchPolicy: DshSearchPolicy.DeepSeekNativeOnly,
       runtimeDir,
-      executablePath: '/Apps/LobsterAI Helper',
+      executablePath: '/Apps/Novapath Helper',
       timeZone: 'Asia/Shanghai',
       nodeShimDir,
       npmBinDir: '/Apps/resources/npm/bin',
       prependPathDirs: [pythonDir],
       appendPathDirs: ['/opt/homebrew/bin', '/usr/bin'],
       extraEnv: {
-        LOBSTERAI_PYTHON_ROOT: pythonDir,
+        NOVAPATH_PYTHON_ROOT: pythonDir,
         PYTHONUTF8: '1',
         DSH_HOME: '/should/be/ignored',
         npm_config_cache: '/should/be/ignored',
@@ -699,10 +699,10 @@ describe('DshHostManager', () => {
 
     const shellSkillsRoot = skillsDir.split(path.sep).join('/');
     expect(withInheritedTz.SKILLS_ROOT).toBe(shellSkillsRoot);
-    expect(withInheritedTz.LOBSTERAI_SKILLS_ROOT).toBe(shellSkillsRoot);
-    expect(withInheritedTz.LOBSTERAI_ELECTRON_PATH).toBe('/Apps/LobsterAI Helper');
-    expect(withInheritedTz.LOBSTERAI_NPM_BIN_DIR).toBe('/Apps/resources/npm/bin');
-    expect(withInheritedTz.LOBSTERAI_PYTHON_ROOT).toBe(pythonDir);
+    expect(withInheritedTz.NOVAPATH_SKILLS_ROOT).toBe(shellSkillsRoot);
+    expect(withInheritedTz.NOVAPATH_ELECTRON_PATH).toBe('/Apps/Novapath Helper');
+    expect(withInheritedTz.NOVAPATH_NPM_BIN_DIR).toBe('/Apps/resources/npm/bin');
+    expect(withInheritedTz.NOVAPATH_PYTHON_ROOT).toBe(pythonDir);
     expect(withInheritedTz.PYTHONUTF8).toBe('1');
     expect(withInheritedTz.DSH_HOME).toBe(dshHomeDir);
     expect(withInheritedTz.npm_config_cache).toBe(path.join(dshHomeDir, 'cache', 'npm-cache'));
@@ -746,17 +746,17 @@ describe('DshHostManager', () => {
       skillsDir,
       searchPolicy: DshSearchPolicy.DeepSeekNativeOnly,
       runtimeDir,
-      executablePath: '/Apps/LobsterAI Helper',
+      executablePath: '/Apps/Novapath Helper',
       nodeShimDir,
       npmBinDir,
     });
 
     const shellSkillsRoot = skillsDir.split(path.sep).join('/');
     expect(env.SKILLS_ROOT).toBe(shellSkillsRoot);
-    expect(env.LOBSTERAI_SKILLS_ROOT).toBe(shellSkillsRoot);
+    expect(env.NOVAPATH_SKILLS_ROOT).toBe(shellSkillsRoot);
     expect(env[DshHostBundleEnvVar.SkillsDir]).toBe(skillsDir);
-    expect(env.LOBSTERAI_ELECTRON_PATH).toBe('/Apps/LobsterAI Helper');
-    expect(env.LOBSTERAI_NPM_BIN_DIR).toBe(npmBinDir);
+    expect(env.NOVAPATH_ELECTRON_PATH).toBe('/Apps/Novapath Helper');
+    expect(env.NOVAPATH_NPM_BIN_DIR).toBe(npmBinDir);
     expect(env.PATH).toBeUndefined();
     expect(env.Path).toBe([pmDir, nodeShimDir, '/usr/bin'].join(path.delimiter));
   });
@@ -841,12 +841,12 @@ describe('DshHostManager', () => {
         nodeShimPath,
         [
           '@echo off',
-          'if "%LOBSTERAI_ELECTRON_PATH%"=="" (',
-          '  echo LOBSTERAI_ELECTRON_PATH is not set 1>&2',
+          'if "%NOVAPATH_ELECTRON_PATH%"=="" (',
+          '  echo NOVAPATH_ELECTRON_PATH is not set 1>&2',
           '  exit /b 127',
           ')',
           'set ELECTRON_RUN_AS_NODE=1',
-          '"%LOBSTERAI_ELECTRON_PATH%" %*',
+          '"%NOVAPATH_ELECTRON_PATH%" %*',
           '',
         ].join('\r\n'),
         'utf8',
@@ -856,11 +856,11 @@ describe('DshHostManager', () => {
         nodeShimPath,
         [
           '#!/usr/bin/env bash',
-          'if [ -z "${LOBSTERAI_ELECTRON_PATH:-}" ]; then',
-          '  echo "LOBSTERAI_ELECTRON_PATH is not set" >&2',
+          'if [ -z "${NOVAPATH_ELECTRON_PATH:-}" ]; then',
+          '  echo "NOVAPATH_ELECTRON_PATH is not set" >&2',
           '  exit 127',
           'fi',
-          'exec env ELECTRON_RUN_AS_NODE=1 "${LOBSTERAI_ELECTRON_PATH}" "$@"',
+          'exec env ELECTRON_RUN_AS_NODE=1 "${NOVAPATH_ELECTRON_PATH}" "$@"',
           '',
         ].join('\n'),
         'utf8',
@@ -996,8 +996,8 @@ describe('DshHostManager', () => {
 
     manager.ensureProfileIntegrity();
     const { profileDir } = manager.getStatus();
-    const hostLink = path.join(profileDir, 'node_modules', '@lobsterai', 'dsh-bundle');
-    const channelsLink = path.join(profileDir, 'node_modules', '@lobsterai', 'dsh-channels');
+    const hostLink = path.join(profileDir, 'node_modules', '@novapath', 'dsh-bundle');
+    const channelsLink = path.join(profileDir, 'node_modules', '@novapath', 'dsh-channels');
     expect(fs.lstatSync(hostLink).isSymbolicLink()).toBe(true);
     expect(fs.lstatSync(channelsLink).isSymbolicLink()).toBe(true);
 
@@ -1046,9 +1046,9 @@ describe('DshHostManager', () => {
       prependPathDirs: [pythonDir, pythonScriptsDir],
       extraPathDirs: [nodeShimDir, path.join(temp, 'extra-bin')],
       extraEnv: {
-        LOBSTERAI_ELECTRON_PATH: '/Applications/LobsterAI.app/Contents/MacOS/LobsterAI',
-        LOBSTERAI_NPM_BIN_DIR: '/Resources/npm/bin',
-        LOBSTERAI_PYTHON_ROOT: pythonDir,
+        NOVAPATH_ELECTRON_PATH: '/Applications/Novapath.app/Contents/MacOS/Novapath',
+        NOVAPATH_NPM_BIN_DIR: '/Resources/npm/bin',
+        NOVAPATH_PYTHON_ROOT: pythonDir,
         PYTHONUTF8: '1',
         DSH_HOME: '/should-be-stripped',
       },
@@ -1064,9 +1064,9 @@ describe('DshHostManager', () => {
       '/bin',
       path.join(temp, 'extra-bin'),
     ]);
-    expect(env.LOBSTERAI_ELECTRON_PATH).toBe('/Applications/LobsterAI.app/Contents/MacOS/LobsterAI');
-    expect(env.LOBSTERAI_NPM_BIN_DIR).toBe('/Resources/npm/bin');
-    expect(env.LOBSTERAI_PYTHON_ROOT).toBe(pythonDir);
+    expect(env.NOVAPATH_ELECTRON_PATH).toBe('/Applications/Novapath.app/Contents/MacOS/Novapath');
+    expect(env.NOVAPATH_NPM_BIN_DIR).toBe('/Resources/npm/bin');
+    expect(env.NOVAPATH_PYTHON_ROOT).toBe(pythonDir);
     expect(env.PYTHONUTF8).toBe('1');
     expect(env.DSH_HOME).toBe(path.join(temp, 'userData', 'dsh-profile'));
   });

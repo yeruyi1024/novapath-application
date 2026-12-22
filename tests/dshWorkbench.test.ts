@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { SessionExtensionIpc } from '../src/shared/dshEngine/sessionExtensions';
 import { WorkbenchIpc } from '../src/shared/dshEngine/workbench';
 
-const client = readFileSync('dsh-bundles/lobsterai-host/plugins/workbench/client.js', 'utf8');
+const client = readFileSync('dsh-bundles/novapath-host/plugins/workbench/client.js', 'utf8');
 const origin = 'http://127.0.0.1:8011';
 const shelf = { id: '@some/plugin/shelf', kind: 'wall', title: 'Gallery' };
 const request = { id: 'request-a', sessionId: 'a' };

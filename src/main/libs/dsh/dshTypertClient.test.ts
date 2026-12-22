@@ -182,7 +182,7 @@ describe('DshTypertClient', () => {
         };
       }
 
-      if (url.endsWith('/api/lobsterai/ops')) {
+      if (url.endsWith('/api/novapath/ops')) {
         const req = JSON.parse(options.body ?? '{}') as { action: string };
         return {
           status: 200,
@@ -906,7 +906,7 @@ describe('DshTypertClient', () => {
               ok: true,
               value: {
                 presets: [
-                  { id: 'lobsterai', name: 'LobsterAI', isDefault: true },
+                  { id: 'novapath', name: 'Novapath', isDefault: true },
                   { id: 'pi', name: 'Pi', description: 'Minimal coding agent', order: 10, isDefault: false },
                 ],
               },
@@ -939,7 +939,7 @@ describe('DshTypertClient', () => {
     const result = await client.listAgentPresets();
     expect(seenMethod).toBe('agentPresets/list');
     expect(result.presets).toEqual([
-      { id: 'lobsterai', name: 'LobsterAI', isDefault: true },
+      { id: 'novapath', name: 'Novapath', isDefault: true },
       { id: 'pi', name: 'Pi', description: 'Minimal coding agent', order: 10, isDefault: false },
     ]);
 
@@ -1128,7 +1128,7 @@ describe('defaultHttpRequester loopback EACCES retry', () => {
     ]);
 
     const response = await defaultHttpRequester(
-      'http://127.0.0.1:52027/api/lobsterai/ops',
+      'http://127.0.0.1:52027/api/novapath/ops',
       { method: 'POST', body: '{"action":"ping"}' },
       { request, retryDelaysMs: [0, 0] },
     );

@@ -8,7 +8,7 @@ type Block = {
   type: 'text' | 'image';
   text?: string;
   attachment?: { attachmentId: string };
-  lobsteraiReadImage?: boolean;
+  novapathReadImage?: boolean;
   offloaded?: boolean;
 };
 type Message = { role: 'tool' | 'user'; content: Block[] };
@@ -24,7 +24,7 @@ const { projectRepeatedImageReads: project, collectImageOffloadTargets: collect 
 };
 
 const image = (id: string, marked = false): Block => ({
-  type: 'image', attachment: { attachmentId: id }, ...(marked ? { lobsteraiReadImage: true } : {}),
+  type: 'image', attachment: { attachmentId: id }, ...(marked ? { novapathReadImage: true } : {}),
 });
 const tool = (...content: Block[]): Message => ({ role: 'tool', content });
 const user = (...content: Block[]): Message => ({ role: 'user', content });

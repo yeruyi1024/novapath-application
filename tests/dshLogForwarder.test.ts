@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 
 import { afterEach, expect, test, vi } from 'vitest';
 
-import * as plugin from '../dsh-bundles/lobsterai-host/plugins/log-forwarder.mjs';
+import * as plugin from '../dsh-bundles/novapath-host/plugins/log-forwarder.mjs';
 
 afterEach(() => vi.restoreAllMocks());
 

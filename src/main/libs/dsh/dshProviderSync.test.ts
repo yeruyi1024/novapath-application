@@ -7,10 +7,10 @@ import {
 import { DshMcpTransport } from '../../../shared/dshEngine/hostConstants';
 import {
   KIMI_K3_RUNTIME_PROFILE,
-  LOBSTERAI_REQUEST_OPTIONS_VERSION,
-  LobsterAIRequestCapability,
   ModelRuntimeProfile,
   ModelThinkingLevel,
+  NOVAPATH_REQUEST_OPTIONS_VERSION,
+  NovapathRequestCapability,
   OpenClawApi,
   OpenClawProviderId,
   OpenClawThinkingLevel,
@@ -38,7 +38,7 @@ describe('buildDshProvidersPayload', () => {
   test('matches the DSH output budget only for verified Chat Completions models on the plan proxy', () => {
     const verified = ['deepseek-flash', 'deepseek-v4-pro', 'deepseek-v4-flash', 'deepseek-v4-flash-vision-exp'];
     const untouched = ['qwen4-max', 'deepseek-flash-YoudaoInner', 'deepseek-v4-pro-thinking', 'deepseek-v4.1-flash'];
-    const provider = OpenClawProviderId.LobsteraiServer;
+    const provider = OpenClawProviderId.NovapathServer;
     const { providers } = buildDshProvidersPayload({
       modelAuthProxyUrl: 'http://127.0.0.1:42004',
       providers: {
@@ -74,7 +74,7 @@ describe('buildDshProvidersPayload', () => {
     const model = (apiFormat: string, maxTokens?: number, proxy = true) => buildDshProvidersPayload({
       modelAuthProxyUrl: proxy ? 'http://127.0.0.1:42004' : undefined,
       providers: {
-        [OpenClawProviderId.LobsteraiServer]: {
+        [OpenClawProviderId.NovapathServer]: {
           baseUrl: 'https://example.invalid/v1', apiKey: 'fixture', apiFormat: 'openai',
           models: [{ id: 'deepseek-flash', contextWindow: 400_000, maxTokens, apiFormat }],
         },
@@ -157,7 +157,7 @@ describe('buildDshProvidersPayload', () => {
       modelAuthProxyUrl: 'http://127.0.0.1:45555',
       modelAuthProxySecret: 'proxy-secret',
       providers: {
-        'lobsterai-server': {
+        'novapath-server': {
           enabled: true,
           authType: 'lobster_plan',
           apiFormat: 'openai',
@@ -202,7 +202,7 @@ describe('buildDshProvidersPayload', () => {
     });
 
     const byId = Object.fromEntries(payload.providers.map((p) => [p.id, p]));
-    expect(byId['lobsterai-server'].compat).toEqual({
+    expect(byId['novapath-server'].compat).toEqual({
       supportsDeveloperRole: false,
       supportsStore: false,
     });
@@ -237,7 +237,7 @@ describe('buildDshProvidersPayload', () => {
       modelAuthProxyUrl: 'http://127.0.0.1:45555',
       modelAuthProxySecret: 'proxy-secret',
       providers: {
-        [OpenClawProviderId.LobsteraiServer]: {
+        [OpenClawProviderId.NovapathServer]: {
           enabled: true,
           authType: 'lobster_plan',
           apiFormat: 'openai',
@@ -259,7 +259,7 @@ describe('buildDshProvidersPayload', () => {
               supportsImage: true,
               supportsThinking: true,
               thinkingConfig: glmThinkingConfig,
-              requestCapabilities: [LobsterAIRequestCapability.OptionsV1],
+              requestCapabilities: [NovapathRequestCapability.OptionsV1],
               contextWindow: 1_000_000,
             },
             {
@@ -311,7 +311,7 @@ describe('buildDshProvidersPayload', () => {
       },
     });
 
-    const server = payload.providers.find((p) => p.id === OpenClawProviderId.LobsteraiServer)!;
+    const server = payload.providers.find((p) => p.id === OpenClawProviderId.NovapathServer)!;
     const serverModels = Object.fromEntries(server.models.map((m) => [m.id, m]));
 
     // Claude Sonnet 5.5 keeps per-model anthropic-messages protocol and plan 32k default output cap.
@@ -329,7 +329,7 @@ describe('buildDshProvidersPayload', () => {
       id: 'glm-5.3-flash-YoudaoInner',
       maxTokens: 32_768,
       thinkingConfig: glmThinkingConfig,
-      requestOptionsVersion: LOBSTERAI_REQUEST_OPTIONS_VERSION,
+      requestOptionsVersion: NOVAPATH_REQUEST_OPTIONS_VERSION,
       thinkingLevelMap: {
         minimal: null,
         low: null,
@@ -371,7 +371,7 @@ describe('buildDshProvidersPayload', () => {
       },
     });
 
-    // Other Moonshot models under lobsterai-server also get assistant reasoning replay compat.
+    // Other Moonshot models under novapath-server also get assistant reasoning replay compat.
     expect(serverModels['kimi-k3.1-pro-YoudaoInner']).toMatchObject({
       maxTokens: 32_768,
       compat: { requiresReasoningContentOnAssistantMessages: true },
@@ -438,7 +438,7 @@ describe('buildDshProvidersPayload', () => {
           apiFormat: 'gemini',
           models: [{ id: 'gemini-3.1-pro-preview' }],
         },
-        'lobsterai-copilot': {
+        'novapath-copilot': {
           enabled: true,
           apiFormat: 'openai',
           models: [{ id: 'gpt-5-mini' }],
@@ -632,12 +632,12 @@ describe('buildDshProvidersPayload', () => {
     });
   });
 
-  test('supports per-model Anthropic vs OpenAI format and preset context windows on lobsterai-server', () => {
+  test('supports per-model Anthropic vs OpenAI format and preset context windows on novapath-server', () => {
     const payload = buildDshProvidersPayload({
       modelAuthProxyUrl: 'http://127.0.0.1:45555',
       modelAuthProxySecret: 'proxy-secret',
       providers: {
-        'lobsterai-server': {
+        'novapath-server': {
           enabled: true,
           authType: 'lobster_plan',
           apiFormat: 'openai',
@@ -668,8 +668,8 @@ describe('buildDshProvidersPayload', () => {
     });
 
     const server = payload.providers[0];
-    expect(server.id).toBe('lobsterai-server');
-    expect(server.baseURL).toBe('http://127.0.0.1:45555/v1/lobsterai-server');
+    expect(server.id).toBe('novapath-server');
+    expect(server.baseURL).toBe('http://127.0.0.1:45555/v1/novapath-server');
 
     const openaiModel = server.models.find((m) => m.id === 'deepseek-v4')!;
     expect(openaiModel.api).toBeUndefined();

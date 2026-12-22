@@ -3,7 +3,7 @@ import { pathToFileURL } from 'url';
 import { describe, expect, test } from 'vitest';
 
 const HELPERS_URL = pathToFileURL(
-  path.resolve('dsh-bundles/lobsterai-host/plugins/web-access-guard-helpers.mjs'),
+  path.resolve('dsh-bundles/novapath-host/plugins/web-access-guard-helpers.mjs'),
 ).href;
 
 type WebAccessGuardHelpers = {

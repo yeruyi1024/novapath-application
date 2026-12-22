@@ -10,10 +10,10 @@ import { RetainedImPlatform } from '../src/shared/dshEngine/hostConstants';
 import { legacyWeixinAccountId, WeixinPlugin } from '../src/shared/im/weixin';
 import { PlatformRegistry } from '../src/shared/platform';
 
-const feishuDriver = '../dsh-bundles/lobsterai-channels/plugins/drivers/feishu.mjs';
-const dingTalkDriver = '../dsh-bundles/lobsterai-channels/plugins/drivers/dingtalk.mjs';
-const weixinDriver = '../dsh-bundles/lobsterai-channels/plugins/drivers/weixin.mjs';
-const recipientStore = '../dsh-bundles/lobsterai-channels/plugins/drivers/direct-recipient-store.mjs';
+const feishuDriver = '../dsh-bundles/novapath-channels/plugins/drivers/feishu.mjs';
+const dingTalkDriver = '../dsh-bundles/novapath-channels/plugins/drivers/dingtalk.mjs';
+const weixinDriver = '../dsh-bundles/novapath-channels/plugins/drivers/weixin.mjs';
+const recipientStore = '../dsh-bundles/novapath-channels/plugins/drivers/direct-recipient-store.mjs';
 let home: string;
 
 beforeEach(() => {
@@ -148,7 +148,7 @@ test('restores the selected Weixin bot’s case-sensitive recipient and context 
 });
 
 test('keeps scheduled Weixin account names routable when a second login is active', async () => {
-  const registryPath = '../dsh-bundles/lobsterai-channels/plugins/channel-registry.mjs';
+  const registryPath = '../dsh-bundles/novapath-channels/plugins/channel-registry.mjs';
   const { resolveChannelInstanceEntry } = await import(registryPath);
   const options = buildDshImChannelInstances({ imConfig: { weixin: {
     enabled: true, accountId: 'home@im.bot', botToken: 'home', userId: 'owner-A', allowFrom: ['owner-A'],

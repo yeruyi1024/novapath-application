@@ -1,16 +1,16 @@
-// Cross-process constants for LobsterAI's primary DeepSeek Harness (DSH) host.
+// Cross-process constants for Novapath's primary DeepSeek Harness (DSH) host.
 
 export const DSH_PROFILE_DIR_NAME = 'dsh-profile';
-export const DSH_PROFILE_NAME = 'lobsterai';
+export const DSH_PROFILE_NAME = 'novapath';
 export const DSH_ECOSYSTEM_PARTITION = 'persist:dsh-ecosystem';
-export const DSH_HOST_BUNDLE_NAME = '@lobsterai/dsh-bundle';
-export const DSH_CHANNELS_BUNDLE_NAME = '@lobsterai/dsh-channels';
+export const DSH_HOST_BUNDLE_NAME = '@novapath/dsh-bundle';
+export const DSH_CHANNELS_BUNDLE_NAME = '@novapath/dsh-channels';
 export const DSH_BASE_BUNDLE_NAME = '@deepseek-ai/dsh-base';
 export const DSH_WEB_APP_BUNDLE_NAME = '@deepseek-ai/dsh-web-app';
-export const DSH_OPS_ROUTE_PATH = '/api/lobsterai/ops';
+export const DSH_OPS_ROUTE_PATH = '/api/novapath/ops';
 export const DSH_CHANNELS_READY_EVENT = 'channelsReady';
 export const DSH_POPO_PAIRING_EVENT = 'popoPairing';
-export const DSH_CHANNELS_ROUTE_PATH = '/api/lobsterai/channels';
+export const DSH_CHANNELS_ROUTE_PATH = '/api/novapath/channels';
 export const DSH_SESSION_ID_PREFIX = 'dsh:';
 export const DSH_QUESTION_REQUEST_ID_PREFIX = 'dsh-question:';
 // Remote approval IDs must match the v1 wire identifier alphabet.
@@ -34,7 +34,7 @@ export type DshAgentRulesMode = typeof DshAgentRulesMode[keyof typeof DshAgentRu
 export const AGENT_RULES_LIMITS = {
   MaxRulesChars: 32_000,
 } as const;
-export const DSH_HTML_RENDER_TOOL = 'lobsterai_render_html_to_image' as const;
+export const DSH_HTML_RENDER_TOOL = 'novapath_render_html_to_image' as const;
 export const HtmlRenderFormat = {
   Png: 'png',
   Jpeg: 'jpeg',
@@ -111,13 +111,13 @@ export const DshHostPhase = {
 export type DshHostPhase = typeof DshHostPhase[keyof typeof DshHostPhase];
 
 export const DshHostBundleEnvVar = {
-  BridgeUrl: 'LOBSTERAI_DSH_BRIDGE_URL',
-  BridgeSecret: 'LOBSTERAI_DSH_BRIDGE_SECRET',
-  ProxyUrl: 'LOBSTERAI_DSH_PROXY_URL',
-  WorkspacesDir: 'LOBSTERAI_WORKSPACES_DIR',
-  SkillsDir: 'LOBSTERAI_SKILLS_DIR',
-  InstanceId: 'LOBSTERAI_DSH_INSTANCE_ID',
-  SearchPolicy: 'LOBSTERAI_DSH_SEARCH_POLICY',
+  BridgeUrl: 'NOVAPATH_DSH_BRIDGE_URL',
+  BridgeSecret: 'NOVAPATH_DSH_BRIDGE_SECRET',
+  ProxyUrl: 'NOVAPATH_DSH_PROXY_URL',
+  WorkspacesDir: 'NOVAPATH_WORKSPACES_DIR',
+  SkillsDir: 'NOVAPATH_SKILLS_DIR',
+  InstanceId: 'NOVAPATH_DSH_INSTANCE_ID',
+  SearchPolicy: 'NOVAPATH_DSH_SEARCH_POLICY',
 } as const;
 export type DshHostBundleEnvVar = typeof DshHostBundleEnvVar[keyof typeof DshHostBundleEnvVar];
 
@@ -235,7 +235,7 @@ export const DshPermissionPreset = {
 export type DshPermissionPreset = typeof DshPermissionPreset[keyof typeof DshPermissionPreset];
 
 export const DEFAULT_DSH_PERMISSION_PRESET: DshPermissionPreset = DshPermissionPreset.WorkspaceWrite;
-export const DEFAULT_DSH_AGENT_PRESET_ID = 'lobsterai';
+export const DEFAULT_DSH_AGENT_PRESET_ID = 'novapath';
 export const DSH_BUILTIN_DEVELOPER_AGENT_PRESET_IDS = [
   'standard',
   'chat',

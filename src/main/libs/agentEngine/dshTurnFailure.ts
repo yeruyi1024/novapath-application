@@ -45,7 +45,7 @@ const DSH_STREAM_DROP_FAILURE_CODES: ReadonlySet<string> = new Set(
 );
 
 export const DSH_CONTEXT_OVERFLOW_MESSAGE_PATTERN =
-  /context[_ ]?overflow|context_window_exceeded|lobsterai context preflight|lobster-preflight-context-overflow/i;
+  /context[_ ]?overflow|context_window_exceeded|novapath context preflight|lobster-preflight-context-overflow/i;
 
 const readPositiveInteger = (value: unknown): number | null => (
   typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.floor(value) : null
@@ -131,11 +131,11 @@ export function resolveDshModelErrorSource(provider?: string | null): CoworkErro
   const normalized = provider?.trim().toLowerCase();
   if (!normalized) return undefined;
   if (
-    normalized === ProviderName.LobsteraiServer
+    normalized === ProviderName.NovapathServer
     || normalized === OpenClawProviderId.Lobster
-    || normalized === 'lobsterai'
+    || normalized === 'novapath'
   ) {
-    return CoworkErrorModelSource.LobsterAIPlan;
+    return CoworkErrorModelSource.NovapathPlan;
   }
   return undefined;
 }

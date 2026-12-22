@@ -53,7 +53,7 @@ describe('parseDshLlmRetryEvent', () => {
       retryId: 'r-1',
       turn: 1,
       step: 1,
-      provider: 'lobsterai-server',
+      provider: 'novapath-server',
       mode: 'normal',
       retry: 2,
       maxRetries: 3,
@@ -136,16 +136,16 @@ describe('formatDshTurnFailure', () => {
       message: 'terminated: other side closed (UND_ERR_SOCKET)',
       code: DshStreamDropFailureCode.Transport,
       autoCompactionOutcome: TurnAutoCompactionOutcome.None,
-      provider: 'lobsterai-server',
+      provider: 'novapath-server',
       model: 'gpt-6.1-sol-hc-YoudaoInner',
     });
 
     expect(formatted.errorText).toBe('terminated: other side closed (UND_ERR_SOCKET)');
     expect(formatted.modelStreamInterrupted).toBeUndefined();
     expect(formatted.errorDetail).toEqual({
-      provider: 'lobsterai-server',
+      provider: 'novapath-server',
       model: 'gpt-6.1-sol-hc-YoudaoInner',
-      modelSource: CoworkErrorModelSource.LobsterAIPlan,
+      modelSource: CoworkErrorModelSource.NovapathPlan,
       providerErrorType: DshStreamDropFailureCode.Transport,
     });
     expect(buildPersistedDshErrorMetadata(formatted)).toEqual({
@@ -159,7 +159,7 @@ describe('formatDshTurnFailure', () => {
       message: 'terminated: other side closed (UND_ERR_SOCKET)',
       code: DshStreamDropFailureCode.Transport,
       autoCompactionOutcome: TurnAutoCompactionOutcome.None,
-      provider: 'lobsterai-server',
+      provider: 'novapath-server',
       model: 'gpt-6.1-sol-hc-YoudaoInner',
       reconnectState: {
         messageId: 'msg-reconnect',
@@ -175,9 +175,9 @@ describe('formatDshTurnFailure', () => {
     expect(formatted.errorText).toBe(t('coworkErrorModelStreamInterrupted', { attempts: 3 }));
     expect(formatted.modelStreamInterrupted).toBe(true);
     expect(formatted.errorDetail).toMatchObject({
-      provider: 'lobsterai-server',
+      provider: 'novapath-server',
       model: 'gpt-6.1-sol-hc-YoudaoInner',
-      modelSource: CoworkErrorModelSource.LobsterAIPlan,
+      modelSource: CoworkErrorModelSource.NovapathPlan,
       providerErrorType: DshStreamDropFailureCode.Transport,
     });
     expect(formatted.errorDetail?.rawErrorMessage).toContain('reconnectAttempts=3/3');
@@ -194,7 +194,7 @@ describe('formatDshTurnFailure', () => {
       code: ContextOverflowFailureCode.ContextWindowExceeded,
       autoCompactionOutcome: TurnAutoCompactionOutcome.Failed,
       autoCompactionError: 'summary failed',
-      provider: 'lobsterai-server',
+      provider: 'novapath-server',
       model: 'deepseek-flash',
     });
 
@@ -202,9 +202,9 @@ describe('formatDshTurnFailure', () => {
       `[${ContextOverflowFailureCode.ContextWindowExceeded}:${ContextOverflowRecoveryOutcome.CompactionFailed}]`,
     );
     expect(formatted.errorDetail).toMatchObject({
-      provider: 'lobsterai-server',
+      provider: 'novapath-server',
       model: 'deepseek-flash',
-      modelSource: CoworkErrorModelSource.LobsterAIPlan,
+      modelSource: CoworkErrorModelSource.NovapathPlan,
       providerErrorType: ContextOverflowFailureCode.ContextWindowExceeded,
       failoverReason: ContextOverflowRecoveryOutcome.CompactionFailed,
       providerErrorMessagePreview: 'summary failed',
@@ -212,9 +212,9 @@ describe('formatDshTurnFailure', () => {
     });
   });
 
-  test('resolves LobsterAI plan model source only for LobsterAI providers', () => {
-    expect(resolveDshModelErrorSource('lobsterai-server')).toBe(CoworkErrorModelSource.LobsterAIPlan);
-    expect(resolveDshModelErrorSource('lobster')).toBe(CoworkErrorModelSource.LobsterAIPlan);
+  test('resolves Novapath plan model source only for Novapath providers', () => {
+    expect(resolveDshModelErrorSource('novapath-server')).toBe(CoworkErrorModelSource.NovapathPlan);
+    expect(resolveDshModelErrorSource('lobster')).toBe(CoworkErrorModelSource.NovapathPlan);
     expect(resolveDshModelErrorSource('deepseek')).toBeUndefined();
     expect(resolveDshModelErrorSource(null)).toBeUndefined();
   });

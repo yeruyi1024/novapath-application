@@ -362,7 +362,7 @@ describe('dshDeliverFileTool and delivery witness', () => {
 
   it('extracts mutation targets and creates guarded run-artifacts dir via delivery-witness-helpers.mjs', async () => {
     const helpers = await import(
-      pathToFileURL(path.resolve('dsh-bundles/lobsterai-host/plugins/delivery-witness-helpers.mjs')).href
+      pathToFileURL(path.resolve('dsh-bundles/novapath-host/plugins/delivery-witness-helpers.mjs')).href
     ) as {
       extractMutationTargetPaths: (tool: string, args: unknown, workdir: string) => string[];
       ensureRunArtifactsDir: (workspaceDir: string, runId: string) => string | null;

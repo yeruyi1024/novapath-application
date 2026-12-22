@@ -9,11 +9,11 @@ function continueTruncatedStep(agent, decision, message, signal) {
   // follow-up. Let any already queued steer determine the final outcome.
   if (agent.inbox.nextStep.length > 0) return null;
 
-  if (agent.loopCtx.bail(agent, 'lobsterai/native-output-limit', message.source) === true) {
+  if (agent.loopCtx.bail(agent, 'novapath/native-output-limit', message.source) === true) {
     return { kind: 'max-tokens' };
   }
 
-  const sourceKind = 'lobsterai-output-continuation';
+  const sourceKind = 'novapath-output-continuation';
   const hasText = message.content.some(block => block.type === 'text' && block.text.trim().length > 0);
   const retryWithoutText = decision.messages.some(input => input.source.kind === sourceKind && input.source.withoutText);
   if (!hasText && retryWithoutText) {
@@ -28,7 +28,7 @@ function continueTruncatedStep(agent, decision, message, signal) {
         + 'Use existing results, avoid repeating text or completed actions, and give the answer or take the next concrete step.',
     }],
   });
-  appendLobsterContinuationContext(agent.session, 'plugin:lobsterai/passive-context', { id: notice.id, kind: sourceKind });
+  appendLobsterContinuationContext(agent.session, 'plugin:novapath/passive-context', { id: notice.id, kind: sourceKind });
   agent.inject(notice);
   return null;
 }

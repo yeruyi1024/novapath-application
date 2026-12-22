@@ -2,7 +2,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 
 import { ImReplyFeedbackPhase as Phase } from '../src/shared/im/replyFeedback';
 
-const drivers = '../dsh-bundles/lobsterai-channels/plugins/drivers/';
+const drivers = '../dsh-bundles/novapath-channels/plugins/drivers/';
 const source = { instanceId: 'bot', chatId: 'chat', replyContext: { replyToMessageId: 'source', isGroup: false } };
 
 afterEach(() => vi.unstubAllGlobals());

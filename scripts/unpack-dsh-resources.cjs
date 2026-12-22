@@ -3,14 +3,14 @@
 /**
  * Windows post-install resource tar extractor.
  *
- * Invoked by NSIS scripts/nsis-installer.nsh customInstall via LobsterAI.exe
+ * Invoked by NSIS scripts/nsis-installer.nsh customInstall via Novapath.exe
  * with ELECTRON_RUN_AS_NODE=1 when system bsdtar is unavailable or fails.
  *
- * Usage: LobsterAI.exe unpack-dsh-resources.cjs <tarPath> <destDir> [installLogPath]
+ * Usage: Novapath.exe unpack-dsh-resources.cjs <tarPath> <destDir> [installLogPath]
  *
  * Extracts:
  *   - dsh-runtime/  (DeepSeek Harness bundled runtime)
- *   - dsh-bundles/  (@lobsterai/dsh-host + @lobsterai/dsh-channels)
+ *   - dsh-bundles/  (@novapath/dsh-host + @novapath/dsh-channels)
  *   - SKILLs/       (bundled skills)
  *   - python-win/   (portable Python runtime)
  *
@@ -505,7 +505,7 @@ function main() {
   const installLogPath = process.argv[4];
 
   if (!tarPath || !destDir) {
-    console.error('[unpack-dsh-resources] Usage: LobsterAI.exe unpack-dsh-resources.cjs <tarPath> <destDir>');
+    console.error('[unpack-dsh-resources] Usage: Novapath.exe unpack-dsh-resources.cjs <tarPath> <destDir>');
     process.exit(1);
   }
 
@@ -658,11 +658,11 @@ function main() {
       },
       {
         name: 'dsh-host-bundle',
-        ok: fs.existsSync(path.join(destDir, 'dsh-bundles', 'lobsterai-host', 'package.json')),
+        ok: fs.existsSync(path.join(destDir, 'dsh-bundles', 'novapath-host', 'package.json')),
       },
       {
         name: 'dsh-channels-bundle',
-        ok: fs.existsSync(path.join(destDir, 'dsh-bundles', 'lobsterai-channels', 'package.json')),
+        ok: fs.existsSync(path.join(destDir, 'dsh-bundles', 'novapath-channels', 'package.json')),
       },
       {
         name: 'skills-content',

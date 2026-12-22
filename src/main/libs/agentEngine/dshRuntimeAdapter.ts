@@ -1796,7 +1796,7 @@ export class DshRuntimeAdapter extends EventEmitter implements CoworkRuntime {
         const prevModelKey = this.sessionBoundModels.get(sessionId);
         if (
           (prevModelKey && prevModelKey !== nextModelKey)
-          || parsedModel.provider !== OpenClawProviderId.LobsteraiServer
+          || parsedModel.provider !== OpenClawProviderId.NovapathServer
         ) {
           this.sessionContextWindows.delete(sessionId);
           this.sessionResolvedContextTokens.delete(sessionId);
@@ -1842,7 +1842,7 @@ export class DshRuntimeAdapter extends EventEmitter implements CoworkRuntime {
         if (
           patch.model !== undefined
           && !hasContextWindowPatch
-          && (modelChanged || canonicalProvider !== OpenClawProviderId.LobsteraiServer)
+          && (modelChanged || canonicalProvider !== OpenClawProviderId.NovapathServer)
         ) {
           this.sessionContextWindows.delete(sessionId);
           this.sessionResolvedContextTokens.delete(sessionId);
@@ -1868,7 +1868,7 @@ export class DshRuntimeAdapter extends EventEmitter implements CoworkRuntime {
                   ? session.thinkingLevel.trim()
                   : undefined)));
         if (
-          canonicalProvider === OpenClawProviderId.LobsteraiServer
+          canonicalProvider === OpenClawProviderId.NovapathServer
           && typeof selection.contextWindow === 'number'
           && selection.contextWindow > 0
           && !hasContextWindowPatch
@@ -1900,7 +1900,7 @@ export class DshRuntimeAdapter extends EventEmitter implements CoworkRuntime {
     const activeProvider = boundModel && boundModel.includes('/')
       ? boundModel.slice(0, boundModel.indexOf('/'))
       : parseProviderModelRef(session?.modelOverride ?? '')?.provider;
-    if (activeProvider && activeProvider !== OpenClawProviderId.LobsteraiServer) {
+    if (activeProvider && activeProvider !== OpenClawProviderId.NovapathServer) {
       return patchedTokens;
     }
     const persistedTokens = typeof session?.contextWindowOverride === 'number' && session.contextWindowOverride > 0
@@ -4296,7 +4296,7 @@ export class DshRuntimeAdapter extends EventEmitter implements CoworkRuntime {
         ? [baseSystemPrompt, lazyBridgePrefix].filter((part) => part.trim().length > 0).join('\n\n')
         : baseSystemPrompt;
 
-      // Bind LobsterAI session context (agent persona, skills filter, executionMode,
+      // Bind Novapath session context (agent persona, skills filter, executionMode,
       // per-session contextWindow override, turn traceId). Always pass explicit
       // `customSystemPrompt` (including `''`) so turning off Plan Mode clears the
       // previous turn's `# Plan Mode` system prompt in `ops-rpc.mjs`.
@@ -4355,7 +4355,7 @@ export class DshRuntimeAdapter extends EventEmitter implements CoworkRuntime {
         this.sessionBoundModels.set(sessionId, resolvedModelKey);
       }
       const isNonPlanModel = Boolean(
-        resolvedProvider && resolvedProvider !== OpenClawProviderId.LobsteraiServer,
+        resolvedProvider && resolvedProvider !== OpenClawProviderId.NovapathServer,
       );
 
       const patchedContextWindow = this.sessionContextWindows.get(sessionId);
@@ -4418,7 +4418,7 @@ export class DshRuntimeAdapter extends EventEmitter implements CoworkRuntime {
       await this.bindTurnContext(sessionId, contextPayload, params.checkAccount);
       if (abortController.signal.aborted) return;
 
-      // Ensure session uses the resolved LobsterAI model AND preserves the
+      // Ensure session uses the resolved Novapath model AND preserves the
       // user's thinkingLevel -> reasoningEffort across Turn 1, Turn 2, ...
       if (modelSelection) {
         const persistedThinking = typeof (latestSessionMeta?.thinkingLevel ?? session.thinkingLevel) === 'string'

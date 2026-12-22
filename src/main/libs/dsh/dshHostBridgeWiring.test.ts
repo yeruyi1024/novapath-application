@@ -303,7 +303,7 @@ describe('evaluateDshToolApproval', () => {
 
 describe('wireDshHostBridge', () => {
   test('executes built-in memory tools and dynamic provider tools through the bridge', async () => {
-    const workspacesDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-bridge-wire-'));
+    const workspacesDir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-bridge-wire-'));
     cleanupPaths.push(workspacesDir);
     const memoryService = new LobsterMemoryService(workspacesDir);
     openServices.push(memoryService);
@@ -373,7 +373,7 @@ describe('wireDshHostBridge', () => {
   });
 
   test('executes lobster_schedule CRUD via LobsterScheduler and triggers onScheduleMutated', async () => {
-    const workspacesDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-bridge-sched-'));
+    const workspacesDir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-bridge-sched-'));
     cleanupPaths.push(workspacesDir);
     const memoryService = new LobsterMemoryService(workspacesDir);
     openServices.push(memoryService);
@@ -451,14 +451,14 @@ describe('wireDshHostBridge', () => {
       payload: {
         kind: PayloadKind.AgentTurn,
         message: '汇总今日科技新闻',
-        model: 'lobsterai-server/deepseek-flash',
+        model: 'novapath-server/deepseek-flash',
         timeoutSeconds: 180,
       },
     });
     expect(scheduler.getTask(created.task.id)?.payload).toEqual({
       kind: PayloadKind.AgentTurn,
       message: '汇总今日科技新闻',
-      model: 'lobsterai-server/deepseek-flash',
+      model: 'novapath-server/deepseek-flash',
       timeoutSeconds: 180,
       workingDirectory: workspacesDir,
     });
@@ -479,7 +479,7 @@ describe('wireDshHostBridge', () => {
     expect(scheduler.getTask(created.task.id)?.payload).toEqual({
       kind: PayloadKind.AgentTurn,
       message: '汇总今日科技新闻并附上出处',
-      model: 'lobsterai-server/deepseek-flash',
+      model: 'novapath-server/deepseek-flash',
       timeoutSeconds: 180,
       workingDirectory: workspacesDir,
     });
@@ -543,9 +543,9 @@ describe('wireDshHostBridge', () => {
   });
 
   test('enforces project scope, global preference sharing, expert isolation, and memoryEnabled toggle in memory tools', async () => {
-    const workspacesDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-bridge-scope-'));
-    const projA = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-bridge-proj-a-'));
-    const projB = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-bridge-proj-b-'));
+    const workspacesDir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-bridge-scope-'));
+    const projA = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-bridge-proj-a-'));
+    const projB = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-bridge-proj-b-'));
     cleanupPaths.push(workspacesDir, projA, projB);
 
     const memoryService = new LobsterMemoryService(workspacesDir);
@@ -691,7 +691,7 @@ describe('wireDshHostBridge', () => {
   });
 
   test('hot-syncs conditional decision_evaluate provider on enable and disable without restart', async () => {
-    const workspacesDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-bridge-decision-'));
+    const workspacesDir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-bridge-decision-'));
     cleanupPaths.push(workspacesDir);
     const memoryService = new LobsterMemoryService(workspacesDir);
     openServices.push(memoryService);

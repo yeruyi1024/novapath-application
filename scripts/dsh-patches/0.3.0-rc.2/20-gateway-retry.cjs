@@ -7,7 +7,7 @@ const path = require('node:path');
 // failure-specific limits after deriving that key, so alternating failures
 // share one retry chain. DSH still owns scheduling, journaling and aborts.
 const anchor = 'const policyKey = retryPolicyKey(policy);';
-const selection = 'if (policy.mode === "normal" && failure.code === "SERVER") policy = ctx.bail("lobsterai/gateway-retry-policy", policy, failure) ?? policy;';
+const selection = 'if (policy.mode === "normal" && failure.code === "SERVER") policy = ctx.bail("novapath/gateway-retry-policy", policy, failure) ?? policy;';
 const replacement = anchor + '\n\t\t' + selection;
 
 module.exports = {

@@ -1,4 +1,4 @@
-// Pure helper for translating LobsterAI Agent records into DSH host sync specs
+// Pure helper for translating Novapath Agent records into DSH host sync specs
 // (`DshHostAgentSpec`) for cross-agent discovery and specialist delegation.
 // Zero Electron imports — directly unit-testable under Node Vitest.
 
@@ -27,7 +27,7 @@ const VALID_PROGRESSIVE_CAPABILITIES = new Set<string>(Object.values(DshProgress
 
 /**
  * Resolve progressive host capabilities that should be pre-unlocked whenever a
- * session runs as the given LobsterAI agent (direct session or delegated subagent).
+ * session runs as the given Novapath agent (direct session or delegated subagent).
  */
 export function resolveHostCapabilitiesForAgent(
   agent: Pick<Agent, 'id' | 'presetId' | 'systemPrompt' | 'skillIds'> | undefined,

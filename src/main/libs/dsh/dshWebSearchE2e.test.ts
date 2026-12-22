@@ -9,7 +9,7 @@ import { DshHostManager } from './dshHostManager';
 
 const ROOT_DIR = process.cwd();
 const RUNTIME_DIR = path.join(ROOT_DIR, 'vendor', 'dsh-runtime', 'current');
-const HOST_BUNDLE_DIR = path.join(ROOT_DIR, 'dsh-bundles', 'lobsterai-host');
+const HOST_BUNDLE_DIR = path.join(ROOT_DIR, 'dsh-bundles', 'novapath-host');
 const REPO_WEB_SEARCH_SKILL_MD = path.join(ROOT_DIR, 'SKILLs', 'web-search', 'SKILL.md');
 const HAS_DSH_RUNTIME =
   process.platform !== 'win32'
@@ -145,7 +145,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: unified native web_sear
   test(
     'routes plan models to in-app browser search, personal DeepSeek to native search with automatic fallback, honors global and per-agent web-search toggles, and enforces web_fetch guards',
     async () => {
-      const tempRoot = createTempDir('lobsterai-dsh-web-e2e-');
+      const tempRoot = createTempDir('novapath-dsh-web-e2e-');
       const userDataDir = path.join(tempRoot, 'userData');
       const skillsDir = path.join(tempRoot, 'skills');
       const webSearchSkillDir = path.join(skillsDir, 'web-search');
@@ -217,7 +217,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: unified native web_sear
         });
       });
 
-      // 2. Mock OpenAI Chat Completions server for both `lobsterai-server` (plan) and `deepseek` (personal)
+      // 2. Mock OpenAI Chat Completions server for both `novapath-server` (plan) and `deepseek` (personal)
       const capturedRequests: CapturedLlmRequest[] = [];
       let llmPhase:
         | 'plan-search'
@@ -242,7 +242,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: unified native web_sear
           if (llmPhase === 'plan-search') {
             if (step === 0) {
               sendSseChunks(res, makeToolCallSse('call-plan-search', 'web_search', {
-                queries: ['LobsterAI plan model search'],
+                queries: ['Novapath plan model search'],
               }));
               return;
             }
@@ -373,8 +373,8 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: unified native web_sear
         await manager.syncProviders({
           providers: [
             {
-              id: 'lobsterai-server',
-              displayName: 'LobsterAI Plan',
+              id: 'novapath-server',
+              displayName: 'Novapath Plan',
               api: 'openai-completions',
               baseURL: `${mockLlm.origin}/v1`,
               apiKey: 'plan-proxy-key',
@@ -402,8 +402,8 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: unified native web_sear
           deepseekSearchBaseUrl: mockDeepSeekSearch.origin,
         });
 
-        // ── Turn 1: LobsterAI plan DeepSeek -> native web_search routes to in-app browser bridge ──
-        const sessionPlan = await client.createSession({ cwd: workspaceDir, agentPreset: 'lobsterai' });
+        // ── Turn 1: Novapath plan DeepSeek -> native web_search routes to in-app browser bridge ──
+        const sessionPlan = await client.createSession({ cwd: workspaceDir, agentPreset: 'novapath' });
         await manager.bindSessionContext({
           sessionId: sessionPlan.sessionId,
           agentId: 'main',
@@ -413,7 +413,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: unified native web_sear
         });
         await client.selectModel({
           sessionId: sessionPlan.sessionId,
-          provider: 'lobsterai-server',
+          provider: 'novapath-server',
           model: 'deepseek-chat',
         });
 
@@ -437,7 +437,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: unified native web_sear
         expect(turn1System).not.toMatch(/<name>\s*web-search\s*<\/name>/);
 
         expect(deepSeekSearchCalls).toHaveLength(0);
-        expect(browserBridgeCalls).toEqual([{ query: 'LobsterAI plan model search', maxResults: 10 }]);
+        expect(browserBridgeCalls).toEqual([{ query: 'Novapath plan model search', maxResults: 10 }]);
 
         const planToolOutput = extractToolResultText(turn1Req1);
         expect(planToolOutput).toContain('In-App Browser Verified Hit');
@@ -445,7 +445,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: unified native web_sear
         expect(planToolOutput).not.toContain('blocked.example.test');
 
         // ── Turn 2: Personal DeepSeek key -> native DeepSeek web_search_20250305 (zero bridge calls) ──
-        const sessionPersonal = await client.createSession({ cwd: workspaceDir, agentPreset: 'lobsterai' });
+        const sessionPersonal = await client.createSession({ cwd: workspaceDir, agentPreset: 'novapath' });
         await manager.bindSessionContext({
           sessionId: sessionPersonal.sessionId,
           agentId: 'main',
@@ -496,7 +496,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: unified native web_sear
         expect(fallbackToolOutput).toContain('DeepSeek fallback query');
 
         // ── Turn 4: Expert with allowedSkillIds excluding `web-search` -> web_search hidden + web_fetch guard active ──
-        const sessionExpert = await client.createSession({ cwd: workspaceDir, agentPreset: 'lobsterai' });
+        const sessionExpert = await client.createSession({ cwd: workspaceDir, agentPreset: 'novapath' });
         await manager.bindSessionContext({
           sessionId: sessionExpert.sessionId,
           agentId: 'doc-expert',
@@ -507,7 +507,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: unified native web_sear
         });
         await client.selectModel({
           sessionId: sessionExpert.sessionId,
-          provider: 'lobsterai-server',
+          provider: 'novapath-server',
           model: 'deepseek-chat',
         });
 
@@ -535,7 +535,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: unified native web_sear
           blockedHostnames: [],
         });
 
-        const sessionDisabled = await client.createSession({ cwd: workspaceDir, agentPreset: 'lobsterai' });
+        const sessionDisabled = await client.createSession({ cwd: workspaceDir, agentPreset: 'novapath' });
         await manager.bindSessionContext({
           sessionId: sessionDisabled.sessionId,
           agentId: 'main',
@@ -545,7 +545,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: unified native web_sear
         });
         await client.selectModel({
           sessionId: sessionDisabled.sessionId,
-          provider: 'lobsterai-server',
+          provider: 'novapath-server',
           model: 'deepseek-chat',
         });
 

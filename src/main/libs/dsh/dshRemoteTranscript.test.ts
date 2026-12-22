@@ -47,7 +47,7 @@ test('settings result text and native presentation metadata never reach the chat
     addMessage: (_id, input) => { const msg = { ...input, id: String(messages.length), timestamp: 2 }; messages.push(msg); return msg; },
     updateMessageContent: vi.fn(), updateSession: vi.fn(),
   };
-  const call = { type: 'tool/call', seq: 2, data: { name: 'lobsterai_agent_settings', callId: 'c',
+  const call = { type: 'tool/call', seq: 2, data: { name: 'novapath_agent_settings', callId: 'c',
     arguments: JSON.stringify({ action: 'read', section: 'memory', selection: 'not-for-chat' }) } };
   applyDshTranscriptPage(store, 's', 'dsh:n', 'r', [call], vi.fn());
   const result = { type: 'tool/result', seq: 3, data: { callId: 'c', content: JSON.stringify({ section: 'memory', body: 'not-for-chat' }),

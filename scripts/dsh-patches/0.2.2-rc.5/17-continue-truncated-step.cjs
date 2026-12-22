@@ -7,7 +7,7 @@ function continueTruncatedStep(agent, decision, message, signal) {
   signal.throwIfAborted();
   if (agent.inbox.nextStep.length > 0) return null;
 
-  const sourceKind = 'lobsterai-output-continuation';
+  const sourceKind = 'novapath-output-continuation';
   const hasText = message.content.some(block => block.type === 'text' && block.text.trim().length > 0);
   const retryWithoutText = decision.messages.some(input => input.source.kind === sourceKind && input.source.withoutText);
   if (!hasText && retryWithoutText) {
@@ -22,7 +22,7 @@ function continueTruncatedStep(agent, decision, message, signal) {
         + 'Use existing results, avoid repeating text or completed actions, and give the answer or take the next concrete step.',
     }],
   });
-  appendLobsterContinuationContext(agent.session, 'plugin:lobsterai/passive-context', { id: notice.id, kind: sourceKind });
+  appendLobsterContinuationContext(agent.session, 'plugin:novapath/passive-context', { id: notice.id, kind: sourceKind });
   agent.inject(notice);
   return null;
 }

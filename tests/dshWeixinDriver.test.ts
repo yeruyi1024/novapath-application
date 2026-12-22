@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
-const DRIVER_PATH = '../dsh-bundles/lobsterai-channels/plugins/drivers/weixin.mjs';
+const DRIVER_PATH = '../dsh-bundles/novapath-channels/plugins/drivers/weixin.mjs';
 
 function encryptAesEcb(plaintext: Buffer, key16: Buffer): Buffer {
   const cipher = createCipheriv('aes-128-ecb', key16, null);

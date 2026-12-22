@@ -1,11 +1,11 @@
-// Pure translators converting LobsterAI's SQLite provider & MCP server
+// Pure translators converting Novapath's SQLite provider & MCP server
 // configuration into the live in-memory payloads consumed by
-// `@lobsterai/dsh-bundle` (`syncProviders` and `syncMcpServers`).
+// `@novapath/dsh-bundle` (`syncProviders` and `syncMcpServers`).
 //
 // Zero Electron imports — directly testable under Vitest.
-
 import crypto from 'crypto';
 
+import serviceSettings from '../../../shared/config/services.json';
 import { DshMcpTransport } from '../../../shared/dshEngine/hostConstants';
 import { type McpToolFilter, normalizeMcpToolFilter } from '../../../shared/mcp/toolFilter';
 import {
@@ -14,12 +14,12 @@ import {
   getModelRuntimeProfileDefinition,
   isCustomProviderKey,
   KIMI_K3_RUNTIME_PROFILE,
-  LOBSTERAI_REQUEST_OPTIONS_VERSION,
-  type LobsterAIRequestCapability,
   ModelRuntimeProfile,
   ModelRuntimeProfileSource,
   type ModelThinkingConfig,
   ModelThinkingLevel,
+  NOVAPATH_REQUEST_OPTIONS_VERSION,
+  type NovapathRequestCapability,
   OpenClawApi,
   OpenClawProviderId,
   OpenClawThinkingLevel,
@@ -29,7 +29,7 @@ import {
   ProviderRegistry,
   resolveModelRuntimeProfile,
   resolveOpenClawThinkingLevel,
-  supportsLobsterAIRequestOptionsV1,
+  supportsNovapathRequestOptionsV1,
 } from '../../../shared/providers';
 import type { McpOAuthManager } from '../../mcp/mcpOAuthManager';
 import { stripOpenAIEndpointSuffix } from '../providerSelection';
@@ -42,7 +42,7 @@ import { DSH_DEEPSEEK_DEFAULT_MAX_TOKENS, isDshPlanDeepSeek } from './dshPlanDee
 
 // Fallback for plan models without a route-specific default or server cap.
 // Plan models are reasoning-capable, so thinking counts against this budget.
-const LOBSTERAI_SERVER_DEFAULT_MODEL_MAX_TOKENS = 32_768;
+const NOVAPATH_SERVER_DEFAULT_MODEL_MAX_TOKENS = 32_768;
 // Safe single-turn default output cap for Kimi K3 (matches K3 official API default
 // while keeping `maxTokens: 1_048_576` as the model's catalog capacity).
 const KIMI_K3_DEFAULT_REQUEST_MAX_TOKENS = 131_072;
@@ -72,7 +72,7 @@ export interface LobsterProviderModelConfig {
   runtimeProfile?: ModelRuntimeProfile;
   thinkingConfig?: ModelThinkingConfig;
   thinkingLevelMap?: Record<string, string | null>;
-  requestCapabilities?: readonly LobsterAIRequestCapability[];
+  requestCapabilities?: readonly NovapathRequestCapability[];
   customParams?: Record<string, unknown>;
   compat?: Record<string, unknown>;
 }
@@ -91,7 +91,7 @@ export interface LobsterProviderConfig {
 
 export interface BuildDshProvidersOptions {
   providers: Record<string, LobsterProviderConfig>;
-  /** Local unified model auth proxy origin (serves LobsterAI Plan, Copilot, Codex OAuth, xAI OAuth). */
+  /** Local unified model auth proxy origin (serves Novapath Plan, Copilot, Codex OAuth, xAI OAuth). */
   modelAuthProxyUrl?: string | null;
   /** Optional bearer secret for local modelAuthProxy calls. */
   modelAuthProxySecret?: string | null;
@@ -101,8 +101,8 @@ export interface BuildDshProvidersOptions {
 
 const LOBSTER_PLAN_PROXY_PROVIDERS = new Set<string>([
   'lobster',
-  'lobsterai',
-  ProviderName.LobsteraiServer,
+  'novapath',
+  ProviderName.NovapathServer,
   'youdao',
 ]);
 
@@ -329,24 +329,24 @@ export function buildDshThinkingLevelMap(
 function defaultBaseUrlForProvider(providerId: string): string | undefined {
   switch (providerId) {
     case ProviderName.OpenAI:
-      return 'https://api.openai.com/v1';
+      return serviceSettings.providerUrls.api_openai_com_v1;
     case ProviderName.Anthropic:
-      return 'https://api.anthropic.com';
+      return serviceSettings.providerUrls.api_anthropic_com;
     case ProviderName.DeepSeek:
-      return 'https://api.deepseek.com/v1';
+      return `${serviceSettings.providerUrls.api_deepseek_com}/v1`;
     case OpenClawProviderId.Google:
     case ProviderName.Gemini:
-      return 'https://generativelanguage.googleapis.com/v1beta';
+      return serviceSettings.providerUrls.generativelanguage_googleapis_com_v1beta;
     case ProviderName.Moonshot:
     case 'kimi':
-      return 'https://api.moonshot.cn/v1';
+      return serviceSettings.providerUrls.api_moonshot_cn_v1;
     case ProviderName.Qwen:
     case 'dashscope':
-      return 'https://dashscope.aliyuncs.com/compatible-mode/v1';
+      return serviceSettings.providerUrls.dashscope_aliyuncs_com_compatible_mode_v1;
     case ProviderName.OpenRouter:
-      return 'https://openrouter.ai/api/v1';
+      return `${serviceSettings.providerUrls.openrouter_ai}/api/v1`;
     case ProviderName.Nvidia:
-      return 'https://integrate.api.nvidia.com/v1';
+      return serviceSettings.providerUrls.integrate_api_nvidia_com_v1;
     default:
       return undefined;
   }
@@ -369,16 +369,16 @@ function sanitizeModelCustomParams(
 }
 
 /**
- * Convert LobsterAI `AppConfig.providers` into `DshHostProviderSpec[]` for
- * in-memory registration via `POST /api/lobsterai/ops` (`syncProviders`).
+ * Convert Novapath `AppConfig.providers` into `DshHostProviderSpec[]` for
+ * in-memory registration via `POST /api/novapath/ops` (`syncProviders`).
  *
  * Notice:
  * - Never writes API keys to disk.
- * - Routes OAuth & LobsterAI Plan providers through the local `modelAuthProxyUrl`
+ * - Routes OAuth & Novapath Plan providers through the local `modelAuthProxyUrl`
  *   so DSH `pi-ai` speaks standard OpenAI/Anthropic wire protocols while main
  *   handles token refresh, quota alerts, and enterprise headers.
  * - Avoids route ID collision with DSH's built-in `deepseek-official` adapter
- *   by mapping LobsterAI's provider IDs cleanly.
+ *   by mapping Novapath's provider IDs cleanly.
  */
 export function buildDshProvidersPayload(options: BuildDshProvidersOptions): {
   providers: DshHostProviderSpec[];
@@ -404,7 +404,7 @@ export function buildDshProvidersPayload(options: BuildDshProvidersOptions): {
     const isCodexOAuth = proxySegment === OpenClawProviderId.OpenAICodex;
     const isLobsterPlanProvider =
       cfg.authType === 'lobster_plan'
-      || providerId === OpenClawProviderId.LobsteraiServer;
+      || providerId === OpenClawProviderId.NovapathServer;
     const isLobsterPlanProxy = Boolean(
       usesProxy && usesLobsterPlanAuth(providerId, cfg.authType),
     );
@@ -439,7 +439,7 @@ export function buildDshProvidersPayload(options: BuildDshProvidersOptions): {
     if (!baseURL && !isCatalogRouted) continue;
 
     const apiKey = usesProxy
-      ? (options.modelAuthProxySecret || 'lobsterai-local-proxy')
+      ? (options.modelAuthProxySecret || 'novapath-local-proxy')
       : (cfg.apiKey?.trim() || undefined);
 
     // Skip non-local remote providers that have neither an API key nor a proxy.
@@ -470,7 +470,7 @@ export function buildDshProvidersPayload(options: BuildDshProvidersOptions): {
           }
         } else if (isLobsterPlanProxy && modelApi === OpenClawApi.AnthropicMessages) {
           // `@anthropic-ai/sdk` appends `/v1/messages` to `baseURL`, so Anthropic
-          // models on `lobsterai-server` target the proxy origin directly.
+          // models on `novapath-server` target the proxy origin directly.
           modelBaseURL = proxyUrl;
         }
 
@@ -495,7 +495,7 @@ export function buildDshProvidersPayload(options: BuildDshProvidersOptions): {
           ? parseModelThinkingConfig(m.thinkingConfig)
           : undefined;
         const hasRequestOptionsV1 = Boolean(
-          thinkingConfig && supportsLobsterAIRequestOptionsV1(m.requestCapabilities),
+          thinkingConfig && supportsNovapathRequestOptionsV1(m.requestCapabilities),
         );
 
         const contextWindow = isPositiveModelLimit(m.contextWindow)
@@ -508,7 +508,7 @@ export function buildDshProvidersPayload(options: BuildDshProvidersOptions): {
           && modelApi === OpenClawApi.OpenAICompletions && isDshPlanDeepSeek(providerId, modelId);
         const planDefault = nativeOutputLimit
           ? DSH_DEEPSEEK_DEFAULT_MAX_TOKENS
-          : LOBSTERAI_SERVER_DEFAULT_MODEL_MAX_TOKENS;
+          : NOVAPATH_SERVER_DEFAULT_MODEL_MAX_TOKENS;
         const maxTokens = clampModelMaxTokens(
           rawMaxTokens ?? (isLobsterPlanProvider ? planDefault : undefined), contextWindow,
         );
@@ -588,7 +588,7 @@ export function buildDshProvidersPayload(options: BuildDshProvidersOptions): {
           ...(hasRequestOptionsV1 && thinkingConfig
             ? {
                 thinkingConfig,
-                requestOptionsVersion: LOBSTERAI_REQUEST_OPTIONS_VERSION,
+                requestOptionsVersion: NOVAPATH_REQUEST_OPTIONS_VERSION,
               }
             : {}),
           ...(customParams ? { customParams } : {}),
@@ -623,7 +623,7 @@ export function buildDshProvidersPayload(options: BuildDshProvidersOptions): {
         // pi-ai auto-enables supportsDeveloperRole and supportsStore for any
         // openai-completions URL outside its small built-in non-standard list.
         // Reasoning models then send system prompts with `role: "developer"`,
-        // which OpenAI-compatible gateways (including lobsterai-server / Qwen /
+        // which OpenAI-compatible gateways (including novapath-server / Qwen /
         // custom proxies) reject.
         compat.supportsDeveloperRole = false;
         compat.supportsStore = false;
@@ -693,7 +693,7 @@ const DSH_TEMPLATE_SUSPECT_RE = /\$\{[^}]*\}/g;
 const DSH_CREDENTIAL_TOKEN_EXACT_RE = /^\$\{credential:[A-Za-z_][A-Za-z0-9_]*\}$/;
 
 /**
- * Map a LobsterAI MCP transport type (`stdio`, `sse`, `http`, `streamable-http`)
+ * Map a Novapath MCP transport type (`stdio`, `sse`, `http`, `streamable-http`)
  * to the DSH host transport discriminant, preserving legacy `sse` instead of
  * coercing it to `streamable-http`.
  */
@@ -769,7 +769,7 @@ function findInvalidTemplateField(spec: DshHostMcpServerSpec): string | null {
 }
 
 /**
- * Sanitize an arbitrary LobsterAI MCP server name into DSH's strict
+ * Sanitize an arbitrary Novapath MCP server name into DSH's strict
  * `SERVER_NAME_PATTERN` (`/^[A-Za-z0-9_-]{1,32}$/`).
  *
  * - Pure non-ASCII names (e.g. `高德地图`, `百度地图`) derive a deterministic
@@ -800,7 +800,7 @@ export function normalizeDshMcpServerName(raw: string, fallbackSeed?: string): s
 }
 
 /**
- * Convert LobsterAI SQLite `mcp_servers` records into `DshHostMcpServerSpec[]`
+ * Convert Novapath SQLite `mcp_servers` records into `DshHostMcpServerSpec[]`
  * with OAuth bearer headers dynamically resolved through `McpOAuthManager`.
  */
 export async function buildDshMcpServerSpecs(

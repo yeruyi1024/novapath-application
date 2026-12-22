@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url';
 
 import { expect, test, vi } from 'vitest';
 
-const plugin = await import(pathToFileURL(path.resolve('dsh-bundles/lobsterai-host/plugins/remote-model.mjs')).href);
+const plugin = await import(pathToFileURL(path.resolve('dsh-bundles/novapath-host/plugins/remote-model.mjs')).href);
 
 test('a lost native acknowledgement recovers the flushed original selection across restart without selecting twice', async () => {
   const log: object[] = [];

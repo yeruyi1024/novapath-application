@@ -3,13 +3,13 @@ import { pathToFileURL } from 'url';
 import { describe, expect, test } from 'vitest';
 
 const OPS_RPC_HELPERS_URL = pathToFileURL(
-  path.resolve('dsh-bundles/lobsterai-host/plugins/ops-rpc-helpers.mjs'),
+  path.resolve('dsh-bundles/novapath-host/plugins/ops-rpc-helpers.mjs'),
 ).href;
 const PERSONA_HELPERS_URL = pathToFileURL(
-  path.resolve('dsh-bundles/lobsterai-host/plugins/persona-helpers.mjs'),
+  path.resolve('dsh-bundles/novapath-host/plugins/persona-helpers.mjs'),
 ).href;
 const TOOL_DISCLOSURE_HELPERS_URL = pathToFileURL(
-  path.resolve('dsh-bundles/lobsterai-host/plugins/tool-disclosure-helpers.mjs'),
+  path.resolve('dsh-bundles/novapath-host/plugins/tool-disclosure-helpers.mjs'),
 ).href;
 
 describe('DSH host bundle side-chat helpers', () => {

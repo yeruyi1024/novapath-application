@@ -3,10 +3,10 @@ import { pathToFileURL } from 'url';
 import { describe, expect, test, vi } from 'vitest';
 
 const HELPERS_URL = pathToFileURL(
-  path.resolve('dsh-bundles/lobsterai-host/plugins/ops-rpc-helpers.mjs'),
+  path.resolve('dsh-bundles/novapath-host/plugins/ops-rpc-helpers.mjs'),
 ).href;
 const MODEL_BRIDGE_HELPERS_URL = pathToFileURL(
-  path.resolve('dsh-bundles/lobsterai-host/plugins/model-bridge-helpers.mjs'),
+  path.resolve('dsh-bundles/novapath-host/plugins/model-bridge-helpers.mjs'),
 ).href;
 
 type OpsRpcHelpers = {
@@ -185,10 +185,10 @@ describe('ops-rpc-helpers mergeBoundSessionContext', () => {
       {},
       {
         agentId: 'main',
-        mediaTurnInstruction: 'For an explicit request to generate an image, use lobsterai_image_generate.',
+        mediaTurnInstruction: 'For an explicit request to generate an image, use novapath_image_generate.',
       },
     );
-    expect(turn1.context.mediaTurnInstruction).toContain('lobsterai_image_generate');
+    expect(turn1.context.mediaTurnInstruction).toContain('novapath_image_generate');
 
     // Non-turn context patch omitting mediaTurnInstruction keeps the bound instruction intact.
     const patched = mergeBoundSessionContext(turn1.context, {
@@ -227,7 +227,7 @@ test('a remote request without a delegation list has no authorized collaborators
   const { mergeBoundSessionContext } = await loadHelpers();
   const { context } = mergeBoundSessionContext({}, { remoteRequestId: 'original-request' });
   expect(context.remoteAllowedAgentIds).toEqual([]);
-  const scope = await import(pathToFileURL(path.resolve('dsh-bundles/lobsterai-host/plugins/remote-tool-scope.mjs')).href);
+  const scope = await import(pathToFileURL(path.resolve('dsh-bundles/novapath-host/plugins/remote-tool-scope.mjs')).href);
   for (const tool of ['lobster_skill_install', 'create_goal', 'update_goal', 'get_goal', 'list_subagent_models', 'subagent']) {
     expect(scope.remoteToolDenied(context, tool)).toBe(true);
     expect(scope.remoteToolDenied({}, tool)).toBe(false);
@@ -407,11 +407,11 @@ describe('ops-rpc-helpers resolveFallbackAgentContextForExternalSession', () => 
       buildTraceParent: (id) => `00-${id}-1111111111111111-01`,
     });
     expect(headers.get('traceparent')).toBe(`00-${extTraceId}-1111111111111111-01`);
-    expect(headers.get('x-lobsterai-dsh-session')).toBe('session-abc');
-    expect(headers.get('x-lobsterai-session')).toBe('cw-1');
-    expect(headers.get('x-lobsterai-external-user-message')).toBe(encodeURIComponent('Hello from pocket'));
+    expect(headers.get('x-novapath-dsh-session')).toBe('session-abc');
+    expect(headers.get('x-novapath-session')).toBe('cw-1');
+    expect(headers.get('x-novapath-external-user-message')).toBe(encodeURIComponent('Hello from pocket'));
 
-    // Next LobsterAI desktop bindSessionContext clears externalTurnActive.
+    // Next Novapath desktop bindSessionContext clears externalTurnActive.
     const { context: desktopBound } = mergeBoundSessionContext(boundWithExternalTurn, {
       traceId: 'b'.repeat(32),
       requestId: 'desktop-req-2',

@@ -200,7 +200,7 @@ describe('parseDshPnpmBinRelPath', () => {
 });
 
 describe('resolveDshBundledGitBinDir', () => {
-  const resourcesDir = 'C:\\Program Files\\LobsterAI\\resources';
+  const resourcesDir = 'C:\\Program Files\\Novapath\\resources';
   const gitBinDir = path.win32.join(resourcesDir, 'mingit', 'cmd');
   const exists = (candidate: string) => candidate === path.win32.join(gitBinDir, 'git.exe');
 
@@ -219,7 +219,7 @@ describe('resolveDshBundledGitBinDir', () => {
 
 describe('buildDshPackageManager', () => {
   const base = {
-    electronPath: '/Apps/LobsterAI Helper',
+    electronPath: '/Apps/Novapath Helper',
     pnpmEntry: '/rt/package-manager/pnpm/bin/pnpm.mjs',
     npmBinDir: '/app/node_modules/npm/bin',
     gitBinDir: null,
@@ -233,12 +233,12 @@ describe('buildDshPackageManager', () => {
       baseEnv: { PATH: '/usr/bin:/bin', HOME: '/Users/me' },
     });
     expect(manager).toEqual({
-      command: '/Apps/LobsterAI Helper',
+      command: '/Apps/Novapath Helper',
       args: ['/rt/package-manager/pnpm/bin/pnpm.mjs'],
       env: {
         ELECTRON_RUN_AS_NODE: '1',
-        LOBSTERAI_ELECTRON_PATH: '/Apps/LobsterAI Helper',
-        LOBSTERAI_NPM_BIN_DIR: '/app/node_modules/npm/bin',
+        NOVAPATH_ELECTRON_PATH: '/Apps/Novapath Helper',
+        NOVAPATH_NPM_BIN_DIR: '/app/node_modules/npm/bin',
         PATH: '/userData/cowork/bin:/usr/bin:/bin',
       },
     });
@@ -259,7 +259,7 @@ describe('buildDshPackageManager', () => {
 
   test('adds bundled Git after node shims without modifying the parent environment', () => {
     const baseEnv = { Path: 'C:\\Windows\\System32' };
-    const gitBinDir = 'C:\\Program Files\\LobsterAI\\resources\\mingit\\cmd';
+    const gitBinDir = 'C:\\Program Files\\Novapath\\resources\\mingit\\cmd';
     const manager = buildDshPackageManager({
       ...base,
       delimiter: ';',
@@ -280,7 +280,7 @@ describe('buildDshPackageManager', () => {
       baseEnv: { PATH: '/usr/bin' },
     });
     expect(manager.env.PATH).toBe('/usr/bin');
-    expect(manager.env.LOBSTERAI_NPM_BIN_DIR).toBeUndefined();
+    expect(manager.env.NOVAPATH_NPM_BIN_DIR).toBeUndefined();
   });
 });
 

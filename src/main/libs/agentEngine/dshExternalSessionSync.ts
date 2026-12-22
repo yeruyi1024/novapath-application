@@ -7,7 +7,7 @@
 //   is strictly device-local metadata (never synced to cloud).
 // - External turns are ingested idempotently via monotonic `synced_seq` watermarks,
 //   deterministic message IDs, and known local `rpcId` echo suppression.
-// - Never runs concurrently with a locally active LobsterAI turn on the same session.
+// - Never runs concurrently with a locally active Novapath turn on the same session.
 //
 // Zero Electron imports — directly unit-testable under Node Vitest.
 
@@ -690,7 +690,7 @@ export class DshExternalSessionSync {
 
   /**
    * Discover externally created DSH sessions and catch up any known bound
-   * sessions that advanced while LobsterAI was disconnected.
+   * sessions that advanced while Novapath was disconnected.
    */
   async reconcileAllSessions(client: DshExternalSyncClient): Promise<void> {
     if (this.disposed) return;
@@ -821,7 +821,7 @@ export class DshExternalSessionSync {
     const rawEvents = await this.fetchEventsAfterSeq(client, dshSessionId, syncedSeq);
     if (rawEvents.length === 0) return;
 
-    // Re-check after async RPC in case LobsterAI took over or created the session concurrently.
+    // Re-check after async RPC in case Novapath took over or created the session concurrently.
     if (this.pendingRollbackBindings.size) await this.waitForRollbackBindings(dshSessionId, coworkSessionId);
     if (this.client !== client || this.runtimeBridge.isInternalDshSession(dshSessionId)) return;
     const ownerBeforeFetch = coworkSessionId;

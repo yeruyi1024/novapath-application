@@ -6,14 +6,14 @@ module.exports = {
   apply(root) {
     const file = path.join(root, 'node_modules/@deepseek-ai/dsh-tool-bash/lib/index.js');
     let source = fs.readFileSync(file, 'utf8');
-    const marker = 'lobsterai.bashEscalationArguments.v1';
+    const marker = 'novapath.bashEscalationArguments.v1';
     if (source.includes(marker)) return 'sandbox argument binding already installed';
     function replace(from, to) {
       if (source.split(from).length !== 2) throw new Error('Pinned Bash escalation implementation changed');
       source = source.replace(from, () => to);
     }
     replace('const approvalWorkdirs = new WeakMap();', 'const approvalWorkdirs = new WeakMap();\n  const escalationArgs = new WeakMap();');
-    const proof = 'definition[Symbol.for("lobsterai.bashApprovalWorkdir.v1")]';
+    const proof = 'definition[Symbol.for("novapath.bashApprovalWorkdir.v1")]';
     replace(proof, `definition[Symbol.for("${marker}")] = exec => {
       escalationArgs.set(exec, JSON.stringify(exec.arguments));
       return true;

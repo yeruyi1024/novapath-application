@@ -7,9 +7,9 @@ import { pathToFileURL } from 'node:url';
 import Database from 'better-sqlite3';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
-import { convertLegacyMessage, expandLegacyCheckpoints, packLegacyCheckpoint, sameLegacyMessage } from '../dsh-bundles/lobsterai-host/plugins/legacy-context-messages.mjs';
-import { readLegacyContext } from '../dsh-bundles/lobsterai-host/plugins/legacy-openclaw-context.mjs';
-import { estimateMessageTokens } from '../dsh-bundles/lobsterai-host/plugins/model-bridge-helpers.mjs';
+import { convertLegacyMessage, expandLegacyCheckpoints, packLegacyCheckpoint, sameLegacyMessage } from '../dsh-bundles/novapath-host/plugins/legacy-context-messages.mjs';
+import { readLegacyContext } from '../dsh-bundles/novapath-host/plugins/legacy-openclaw-context.mjs';
+import { estimateMessageTokens } from '../dsh-bundles/novapath-host/plugins/model-bridge-helpers.mjs';
 import { buildLegacySessionSeedLog } from '../src/main/migration/legacySessionSeeder';
 import { prepareArchivedLegacyTranscripts } from '../src/main/migration/legacyTranscriptArchive';
 import { collectDirectoryTarEntries, writeTarGzArchive } from '../src/main/migration/tarGzUtil';
@@ -17,7 +17,7 @@ import { LEGACY_OPENCLAW_BACKUP_DIR_NAME } from '../src/shared/dshEngine/hostCon
 import { MIGRATION_V2_COMPLETED_KV_KEY } from '../src/shared/migration/constants';
 
 const roots: string[] = [];
-const key = 'agent:main:lobsterai:chat';
+const key = 'agent:main:novapath:chat';
 const agentDir = 'openclaw/state/agents/main';
 const text = (role: string, content: string) => ({ role, content });
 const row = (id: string, parentId: string | null, message: Record<string, unknown>) =>
@@ -32,7 +32,7 @@ const after = row('after', 'cut', text('assistant', 'newer'));
 function root() {
   const dir = mkdtempSync(path.join(tmpdir(), 'dsh-legacy-context-'));
   roots.push(dir);
-  const app = new DatabaseSync(path.join(dir, 'lobsterai.sqlite'));
+  const app = new DatabaseSync(path.join(dir, 'novapath.sqlite'));
   app.exec("CREATE TABLE kv(key TEXT, value TEXT); CREATE TABLE cowork_sessions(id TEXT, agent_id TEXT, claude_session_id TEXT); INSERT INTO cowork_sessions VALUES ('chat','main','dsh:native')");
   app.close();
   return dir;
@@ -132,11 +132,11 @@ describe('OpenClaw working context', () => {
     symlinkSync(dir, alias, 'junction');
     const backup = path.join(alias, LEGACY_OPENCLAW_BACKUP_DIR_NAME, 'old');
     mkdirSync(backup, { recursive: true });
-    const snapshot = new DatabaseSync(path.join(backup, 'lobsterai.pre-v2.sqlite'));
+    const snapshot = new DatabaseSync(path.join(backup, 'novapath.pre-v2.sqlite'));
     snapshot.exec("CREATE TABLE cowork_sessions(id TEXT,claude_session_id TEXT); INSERT INTO cowork_sessions VALUES('chat','agent:main:feishu:room')");
     snapshot.close();
     jsonl(dir, [archived, retained, boundary, after], 'agent:main:feishu:room');
-    const app = new Database(path.join(dir, 'lobsterai.sqlite'));
+    const app = new Database(path.join(dir, 'novapath.sqlite'));
     let state = path.join(dir, 'openclaw', 'state');
     try {
       app.prepare('INSERT INTO kv VALUES (?,?)').run(MIGRATION_V2_COMPLETED_KV_KEY, JSON.stringify({ backupDir: backup }));
@@ -181,8 +181,10 @@ test('a checkpoint round-trips missing native rows with their real roles, tool a
 const runtimeModules = path.resolve('vendor/dsh-runtime/current/node_modules');
 
 async function loadLegacyRuntime() {
-  const dir = root();
-  cpSync(path.resolve('dsh-bundles/lobsterai-host/plugins'), path.join(dir, 'plugins'), { recursive: true });
+  const sandbox = root();
+  const dir = path.join(sandbox, 'dsh-bundles', 'novapath-host');
+  cpSync(path.resolve('src/shared/config/services.json'), path.join(sandbox, 'src/shared/config/services.json'));
+  cpSync(path.resolve('dsh-bundles/novapath-host/plugins'), path.join(dir, 'plugins'), { recursive: true });
   symlinkSync(runtimeModules, path.join(dir, 'node_modules'), 'junction');
   const repair = await import(pathToFileURL(path.join(dir, 'plugins/legacy-context-repair.mjs')).href);
   const loadModule = (name: string) => import(pathToFileURL(path.join(runtimeModules, '@deepseek-ai', name, 'lib/index.js')).href);
@@ -196,7 +198,7 @@ async function loadLegacyRuntime() {
     return Session.fromData(data, { mode: events ? 'restore' : 'create' });
   };
   const { LobsterCompactionEngine } = await import(pathToFileURL(path.join(dir, 'plugins/compaction-engine.mjs')).href);
-  return { dir, createSession, LobsterCompactionEngine, ...repair };
+  return { dir: sandbox, createSession, LobsterCompactionEngine, ...repair };
 }
 
 test.skipIf(!existsSync(runtimeModules))('first native turn windows an uncompressed seed once and keeps tool exchanges intact', async () => {

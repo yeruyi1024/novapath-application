@@ -51,7 +51,7 @@ describe('SessionExtensionRegistry', () => {
         contextPlugin,
         { ...contextPlugin, name: 'disabled-pkg', enabled: false },
         { ...contextPlugin, name: 'failed-pkg', health: DshPluginHealth.Failed },
-        { ...contextPlugin, name: '@lobsterai/dsh-bundle', managed: true },
+        { ...contextPlugin, name: '@novapath/dsh-bundle', managed: true },
       ],
     });
     expect(snapshot.runtimeCalibrated).toBe(false);

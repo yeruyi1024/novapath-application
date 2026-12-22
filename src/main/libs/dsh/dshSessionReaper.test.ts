@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
-// Pure ESM helper modules from dsh-bundles/lobsterai-host (zero DSH peer deps).
+// Pure ESM helper modules from dsh-bundles/novapath-host (zero DSH peer deps).
 // @ts-expect-error ESM helper module without .d.ts
-import { createFallbackImageRequestPricing, estimateFallbackImageVisualTokens } from '../../../../dsh-bundles/lobsterai-host/plugins/model-bridge-helpers.mjs';
+import { createFallbackImageRequestPricing, estimateFallbackImageVisualTokens } from '../../../../dsh-bundles/novapath-host/plugins/model-bridge-helpers.mjs';
 // @ts-expect-error ESM plugin module without .d.ts
-import { apply as applySessionReaper } from '../../../../dsh-bundles/lobsterai-host/plugins/session-reaper.mjs';
+import { apply as applySessionReaper } from '../../../../dsh-bundles/novapath-host/plugins/session-reaper.mjs';
 // @ts-expect-error ESM helper module without .d.ts
-import { DEFAULT_IDLE_TTL_MS, DEFAULT_MAX_LIVE_AGENTS, DEFAULT_OVERFLOW_MIN_IDLE_MS, DEFAULT_REAP_INTERVAL_MS, DEFAULT_WARM_IDLE_TTL_MS, DEFAULT_WARM_SESSIONS, isAgentSafeToReap, resolveSessionReaperConfig, selectIdleAgentsToReap } from '../../../../dsh-bundles/lobsterai-host/plugins/session-reaper-helpers.mjs';
+import { DEFAULT_IDLE_TTL_MS, DEFAULT_MAX_LIVE_AGENTS, DEFAULT_OVERFLOW_MIN_IDLE_MS, DEFAULT_REAP_INTERVAL_MS, DEFAULT_WARM_IDLE_TTL_MS, DEFAULT_WARM_SESSIONS, isAgentSafeToReap, resolveSessionReaperConfig, selectIdleAgentsToReap } from '../../../../dsh-bundles/novapath-host/plugins/session-reaper-helpers.mjs';
 // @ts-expect-error ESM state module without .d.ts
-import { getHostState } from '../../../../dsh-bundles/lobsterai-host/plugins/shared-state.mjs';
+import { getHostState } from '../../../../dsh-bundles/novapath-host/plugins/shared-state.mjs';
 
 interface Candidate {
   sessionId: string;
@@ -50,12 +50,12 @@ describe('session-reaper-helpers', () => {
     });
 
     expect(resolveSessionReaperConfig({
-      LOBSTERAI_DSH_IDLE_TTL_MS: '5000',
-      LOBSTERAI_DSH_WARM_IDLE_TTL_MS: '10000',
-      LOBSTERAI_DSH_WARM_SESSIONS: '1',
-      LOBSTERAI_DSH_MAX_LIVE_AGENTS: '4',
-      LOBSTERAI_DSH_OVERFLOW_MIN_IDLE_MS: '2000',
-      LOBSTERAI_DSH_REAP_INTERVAL_MS: '1000',
+      NOVAPATH_DSH_IDLE_TTL_MS: '5000',
+      NOVAPATH_DSH_WARM_IDLE_TTL_MS: '10000',
+      NOVAPATH_DSH_WARM_SESSIONS: '1',
+      NOVAPATH_DSH_MAX_LIVE_AGENTS: '4',
+      NOVAPATH_DSH_OVERFLOW_MIN_IDLE_MS: '2000',
+      NOVAPATH_DSH_REAP_INTERVAL_MS: '1000',
     })).toEqual({
       idleTtlMs: 5_000,
       warmIdleTtlMs: 10_000,

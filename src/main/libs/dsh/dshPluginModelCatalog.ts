@@ -63,7 +63,7 @@ export interface RawDshModelCatalog {
 }
 
 const DEFAULT_EXCLUDED_BUILTIN_PROVIDERS = new Set<string>([
-  OpenClawProviderId.LobsteraiServer,
+  OpenClawProviderId.NovapathServer,
   'deepseek-account',
 ]);
 
@@ -105,7 +105,7 @@ function parseReasoningMeta(raw: unknown): {
 
 /**
  * Extracts third-party DSH plugin models from DSH's `models/catalog`,
- * excluding providers synced by LobsterAI itself and reserved built-ins.
+ * excluding providers synced by Novapath itself and reserved built-ins.
  */
 export function extractDshPluginModels(
   catalog: RawDshModelCatalog | null | undefined,
@@ -184,7 +184,7 @@ export function extractDshPluginModels(
 
 /**
  * Splits a `<provider>/<model>` reference while keeping provider IDs verbatim
- * (without applying LobsterAI's built-in provider alias rewriting).
+ * (without applying Novapath's built-in provider alias rewriting).
  */
 export function parseRawProviderModelRef(
   ref: string | null | undefined,
@@ -211,7 +211,7 @@ export function findDshPluginModel(
 }
 
 /**
- * Maps DSH `reasoning.efforts` into LobsterAI's `ModelThinkingConfig` when the
+ * Maps DSH `reasoning.efforts` into Novapath's `ModelThinkingConfig` when the
  * plugin model advertises standard reasoning effort levels.
  */
 export function buildModelThinkingConfigFromDshEfforts(

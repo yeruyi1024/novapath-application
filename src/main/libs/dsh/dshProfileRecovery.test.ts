@@ -37,12 +37,12 @@ function blockPatchReplacement() {
 
 beforeEach(() => {
   home = fs.mkdtempSync(path.join(os.tmpdir(), 'lobster-配置 恢复-'));
-  profile = path.join(home, 'profiles', 'lobsterai');
+  profile = path.join(home, 'profiles', 'novapath');
   fs.mkdirSync(profile, { recursive: true });
   patch = path.join(profile, ProfileFile.Patch);
   common = path.join(home, ProfileFile.Patch);
   manifest = path.join(profile, ProfileFile.Manifest);
-  archive = path.join(profile, '.lobsterai-recovery');
+  archive = path.join(profile, '.novapath-recovery');
   snapshot = path.join(archive, 'last-good.json');
   fs.writeFileSync(manifest, installed);
 });
@@ -279,7 +279,7 @@ describe('extension startup evidence', () => {
     const diagnostics = new ExtensionBootDiagnostics();
     diagnostics.observe('throw new Error("failed to parse patches")');
     expect(diagnostics.canFallback).toBe(false);
-    diagnostics.observe('Error: dsh: failed to parse patches C:\\profiles\\lobsterai\\cordis.patch.yml: YAMLParseError');
+    diagnostics.observe('Error: dsh: failed to parse patches C:\\profiles\\novapath\\cordis.patch.yml: YAMLParseError');
     expect(diagnostics.canFallback).toBe(true);
     diagnostics.observe('EADDRINUSE');
     expect(diagnostics.canFallback).toBe(false);

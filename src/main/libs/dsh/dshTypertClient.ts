@@ -1,6 +1,6 @@
 // Authenticated Node.js client for DeepSeek Harness (DSH) Typert HTTP RPC,
 // WebSocket multiplexed streams (/api/remote.mux), forwarded Host waterfall
-// events ($events -> $events/result), and LobsterAI's owner-only /api/lobsterai/ops.
+// events ($events -> $events/result), and Novapath's owner-only /api/novapath/ops.
 //
 // Zero Electron imports — safe for unit tests and CLI tooling.
 
@@ -960,7 +960,7 @@ export class DshTypertClient extends EventEmitter {
   }
 
   /**
-   * Invoke LobsterAI's owner-only host operations endpoint (`POST /api/lobsterai/ops`).
+   * Invoke Novapath's owner-only host operations endpoint (`POST /api/novapath/ops`).
    */
   async callOps<TResult = Record<string, unknown>>(
     action: DshOpsAction,

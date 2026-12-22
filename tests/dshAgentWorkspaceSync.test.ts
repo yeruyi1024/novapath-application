@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 
 import { afterEach, expect, test, vi } from 'vitest';
 
-const helper = pathToFileURL(path.resolve('dsh-bundles/lobsterai-host/plugins/agent-workspace-sync.mjs')).href;
+const helper = pathToFileURL(path.resolve('dsh-bundles/novapath-host/plugins/agent-workspace-sync.mjs')).href;
 const cacheModule = path.resolve('vendor/dsh-runtime/current/node_modules/@deepseek-ai/dsh-session-projection-cache/lib/index.js');
 const scratch: string[] = [];
 

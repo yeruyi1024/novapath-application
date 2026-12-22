@@ -38,7 +38,7 @@ export async function stagePluginUpdate(
         throw new Error('Local dependency cannot be safely relocated');
       }
     }
-    const manifest = { name: 'lobsterai-dsh-profile', private: true, type: 'module', dependencies: original.dependencies };
+    const manifest = { name: 'novapath-dsh-profile', private: true, type: 'module', dependencies: original.dependencies };
     await fs.writeFile(file, JSON.stringify(manifest));
     await fs.writeFile(path.join(profile, 'pnpm-workspace.yaml'),
       'packages:\n  - .\nnodeLinker: hoisted\nautoInstallPeers: false\nignoreScripts: true\n');

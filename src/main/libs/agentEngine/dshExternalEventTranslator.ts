@@ -108,7 +108,7 @@ export function buildExternalDshMessageId(
   partKind: DshExternalMessagePartKind,
 ): string {
   const hash = createHash('sha256')
-    .update(`lobsterai:dsh-external:${dshSessionId}:${seq}:${partKind}`)
+    .update(`novapath:dsh-external:${dshSessionId}:${seq}:${partKind}`)
     .digest();
   // Set version 5 nibble & RFC 4122 variant bits for valid UUID formatting.
   hash[6] = (hash[6] & 0x0f) | 0x50;
@@ -119,15 +119,15 @@ export function buildExternalDshMessageId(
 
 /**
  * Deterministic W3C 32-hex trace ID matching `deriveExternalTurnTraceId` in
- * `dsh-bundles/lobsterai-host/plugins/ops-rpc-helpers.mjs`, allowing
- * `OpenClawTokenProxy`, `lobsterai-server` credit ledger, and
+ * `dsh-bundles/novapath-host/plugins/ops-rpc-helpers.mjs`, allowing
+ * `OpenClawTokenProxy`, `novapath-server` credit ledger, and
  * `CoworkTurnUsageService` to correlate externally driven DSH turns.
  */
 export function deriveExternalTurnTraceId(dshSessionId: string, seq: number): string | null {
   const sid = dshSessionId.trim();
   if (!sid || !Number.isInteger(seq) || seq < 0) return null;
   const hex = createHash('sha256')
-    .update(`lobsterai:dsh-external-trace:${sid}:${seq}`)
+    .update(`novapath:dsh-external-trace:${sid}:${seq}`)
     .digest('hex')
     .slice(0, 32);
   return /^0+$/.test(hex) ? `1${hex.slice(1)}` : hex;
@@ -541,7 +541,7 @@ function isPathInsideDir(target: string, dir: string, sep: string): boolean {
 }
 
 /**
- * Matches an externally created DSH session's `cwd` against LobsterAI's
+ * Matches an externally created DSH session's `cwd` against Novapath's
  * configured agents (exact working directory match first, then deepest
  * containing agent directory), falling back to `'main'`.
  *

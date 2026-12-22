@@ -68,7 +68,7 @@ describe('createDshAgentRulesProvider', () => {
   });
 
   test('reads disk SOUL.md and IDENTITY.md with fallback to SQLite fields', async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-agent-rules-read-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-agent-rules-read-'));
     tempDirs.push(root);
     const wsDir = path.join(root, 'agent-weekly');
     fs.mkdirSync(wsDir, { recursive: true });
@@ -101,7 +101,7 @@ describe('createDshAgentRulesProvider', () => {
   });
 
   test('saves rules atomically to the current agent SOUL.md, updates SQLite, and notifies listeners without touching other agents', async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-agent-rules-save-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-agent-rules-save-'));
     tempDirs.push(root);
 
     const agents = new Map<string, Agent>([
@@ -158,7 +158,7 @@ describe('createDshAgentRulesProvider', () => {
   });
 
   test('supports append mode with deduplication and preserves existing description when omitted', async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-agent-rules-append-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-agent-rules-append-'));
     tempDirs.push(root);
     const wsDir = path.join(root, 'agent-weekly');
     fs.mkdirSync(wsDir, { recursive: true });
@@ -210,7 +210,7 @@ describe('createDshAgentRulesProvider', () => {
   });
 
   test('validates missing agent, empty rules, invalid mode/action, and max length', async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-agent-rules-err-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-agent-rules-err-'));
     tempDirs.push(root);
     const agent = makeAgent();
     const provider = createDshAgentRulesProvider({

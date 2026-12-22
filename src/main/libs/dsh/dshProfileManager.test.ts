@@ -27,7 +27,7 @@ import {
 const tempDirs: string[] = [];
 
 function createTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-dsh-profile-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-dsh-profile-'));
   tempDirs.push(dir);
   return dir;
 }
@@ -44,7 +44,7 @@ afterEach(() => {
 describe('mergeAppOwnedProfileManifest', () => {
   test('initializes core bundle order and links host bundle', () => {
     const result = mergeAppOwnedProfileManifest(null, {
-      hostBundleDir: '/opt/lobsterai/dsh-bundles/lobsterai-host',
+      hostBundleDir: '/opt/novapath/dsh-bundles/novapath-host',
     });
 
     expect(result.bundles).toEqual([
@@ -59,10 +59,10 @@ describe('mergeAppOwnedProfileManifest', () => {
 
   test('preserves user-installed bundles and dependencies across upgrades', () => {
     const existing = {
-      name: 'lobsterai-dsh-profile',
+      name: 'novapath-dsh-profile',
       private: true,
       dependencies: {
-        '@lobsterai/dsh-bundle': 'file:///old/path',
+        '@novapath/dsh-bundle': 'file:///old/path',
         '@xmanrui/dsh-im': '1.2.0',
         '@deepseek-ai/dsh-subagent-claude-code': '0.2.2-rc.5',
       },
@@ -80,8 +80,8 @@ describe('mergeAppOwnedProfileManifest', () => {
     };
 
     const result = mergeAppOwnedProfileManifest(existing, {
-      hostBundleDir: '/new/lobsterai/dsh-bundles/lobsterai-host',
-      channelsBundleDir: '/new/lobsterai/dsh-bundles/lobsterai-channels',
+      hostBundleDir: '/new/novapath/dsh-bundles/novapath-host',
+      channelsBundleDir: '/new/novapath/dsh-bundles/novapath-channels',
     });
 
     expect(result.bundles).toEqual([
@@ -99,8 +99,8 @@ describe('mergeAppOwnedProfileManifest', () => {
       '@deepseek-ai/dsh-subagent-claude-code',
     ]);
     expect(result.manifest.dependencies?.['@xmanrui/dsh-im']).toBe('1.2.0');
-    expect(result.manifest.dependencies?.[DSH_HOST_BUNDLE_NAME]).toContain('/new/lobsterai/dsh-bundles/lobsterai-host');
-    expect(result.manifest.dependencies?.[DSH_CHANNELS_BUNDLE_NAME]).toContain('/new/lobsterai/dsh-bundles/lobsterai-channels');
+    expect(result.manifest.dependencies?.[DSH_HOST_BUNDLE_NAME]).toContain('/new/novapath/dsh-bundles/novapath-host');
+    expect(result.manifest.dependencies?.[DSH_CHANNELS_BUNDLE_NAME]).toContain('/new/novapath/dsh-bundles/novapath-channels');
   });
 });
 
@@ -320,7 +320,7 @@ describe('prepareDshLaunchEntry', () => {
     expect(output.packageManager.command).toBe(process.execPath);
     expect(output.packageManager.args.map((p) => fs.realpathSync(p))).toEqual([fs.realpathSync(pnpmEntry)]);
     expect(output.packageManager.env.ELECTRON_RUN_AS_NODE).toBe('1');
-    expect(output.packageManager.env.LOBSTERAI_NPM_BIN_DIR).toBe('/fake/npm/bin');
+    expect(output.packageManager.env.NOVAPATH_NPM_BIN_DIR).toBe('/fake/npm/bin');
     expect(output.packageManager.env.PATH).toBe('/fake/shims');
   });
 
@@ -347,8 +347,8 @@ describe('writeDshCliShim', () => {
 
     const posixShim = writeDshCliShim({
       binDir,
-      electronPath: '/Applications/LobsterAI.app/Contents/MacOS/LobsterAI',
-      runtimeEntryPath: '/Applications/LobsterAI.app/Contents/Resources/dsh-launcher/launch.mjs',
+      electronPath: '/Applications/Novapath.app/Contents/MacOS/Novapath',
+      runtimeEntryPath: '/Applications/Novapath.app/Contents/Resources/dsh-launcher/launch.mjs',
       profileDir: path.join(root, 'dsh-profile'),
       dshHomeDir: path.join(root, 'dsh-home'),
       platform: 'darwin',
@@ -367,10 +367,10 @@ describe('writeDshCliShim', () => {
 
     const winShim = writeDshCliShim({
       binDir,
-      electronPath: 'C:\\Program Files\\LobsterAI\\LobsterAI.exe',
-      runtimeEntryPath: 'C:\\Users\\demo\\AppData\\Roaming\\LobsterAI\\dsh-home\\dsh-launcher\\launch.mjs',
-      profileDir: 'C:\\Users\\demo\\AppData\\Roaming\\LobsterAI\\dsh-profile',
-      dshHomeDir: 'C:\\Users\\demo\\AppData\\Roaming\\LobsterAI\\dsh-home',
+      electronPath: 'C:\\Program Files\\Novapath\\Novapath.exe',
+      runtimeEntryPath: 'C:\\Users\\demo\\AppData\\Roaming\\Novapath\\dsh-home\\dsh-launcher\\launch.mjs',
+      profileDir: 'C:\\Users\\demo\\AppData\\Roaming\\Novapath\\dsh-profile',
+      dshHomeDir: 'C:\\Users\\demo\\AppData\\Roaming\\Novapath\\dsh-home',
       platform: 'win32',
     });
     expect(path.basename(winShim)).toBe('dsh.cmd');
@@ -388,7 +388,7 @@ describe('writeDshCliShim', () => {
   });
 
   test.skipIf(process.platform === 'win32')(
-    'POSIX shim strips official env vars, defaults --profile lobsterai, and runs bundled pnpm launcher even with empty PATH',
+    'POSIX shim strips official env vars, defaults --profile novapath, and runs bundled pnpm launcher even with empty PATH',
     () => {
       const root = createTempDir();
       const dshHomeDir = path.join(root, 'dsh-home');
@@ -428,7 +428,7 @@ describe('writeDshCliShim', () => {
         };
       };
 
-      // 1. Flag-only invocation defaults --profile lobsterai & scrubs all official env vars.
+      // 1. Flag-only invocation defaults --profile novapath & scrubs all official env vars.
       const dumpRes = runShim(['--dump-config']);
       expect(dumpRes.args).toEqual(['--profile', DSH_PROFILE_NAME, '--dump-config']);
       expect(dumpRes.packageManager?.command).toBe(process.execPath);
@@ -448,10 +448,10 @@ describe('writeDshCliShim', () => {
         ELECTRON_RUN_AS_NODE: '1',
       });
 
-      // 2. Zero-arg invocation defaults --profile lobsterai.
+      // 2. Zero-arg invocation defaults --profile novapath.
       expect(runShim([]).args).toEqual(['--profile', DSH_PROFILE_NAME]);
 
-      // 3. `plugin` subcommand injects --profile lobsterai after `plugin` when omitted.
+      // 3. `plugin` subcommand injects --profile novapath after `plugin` when omitted.
       expect(runShim(['plugin', 'add', '@foo/bar']).args).toEqual([
         'plugin',
         '--profile',
@@ -483,10 +483,10 @@ describe('writeDshCliShim', () => {
 
     const shim = writeDshCliShim({
       binDir,
-      electronPath: '/Applications/LobsterAI.app/Contents/MacOS/LobsterAI',
+      electronPath: '/Applications/Novapath.app/Contents/MacOS/Novapath',
       runtimeEntryPath: '/runtime/lib/bin.js',
       launcherPath,
-      profileDir: path.join(dshHomeDir, 'profiles', 'lobsterai'),
+      profileDir: path.join(dshHomeDir, 'profiles', 'novapath'),
       dshHomeDir,
       platform: 'darwin',
     });

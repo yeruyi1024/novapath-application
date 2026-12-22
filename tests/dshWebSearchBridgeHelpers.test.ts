@@ -3,7 +3,7 @@ import { pathToFileURL } from 'url';
 import { describe, expect, test } from 'vitest';
 
 const HELPERS_URL = pathToFileURL(
-  path.resolve('dsh-bundles/lobsterai-host/plugins/web-search-bridge-helpers.mjs'),
+  path.resolve('dsh-bundles/novapath-host/plugins/web-search-bridge-helpers.mjs'),
 ).href;
 
 type WebSearchBridgeHelpers = {
@@ -88,14 +88,14 @@ describe('web-search-bridge-helpers', () => {
       baseURL: h.DEEPSEEK_SEARCH_DEFAULT_BASE_URL,
     });
 
-    // LobsterAI plan provider (shared account) -> MUST NEVER use DeepSeek native search.
+    // Novapath plan provider (shared account) -> MUST NEVER use DeepSeek native search.
     expect(h.resolveDeepSeekNativeSearchTarget({
-      llmProvider: 'lobsterai-server',
+      llmProvider: 'novapath-server',
       providerAuth: { apiKey: 'plan-proxy-token', baseURL: 'http://127.0.0.1:5000/v1' },
       searchPolicy: 'allow_all',
     })).toBeNull();
     expect(h.resolveDeepSeekNativeSearchTarget({
-      llmProvider: 'lobsterai-server',
+      llmProvider: 'novapath-server',
       providerAuth: { apiKey: 'plan-proxy-token', baseURL: 'https://api.deepseek.com/v1' },
       searchPolicy: 'allow_all',
     })).toBeNull();
@@ -134,7 +134,7 @@ describe('web-search-bridge-helpers', () => {
 
     // Non-DeepSeek & plan models are ready when in-app bridge is configured.
     expect(h.isUnifiedWebSearchReady({
-      llmProvider: 'lobsterai-server',
+      llmProvider: 'novapath-server',
       skillsPolicy: openPolicy,
       bridgeUrl: 'http://127.0.0.1:41234',
       browserSearchEnabled: true,
@@ -178,13 +178,13 @@ describe('web-search-bridge-helpers', () => {
 
     // Per-agent allowedSkillIds excluding web-search hides web_search for that expert only.
     expect(h.isUnifiedWebSearchReady({
-      llmProvider: 'lobsterai-server',
+      llmProvider: 'novapath-server',
       skillsPolicy: openPolicy,
       allowedSkillIds: ['docx', 'xlsx'],
       bridgeUrl: 'http://127.0.0.1:41234',
     })).toBe(false);
     expect(h.isUnifiedWebSearchReady({
-      llmProvider: 'lobsterai-server',
+      llmProvider: 'novapath-server',
       skillsPolicy: openPolicy,
       allowedSkillIds: ['docx', 'web-search'],
       bridgeUrl: 'http://127.0.0.1:41234',

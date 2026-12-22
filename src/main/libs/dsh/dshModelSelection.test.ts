@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'vitest';
 
 import { OpenClawProviderId } from '../../../shared/providers/constants';
-import { LobsterAIRequestCapability } from '../../../shared/providers/lobsterAIRequestOptions';
 import { ModelRuntimeProfile } from '../../../shared/providers/modelRuntimeProfiles';
 import {
   type ModelThinkingConfig,
   ModelThinkingLevel,
   OpenClawThinkingLevel,
 } from '../../../shared/providers/modelThinking';
+import { NovapathRequestCapability } from '../../../shared/providers/novapathRequestOptions';
 import { resolveEffectiveDshReasoningEffort } from './dshModelSelection';
 
 const GLM_THINKING_CONFIG: ModelThinkingConfig = {
@@ -24,18 +24,18 @@ describe('resolveEffectiveDshReasoningEffort', () => {
     const metadata = {
       supportsThinking: true,
       thinkingConfig: GLM_THINKING_CONFIG,
-      requestCapabilities: [LobsterAIRequestCapability.OptionsV1],
+      requestCapabilities: [NovapathRequestCapability.OptionsV1],
     };
 
     expect(resolveEffectiveDshReasoningEffort({
-      providerId: OpenClawProviderId.LobsteraiServer,
+      providerId: OpenClawProviderId.NovapathServer,
       modelMetadata: metadata,
       sessionThinkingLevel: ModelThinkingLevel.Off,
       agentThinkingLevel: ModelThinkingLevel.Max,
     })).toBe(ModelThinkingLevel.Off);
 
     expect(resolveEffectiveDshReasoningEffort({
-      providerId: OpenClawProviderId.LobsteraiServer,
+      providerId: OpenClawProviderId.NovapathServer,
       modelMetadata: metadata,
       sessionThinkingLevel: ModelThinkingLevel.Max,
       agentThinkingLevel: ModelThinkingLevel.Off,
@@ -46,11 +46,11 @@ describe('resolveEffectiveDshReasoningEffort', () => {
     const metadata = {
       supportsThinking: true,
       thinkingConfig: GLM_THINKING_CONFIG,
-      requestCapabilities: [LobsterAIRequestCapability.OptionsV1],
+      requestCapabilities: [NovapathRequestCapability.OptionsV1],
     };
 
     expect(resolveEffectiveDshReasoningEffort({
-      providerId: OpenClawProviderId.LobsteraiServer,
+      providerId: OpenClawProviderId.NovapathServer,
       modelMetadata: metadata,
       sessionThinkingLevel: '',
       agentThinkingLevel: ModelThinkingLevel.Max,
@@ -58,7 +58,7 @@ describe('resolveEffectiveDshReasoningEffort', () => {
     })).toBe(ModelThinkingLevel.Max);
 
     expect(resolveEffectiveDshReasoningEffort({
-      providerId: OpenClawProviderId.LobsteraiServer,
+      providerId: OpenClawProviderId.NovapathServer,
       modelMetadata: metadata,
       sessionThinkingLevel: '',
       agentThinkingLevel: ModelThinkingLevel.Max,
@@ -70,32 +70,32 @@ describe('resolveEffectiveDshReasoningEffort', () => {
     const metadata = {
       supportsThinking: true,
       thinkingConfig: GLM_THINKING_CONFIG,
-      requestCapabilities: [LobsterAIRequestCapability.OptionsV1],
+      requestCapabilities: [NovapathRequestCapability.OptionsV1],
     };
 
     expect(resolveEffectiveDshReasoningEffort({
-      providerId: OpenClawProviderId.LobsteraiServer,
+      providerId: OpenClawProviderId.NovapathServer,
       modelMetadata: metadata,
       sessionThinkingLevel: '',
       agentThinkingLevel: '',
     })).toBe(ModelThinkingLevel.High);
 
     expect(resolveEffectiveDshReasoningEffort({
-      providerId: OpenClawProviderId.LobsteraiServer,
+      providerId: OpenClawProviderId.NovapathServer,
       modelMetadata: metadata,
       sessionThinkingLevel: ModelThinkingLevel.Low,
       agentThinkingLevel: ModelThinkingLevel.Max,
     })).toBe(ModelThinkingLevel.High);
 
     expect(resolveEffectiveDshReasoningEffort({
-      providerId: OpenClawProviderId.LobsteraiServer,
+      providerId: OpenClawProviderId.NovapathServer,
       modelMetadata: metadata,
       overrideThinkingLevel: '',
       sessionThinkingLevel: ModelThinkingLevel.Max,
     })).toBe(ModelThinkingLevel.High);
 
     expect(resolveEffectiveDshReasoningEffort({
-      providerId: OpenClawProviderId.LobsteraiServer,
+      providerId: OpenClawProviderId.NovapathServer,
       modelMetadata: metadata,
       overrideThinkingLevel: null,
       sessionThinkingLevel: ModelThinkingLevel.Off,
@@ -104,7 +104,7 @@ describe('resolveEffectiveDshReasoningEffort', () => {
 
   test('fails closed when lobsterai-options-v1 capability or thinkingConfig is missing', () => {
     expect(resolveEffectiveDshReasoningEffort({
-      providerId: OpenClawProviderId.LobsteraiServer,
+      providerId: OpenClawProviderId.NovapathServer,
       modelMetadata: {
         supportsThinking: true,
         thinkingConfig: GLM_THINKING_CONFIG,
@@ -114,7 +114,7 @@ describe('resolveEffectiveDshReasoningEffort', () => {
     })).toBeUndefined();
 
     expect(resolveEffectiveDshReasoningEffort({
-      providerId: OpenClawProviderId.LobsteraiServer,
+      providerId: OpenClawProviderId.NovapathServer,
       modelMetadata: {
         supportsThinking: true,
       },
@@ -122,9 +122,9 @@ describe('resolveEffectiveDshReasoningEffort', () => {
     })).toBeUndefined();
   });
 
-  test('forces max reasoning effort for lobsterai-server Kimi K3 profile', () => {
+  test('forces max reasoning effort for novapath-server Kimi K3 profile', () => {
     expect(resolveEffectiveDshReasoningEffort({
-      providerId: OpenClawProviderId.LobsteraiServer,
+      providerId: OpenClawProviderId.NovapathServer,
       modelMetadata: {
         supportsThinking: true,
         runtimeProfile: ModelRuntimeProfile.MoonshotKimiK3,

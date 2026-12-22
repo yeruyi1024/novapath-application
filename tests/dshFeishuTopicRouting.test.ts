@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 
-const driverPath = '../dsh-bundles/lobsterai-channels/plugins/drivers/feishu.mjs';
+const driverPath = '../dsh-bundles/novapath-channels/plugins/drivers/feishu.mjs';
 
 afterEach(() => vi.unstubAllGlobals());
 

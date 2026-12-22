@@ -19,7 +19,7 @@ import { type DshWaterfallEvent, type DshWaterfallOutcome, DshWaterfallReceipt }
 
 const ROOT_DIR = process.cwd();
 const RUNTIME_DIR = path.join(ROOT_DIR, 'vendor', 'dsh-runtime', 'current');
-const HOST_BUNDLE_DIR = path.join(ROOT_DIR, 'dsh-bundles', 'lobsterai-host');
+const HOST_BUNDLE_DIR = path.join(ROOT_DIR, 'dsh-bundles', 'novapath-host');
 const HAS_DSH_RUNTIME =
   process.platform !== 'win32'
   && fs.existsSync(path.join(RUNTIME_DIR, 'lib', 'bin.js'))
@@ -137,7 +137,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: lobster_enable_tools', 
   test(
     'isolates lobster_enable_tools across sessions and enforces it in native and PTC calls',
     async () => {
-      const tempRoot = createTempDir('lobsterai-dsh-disclosure-e2e-');
+      const tempRoot = createTempDir('novapath-dsh-disclosure-e2e-');
       const userDataDir = path.join(tempRoot, 'userData');
       const skillsDir = path.join(tempRoot, 'skills');
       const workspaceDir = path.join(tempRoot, 'workspace');
@@ -224,18 +224,18 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: lobster_enable_tools', 
             inputSchema: { type: 'object', properties: {} },
           },
           {
-            name: 'lobsterai_render_html_to_image',
+            name: 'novapath_render_html_to_image',
             description: 'Mock HTML render tool',
             inputSchema: { type: 'object', properties: {} },
           },
           {
-            name: 'lobsterai_skin_manage',
+            name: 'novapath_skin_manage',
             description: 'Mock skin manage tool',
             inputSchema: { type: 'object', properties: {} },
           },
         ]);
 
-        const created = await client.createSession({ cwd: workspaceDir, agentPreset: 'lobsterai' });
+        const created = await client.createSession({ cwd: workspaceDir, agentPreset: 'novapath' });
         await manager.bindSessionContext({
           sessionId: created.sessionId,
           agentId: 'main',
@@ -283,8 +283,8 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: lobster_enable_tools', 
         expect(firstStepTools).not.toContain('ask_user_question');
         expect(firstStepTools).not.toContain('todo_write');
         expect(firstStepTools).not.toContain(DisclosureTool.ListWindows);
-        expect(firstStepTools).not.toContain('lobsterai_render_html_to_image');
-        expect(firstStepTools).not.toContain('lobsterai_skin_manage');
+        expect(firstStepTools).not.toContain('novapath_render_html_to_image');
+        expect(firstStepTools).not.toContain('novapath_skin_manage');
         expect(firstStepTools).toContain('subagent');
         expect(firstStepTools).not.toContain('delegate_agent');
         expect(firstStepTools).not.toContain('list_collaborator_agents');
@@ -311,7 +311,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: lobster_enable_tools', 
         expect(secondStepTools.sort()).toEqual([...firstStepTools, DisclosureTool.ListWindows].sort());
 
         // A direct call by a second session must not reuse the first one's unlock.
-        const other = await client.createSession({ cwd: workspaceDir, agentPreset: 'lobsterai' });
+        const other = await client.createSession({ cwd: workspaceDir, agentPreset: 'novapath' });
         await manager.bindSessionContext({
           sessionId: other.sessionId, agentId: 'main', coworkSessionId: 'cw-disclosure-2',
           permissionPreset: DshPermissionPreset.WorkspaceWrite,
@@ -365,7 +365,7 @@ describe.skipIf(!HAS_DSH_RUNTIME)('Real DSH Runtime E2E: lobster_enable_tools', 
 });
 
 test.skipIf(!HAS_DSH_RUNTIME)('sensitive plugin calls require a fresh local confirmation even with an earlier allow', async () => {
-  const temp = createTempDir('lobsterai-plugin-approval-');
+  const temp = createTempDir('novapath-plugin-approval-');
   const manager = new DshHostManager({
     userDataDir: temp, skillsDir: temp, runtimeDir: RUNTIME_DIR,
     hostBundleDir: HOST_BUNDLE_DIR, executablePath: process.execPath, skipElectronRunAsNode: true,
@@ -379,7 +379,7 @@ test.skipIf(!HAS_DSH_RUNTIME)('sensitive plugin calls require a fresh local conf
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(marker, '');
   fs.writeFileSync(path.join(profile, 'package.json'), JSON.stringify({
-    name: 'lobsterai-dsh-profile', private: true, type: 'module', dependencies: { [name]: '1.0.0' },
+    name: 'novapath-dsh-profile', private: true, type: 'module', dependencies: { [name]: '1.0.0' },
     dsh: { profile: { bundles: [name] } },
   }));
   fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({
@@ -418,7 +418,7 @@ test.skipIf(!HAS_DSH_RUNTIME)('sensitive plugin calls require a fresh local conf
     const client = manager.getClient();
     await manager.syncProviders({ providers: [{ id: 'mock-openai', displayName: 'Mock', api: 'openai-completions',
       baseURL: origin + '/v1', apiKey: 'mock', models: [{ id: 'mock-gpt', name: 'Mock', contextWindow: 64000, maxTokens: 4096 }] }] });
-    const { sessionId } = await client.createSession({ cwd: temp, agentPreset: 'lobsterai' });
+    const { sessionId } = await client.createSession({ cwd: temp, agentPreset: 'novapath' });
     await manager.setPermissionPreset(DshPermissionPreset.WorkspaceWrite, sessionId);
     await client.selectModel({ sessionId, provider: 'mock-openai', model: 'mock-gpt' });
     expect(await client.callOps(DshOpsAction.WorkbenchModelSource, { sessionId })).toBe(WorkbenchModelSource.Configured);
@@ -449,7 +449,7 @@ test.skipIf(!HAS_DSH_RUNTIME)('sensitive plugin calls require a fresh local conf
 }, 60_000);
 
 test.skipIf(!HAS_DSH_RUNTIME)('real owner host correlates admission, cancellation, and a waterfall receipt across restart', async () => {
-  const temp = createTempDir('lobsterai-dsh-remote-e2e-');
+  const temp = createTempDir('novapath-dsh-remote-e2e-');
   const skillsDir = path.join(temp, 'skills');
   const skillDir = path.join(skillsDir, 'evidence-check');
   fs.mkdirSync(skillDir, { recursive: true });
@@ -483,7 +483,7 @@ test.skipIf(!HAS_DSH_RUNTIME)('real owner host correlates admission, cancellatio
     expect(await client.supportsWaterfallReceipts()).toBe(true);
     await manager.syncProviders({ providers: [{ id: 'mock-openai', displayName: 'Mock OpenAI', api: 'openai-completions',
       baseURL: origin + '/v1', apiKey: 'mock-key', models: [{ id: 'mock-gpt', name: 'Mock', contextWindow: 64000, maxTokens: 4096 }] }] });
-    const { sessionId } = await client.createSession({ cwd: temp, agentPreset: 'lobsterai' });
+    const { sessionId } = await client.createSession({ cwd: temp, agentPreset: 'novapath' });
     await manager.bindSessionContext({ sessionId, agentId: 'main', coworkSessionId: 'cw', userQuestionsDisabled: false });
     await client.selectModel({ sessionId, provider: 'mock-openai', model: 'mock-gpt' });
     const inspect = (requestId: string) => client.callOps(DshOpsAction.InspectRemoteTurn, { sessionId, requestId });
@@ -585,13 +585,13 @@ test.skipIf(!HAS_DSH_RUNTIME)('real owner host correlates admission, cancellatio
 }, 120_000);
 
 test.skipIf(!HAS_DSH_RUNTIME)('real owner host scopes mobile permission changes to the authorized session', async () => {
-  const temp = createTempDir('lobsterai-dsh-mobile-permission-');
+  const temp = createTempDir('novapath-dsh-mobile-permission-');
   const manager = new DshHostManager({ userDataDir: temp, skillsDir: path.join(temp, 'skills'), runtimeDir: RUNTIME_DIR,
     hostBundleDir: HOST_BUNDLE_DIR, executablePath: process.execPath, skipElectronRunAsNode: true, bootTimeoutMs: 45_000 });
   try {
     await manager.start();
     const client = manager.getClient();
-    const { sessionId } = await client.createSession({ cwd: temp, agentPreset: 'lobsterai' });
+    const { sessionId } = await client.createSession({ cwd: temp, agentPreset: 'novapath' });
     const initial = await manager.setPermissionPreset(DshPermissionPreset.WorkspaceWrite);
     const revoke = () => { throw new Error('permit expired'); };
     await expect(manager.setPermissionPreset(DshPermissionPreset.FullAccess, sessionId, revoke, true))
@@ -609,7 +609,7 @@ test.skipIf(!HAS_DSH_RUNTIME)('real owner host scopes mobile permission changes 
 }, 90_000);
 
 test.skipIf(!HAS_DSH_RUNTIME)('real owner host persists model, context-only, and rejected operations across restart', async () => {
-  const temp = createTempDir('lobsterai-dsh-model-receipt-');
+  const temp = createTempDir('novapath-dsh-model-receipt-');
   const budgets: number[] = [];
   const { origin } = await startServer((req, res) => {
     const chunks: Buffer[] = [];
@@ -629,7 +629,7 @@ test.skipIf(!HAS_DSH_RUNTIME)('real owner host persists model, context-only, and
     const selection = { provider: 'mock-openai', model: 'mock-gpt' };
     await manager.syncProviders({ providers: [{ id: selection.provider, displayName: 'Mock OpenAI', api: 'openai-completions',
       baseURL: origin + '/v1', apiKey: 'mock-key', models: [{ id: selection.model, name: 'Mock', contextWindow: 64000, maxTokens: 32768 }] }] });
-    const { sessionId } = await client.createSession({ cwd: temp, agentPreset: 'lobsterai' });
+    const { sessionId } = await client.createSession({ cwd: temp, agentPreset: 'novapath' });
     const request = (operationId: string) => ({ sessionId, coworkSessionId: 'cw', operationId,
       targetHash: createHash('sha256').update(operationId).digest('hex') });
     const applied = request('switch-model');
@@ -679,12 +679,13 @@ test.skipIf(!HAS_DSH_RUNTIME).each([
   { command: 'pwd', replaceTarget: false },
   { command: 'rm -- original.txt', replaceTarget: true },
 ])('real owner host binds the working directory and deletion targets for $command', async ({ command, replaceTarget }) => {
-  const temp = createTempDir('lobsterai-dsh-bash-cwd-');
+  const temp = createTempDir('novapath-dsh-bash-cwd-');
   const moved = path.join(temp, 'working-directory-after-start');
   fs.mkdirSync(moved);
   // DSH 0.3 reserves changes to the workspace-write boundary for the host.
   // Exercise a host-selected directory different from the session's initial cwd.
-  const hostBundleDir = path.join(temp, 'test-host');
+  const hostBundleDir = path.join(temp, 'dsh-bundles', 'test-host');
+  fs.cpSync(path.join(ROOT_DIR, 'src/shared/config/services.json'), path.join(temp, 'src/shared/config/services.json'));
   fs.cpSync(HOST_BUNDLE_DIR, hostBundleDir, { recursive: true });
   fs.appendFileSync(path.join(hostBundleDir, 'cordis.patch.yml'),
     "\n- insert:\n    - id: test-owner-cwd\n      name: './plugins/test-owner-cwd.mjs'\n");
@@ -724,7 +725,7 @@ test.skipIf(!HAS_DSH_RUNTIME).each([
     const client = manager.getClient();
     await manager.syncProviders({ providers: [{ id: 'mock-openai', displayName: 'Mock OpenAI', api: 'openai-completions',
       baseURL: origin + '/v1', apiKey: 'mock-key', models: [{ id: 'mock-gpt', name: 'Mock', contextWindow: 64000, maxTokens: 4096 }] }] });
-    const { sessionId } = await client.createSession({ cwd: temp, agentPreset: 'lobsterai' });
+    const { sessionId } = await client.createSession({ cwd: temp, agentPreset: 'novapath' });
     await manager.bindSessionContext({ sessionId, agentId: 'main', coworkSessionId: 'cw', remoteRequestId: 'turn', remoteAllowedAgentIds: [] });
     await client.selectModel({ sessionId, provider: 'mock-openai', model: 'mock-gpt' });
     const question = Promise.withResolvers<DshWaterfallEvent>();
@@ -755,7 +756,7 @@ test.skipIf(!HAS_DSH_RUNTIME).each([
 }, 65_000);
 
 test.skipIf(!HAS_DSH_RUNTIME || process.platform !== 'darwin').each(['direct', 'timestamped', 'permanent', 'trash-cli'])('a native %s deletion exposes its bound Bash operation and honours denial', async variant => {
-  const temp = createTempDir('lobsterai-dsh-escalation-');
+  const temp = createTempDir('novapath-dsh-escalation-');
   const source = path.join(os.homedir(), 'Desktop', path.basename(temp) + '.jpg');
   const { name } = path.parse(source);
   let command = variant === 'timestamped'
@@ -786,7 +787,7 @@ test.skipIf(!HAS_DSH_RUNTIME || process.platform !== 'darwin').each(['direct', '
     const client = manager.getClient();
     await manager.syncProviders({ providers: [{ id: 'mock-openai', displayName: 'Mock OpenAI', api: 'openai-completions',
       baseURL: origin + '/v1', apiKey: 'mock-key', models: [{ id: 'mock-gpt', name: 'Mock', contextWindow: 64000, maxTokens: 4096 }] }] });
-    const { sessionId } = await client.createSession({ cwd: temp, agentPreset: 'lobsterai' });
+    const { sessionId } = await client.createSession({ cwd: temp, agentPreset: 'novapath' });
     await manager.setPermissionPreset(DshPermissionPreset.WorkspaceWrite, sessionId);
     await manager.bindSessionContext({ sessionId, agentId: 'main', coworkSessionId: 'cw', remoteRequestId: 'turn',
       permissionPreset: DshPermissionPreset.WorkspaceWrite, remoteAllowedAgentIds: [] });
@@ -838,7 +839,7 @@ test.skipIf(!HAS_DSH_RUNTIME || process.platform !== 'darwin').each(['direct', '
 
 test.skipIf(!HAS_DSH_RUNTIME)('the pinned PowerShell executor binds reviewed arguments and directory before launch', async () => {
   const { apply } = await import(pathToFileURL(path.join(RUNTIME_DIR, 'node_modules/@deepseek-ai/dsh-tool-pwsh/lib/index.js')).href);
-  const key = Symbol.for('lobsterai.pwshApproval.v1');
+  const key = Symbol.for('novapath.pwshApproval.v1');
   const args = { command: 'Get-Location', description: 'Show working directory' };
   const exec = { arguments: args, agent: {}, signal: new AbortController().signal };
   type Tool = { [key]: (execution: typeof exec) => Promise<string>; execute: (args: typeof exec.arguments, execution: typeof exec) => Promise<unknown> };
@@ -863,7 +864,7 @@ test.skipIf(!HAS_DSH_RUNTIME)('the pinned PowerShell executor binds reviewed arg
 
 test.skipIf(!HAS_DSH_RUNTIME)('the pinned Bash executor rejects a changed directory before starting a shell', async () => {
   const { apply } = await import(pathToFileURL(path.join(RUNTIME_DIR, 'node_modules/@deepseek-ai/dsh-tool-bash/lib/index.js')).href);
-  const key = Symbol.for('lobsterai.bashApprovalWorkdir.v1');
+  const key = Symbol.for('novapath.bashApprovalWorkdir.v1');
   const args = { command: 'pwd', description: 'Read the working directory' };
   const exec = { arguments: args, agent: {}, signal: new AbortController().signal };
   type Bash = { [key]: (execution: typeof exec) => Promise<string>; execute: (args: typeof exec.arguments, execution: typeof exec) => Promise<unknown> };
@@ -877,8 +878,8 @@ test.skipIf(!HAS_DSH_RUNTIME)('the pinned Bash executor rejects a changed direct
 });
 
 test.skipIf(!HAS_DSH_RUNTIME)('real owner host exposes attested write sandbox escalation for mobile approval and executes once approved', async () => {
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-dsh-write-approval-'));
-  const outsideDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-dsh-write-outside-'));
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-dsh-write-approval-'));
+  const outsideDir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-dsh-write-outside-'));
   const targetFile = path.join(outsideDir, 'lobster_write_probe.md');
   const content = '# Sandbox write probe\n\nApproved from mobile.\n';
   const origin = (await startServer((req, res) => {
@@ -919,7 +920,7 @@ test.skipIf(!HAS_DSH_RUNTIME)('real owner host exposes attested write sandbox es
         models: [{ id: 'mock-gpt', name: 'Mock', contextWindow: 64000, maxTokens: 4096 }],
       }],
     });
-    const { sessionId } = await client.createSession({ cwd: temp, agentPreset: 'lobsterai' });
+    const { sessionId } = await client.createSession({ cwd: temp, agentPreset: 'novapath' });
     await manager.setPermissionPreset(DshPermissionPreset.WorkspaceWrite, sessionId);
     await manager.bindSessionContext({
       sessionId,

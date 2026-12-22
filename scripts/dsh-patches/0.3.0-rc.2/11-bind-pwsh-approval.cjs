@@ -6,7 +6,7 @@ module.exports = {
   apply(root) {
     const file = path.join(root, 'node_modules/@deepseek-ai/dsh-tool-pwsh/lib/index.js');
     let source = fs.readFileSync(file, 'utf8');
-    const marker = 'lobsterai.pwshApproval.v1';
+    const marker = 'novapath.pwshApproval.v1';
     if (source.includes(marker)) return 'PowerShell approval binding already installed';
     function replace(from, to) {
       if (source.split(from).length !== 2) throw new Error('Pinned PowerShell implementation changed');

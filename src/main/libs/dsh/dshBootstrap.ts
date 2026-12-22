@@ -1,4 +1,4 @@
-// Main-process orchestration hub for DeepSeek Harness (DSH) as LobsterAI's
+// Main-process orchestration hub for DeepSeek Harness (DSH) as Novapath's
 // primary agent runtime.
 //
 // Owns:
@@ -8,7 +8,7 @@
 // - `LobsterMemoryService` (`<userData>/workspaces/<agentId>/` + FTS5)
 // - `LobsterScheduler` (SQLite-backed scheduled tasks -> DSH turns + IM delivery)
 // - `McpOAuthManager` (encrypted Remote MCP OAuth 2.1 PKCE token manager)
-// - `DshChannelsBridge` (retained IM platforms via `@lobsterai/dsh-channels`)
+// - `DshChannelsBridge` (retained IM platforms via `@novapath/dsh-channels`)
 // - Shared DSH plugin workbench (embedded and standalone)
 import type Database from 'better-sqlite3';
 import { app, BrowserWindow, safeStorage, session } from 'electron';

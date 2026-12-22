@@ -5,10 +5,6 @@ import {
   OpenClawProviderId,
 } from '../../../shared/providers/constants';
 import {
-  type LobsterAIRequestCapability,
-  supportsLobsterAIRequestOptionsV1,
-} from '../../../shared/providers/lobsterAIRequestOptions';
-import {
   ModelRuntimeProfile,
   type ModelRuntimeProfile as ModelRuntimeProfileType,
 } from '../../../shared/providers/modelRuntimeProfiles';
@@ -18,11 +14,15 @@ import {
   parseModelThinkingConfig,
   parseModelThinkingLevel,
 } from '../../../shared/providers/modelThinking';
+import {
+  type NovapathRequestCapability,
+  supportsNovapathRequestOptionsV1,
+} from '../../../shared/providers/novapathRequestOptions';
 
 export interface DshModelThinkingMetadata {
   supportsThinking?: boolean;
   thinkingConfig?: ModelThinkingConfig;
-  requestCapabilities?: readonly LobsterAIRequestCapability[];
+  requestCapabilities?: readonly NovapathRequestCapability[];
   runtimeProfile?: ModelRuntimeProfileType;
 }
 
@@ -58,12 +58,12 @@ function matchConfiguredThinkingLevel(
  * Resolve the effective DSH `reasoningEffort` for a turn or session patch.
  *
  * Rules:
- * - For `lobsterai-server` Kimi K3 (`runtimeProfile === 'moonshot-kimi-k3'`),
+ * - For `novapath-server` Kimi K3 (`runtimeProfile === 'moonshot-kimi-k3'`),
  *   always resolves to `max` (K3 is always-thinking).
- * - For `lobsterai-server` models with a valid `thinkingConfig` and
+ * - For `novapath-server` models with a valid `thinkingConfig` and
  *   `lobsterai-options-v1`, validates the requested/stored product level against
  *   `thinkingConfig.options` and falls back to `thinkingConfig.defaultLevel`.
- * - For `lobsterai-server` models without `lobsterai-options-v1` thinking config,
+ * - For `novapath-server` models without `lobsterai-options-v1` thinking config,
  *   returns `undefined` so stale levels from other models never leak onto them.
  * - For non-server providers, returns the explicit/stored `ModelThinkingLevel`
  *   when present, or `undefined`.
@@ -80,7 +80,7 @@ export function resolveEffectiveDshReasoningEffort(
     inheritAgentThinkingLevel = true,
   } = input;
 
-  if (providerId === OpenClawProviderId.LobsteraiServer) {
+  if (providerId === OpenClawProviderId.NovapathServer) {
     if (modelMetadata?.runtimeProfile === ModelRuntimeProfile.MoonshotKimiK3) {
       return ModelThinkingLevel.Max;
     }
@@ -90,7 +90,7 @@ export function resolveEffectiveDshReasoningEffort(
       : undefined;
     if (
       !thinkingConfig
-      || !supportsLobsterAIRequestOptionsV1(modelMetadata?.requestCapabilities)
+      || !supportsNovapathRequestOptionsV1(modelMetadata?.requestCapabilities)
     ) {
       return undefined;
     }

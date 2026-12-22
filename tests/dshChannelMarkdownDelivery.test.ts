@@ -1,8 +1,8 @@
 import { afterEach, expect, test, vi } from 'vitest';
 
-const feishuModule = '../dsh-bundles/lobsterai-channels/plugins/drivers/feishu.mjs';
-const dingTalkModule = '../dsh-bundles/lobsterai-channels/plugins/drivers/dingtalk.mjs';
-const qqModule = '../dsh-bundles/lobsterai-channels/plugins/drivers/qq.mjs';
+const feishuModule = '../dsh-bundles/novapath-channels/plugins/drivers/feishu.mjs';
+const dingTalkModule = '../dsh-bundles/novapath-channels/plugins/drivers/dingtalk.mjs';
+const qqModule = '../dsh-bundles/novapath-channels/plugins/drivers/qq.mjs';
 const table = '| 城市 | 天气 |\n| --- | --- |\n| 杭州 | **晴** |';
 const reply = '今日天气\n' + table;
 

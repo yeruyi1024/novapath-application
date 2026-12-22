@@ -8,9 +8,9 @@ module.exports = {
   apply(runtimeRoot) {
     const file = path.join(runtimeRoot, 'node_modules/@deepseek-ai/dsh-api-gateway/lib/index.js');
     let source = fs.readFileSync(file, 'utf8');
-    const oldReceipt = 'if (agent) appendPluginRecord(agent.session, "plugin:lobsterai/remote-decision", {eventId: result.eventId, outcomeHash});';
+    const oldReceipt = 'if (agent) appendPluginRecord(agent.session, "plugin:novapath/remote-decision", {eventId: result.eventId, outcomeHash});';
     const durableReceipt = `if (!agent) throw new Error("Decision session unavailable");
-        appendPluginRecord(agent.session, "plugin:lobsterai/remote-decision", {eventId: result.eventId, outcomeHash});
+        appendPluginRecord(agent.session, "plugin:novapath/remote-decision", {eventId: result.eventId, outcomeHash});
         if (!await this.ctx.get("sessions")?.flush(agent.session)) throw new Error("Decision receipt durability unavailable");`;
     if (source.includes(durableReceipt)) return 'durable receipt endpoint already installed';
     if (source.includes(oldReceipt)) {
