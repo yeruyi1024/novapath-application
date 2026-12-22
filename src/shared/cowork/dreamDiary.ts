@@ -1,7 +1,7 @@
 /**
  * Shared read-only historical Dream Diary types and filename constants.
  *
- * Dreaming generation is retired in LobsterAI v2 (DSH cutover), while
+ * Dreaming generation is retired in Novapath v2 (DSH cutover), while
  * migrated OpenClaw `DREAMS.md` files are preserved read-only for browsing.
  */
 

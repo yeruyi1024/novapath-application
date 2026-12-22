@@ -1,3 +1,4 @@
+import { CDN_HOSTS } from '../config/server';
 import { ModelPresetId, parseModelPresetId } from '../modelPresets/constants';
 import { defaultCoverStyle, PptCover, type PptCoverRecipe } from './cover';
 
@@ -42,12 +43,12 @@ export const emptyPptCatalog = (): PptCatalog => ({
   schemaVersion: 1, version: 'unconfigured', enabled: false, expertPresetId: 'powerpoint-deck-builder',
   recommendedModelPreset: ModelPresetId.Balanced, examples: [], templates: [],
 });
-const CDN_HOSTS = new Set(['shared.ydstatic.com', 'ydhardwarecommon.nosdn.127.net', 'ydhardwarebusiness.nosdn.127.net', 'ydschool-video.nosdn.127.net']);
+const PPT_CDN_HOSTS = new Set<string>([CDN_HOSTS.shared, CDN_HOSTS.common, CDN_HOSTS.business, CDN_HOSTS.video]);
 export function isPptAssetUrl(value: unknown): value is string {
   if (typeof value !== 'string' || value.length > 2048) return false;
   try {
     const url = new URL(value);
-    return url.protocol === 'https:' && CDN_HOSTS.has(url.hostname)
+    return url.protocol === 'https:' && PPT_CDN_HOSTS.has(url.hostname)
       && !url.port && !url.username && !url.password && !url.search && !url.hash;
   } catch { return false; }
 }

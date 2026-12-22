@@ -1,17 +1,12 @@
+import { LEGACY_REMOTE_ORIGINS } from '../config/server';
+
 export const RemoteEnvironment = {
   Production: 'production',
   Test: 'test',
 } as const;
 export type RemoteEnvironment = typeof RemoteEnvironment[keyof typeof RemoteEnvironment];
 
-const legacyEnvironments: Record<RemoteEnvironment, readonly string[]> = {
-  [RemoteEnvironment.Production]: ['https://lobsterai-server.youdao.com'],
-  [RemoteEnvironment.Test]: [
-    'https://lobsterai-server.inner.youdao.com',
-    'https://lobsterai-server-dev.inner.youdao.com',
-    'https://lobsterai-server-test.youdao.com',
-  ],
-};
+const legacyEnvironments: Record<RemoteEnvironment, readonly string[]> = LEGACY_REMOTE_ORIGINS;
 
 function normalizeLegacyUrl(value: string): string {
   try {

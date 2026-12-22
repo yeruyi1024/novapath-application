@@ -31,7 +31,7 @@ export const ImageProcessingOperation = {
   Restore: 'restore',
   Matting: 'matting',
 } as const;
-export const LOBSTERAI_WATERMARK_TARGET = 'lobsterai_watermark';
+export const NOVAPATH_WATERMARK_TARGET = 'novapath_watermark';
 export const REMOVE_WATERMARK_OPERATION = 'remove_watermark';
 export const MediaDeliveryStatus = { Pending: 'pending', Retrying: 'retrying', Saved: 'saved', Failed: 'failed' } as const;
 export const MediaBillingStatus = { Reserved: 'reserved', Settled: 'settled', Refunded: 'refunded' } as const;

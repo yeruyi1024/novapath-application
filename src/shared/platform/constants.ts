@@ -1,3 +1,5 @@
+import { SERVICE_URLS } from '../config/server';
+
 /**
  * IM Platform Constants — Single Source of Truth
  *
@@ -39,7 +41,7 @@ const DEFINITIONS = [
     channelAliases: [],
     logo: 'weixin.png',
     guideUrl:
-      'https://lobsterai.youdao.com/#/docs/lobsterai_im_bot_config_guide/%E5%BE%AE%E4%BF%A1-im-%E6%9C%BA%E5%99%A8%E4%BA%BA%E9%85%8D%E7%BD%AE',
+      `${SERVICE_URLS.website}/#/docs/novapath_im_bot_config_guide/%E5%BE%AE%E4%BF%A1-im-%E6%9C%BA%E5%99%A8%E4%BA%BA%E9%85%8D%E7%BD%AE`,
   },
   {
     id: 'dingtalk',
@@ -49,7 +51,7 @@ const DEFINITIONS = [
     channelAliases: ['dingtalk'],
     logo: 'dingding.png',
     guideUrl:
-      'https://lobsterai.youdao.com/#/docs/lobsterai_im_bot_config_guide/%E9%92%89%E9%92%89-im-%E6%9C%BA%E5%99%A8%E4%BA%BA%E9%85%8D%E7%BD%AE',
+      `${SERVICE_URLS.website}/#/docs/novapath_im_bot_config_guide/%E9%92%89%E9%92%89-im-%E6%9C%BA%E5%99%A8%E4%BA%BA%E9%85%8D%E7%BD%AE`,
   },
   {
     id: 'feishu',
@@ -59,7 +61,7 @@ const DEFINITIONS = [
     channelAliases: [],
     logo: 'feishu.png',
     guideUrl:
-      'https://lobsterai.youdao.com/#/docs/lobsterai_im_bot_config_guide/%E9%A3%9E%E4%B9%A6-im-%E6%9C%BA%E5%99%A8%E4%BA%BA%E9%85%8D%E7%BD%AE',
+      `${SERVICE_URLS.website}/#/docs/novapath_im_bot_config_guide/%E9%A3%9E%E4%B9%A6-im-%E6%9C%BA%E5%99%A8%E4%BA%BA%E9%85%8D%E7%BD%AE`,
   },
   {
     id: 'wecom',
@@ -69,7 +71,7 @@ const DEFINITIONS = [
     channelAliases: ['wecom-openclaw-plugin'],
     logo: 'wecom.png',
     guideUrl:
-      'https://lobsterai.youdao.com/#/docs/lobsterai_im_bot_config_guide/%E4%BC%81%E4%B8%9A%E5%BE%AE%E4%BF%A1%E6%9C%BA%E5%99%A8%E4%BA%BA%E9%85%8D%E7%BD%AE',
+      `${SERVICE_URLS.website}/#/docs/novapath_im_bot_config_guide/%E4%BC%81%E4%B8%9A%E5%BE%AE%E4%BF%A1%E6%9C%BA%E5%99%A8%E4%BA%BA%E9%85%8D%E7%BD%AE`,
   },
   {
     id: 'qq',
@@ -78,7 +80,7 @@ const DEFINITIONS = [
     channel: 'qqbot',
     channelAliases: [],
     logo: 'qq_bot.jpeg',
-    guideUrl: 'https://lobsterai.youdao.com/#/docs/lobsterai_im_bot_config_guide/qqqq-bot',
+    guideUrl: `${SERVICE_URLS.website}/#/docs/novapath_im_bot_config_guide/qqqq-bot`,
   },
   {
     id: 'nim',
@@ -116,7 +118,7 @@ const DEFINITIONS = [
     channelAliases: [],
     logo: 'telegram.svg',
     guideUrl:
-      'https://lobsterai.youdao.com/#/en/docs/lobsterai_im_bot_config_guide/telegram-bot-configuration',
+      `${SERVICE_URLS.website}/#/en/docs/novapath_im_bot_config_guide/telegram-bot-configuration`,
   },
   {
     id: 'discord',
@@ -126,7 +128,7 @@ const DEFINITIONS = [
     channelAliases: [],
     logo: 'discord.svg',
     guideUrl:
-      'https://lobsterai.youdao.com/#/en/docs/lobsterai_im_bot_config_guide/discord-bot-configuration',
+      `${SERVICE_URLS.website}/#/en/docs/novapath_im_bot_config_guide/discord-bot-configuration`,
   },
   {
     id: 'email',

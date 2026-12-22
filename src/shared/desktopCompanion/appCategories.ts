@@ -97,7 +97,7 @@ const MAC_APPS: Record<string, CompanionAppCategory> = {
   'com.agilebits.onepassword7': C.Password,
   'com.bitwarden.desktop': C.Password,
   'org.keepassxc.keepassxc': C.Password,
-  'com.lobsterai.app': C.Self,
+  'com.novapath.app': C.Self,
   'com.github.electron': C.Self,
 };
 
@@ -180,7 +180,7 @@ const WINDOWS_APPS: Record<string, CompanionAppCategory> = {
   'bitwarden.exe': C.Password,
   'keepass.exe': C.Password,
   'keepassxc.exe': C.Password,
-  'lobsterai.exe': C.Self,
+  'novapath.exe': C.Self,
   'electron.exe': C.Self,
 };
 

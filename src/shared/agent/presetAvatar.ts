@@ -1,3 +1,4 @@
+import services from '../config/services.json';
 import { AgentAvatarSvg, DefaultAgentAvatarIcon, encodeAgentAvatarIcon } from './avatar';
 import { AgentId, AgentSource } from './constants';
 
@@ -21,9 +22,9 @@ const LEGACY_PRESET_AVATARS: Record<string, string> = {
   'contract-reader': encodeAgentAvatarIcon({ svg: AgentAvatarSvg.Scales }),
   'health-interpreter': encodeAgentAvatarIcon({ svg: AgentAvatarSvg.Diagnosis }),
   'pet-care': encodeAgentAvatarIcon({ svg: AgentAvatarSvg.Pet }),
-  'app-builder': 'https://ydhardwarecommon.nosdn.127.net/5b9dcdd34d648e2071c8998b2b09da22.webp',
-  'xiaohongshu-editor': 'https://ydhardwarecommon.nosdn.127.net/e0abcf84d9f028faee2e003548828abc.webp',
-  'campus-career-guide': 'https://ydhardwarecommon.nosdn.127.net/a7486a10faebacfeaab142f1675da8eb.webp',
+  'app-builder': `${services.legacyAvatarOrigin}/5b9dcdd34d648e2071c8998b2b09da22.webp`,
+  'xiaohongshu-editor': `${services.legacyAvatarOrigin}/e0abcf84d9f028faee2e003548828abc.webp`,
+  'campus-career-guide': `${services.legacyAvatarOrigin}/a7486a10faebacfeaab142f1675da8eb.webp`,
 };
 
 export interface PresetAvatarSource {

@@ -7,10 +7,11 @@ import {
   BrowserCredentialUseMode,
   type BrowserCredentialUseMode as BrowserCredentialUseModeValue,
 } from '../browserCredentials/constants';
+import serviceSettings from '../config/services.json';
 import type { BrowserPasskeyNotice } from './passkeys';
 import type { XLoginState } from './xLogin';
 
-export const AgentBrowserMcpBindingEnv = 'LOBSTERAI_DESKTOP_BROWSER_BINDING';
+export const AgentBrowserMcpBindingEnv = 'NOVAPATH_DESKTOP_BROWSER_BINDING';
 export const AgentBrowserMcpServerName = 'lobster-browser';
 export const AgentBrowserMcpToolPrefix = `mcp__${AgentBrowserMcpServerName}__`;
 
@@ -66,8 +67,8 @@ export type BrowserDisplayMode = typeof BrowserDisplayMode[keyof typeof BrowserD
 export const BROWSER_DISPLAY_MODE_MIGRATION_VERSION = 3;
 
 const BrowserSearchUrlPrefix = {
-  Baidu: 'https://www.baidu.com/s?wd=',
-  Bing: 'https://www.bing.com/search?q=',
+  Baidu: `${serviceSettings.integrationOrigins.www_baidu_com}/s?wd=`,
+  Bing: `${serviceSettings.integrationOrigins.www_bing_com}/search?q=`,
 } as const;
 
 /** Search URL for address-bar text that is not a URL; reachable without a proxy in China. */

@@ -57,8 +57,8 @@ describe('deriveAgentRoutingDescription', () => {
       description: '',
       systemPrompt: '',
       identity: '',
-      workingDirectory: '/Users/dev/lobsterai/',
-    })).toBe('workspace: lobsterai');
+      workingDirectory: '/Users/dev/novapath/',
+    })).toBe('workspace: novapath');
 
     expect(deriveAgentRoutingDescription({
       description: '',

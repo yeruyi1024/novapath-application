@@ -1,3 +1,4 @@
+import { CDN_HOSTS } from '../config/server';
 import { ASK_USER_QUESTION_TIMEOUT_MS } from '../cowork/constants';
 import type { LocalizedText } from '../kit/constants';
 
@@ -28,8 +29,8 @@ export const COMPUTER_USE_MCP_TOOL_CALL_TIMEOUT_MS = ASK_USER_QUESTION_TIMEOUT_M
 
 // The macOS skill bundle only carries SKILL.md, so the arm64 and x64 runtimes share it.
 export const ComputerUseKitBundle = {
-  MacOS: 'https://ydschool-video.nosdn.127.net/1791322104350lobsterai-computer-use-skill-mac-arm64-0.2.2.zip',
-  WindowsX64: 'https://ydhardwarebusiness.nosdn.127.net/2fa564627a3f1a0f3acedbc771d15f12.zip',
+  MacOS: `https://${CDN_HOSTS.video}/1791322104350lobsterai-computer-use-skill-mac-arm64-0.2.2.zip`,
+  WindowsX64: `https://${CDN_HOSTS.business}/2fa564627a3f1a0f3acedbc771d15f12.zip`,
 } as const;
 export type ComputerUseKitBundle =
   typeof ComputerUseKitBundle[keyof typeof ComputerUseKitBundle];
@@ -61,7 +62,7 @@ export const ComputerUseKitMetadata = {
     zh: '电脑操作',
   } satisfies LocalizedText,
   SkillDescription: {
-    en: 'Use LobsterAI Computer Use tools to inspect and control local desktop applications.',
-    zh: '使用 LobsterAI 电脑操作工具检查和操作本地桌面应用。',
+    en: 'Use novapath Computer Use tools to inspect and control local desktop applications.',
+    zh: '使用 novapath 电脑操作工具检查和操作本地桌面应用。',
   } satisfies LocalizedText,
 } as const;

@@ -4,7 +4,7 @@ import { RemoteFileReason } from './files';
 import { RemoteInputReason } from './input';
 import { RemoteQuestion } from './questions';
 
-export const RemoteTelemetryAction = { Runtime: 'lobsterai_remote_runtime', Summary: 'lobsterai_remote_summary', Ui: 'lobsterai_remote_ui' } as const;
+export const RemoteTelemetryAction = { Runtime: 'novapath_remote_runtime', Summary: 'novapath_remote_summary', Ui: 'novapath_remote_ui' } as const;
 export const RemoteTelemetryIpc = { Ui: 'remote:telemetry:ui' } as const;
 export const RemoteTelemetryLimit = { Queue: 1024, Ordinary: 768, QueueBytes: 2 * 1024 * 1024, EventBytes: 4096, UrlBytes: 2048,
   SpoolBytes: 4 * 1024 * 1024, TtlMs: 86400000, WindowMs: 60000, HealthMs: 300000, Groups: 512, TimeoutMs: 10000 } as const;

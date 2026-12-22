@@ -101,8 +101,8 @@ const MACOS_PROTECTED_CONTAINER_PATTERN =
   /^\/users\/[^/]+\/library\/(containers|group containers)\/([^/]+)(?:\/|$)/i;
 
 const DEFAULT_OWN_MACOS_BUNDLE_IDS = new Set([
-  'com.netease.lobsterai',
-  'com.youdao.lobsterai',
+  'com.netease.novapath',
+  'com.youdao.novapath',
 ]);
 
 export function isProtectedMacOsContainerPath(

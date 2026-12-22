@@ -1,5 +1,5 @@
 /**
- * Agent tools that read and edit the presentation LobsterAI has open, in place. Edits go through
+ * Agent tools that read and edit the presentation Novapath has open, in place. Edits go through
  * the live editor, so the user sees them immediately and can undo each call as one step.
  */
 export const SlidesAgentTool = {
@@ -48,7 +48,7 @@ export type SlidesShapeKind = typeof SlidesShapeKind[keyof typeof SlidesShapeKin
 
 export const SLIDES_AGENT_TIMEOUT_MS = 60_000;
 
-/** The LobsterAI-managed MCP server that exposes these tools to OpenClaw. */
+/** The Novapath-managed MCP server that exposes these tools to OpenClaw. */
 export const SLIDES_AGENT_MCP_SERVER_NAME = 'lobster-ppt';
 
 /** Tool descriptions and schemas shared by the MCP server and the renderer's validator. */
@@ -56,7 +56,7 @@ export const SLIDES_AGENT_TOOL_DEFINITIONS = [
   {
     name: SlidesAgentTool.Read,
     description: [
-      'Open a local .pptx in LobsterAI\'s PowerPoint editor (right-side panel) and read its slides.',
+      'Open a local .pptx in novapath\'s PowerPoint editor (right-side panel) and read its slides.',
       'The default content view returns the revision, slide text, tables, notes, chart series and numbered points. textShapeIdsToRight identifies text boxes already to the right of an ungrouped chart; use their text to check a requested left-chart/right-conclusion arrangement.',
       'If a chart point has an old value being changed elsewhere and clearly refers to a different period or metric, pass its reviewKey in keepReferences with the first edit. Update all related points.',
       'With review:true, check the whole document for structural, layout and data issues. On linked decks, use previewMetric to inspect all changes to a named input before updating it. Only update links within the scope the user requested.',
@@ -83,7 +83,7 @@ export const SLIDES_AGENT_TOOL_DEFINITIONS = [
   {
     name: SlidesAgentTool.Edit,
     description: [
-      'Apply edits to a .pptx open in LobsterAI\'s PowerPoint editor. Edits apply in order as one undoable step; if any edit is invalid, none is applied.',
+      'Apply edits to a .pptx open in novapath\'s PowerPoint editor. Edits apply in order as one undoable step; if any edit is invalid, none is applied.',
       'Changes appear live and save automatically. Pass expectedRevision from ppt_read; if the user changed the presentation since, the call is refused and you must read again.',
       'Content edits preserve existing shapes by default. Set preserveLayout:false when an actual formatting or structural change is needed.',
       'Slides are numbered from 1 in their current order, use shapeId from ppt_read, and lengths are in points. Edit types:',

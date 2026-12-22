@@ -22,7 +22,7 @@ export type ContextOverflowRecoveryOutcome =
 
 export const CoworkErrorI18nKey = {
   AuthInvalid: 'coworkErrorAuthInvalid',
-  LobsterAILoginExpired: 'coworkErrorLobsterAILoginExpired',
+  NovapathLoginExpired: 'coworkErrorNovapathLoginExpired',
   OAuthInvalid: 'coworkErrorOAuthInvalid',
   ModelAccessDenied: 'coworkErrorModelAccessDenied',
   QuotaExhausted: 'coworkErrorQuotaExhausted',
@@ -45,7 +45,7 @@ export const CoworkErrorI18nKey = {
   WorkspaceAliasRepointed: 'coworkErrorWorkspaceAliasRepointed',
 } as const;
 
-const LOBSTERAI_QUOTA_EXHAUSTED_PATTERN =
+const NOVAPATH_QUOTA_EXHAUSTED_PATTERN =
   /\b(?:4020[0-2]|4160[678])\b|(?:今日)?免费额度.*(用完|耗尽)|本月积分.*(用完|耗尽)|积分额度.*(用完|耗尽)|free.*quota.*(exhausted|used up|limit)|monthly.*credits?.*(exhausted|used up|limit)/i;
 
 const MODEL_CAPACITY_OVERLOAD_PATTERN =
@@ -53,7 +53,7 @@ const MODEL_CAPACITY_OVERLOAD_PATTERN =
 
 const API_KEY_PATTERN = String.raw`(?:api\s*key|api[_-]?key|apikey)`;
 const UNAVAILABLE_NETWORK_CODE_PATTERN = String.raw`(?:ECONNREFUSED|ECONNRESET|ECONNABORTED|ENOTFOUND|ETIMEDOUT|ENETUNREACH|EHOSTUNREACH|EAI_AGAIN|UND_ERR_[A-Z_]+)`;
-// Chromium network errors from Electron net.fetch, e.g. relayed by the LobsterAI token proxy.
+// Chromium network errors from Electron net.fetch, e.g. relayed by the Novapath token proxy.
 const CHROMIUM_NET_ERROR_PATTERN = String.raw`net::ERR_[A-Z0-9_]+`;
 
 // Node fs errors, e.g. "EACCES: permission denied, mkdir '/Volumes/Elements'".
@@ -79,9 +79,9 @@ const ERROR_RULES: Array<[RegExp, string | null]> = [
   [/无权访问|没有权限|access denied|access.*forbidden|forbidden|permission denied|\b403\b|auth[_ ]scope/i, CoworkErrorI18nKey.ModelAccessDenied],
   // Auth: Anthropic, DeepSeek, OpenAI, Gemini, HTTP 401
   [new RegExp(`authentication[_ ](error|fails?)|${API_KEY_PATTERN}.*(invalid|expired|deleted|inactive|not[_ ]valid|not\\s+valid)|invalid.*${API_KEY_PATTERN}|incorrect.*${API_KEY_PATTERN}|unauthorized|PERMISSION_DENIED|\\b401\\b`, 'i'), CoworkErrorI18nKey.AuthInvalid],
-  // LobsterAI plan/free quota. Must precede generic 402/billing handling.
-  [LOBSTERAI_QUOTA_EXHAUSTED_PATTERN, CoworkErrorI18nKey.QuotaExhausted],
-  // LobsterAI's UPSTREAM_BALANCE_INSUFFICIENT code belongs to the model service.
+  // Novapath plan/free quota. Must precede generic 402/billing handling.
+  [NOVAPATH_QUOTA_EXHAUSTED_PATTERN, CoworkErrorI18nKey.QuotaExhausted],
+  // Novapath's UPSTREAM_BALANCE_INSUFFICIENT code belongs to the model service.
   [/\b50203\b/, CoworkErrorI18nKey.ModelServiceUnavailable],
   // Provider/model capacity failures. Must precede rate-limit matching because
   // capacity errors may also contain phrases such as "too many requests".
@@ -95,7 +95,7 @@ const ERROR_RULES: Array<[RegExp, string | null]> = [
   [/chat\.send payload too large|max payload size exceeded|gateway closed \(1009\)|message too big/i, 'coworkErrorMessageTooLarge'],
   // Input too long: context length, DSH context overflow recovery states, HTTP 413, Qwen, payload too large
   [/Auto-compaction could not recover this turn.*kept this conversation mapped to the current session/i, CoworkErrorI18nKey.ContextRecoveryFailed],
-  [/input.*too.*long|context.*length.*exceeded|context[_ ]window[_ ]exceeded|context[_ ]?overflow|lobsterai context preflight|lobster-preflight-context-overflow|maximum context length|range of input length|\b413\b|payload.*too.*large|request.*entity.*too.*large|max[_ ]tokens/i, CoworkErrorI18nKey.InputTooLong],
+  [/input.*too.*long|context.*length.*exceeded|context[_ ]window[_ ]exceeded|context[_ ]?overflow|novapath context preflight|lobster-preflight-context-overflow|maximum context length|range of input length|\b413\b|payload.*too.*large|request.*entity.*too.*large|max[_ ]tokens/i, CoworkErrorI18nKey.InputTooLong],
   // PDF processing failure
   [/could not process pdf/i, 'coworkErrorCouldNotProcessPdf'],
   // Model not found: standard, Qwen, Ollama
@@ -130,9 +130,9 @@ export function classifyErrorKey(error: string, provider?: string): string | nul
   for (const [pattern, key] of ERROR_RULES) {
     if (pattern.test(error)) {
       if (key === null) return null;
-      // LobsterAI owns the upstream keys; its user quota has separate codes above.
+      // Novapath owns the upstream keys; its user quota has separate codes above.
       return key === CoworkErrorI18nKey.InsufficientBalance
-        && provider?.trim() === ProviderName.LobsteraiServer
+        && provider?.trim() === ProviderName.NovapathServer
         ? CoworkErrorI18nKey.ModelServiceUnavailable
         : key;
     }
@@ -140,6 +140,6 @@ export function classifyErrorKey(error: string, provider?: string): string | nul
   return null;
 }
 
-export function isLobsterAIQuotaExhaustedError(error: string): boolean {
-  return LOBSTERAI_QUOTA_EXHAUSTED_PATTERN.test(error);
+export function isNovapathQuotaExhaustedError(error: string): boolean {
+  return NOVAPATH_QUOTA_EXHAUSTED_PATTERN.test(error);
 }

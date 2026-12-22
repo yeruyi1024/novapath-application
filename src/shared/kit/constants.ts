@@ -10,7 +10,7 @@ export const KitReferenceScheme = {
 } as const;
 
 export const KitReferenceSource = {
-  LobsterAiKits: 'lobsterai-kits',
+  NovapathKits: 'novapath-kits',
 } as const;
 
 export type KitReferenceSource =
@@ -70,5 +70,5 @@ export type KitStoreResponse =
   | { success: false; data?: string; error: string };
 
 export const buildKitReferenceUri = (id: string): string =>
-  `${KitReferenceScheme.Kit}://${encodeURIComponent(id)}@${KitReferenceSource.LobsterAiKits}`;
+  `${KitReferenceScheme.Kit}://${encodeURIComponent(id)}@${KitReferenceSource.NovapathKits}`;
 import type { SkinWorkflowKind } from '../skin/constants';

@@ -1,5 +1,5 @@
 /** Keep settings documents out of ordinary chat storage, events, and remote session projections. */
-export const AgentSettingsPrivateTool = 'lobsterai_agent_settings';
+export const AgentSettingsPrivateTool = 'novapath_agent_settings';
 const object = (value: unknown): Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
 const sections = new Set(['model', 'collaboration', 'identity', 'memory', 'userProfile']);
 const statuses = new Set(['prepared', 'applied', 'rejected', 'reconciling', 'no_change', 'succeeded', 'unknown']);

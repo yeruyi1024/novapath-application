@@ -1,3 +1,4 @@
+import serviceSettings from '../config/services.json';
 export const McpIpcChannel = {
   List: 'mcp:list',
   Create: 'mcp:create',
@@ -29,8 +30,8 @@ export type McpIpcChannel = typeof McpIpcChannel[keyof typeof McpIpcChannel];
 
 export const McpManagedProvider = { Qichacha: 'qichacha', NeteaseMail: 'netease-mail', Pkulaw: 'pkulaw', Tdx: 'tdx' } as const;
 export type McpManagedProvider = typeof McpManagedProvider[keyof typeof McpManagedProvider];
-export const TDX_MCP_TEST_URL = 'https://testmcp.tdx.com.cn:3001/lobstermcp';
-export const TDX_MCP_PROD_URL = 'https://txmcp.tdx.com.cn:3001/LobsterAImcp';
+export const TDX_MCP_TEST_URL = `${serviceSettings.integrationOrigins.testmcp_tdx_com_cn_3001}/lobstermcp`;
+export const TDX_MCP_PROD_URL = `${serviceSettings.integrationOrigins.txmcp_tdx_com_cn_3001}/Novapathmcp`;
 export function getTdxMcpUrl(testMode: boolean): string {
   return testMode ? TDX_MCP_TEST_URL : TDX_MCP_PROD_URL;
 }
@@ -38,7 +39,7 @@ export function getTdxMcpUrl(testMode: boolean): string {
 export const QICHACHA_SERVICES = ['company', 'risk', 'ipr', 'operation', 'executive', 'history'] as const;
 
 export function getQichachaServiceUrl(service: typeof QICHACHA_SERVICES[number]): string {
-  return 'https://agent.qcc.com/mcp/' + service + '/stream';
+  return `${serviceSettings.integrationOrigins.agent_qcc_com}/mcp/` + service + '/stream';
 }
 
 export const McpManagedConnection = {

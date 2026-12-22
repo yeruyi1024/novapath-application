@@ -26,8 +26,12 @@ export function normalizeCompanionToolbarOrder(value: unknown): CompanionToolbar
   return [...new Set([...saved, ...DEFAULT_COMPANION_TOOLBAR_ORDER])];
 }
 
-export function companionToolbarItems(value: unknown) {
-  const order = normalizeCompanionToolbarOrder(value);
+export function availableToolbarOrder(value: unknown, includeReadAloud: boolean) {
+  return normalizeCompanionToolbarOrder(value).filter(item => includeReadAloud || item !== CompanionToolbarItem.ReadAloud);
+}
+
+export function companionToolbarItems(value: unknown, includeReadAloud = true) {
+  const order = availableToolbarOrder(value, includeReadAloud);
   return {
     visible: order.slice(0, COMPANION_TOOLBAR_VISIBLE_COUNT),
     overflow: order.slice(COMPANION_TOOLBAR_VISIBLE_COUNT),

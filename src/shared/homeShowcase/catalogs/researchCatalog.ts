@@ -208,11 +208,11 @@ export const RESEARCH_EXAMPLES: HomeShowcaseExample[] = [
     customSlot: {
       label: { zh: '目标公司名称与应聘岗位', en: 'Target company & role' },
       placeholder: { zh: '例如：字节跳动 / 某 AI 创业公司 — 产品经理（AI 应用方向）', en: 'e.g. Stripe / Notion — Senior Product Manager' },
-      demoValue: { zh: '网易有道（Youdao）— AI 硬件与软件产品经理岗位面试前尽调', en: 'Notion — AI Product Manager pre-interview due diligence' },
+      demoValue: { zh: '某教育科技公司— AI 硬件与软件产品经理岗位面试前尽调', en: 'Notion — AI Product Manager pre-interview due diligence' },
     },
     optionGroups: [RESEARCH_DELIVERABLE_GROUP, RESEARCH_SCOPE_GROUP],
     demoPrompt: {
-      zh: '请帮我做一份「网易有道（Youdao）— AI 硬件与教育软件产品经理」面试前深度尽调报告：\n1. 近 1 年核心业务进展、最新公开财报关键指标与战略重点\n2. 核心产品矩阵（词典笔、学习服务、AI 工具/Agent 等）及主要竞品对比\n3. 公开渠道的团队文化、业务挑战与近期行业变化\n4. 面试中大概率会被追问的 6 个业务难题，以及 4 个能体现业务洞察的高分反问面试官问题。',
+      zh: '请帮我做一份「某教育科技公司— AI 硬件与教育软件产品经理」面试前深度尽调报告：\n1. 近 1 年核心业务进展、最新公开财报关键指标与战略重点\n2. 核心产品矩阵（词典笔、学习服务、AI 工具/Agent 等）及主要竞品对比\n3. 公开渠道的团队文化、业务挑战与近期行业变化\n4. 面试中大概率会被追问的 6 个业务难题，以及 4 个能体现业务洞察的高分反问面试官问题。',
       en: 'Prepare a pre-interview due diligence dossier for "Notion — AI Product Manager":\n1. Recent product launches, pricing shifts, and strategic priorities over the last 12 months\n2. Competitive landscape (Microsoft Loop, Confluence, Coda, AI workspaces)\n3. Publicly reported team culture, growth bottlenecks, and user pain points\n4. 6 likely product-sense questions and 4 sharp questions to ask the hiring manager.',
     },
     customPromptTemplate: {

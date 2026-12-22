@@ -31,7 +31,7 @@ describe('buildAgentDraftPrompt', () => {
       'README.md: Personal newsletter drafts',
     );
 
-    expect(payload.system).toContain('LobsterAI');
+    expect(payload.system).toContain('novapath');
     expect(payload.system).toContain(AgentAvatarSvg.Creation);
     expect(payload.user).toContain('视频转文章');
     expect(payload.user).toContain('把 B 站视频整理成公众号深度长文');
@@ -239,9 +239,9 @@ describe('parseAgentDraftResponse', () => {
       starterPrompts: ['Review my latest diff'],
     });
 
-    const result = parseAgentDraftResponse(raw, { fallbackName: 'lobsterai' });
+    const result = parseAgentDraftResponse(raw, { fallbackName: 'novapath' });
     expect(result).toEqual({
-      name: 'lobsterai',
+      name: 'novapath',
       description: 'Codebase helper',
       instructions: 'Focus on minimal clean diffs.',
       recommendedSkillIds: [],

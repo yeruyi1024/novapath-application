@@ -1,3 +1,5 @@
+import { CDN_HOSTS } from '../config/server';
+
 export const ImageCreation = {
   SchemaVersion: 1,
   ConfigKey: 'image-creation-examples',
@@ -40,7 +42,7 @@ export const emptyImageCreationCatalog = (): ImageCreationCatalog => ({
   schemaVersion: 1, version: 'unconfigured', enabled: false, expertPresetId: 'image-creation-partner', examples: [],
 });
 
-const IMAGE_CDN_HOSTS = new Set(['shared.ydstatic.com', 'ydhardwarecommon.nosdn.127.net', 'ydschool-video.nosdn.127.net']);
+const IMAGE_CDN_HOSTS = new Set<string>([CDN_HOSTS.shared, CDN_HOSTS.common, CDN_HOSTS.video]);
 export function isImageExampleUrl(value: unknown): value is string {
   if (typeof value !== 'string' || value.length > 2048) return false;
   try {

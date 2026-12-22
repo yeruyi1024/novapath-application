@@ -45,7 +45,7 @@ export function parseGoalControlCommand(command: string): TranslatedGoalCommand 
 }
 
 /**
- * Translate LobsterAI `/goal` syntax (DSH canonical grammar plus legacy
+ * Translate Novapath `/goal` syntax (DSH canonical grammar plus legacy
  * `start`/`create`/`set`/`status` aliases) into DSH `dsh-command-goal`'s exact
  * grammar: `/goal [<objective>|clear|edit <objective>|pause|resume]`.
  */

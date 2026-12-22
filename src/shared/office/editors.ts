@@ -13,7 +13,7 @@ import {
 import { type WordFileBridge, WordFileIpc } from './word/wordFile';
 
 /**
- * The Office editors LobsterAI ships. Supporting another format means one more entry here and in
+ * The Office editors Novapath ships. Supporting another format means one more entry here and in
  * each layer's format table (main process, renderer services, editor components); the shared
  * plumbing in between (IPC, preload, MCP servers, agent routing) follows these entries.
  */

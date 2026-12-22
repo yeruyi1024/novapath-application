@@ -18,7 +18,7 @@ export interface CompanionPermissionGuideInfo {
   stage: CompanionPermissionGuideStage;
   /** Copy key for the permission as System Settings names it on this macOS version. */
   paneKey: string;
-  /** The app as the System Settings list names it: LobsterAI, or Electron in development. */
+  /** The app as the System Settings list names it: Novapath, or Electron in development. */
   appName: string;
   appIcon: string | null;
   /** macOS applies this permission only after the app restarts (Screen Recording). */
@@ -32,7 +32,7 @@ export interface CompanionPermissionGuideBridge {
   closePermissionGuide(): Promise<void>;
   /** Call from dragstart: the system drag of the app bundle has to begin inside that event. */
   dragPermissionGuideApp(): void;
-  /** Quits and reopens LobsterAI so a permission granted in System Settings takes effect. */
+  /** Quits and reopens Novapath so a permission granted in System Settings takes effect. */
   relaunchForPermission(): Promise<void>;
 }
 

@@ -9,15 +9,15 @@ describe('remote client modes', () => {
       expect(sameRemoteEnvironment(address, RemoteEnvironment.Test)).toBe(true);
       expect(sameRemoteEnvironment(address, RemoteEnvironment.Production)).toBe(false);
     }
-    expect(sameRemoteEnvironment('https://lobsterai-server.youdao.com/', RemoteEnvironment.Production)).toBe(true);
+    expect(sameRemoteEnvironment('https://novapath-server.shilijia.xyz/', RemoteEnvironment.Production)).toBe(true);
     expect(sameRemoteEnvironment(RemoteEnvironment.Test, RemoteEnvironment.Production)).toBe(false);
   });
 
   it('migrates the current development address without treating it as a new mode', () => {
     expect(legacyRemoteEnvironments(RemoteEnvironment.Test, 'http://127.0.0.1:8080/'))
       .toContain('http://127.0.0.1:8080');
-    expect(legacyRemoteEnvironments(RemoteEnvironment.Test, 'https://lobsterai-server.youdao.com'))
-      .not.toContain('https://lobsterai-server.youdao.com');
+    expect(legacyRemoteEnvironments(RemoteEnvironment.Test, 'https://novapath-server.shilijia.xyz'))
+      .not.toContain('https://novapath-server.shilijia.xyz');
   });
 
   it('requires exact identity for unclassified historical signed scopes', () => {

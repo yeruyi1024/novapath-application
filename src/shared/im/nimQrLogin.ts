@@ -1,3 +1,4 @@
+import serviceSettings from '../config/services.json';
 export const NimQrLoginStatus = {
   Pending: 'pending',
   Success: 'success',
@@ -37,7 +38,7 @@ export interface NimQrLoginPollResult {
   error?: string;
 }
 
-export const DEFAULT_NIM_QR_BASE_URL = 'https://lbs.netease.im';
+export const DEFAULT_NIM_QR_BASE_URL = serviceSettings.integrationOrigins.lbs_netease_im;
 export const DEFAULT_NIM_QR_EXPIRES_IN = 180;
 export const DEFAULT_NIM_QR_POLL_INTERVAL = 3000;
 

@@ -23,6 +23,15 @@ describe('selection toolbar order', () => {
     expect(order).toEqual(expect.arrayContaining([...DEFAULT_COMPANION_TOOLBAR_ORDER]));
   });
 
+  test('hides unavailable speech before splitting the toolbar and overflow without changing preferences', () => {
+    for (const saved of [DEFAULT_COMPANION_TOOLBAR_ORDER, [...DEFAULT_COMPANION_TOOLBAR_ORDER].reverse()]) {
+      const { visible, overflow } = companionToolbarItems(saved, false);
+      expect(visible).toHaveLength(COMPANION_TOOLBAR_VISIBLE_COUNT);
+      expect([...visible, ...overflow]).toEqual(saved.filter(item => item !== Item.ReadAloud));
+      expect(saved).toContain(Item.ReadAloud);
+    }
+  });
+
   test('any action can move between the toolbar and the overflow menu', () => {
     const order = [...DEFAULT_COMPANION_TOOLBAR_ORDER].reverse();
     const { visible, overflow } = companionToolbarItems(order);

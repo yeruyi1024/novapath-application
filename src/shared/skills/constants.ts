@@ -25,7 +25,7 @@ export const CoreSkillId = {
   Xlsx: 'xlsx',
   Pptx: 'pptx',
   Pdf: 'pdf',
-  ImageProcessing: 'lobsterai-image-processing',
+  ImageProcessing: 'novapath-image-processing',
   FrontendDesign: 'frontend-design',
   Email: 'imap-smtp-email',
   SkillCreator: 'skill-creator',

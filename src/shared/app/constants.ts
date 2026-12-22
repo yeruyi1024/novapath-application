@@ -2,7 +2,7 @@ export const AppIpcChannel = {
   GetKeyfromAttribution: 'app:getKeyfromAttribution',
   OpenSettings: 'app:openSettings',
   OpenSystemNotificationSettings: 'app:openSystemNotificationSettings',
-  /** Renderer takes the files/folders the OS asked LobsterAI to open. */
+  /** Renderer takes the files/folders the OS asked Novapath to open. */
   ConsumeOpenWithPaths: 'app:consumeOpenWithPaths',
   /** Main → renderer: new Open With paths are queued. */
   OpenWithPathsAvailable: 'app:openWithPathsAvailable',

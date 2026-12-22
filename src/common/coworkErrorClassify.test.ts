@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 
 import { ProviderName } from '../shared/providers/constants';
-import { classifyErrorKey, CoworkErrorI18nKey, isLobsterAIQuotaExhaustedError } from './coworkErrorClassify';
+import { classifyErrorKey, CoworkErrorI18nKey, isNovapathQuotaExhaustedError } from './coworkErrorClassify';
 
 const classifyError = (error: string) => classifyErrorKey(error) ?? error;
 
@@ -88,12 +88,12 @@ test('auth: provider permission denied still maps to model access denied', () =>
 // ==================== Billing errors ====================
 
 test('billing: a local inline-key cooldown preserves its actual cause', () => {
-  const message = 'Inline API key for provider "lobsterai-server" is temporarily disabled after a provider auth/billing failure. Retry after about 300 minutes, or switch to a different auth profile/API key.';
+  const message = 'Inline API key for provider "novapath-server" is temporarily disabled after a provider auth/billing failure. Retry after about 300 minutes, or switch to a different auth profile/API key.';
   expect(classifyErrorKey(message)).toBe(CoworkErrorI18nKey.ProviderCooldown);
 });
 
-test('billing: LobsterAI upstream balance errors do not tell users to recharge', () => {
-  expect(classifyErrorKey('insufficient balance', ProviderName.LobsteraiServer))
+test('billing: Novapath upstream balance errors do not tell users to recharge', () => {
+  expect(classifyErrorKey('insufficient balance', ProviderName.NovapathServer))
     .toBe(CoworkErrorI18nKey.ModelServiceUnavailable);
   expect(classifyErrorKey('insufficient balance', ProviderName.Moonshot))
     .toBe(CoworkErrorI18nKey.InsufficientBalance);
@@ -101,8 +101,8 @@ test('billing: LobsterAI upstream balance errors do not tell users to recharge',
     .toBe(CoworkErrorI18nKey.ModelServiceUnavailable);
 });
 
-test.each([40200, 40201, 40202])('billing: LobsterAI user quota code %s still requires quota recovery', (code) => {
-  expect(classifyErrorKey(JSON.stringify({ error: { code, message: 'billing failure' } }), ProviderName.LobsteraiServer))
+test.each([40200, 40201, 40202])('billing: Novapath user quota code %s still requires quota recovery', (code) => {
+  expect(classifyErrorKey(JSON.stringify({ error: { code, message: 'billing failure' } }), ProviderName.NovapathServer))
     .toBe(CoworkErrorI18nKey.QuotaExhausted);
 });
 
@@ -114,29 +114,29 @@ test('billing: OpenAI insufficient_quota', () => {
   expect(classifyError('You exceeded your current quota, please check your plan and billing details. insufficient_quota')).toBe('coworkErrorInsufficientBalance');
 });
 
-test('billing: LobsterAI free quota exhausted', () => {
+test('billing: Novapath free quota exhausted', () => {
   expect(classifyError('免费额度已用完，请升级套餐')).toBe('coworkErrorQuotaExhausted');
 });
 
-test('billing: LobsterAI daily free quota code exhausted', () => {
+test('billing: Novapath daily free quota code exhausted', () => {
   expect(classifyError('{"error":{"message":"今日免费额度已用完","code":40200}}')).toBe('coworkErrorQuotaExhausted');
 });
 
-test('billing: LobsterAI free quota code exhausted', () => {
+test('billing: Novapath free quota code exhausted', () => {
   expect(classifyError('{"error":{"message":"免费额度已用完，请升级套餐","code":40201}}')).toBe('coworkErrorQuotaExhausted');
 });
 
-test('billing: LobsterAI monthly credits exhausted', () => {
+test('billing: Novapath monthly credits exhausted', () => {
   expect(classifyError('本月积分已用完')).toBe('coworkErrorQuotaExhausted');
 });
 
-test('billing: LobsterAI monthly quota JSON payload', () => {
+test('billing: Novapath monthly quota JSON payload', () => {
   expect(classifyError('{"type":"error","error":{"type":"proxy_error","message":"本月积分已用完","code":40202}}')).toBe('coworkErrorQuotaExhausted');
 });
 
-test('billing: detects LobsterAI quota exhausted for proxy helpers', () => {
-  expect(isLobsterAIQuotaExhaustedError('monthly credits exhausted')).toBe(true);
-  expect(isLobsterAIQuotaExhaustedError('Request failed with status 402')).toBe(false);
+test('billing: detects Novapath quota exhausted for proxy helpers', () => {
+  expect(isNovapathQuotaExhaustedError('monthly credits exhausted')).toBe(true);
+  expect(isNovapathQuotaExhaustedError('Request failed with status 402')).toBe(false);
 });
 
 test('billing: OpenRouter insufficient credits', () => {
@@ -186,7 +186,7 @@ test('input: DSH pi-ai silent context overflow and preflight overflow classify c
     .toBe(CoworkErrorI18nKey.InputTooLong);
   expect(classifyError('[CONTEXT_WINDOW_EXCEEDED] pi-ai detected context overflow for model "deepseek-flash"'))
     .toBe(CoworkErrorI18nKey.InputTooLong);
-  expect(classifyError('LobsterAI context preflight: estimated request (426604 input + 8192 reserved output tokens) exceeds context window (400000) for model "deepseek-flash"'))
+  expect(classifyError('Novapath context preflight: estimated request (426604 input + 8192 reserved output tokens) exceeds context window (400000) for model "deepseek-flash"'))
     .toBe(CoworkErrorI18nKey.InputTooLong);
   expect(classifyError('lobster-preflight-context-overflow: estimated request exceeds context window (400000)'))
     .toBe(CoworkErrorI18nKey.InputTooLong);
@@ -397,16 +397,16 @@ test.each([
 
 test('network: Chromium net error relayed by the token proxy as HTTP 502', () => {
   expect(classifyError(
-    'HTTP 502: LobsterAI proxy upstream request failed: net::ERR_HTTP2_PING_FAILED',
+    'HTTP 502: Novapath proxy upstream request failed: net::ERR_HTTP2_PING_FAILED',
   )).toBe('coworkErrorNetworkError');
   expect(classifyError(
-    '502 LobsterAI proxy upstream request failed: net::ERR_PROXY_CONNECTION_FAILED',
+    '502 Novapath proxy upstream request failed: net::ERR_PROXY_CONNECTION_FAILED',
   )).toBe('coworkErrorNetworkError');
 });
 
 test('network: Chromium certificate error is not mistaken for an invalid credential', () => {
   expect(classifyError(
-    'HTTP 502: LobsterAI proxy upstream request failed: net::ERR_CERT_AUTHORITY_INVALID',
+    'HTTP 502: Novapath proxy upstream request failed: net::ERR_CERT_AUTHORITY_INVALID',
   )).toBe('coworkErrorNetworkError');
 });
 

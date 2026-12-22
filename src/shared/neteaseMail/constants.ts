@@ -1,7 +1,10 @@
+import { SERVICE_URLS } from '../config/server';
+import serviceSettings from '../config/services.json';
+
 export const NeteaseMail = {
   RegistryId: 'netease-mail',
   ClientId: 'fa384257dd9b8c3612',
-  Endpoint: 'https://open.mail.163.com/api/mail/mcp',
+  Endpoint: SERVICE_URLS.mailMcp,
 } as const;
 
 export const NeteaseMailTool = {
@@ -111,8 +114,8 @@ export const NeteaseMailAuth = {
   CredentialType: 'oauth',
   Scope: NeteaseMailScope.Read,
   RedirectUri: 'http://localhost:8989/oauth/callback',
-  AuthorizeUrl: 'https://mail.163.com/fgw/mailsrv-oauth2-fapi/oauth2/v2/authorize',
-  TokenUrl: 'https://mail.163.com/fgw/mailsrv-oauth2-fapi/oauth2/token',
+  AuthorizeUrl: `${serviceSettings.integrationOrigins.mail_163_com}/fgw/mailsrv-oauth2-fapi/oauth2/v2/authorize`,
+  TokenUrl: `${serviceSettings.integrationOrigins.mail_163_com}/fgw/mailsrv-oauth2-fapi/oauth2/token`,
   // Allow time for manual sign-in and MFA. Write confirmations still expire in five minutes.
   TimeoutMs: 900_000,
 } as const;

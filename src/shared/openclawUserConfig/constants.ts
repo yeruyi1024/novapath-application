@@ -1,4 +1,4 @@
-// User-authored OpenClaw config overrides. LobsterAI regenerates openclaw.json
+// User-authored OpenClaw config overrides. Novapath regenerates openclaw.json
 // on every sync; `openclaw.user.json` next to it is merged on top so manual
 // changes survive. Shared by main, preload, and renderer.
 
@@ -34,7 +34,7 @@ export type OpenClawUserConfigState = typeof OpenClawUserConfigState[keyof typeo
 export const OpenClawUserConfigSuspendReason = {
   /** OpenClaw rejected the config while the overrides were applied. */
   ConfigInvalid: 'config_invalid',
-  /** Quick Repair returns the engine to LobsterAI's own config. */
+  /** Quick Repair returns the engine to Novapath's own config. */
   Repair: 'repair',
 } as const;
 export type OpenClawUserConfigSuspendReason =
@@ -46,7 +46,7 @@ export interface OpenClawUserConfigStatus {
   filePath: string;
   /** Dotted paths the overrides set or remove in openclaw.json. */
   overriddenPaths: string[];
-  /** Dotted paths in the file that LobsterAI must own and therefore ignores. */
+  /** Dotted paths in the file that Novapath must own and therefore ignores. */
   ignoredPaths: string[];
   /** Parse error detail, e.g. JSON5 line and column. */
   parseError?: string;

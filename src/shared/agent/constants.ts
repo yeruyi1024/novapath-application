@@ -107,11 +107,18 @@ export type AgentLegacyIdentityCleanupResult =
 
 export const LegacyAgentName = {
   Main: 'main',
+  Product: 'novapath',
+  CapitalizedProduct: 'Novapath',
 } as const;
 
 export const DefaultAgentProfile = {
-  Name: 'LobsterAI',
+  Name: 'NovaPath',
 } as const;
+
+export function isLegacyMainAgentName(name: string): boolean {
+  return !name || name.toLowerCase() === LegacyAgentName.Main
+    || name === LegacyAgentName.Product || name === LegacyAgentName.CapitalizedProduct;
+}
 
 export const AgentOwnerKind = {
   Default: 'default',

@@ -12,7 +12,7 @@ export type OpenClawEngineIpc =
   typeof OpenClawEngineIpc[keyof typeof OpenClawEngineIpc];
 
 export const OpenClawGatewayProcessControl = {
-  Shutdown: 'lobsterai:gateway:shutdown',
+  Shutdown: 'novapath:gateway:shutdown',
 } as const;
 
 export const OpenClawEnginePhase = {
@@ -51,13 +51,13 @@ export type OpenClawGatewayRepairErrorCode =
  * file via a load-time migration, but the `config.set` RPC rejects them
  * ("plugins.installs is managed by the plugin index and cannot be edited with
  * config set"). Left on disk they turn every hot config delivery into a
- * guaranteed fallback hard restart, so LobsterAI strips them both when
+ * guaranteed fallback hard restart, so Novapath strips them both when
  * writing openclaw.json and from every config.set payload.
  */
 export const OPENCLAW_PLUGIN_INDEX_MANAGED_KEYS = ['installs'] as const;
 
 /** Bundled plugin that owns model compatibility and thinking profiles. */
-export const OPENCLAW_MODEL_COMPAT_PLUGIN_ID = 'lobsterai-model-compat';
+export const OPENCLAW_MODEL_COMPAT_PLUGIN_ID = 'novapath-model-compat';
 
 /** OpenClaw's scheduled-task tool (gateway `cron.*` methods). */
 export const OPENCLAW_AUTOMATIONS_TOOL_NAME = 'automations';
@@ -149,7 +149,7 @@ export type OpenClawLoopbackRepairOutcome =
  * OpenClaw lets workspaces below this root follow their current link target
  * instead of failing closed (openclaw-managed-workspace-alias-follow.patch).
  */
-export const OPENCLAW_MANAGED_WORKSPACE_ROOT_ENV = 'LOBSTERAI_MANAGED_WORKSPACE_ROOT';
+export const OPENCLAW_MANAGED_WORKSPACE_ROOT_ENV = 'NOVAPATH_MANAGED_WORKSPACE_ROOT';
 
 /**
  * OpenClaw's session→SQLite import moves imported legacy transcripts into this

@@ -21,7 +21,7 @@ test('a progress line round-trips with and without measured totals', () => {
 });
 
 test.each([
-  ['another line', 'LOBSTERAI_GATEWAY_REPAIR_RESULT={"phase":"snapshot"}'],
+  ['another line', 'NOVAPATH_GATEWAY_REPAIR_RESULT={"phase":"snapshot"}'],
   ['broken JSON', `${OPENCLAW_REPAIR_PROGRESS_PREFIX}{"phase":`],
   ['a non-object', `${OPENCLAW_REPAIR_PROGRESS_PREFIX}null`],
   ['an unknown phase', `${OPENCLAW_REPAIR_PROGRESS_PREFIX}{"phase":"doctor","stage":"copy","files":0,"bytes":0}`],
