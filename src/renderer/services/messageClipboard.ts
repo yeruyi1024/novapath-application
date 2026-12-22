@@ -10,8 +10,8 @@ import { copyTextAndHtmlToClipboard, copyTextToClipboard } from './clipboard';
  * message's images, so they ride along as data-URL `<img>` tags in the HTML
  * flavor, which the composer reads back on paste.
  */
-const COPIED_MESSAGE_MARKER_ATTRIBUTE = 'data-lobsterai-copied-message';
-const COPIED_MESSAGE_IMAGE_NAME_ATTRIBUTE = 'data-lobsterai-image-name';
+const COPIED_MESSAGE_MARKER_ATTRIBUTE = 'data-novapath-copied-message';
+const COPIED_MESSAGE_IMAGE_NAME_ATTRIBUTE = 'data-novapath-image-name';
 
 const IMAGE_MIME_TYPE_PATTERN = /^image\/[a-z0-9.+-]+$/i;
 const IMAGE_DATA_URL_PREFIX_PATTERN = /^data:(image\/[a-z0-9.+-]+);base64,/i;

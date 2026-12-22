@@ -154,7 +154,7 @@ describe('startRealtimeVoiceInput', () => {
             success: true,
             data: {
               requestId: 'req-mic-fail',
-              wsUrl: 'wss://lobsterai-server.youdao.com/api/asr/realtime/ws?ticket=t1',
+              wsUrl: 'wss://novapath-server.shilijia.xyz/api/asr/realtime/ws?ticket=t1',
               expiresInSeconds: 120,
               chunkIntervalMillis: 200,
               maxSessionSeconds: 600,
@@ -198,7 +198,7 @@ describe('startRealtimeVoiceInput', () => {
             success: true,
             data: {
               requestId: 'req-ws-fail',
-              wsUrl: 'wss://lobsterai-server.youdao.com/api/asr/realtime/ws?ticket=secret-ticket',
+              wsUrl: 'wss://novapath-server.shilijia.xyz/api/asr/realtime/ws?ticket=secret-ticket',
               expiresInSeconds: 120,
               chunkIntervalMillis: 200,
               maxSessionSeconds: 600,

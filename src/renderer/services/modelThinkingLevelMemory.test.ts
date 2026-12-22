@@ -1,5 +1,5 @@
-import { LobsterAIRequestCapability } from '@shared/providers/lobsterAIRequestOptions';
 import { ModelThinkingLevel, OpenClawThinkingLevel } from '@shared/providers/modelThinking';
+import { NovapathRequestCapability } from '@shared/providers/novapathRequestOptions';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 
 import {
@@ -9,15 +9,15 @@ import {
   resolveThinkingLevelForModel,
 } from './modelThinkingLevelMemory';
 
-const STORAGE_KEY = 'lobsterai.model-thinking-levels';
-const PRO_KEY = 'lobsterai-server::deepseek-v4-pro';
-const FLASH_KEY = 'lobsterai-server::deepseek-v4-flash';
+const STORAGE_KEY = 'novapath.model-thinking-levels';
+const PRO_KEY = 'novapath-server::deepseek-v4-pro';
+const FLASH_KEY = 'novapath-server::deepseek-v4-flash';
 
 const PRO_MODEL = {
   id: 'deepseek-v4-pro',
-  providerKey: 'lobsterai-server',
+  providerKey: 'novapath-server',
   isServerModel: true,
-  requestCapabilities: [LobsterAIRequestCapability.OptionsV1],
+  requestCapabilities: [NovapathRequestCapability.OptionsV1],
   thinkingConfig: {
     options: [
       { level: ModelThinkingLevel.High, openclawLevel: OpenClawThinkingLevel.High },

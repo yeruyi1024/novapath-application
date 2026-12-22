@@ -1,3 +1,4 @@
+import serviceSettings from '../../shared/config/services.json';
 import {
   normalizeGeminiApiBaseUrl,
   OpenAIApiMode,
@@ -693,7 +694,7 @@ class ApiService {
 
       requestBody.generationConfig = { maxOutputTokens: 8192 };
 
-      const baseUrl = config.baseUrl.trim().replace(/\/+$/, '') || 'https://generativelanguage.googleapis.com/v1beta';
+      const baseUrl = config.baseUrl.trim().replace(/\/+$/, '') || serviceSettings.providerUrls.generativelanguage_googleapis_com_v1beta;
       const requestUrl = `${baseUrl}/models/${modelId}:streamGenerateContent?alt=sse`;
 
       return new Promise((resolve, reject) => {

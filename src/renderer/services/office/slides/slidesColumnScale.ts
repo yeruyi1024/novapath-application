@@ -1,7 +1,7 @@
 import { SlidesEditError } from './slidesDeck';
 import { create, descendants, el, elements, ensure, num, remove } from './slidesXml';
 
-const marker = 'urn:lobsterai:presentation:column-scale:1';
+const marker = 'urn:novapath:presentation:column-scale:1';
 
 /** Some viewers truncate the automatic value axis when all bar values are close.
  * Anchor only our new column charts. Do not constrain mixed signs or take over imported axes. */

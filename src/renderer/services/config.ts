@@ -14,6 +14,7 @@ import {
 } from '@shared/providers';
 
 import { normalizeBrowserWebAccessConfig } from '../../shared/browserWebAccess/constants';
+import serviceSettings from '../../shared/config/services.json';
 import { normalizeNotificationSettings } from '../../shared/notifications/constants';
 import { isUrlOnDomain } from '../../shared/url/hostname';
 import {
@@ -91,7 +92,7 @@ const normalizeProviderBaseUrl = (providerKey: string, baseUrl: unknown): string
     return `${normalized.slice(0, -3)}v1beta`;
   }
 
-  return 'https://generativelanguage.googleapis.com/v1beta';
+  return serviceSettings.providerUrls.generativelanguage_googleapis_com_v1beta;
 };
 
 const normalizeProviderApiFormat = (providerKey: string, apiFormat: unknown): 'anthropic' | 'openai' | 'gemini' => {
@@ -318,15 +319,15 @@ const LEGACY_PROVIDER_API_FORMAT_DEFAULTS: Record<string, {
   toApiFormat: typeof ApiFormat.OpenAI;
 }> = {
   [ProviderName.DeepSeek]: {
-    fromBaseUrl: 'https://api.deepseek.com/anthropic',
+    fromBaseUrl: `${serviceSettings.providerUrls.api_deepseek_com}/anthropic`,
     fromApiFormat: ApiFormat.Anthropic,
-    toBaseUrl: 'https://api.deepseek.com',
+    toBaseUrl: serviceSettings.providerUrls.api_deepseek_com,
     toApiFormat: ApiFormat.OpenAI,
   },
   [ProviderName.Xiaomi]: {
-    fromBaseUrl: 'https://api.xiaomimimo.com/anthropic',
+    fromBaseUrl: serviceSettings.providerUrls.api_xiaomimimo_com_anthropic,
     fromApiFormat: ApiFormat.Anthropic,
-    toBaseUrl: 'https://api.xiaomimimo.com/v1/chat/completions',
+    toBaseUrl: serviceSettings.providerUrls.api_xiaomimimo_com_v1_chat_completions,
     toApiFormat: ApiFormat.OpenAI,
   },
 };

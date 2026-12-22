@@ -5,7 +5,7 @@ import {
 
 import { i18nService } from './i18n';
 
-const SHELL_KEY = 'lobsterai.terminal.shell';
+const SHELL_KEY = 'novapath.terminal.shell';
 
 export function preferredShell(): string | undefined {
   try { return localStorage.getItem(SHELL_KEY) || undefined; } catch { return undefined; }

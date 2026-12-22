@@ -1,8 +1,8 @@
 import { AgentId, AgentModelSelectionMode, AgentSource } from '@shared/agent/constants';
 import { ModelPresetId } from '@shared/modelPresets/constants';
 import { ProviderName } from '@shared/providers/constants';
-import { LobsterAIRequestCapability } from '@shared/providers/lobsterAIRequestOptions';
 import { ModelThinkingLevel } from '@shared/providers/modelThinking';
+import { NovapathRequestCapability } from '@shared/providers/novapathRequestOptions';
 import { expect, test } from 'vitest';
 
 import type { RootState } from '../store';
@@ -12,8 +12,8 @@ import { captureExpertModelSelection, resolveNewTaskModelSelection } from './new
 
 const custom: Model = { id: 'shared-model', name: 'Custom', providerKey: ProviderName.DeepSeek };
 const plan: Model = {
-  ...custom, name: 'Plan', providerKey: ProviderName.LobsteraiServer, isServerModel: true,
-  requestCapabilities: [LobsterAIRequestCapability.OptionsV1],
+  ...custom, name: 'Plan', providerKey: ProviderName.NovapathServer, isServerModel: true,
+  requestCapabilities: [NovapathRequestCapability.OptionsV1],
   thinkingConfig: {
     defaultLevel: ModelThinkingLevel.High,
     options: [{ level: ModelThinkingLevel.High, openclawLevel: 'high' }, { level: ModelThinkingLevel.Off, openclawLevel: 'off' }],

@@ -9,7 +9,7 @@ export interface OpenWithPathStat {
 }
 
 /**
- * Turns the paths macOS asked LobsterAI to open into prompt attachments,
+ * Turns the paths macOS asked Novapath to open into prompt attachments,
  * skipping items that are gone by now. Images carry no data URL: the
  * attachment card loads the thumbnail from the path, and sending reads the
  * pixels only when the selected model accepts images.

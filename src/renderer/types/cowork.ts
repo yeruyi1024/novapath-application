@@ -135,7 +135,7 @@ export interface CoworkMessageMetadata {
   agentName?: string;
   /** User messages: trace carried by every model request of the turn. */
   llmTrace?: CoworkLlmTrace;
-  /** User messages: credits and tokens the turn consumed on LobsterAI models. */
+  /** User messages: credits and tokens the turn consumed on Novapath models. */
   turnUsage?: CoworkTurnUsage;
   /** Server media task IDs created by this turn; prices are read from the server. */
   turnMediaTaskIds?: string[];

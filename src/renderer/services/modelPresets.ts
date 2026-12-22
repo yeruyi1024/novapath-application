@@ -1,7 +1,7 @@
 import { type AvailableModelPreset, ModelPresetId, modelPresetModelId } from '../../shared/modelPresets/constants';
 import { ProviderName } from '../../shared/providers/constants';
-import { parseLobsterAIRequestCapabilities } from '../../shared/providers/lobsterAIRequestOptions';
 import { parseModelThinkingConfig } from '../../shared/providers/modelThinking';
+import { parseNovapathRequestCapabilities } from '../../shared/providers/novapathRequestOptions';
 import type { Model } from '../store/slices/modelSlice';
 import { i18nService } from './i18n';
 
@@ -15,7 +15,7 @@ export function modelPresetToModel(preset: AvailableModelPreset, resolved?: Mode
     id: modelPresetModelId(preset.presetId),
     presetId: preset.presetId,
     name: modelPresetName(preset.presetId),
-    providerKey: ProviderName.LobsteraiServer,
+    providerKey: ProviderName.NovapathServer,
     isServerModel: true,
     costMultiplier: preset.costMultiplier,
     contextWindow: preset.contextWindow ?? undefined,
@@ -24,7 +24,7 @@ export function modelPresetToModel(preset: AvailableModelPreset, resolved?: Mode
     supportsImage: resolved?.supportsImage ?? preset.supportsImage,
     supportsThinking: resolved ? resolved.supportsThinking : preset.supportsThinking === true,
     thinkingConfig: resolved ? resolved.thinkingConfig : parseModelThinkingConfig(preset.thinkingConfig),
-    requestCapabilities: resolved ? resolved.requestCapabilities : parseLobsterAIRequestCapabilities(preset.requestCapabilities),
+    requestCapabilities: resolved ? resolved.requestCapabilities : parseNovapathRequestCapabilities(preset.requestCapabilities),
     moreModel: false,
     restrictionHint: preset.restrictionHint,
     description: i18nService.t(preset.presetId === ModelPresetId.Balanced

@@ -43,7 +43,7 @@ const providers = (): ProvidersConfig => ({
 const legacyKey = (value: string, version: number) => {
   const salt = randomBytes(16);
   const iv = randomBytes(12);
-  const key = version === V1 ? LOCAL_KEY : pbkdf2Sync('lobsterai-APP', salt, 100000, 32, 'sha256');
+  const key = version === V1 ? LOCAL_KEY : pbkdf2Sync('novapath-APP', salt, 100000, 32, 'sha256');
   const cipher = createCipheriv('aes-256-gcm', key, iv);
   const encrypted = Buffer.concat([cipher.update(value, 'utf8'), cipher.final(), cipher.getAuthTag()]).toString('base64');
   return { encrypted, iv: iv.toString('base64'), ...(version === V2 ? { salt: salt.toString('base64') } : {}) };
@@ -220,7 +220,7 @@ describe('model capability overrides', () => {
 describe('v3 admission and authenticated import', () => {
   test('wrong passwords, including the old public password, cannot import a new file', async () => {
     const json = await buildProvidersExport(providers(), { includeApiKeys: true, password: PASSWORD });
-    for (const password of ['wrong-password', 'lobsterai-APP', PASSWORD.trim()]) {
+    for (const password of ['wrong-password', 'novapath-APP', PASSWORD.trim()]) {
       await expectFailure(json, ProviderTransferErrorCode.DecryptFailed, password);
     }
   });

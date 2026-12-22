@@ -1,7 +1,7 @@
 import { OwnershipTargetKind } from '@shared/ownership/constants';
 import type { OwnershipCommitRequest, OwnershipTarget } from '@shared/ownership/types';
 
-const STORAGE_KEY = 'lobsterai.ownership.pending.v1';
+const STORAGE_KEY = 'novapath.ownership.pending.v1';
 export interface OwnershipPendingIntent {
   partition: string;
   target: OwnershipTarget;

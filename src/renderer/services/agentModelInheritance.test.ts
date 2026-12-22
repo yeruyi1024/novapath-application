@@ -12,10 +12,10 @@ import { agentService } from './agent';
 import { authService } from './auth';
 
 const custom: Model = { id: 'same-id', name: 'Custom', providerKey: ProviderName.DeepSeek };
-const plan: Model = { id: 'same-id', name: 'Plan', providerKey: ProviderName.LobsteraiServer, isServerModel: true };
+const plan: Model = { id: 'same-id', name: 'Plan', providerKey: ProviderName.NovapathServer, isServerModel: true };
 const expert: Agent = {
   id: 'expert-model-test', name: 'Expert', description: '', identity: '', systemPrompt: '',
-  model: 'lobsterai-server/same-id', modelSelectionMode: AgentModelSelectionMode.Inherit, thinkingLevel: '',
+  model: 'novapath-server/same-id', modelSelectionMode: AgentModelSelectionMode.Inherit, thinkingLevel: '',
   workingDirectory: '', icon: '', skillIds: [], subagentAllowAgentIds: [], enabled: true,
   pinned: false, isDefault: false, source: AgentSource.Preset, presetId: 'preset-model-test', createdAt: 1, updatedAt: 1,
 };
@@ -98,8 +98,8 @@ test('a zero-session guest expert follows the authenticated new-task default aft
   store.dispatch(setCurrentAgentId(expert.id));
 
   const getModels = vi.fn().mockResolvedValue({ success: true, models: [
-    { modelId: 'yd-fast', modelName: 'Fast', provider: 'LobsterAI', apiFormat: 'openai', presetId: ModelPresetId.Balanced, accessible: true },
-    { modelId: plan.id, modelName: plan.name, provider: 'LobsterAI', apiFormat: 'openai', accessible: true },
+    { modelId: 'yd-fast', modelName: 'Fast', provider: 'Novapath', apiFormat: 'openai', presetId: ModelPresetId.Balanced, accessible: true },
+    { modelId: plan.id, modelName: plan.name, provider: 'Novapath', apiFormat: 'openai', accessible: true },
   ] });
   vi.stubGlobal('window', { electron: {
     auth: {

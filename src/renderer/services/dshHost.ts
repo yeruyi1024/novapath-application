@@ -1,4 +1,4 @@
-// Renderer service for LobsterAI's primary DeepSeek Harness (DSH) host,
+// Renderer service for Novapath's primary DeepSeek Harness (DSH) host,
 // HMR-backed plugin management, and on-demand DSH Web View.
 
 import {
@@ -780,7 +780,7 @@ export const dshHostService = {
         presets: [],
         usablePresets: [],
         hasThirdPartyPresets: false,
-        defaultPresetId: 'lobsterai',
+        defaultPresetId: 'novapath',
       });
     }
     return invoke();

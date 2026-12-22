@@ -9,7 +9,7 @@ import {
 } from './providerTransferTypes';
 
 // Public historical password. Read-only compatibility; never use for new exports.
-const LEGACY_V2_PASSWORD = 'lobsterai-APP';
+const LEGACY_V2_PASSWORD = 'novapath-APP';
 
 export const decryptLegacyProviderKey = async (
   entry: Record<string, unknown>,

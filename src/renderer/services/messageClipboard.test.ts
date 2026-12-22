@@ -147,12 +147,12 @@ describe('buildCopiedMessageHtml / extractCopiedMessageImages', () => {
 
   test('ignores HTML that was not written by the message copy button', () => {
     expect(extractCopiedMessageImages(`<p>hi</p><img src="data:image/png;base64,${PNG_BASE64}">`)).toEqual([]);
-    expect(extractCopiedMessageImages('<p>data-lobsterai-copied-message</p><img src="data:image/png;base64,AAAA">')).toEqual([]);
+    expect(extractCopiedMessageImages('<p>data-novapath-copied-message</p><img src="data:image/png;base64,AAAA">')).toEqual([]);
     expect(extractCopiedMessageImages('')).toEqual([]);
   });
 
   test('skips non-image and remote sources', () => {
-    const html = '<div data-lobsterai-copied-message="1">'
+    const html = '<div data-novapath-copied-message="1">'
       + '<img src="https://example.com/a.png">'
       + '<img src="data:text/html;base64,PGI+">'
       + `<img src="data:image/webp;base64,${PNG_BASE64}">`

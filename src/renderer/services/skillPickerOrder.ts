@@ -16,7 +16,7 @@ import type { Skill } from '../types/skill';
  * Recent use is picker-only state kept in localStorage; it does not affect
  * which skills run.
  */
-const STORAGE_KEY = 'lobsterai.skill-picker-recent';
+const STORAGE_KEY = 'novapath.skill-picker-recent';
 const MAX_STORED_RECENT_SKILLS = 20;
 export const MAX_RECENT_SKILLS_SHOWN = 5;
 

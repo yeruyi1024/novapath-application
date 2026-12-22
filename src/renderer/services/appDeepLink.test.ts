@@ -7,47 +7,47 @@ import { describeAppDeepLinkTarget, isAppDeepLink, parseAppDeepLink, RemoteContr
 
 describe('app deep links', () => {
   test('parses settings tabs and main views', () => {
-    expect(parseAppDeepLink('lobsterai://settings/im')).toEqual({ kind: 'settings', tab: SettingsTabId.Im });
-    expect(parseAppDeepLink('lobsterai://settings/email')).toEqual({ kind: 'settings', tab: SettingsTabId.Email });
-    expect(parseAppDeepLink('lobsterai://settings/dataPrivacy')).toEqual({
+    expect(parseAppDeepLink('novapath://settings/im')).toEqual({ kind: 'settings', tab: SettingsTabId.Im });
+    expect(parseAppDeepLink('novapath://settings/email')).toEqual({ kind: 'settings', tab: SettingsTabId.Email });
+    expect(parseAppDeepLink('novapath://settings/dataPrivacy')).toEqual({
       kind: 'settings',
       tab: SettingsTabId.DataPrivacy,
     });
-    expect(parseAppDeepLink(' lobsterai://settings/desktopCompanion/ ')).toEqual({
+    expect(parseAppDeepLink(' novapath://settings/desktopCompanion/ ')).toEqual({
       kind: 'settings',
       tab: SettingsTabId.DesktopCompanion,
     });
-    expect(parseAppDeepLink('lobsterai://view/scheduledTasks')).toEqual({ kind: 'view', view: 'scheduledTasks' });
-    expect(parseAppDeepLink('lobsterai://view/skills')).toEqual({ kind: 'view', view: 'skills' });
+    expect(parseAppDeepLink('novapath://view/scheduledTasks')).toEqual({ kind: 'view', view: 'scheduledTasks' });
+    expect(parseAppDeepLink('novapath://view/skills')).toEqual({ kind: 'view', view: 'skills' });
   });
 
   test('respects the release flag for phone connection and device settings links', () => {
-    expect(parseAppDeepLink('lobsterai://settings/remoteControl')).toEqual(
+    expect(parseAppDeepLink('novapath://settings/remoteControl')).toEqual(
       ENABLE_MOBILE_REMOTE_AND_CLOUD_SYNC ? { kind: RemoteControlDeepLink } : null,
     );
-    expect(parseAppDeepLink('lobsterai://settings/remoteDevices')).toEqual(
+    expect(parseAppDeepLink('novapath://settings/remoteDevices')).toEqual(
       ENABLE_MOBILE_REMOTE_AND_CLOUD_SYNC ? { kind: 'settings', tab: SettingsTabId.RemoteDevices } : null,
     );
   });
 
   test('normalizes retired settings tabs to general while keeping email active', () => {
-    expect(parseAppDeepLink('lobsterai://settings/email')).toEqual({ kind: 'settings', tab: 'email' });
-    expect(parseAppDeepLink('lobsterai://settings/coworkAgentEngine')).toEqual({
+    expect(parseAppDeepLink('novapath://settings/email')).toEqual({ kind: 'settings', tab: 'email' });
+    expect(parseAppDeepLink('novapath://settings/coworkAgentEngine')).toEqual({
       kind: 'settings',
       tab: 'general',
     });
-    expect(parseAppDeepLink('lobsterai://settings/coworkDreaming')).toEqual({
+    expect(parseAppDeepLink('novapath://settings/coworkDreaming')).toEqual({
       kind: 'settings',
       tab: 'general',
     });
   });
 
   test('rejects web urls, auth callbacks and unknown targets', () => {
-    expect(parseAppDeepLink('https://lobsterai.youdao.com/#/pricing')).toBeNull();
-    expect(parseAppDeepLink('lobsterai://auth/callback?code=abc')).toBeNull();
-    expect(parseAppDeepLink('lobsterai://settings/billing')).toBeNull();
-    expect(parseAppDeepLink('lobsterai://view/unknown')).toBeNull();
-    expect(parseAppDeepLink('lobsterai://settings/im?x=1')).toBeNull();
+    expect(parseAppDeepLink('https://ai.shilijia.xyz/#/pricing')).toBeNull();
+    expect(parseAppDeepLink('novapath://auth/callback?code=abc')).toBeNull();
+    expect(parseAppDeepLink('novapath://settings/billing')).toBeNull();
+    expect(parseAppDeepLink('novapath://view/unknown')).toBeNull();
+    expect(parseAppDeepLink('novapath://settings/im?x=1')).toBeNull();
   });
 
   test('names a destination the way the app labels it', () => {
@@ -70,8 +70,8 @@ describe('app deep links', () => {
   });
 
   test('recognises the scheme so unknown in-app links are never opened externally', () => {
-    expect(isAppDeepLink('lobsterai://view/future')).toBe(true);
-    expect(isAppDeepLink('LobsterAI://settings/im')).toBe(true);
+    expect(isAppDeepLink('novapath://view/future')).toBe(true);
+    expect(isAppDeepLink('Novapath://settings/im')).toBe(true);
     expect(isAppDeepLink('https://example.com')).toBe(false);
   });
 });

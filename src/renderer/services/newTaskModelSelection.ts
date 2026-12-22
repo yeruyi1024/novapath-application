@@ -1,8 +1,8 @@
 import { AgentId } from '@shared/agent/constants';
 import type { AgentModelSelection } from '@shared/agent/modelSelection';
 import { parseModelPresetModelId } from '@shared/modelPresets/constants';
-import { supportsLobsterAIRequestOptionsV1 } from '@shared/providers/lobsterAIRequestOptions';
 import { getModelThinkingLevels, type ModelThinkingLevel } from '@shared/providers/modelThinking';
+import { supportsNovapathRequestOptionsV1 } from '@shared/providers/novapathRequestOptions';
 
 import type { RootState } from '../store';
 import { isSameModelIdentity, type Model, selectAgentSelectedModel, ServerModelLoadStatus } from '../store/slices/modelSlice';
@@ -20,7 +20,7 @@ export function resolveModelThinkingLevel(
   persistedLevel: ModelThinkingLevel | '' | null | undefined,
 ): ModelThinkingLevel | undefined {
   const config = model?.thinkingConfig;
-  if (model?.presetId || !config || !supportsLobsterAIRequestOptionsV1(model.requestCapabilities)) return undefined;
+  if (model?.presetId || !config || !supportsNovapathRequestOptionsV1(model.requestCapabilities)) return undefined;
   if (persistedLevel && getModelThinkingLevels(config).includes(persistedLevel)) {
     return persistedLevel;
   }

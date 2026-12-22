@@ -110,10 +110,10 @@ test('repeated preparation upserts the existing agent instead of duplicating it'
 test('the expert picker prepares inherited models before switching while preserving the current draft', async () => {
   const inherited = { ...expert, modelSelectionMode: AgentModelSelectionMode.Inherit };
   store.dispatch(setAgents([inherited]));
-  vi.mocked(window.electron.agents.addPreset).mockResolvedValue({ ...inherited, model: 'lobsterai-server/yd-fast' });
+  vi.mocked(window.electron.agents.addPreset).mockResolvedValue({ ...inherited, model: 'novapath-server/yd-fast' });
   expect(await switchExpertInDraft(inherited.id, 'Keep my current text')).toBe(true);
   expect(window.electron.agents.addPreset).toHaveBeenCalledOnce();
-  expect(store.getState().agent.agents[0].model).toBe('lobsterai-server/yd-fast');
+  expect(store.getState().agent.agents[0].model).toBe('novapath-server/yd-fast');
   expect(store.getState().cowork.draftPrompts.__home__).toBe('Keep my current text');
 });
 

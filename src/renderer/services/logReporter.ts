@@ -9,6 +9,7 @@ import {
   LogReporterEntry,
   LogReporterProduct,
 } from '../../shared/analytics/constants';
+import { OTHER_REMOTE_SERVICES } from '../../shared/config/server';
 import {
   type AnalyticsIdentitySnapshot,
   getAnalyticsIdentitySnapshot,
@@ -34,7 +35,7 @@ export type LogEventParams = Record<string, LogParamValue> & {
 };
 
 const logCommons = {
-  _npid: LogReporterProduct.LobsterAI,
+  _npid: LogReporterProduct.Novapath,
   _ncat: LogReporterCategory.Actions,
 } as const;
 
@@ -316,14 +317,14 @@ const flushPendingAnalyticsEvents = async (): Promise<void> => {
   pendingAnalyticsFlushPromise = (async () => {
     while (
       pendingAnalyticsEvents.length > 0
-      && configService.getConfig().usageAnalyticsEnabled !== false
+      && OTHER_REMOTE_SERVICES && configService.getConfig().usageAnalyticsEnabled !== false
     ) {
       const event = pendingAnalyticsEvents[0];
       const result = await sendPendingEvent(event);
       if (result === 'uuid_unavailable') break;
       pendingAnalyticsEvents.shift();
     }
-    if (configService.getConfig().usageAnalyticsEnabled === false) {
+    if (!OTHER_REMOTE_SERVICES || configService.getConfig().usageAnalyticsEnabled === false) {
       pendingAnalyticsEvents.splice(0, pendingAnalyticsEvents.length);
     }
   })().finally(() => {
@@ -337,7 +338,7 @@ export const reportYdAnalyzer = async (
   params: LogEventParams,
   options: ReportYdAnalyzerOptions = {},
 ): Promise<boolean> => {
-  if (configService.getConfig().usageAnalyticsEnabled === false) {
+  if (!OTHER_REMOTE_SERVICES || configService.getConfig().usageAnalyticsEnabled === false) {
     writeReporterLog('debug', `skipped event ${params.action} because usage analytics is disabled`);
     return false;
   }
@@ -347,8 +348,8 @@ export const reportYdAnalyzer = async (
     return false;
   }
 
-  if (!params.action.startsWith(LogReporterActionPrefix.LobsterAI)) {
-    writeReporterLog('warn', 'skipped an event without the LobsterAI action prefix');
+  if (!params.action.startsWith(LogReporterActionPrefix.Novapath)) {
+    writeReporterLog('warn', 'skipped an event without the novapath action prefix');
     return false;
   }
 

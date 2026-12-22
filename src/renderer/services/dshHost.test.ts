@@ -411,15 +411,15 @@ describe('dshHostService plugin operations', () => {
     const listAgentPresets = vi.fn(async () => ({
       ok: true,
       presets: [
-        { id: 'lobsterai', name: 'LobsterAI', isDefault: true },
+        { id: 'novapath', name: 'Novapath', isDefault: true },
         { id: 'pi', name: 'Pi', isDefault: false },
       ],
       usablePresets: [
-        { id: 'lobsterai', name: 'LobsterAI', isDefault: true },
+        { id: 'novapath', name: 'Novapath', isDefault: true },
         { id: 'pi', name: 'Pi', isDefault: false },
       ],
       hasThirdPartyPresets: true,
-      defaultPresetId: 'lobsterai',
+      defaultPresetId: 'novapath',
     }));
     const listPluginSkills = vi.fn(async () => ({
       ok: true,
@@ -451,7 +451,7 @@ describe('dshHostService plugin operations', () => {
     expect(sanitizeDshAgentPresetSettings(null)).toEqual(DEFAULT_DSH_AGENT_PRESET_SETTINGS);
     expect(sanitizeDshAgentPresetSettings({ enabled: true, defaultPresetId: '  ' })).toEqual({
       enabled: true,
-      defaultPresetId: 'lobsterai',
+      defaultPresetId: 'novapath',
     });
 
     const dispatched: Array<{ type: string; detail: unknown }> = [];

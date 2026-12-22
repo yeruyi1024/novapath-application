@@ -15,7 +15,7 @@ import type { TextReplacement } from './slidesText';
 import { create, el, elements, ensure, remove } from './slidesXml';
 
 const EXTENSION = '{7B2FC58C-F4D3-49E7-A5EA-B2F2AA0EAF28}';
-const NAMESPACE = 'urn:lobsterai:presentation:metrics:1';
+const NAMESPACE = 'urn:novapath:presentation:metrics:1';
 const MAX_JSON = 256 * 1024;
 const MAX_TARGETS = 1200;
 const MAX_EDITS = 200;

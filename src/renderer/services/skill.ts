@@ -1,3 +1,4 @@
+import { OTHER_REMOTE_SERVICES } from '../../shared/config/server';
 import { BUNDLED_SKILL_DISPLAY_NAMES, LEGACY_BUNDLED_SKILL_DISPLAY_NAMES } from '../components/skills/bundledSkillNames';
 import { LocalizedText, LocalSkillInfo, MarketplaceSkill, MarketTag, Skill } from '../types/skill';
 import { i18nService } from './i18n';
@@ -390,6 +391,7 @@ class SkillService {
   }
 
   async fetchMarketplaceSkills(): Promise<{ skills: MarketplaceSkill[]; tags: MarketTag[] }> {
+    if (!OTHER_REMOTE_SERVICES) return { skills: [], tags: [] };
     if (this.marketplaceCache) {
       return this.marketplaceCache;
     }

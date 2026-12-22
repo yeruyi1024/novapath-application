@@ -39,19 +39,19 @@ describe('resolveOpenClawModelRef', () => {
   test('never resolves a custom model ref to a plan model with the same id, or back', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'debug').mockImplementation(() => {});
-    const planModel = { id: 'qwen3.8-max', name: 'Qwen Plan', providerKey: ProviderName.LobsteraiServer, isServerModel: true };
+    const planModel = { id: 'qwen3.8-max', name: 'Qwen Plan', providerKey: ProviderName.NovapathServer, isServerModel: true };
     const customModel = { id: 'glm-5', name: 'GLM', providerKey: 'zhipu', openClawProviderId: 'zai' };
 
     expect(resolveOpenClawModelRef('qwen/qwen3.8-max', [planModel])).toBeNull();
-    expect(resolveOpenClawModelRef('lobsterai-server/glm-5', [customModel])).toBeNull();
-    expect(resolveOpenClawModelRef('lobsterai-server/qwen3.8-max', [planModel])).toBe(planModel);
+    expect(resolveOpenClawModelRef('novapath-server/glm-5', [customModel])).toBeNull();
+    expect(resolveOpenClawModelRef('novapath-server/qwen3.8-max', [planModel])).toBe(planModel);
   });
 
   test('resolves and matches canonical DSH vs OpenClaw provider aliases across all 5 pairs', () => {
     const models = [
       { id: 'glm-5.3', name: 'GLM', providerKey: ProviderName.Zhipu, openClawProviderId: OpenClawProviderId.Zai },
       { id: 'gemini-3.1-pro-preview', name: 'Gemini', providerKey: ProviderName.Gemini, openClawProviderId: OpenClawProviderId.Google },
-      { id: 'gpt-5-mini', name: 'Copilot', providerKey: ProviderName.Copilot, openClawProviderId: OpenClawProviderId.LobsteraiCopilot },
+      { id: 'gpt-5-mini', name: 'Copilot', providerKey: ProviderName.Copilot, openClawProviderId: OpenClawProviderId.NovapathCopilot },
       { id: 'MiniMax-M3', name: 'MiniMax', providerKey: ProviderName.Minimax, openClawProviderId: OpenClawProviderId.MinimaxPortal },
       { id: 'gpt-5.4', name: 'OpenAI', providerKey: ProviderName.OpenAI, openClawProviderId: OpenClawProviderId.OpenAI },
     ];
@@ -69,7 +69,7 @@ describe('resolveOpenClawModelRef', () => {
 });
 
 test('getModelRefBillingSide reads the provider prefix', () => {
-  expect(getModelRefBillingSide('lobsterai-server/qwen3.8-flash')).toBe(ModelBillingSide.Plan);
+  expect(getModelRefBillingSide('novapath-server/qwen3.8-flash')).toBe(ModelBillingSide.Plan);
   expect(getModelRefBillingSide('qwen/qwen3.8-max')).toBe(ModelBillingSide.Custom);
   expect(getModelRefBillingSide('qwen3.8-max')).toBeNull();
 });

@@ -22,7 +22,7 @@ export const getSubagentDisplayName = (
 
 /**
  * Resolve the delegated specialist agent's display name when a subagent run
- * belongs to a different LobsterAI agent than the parent session.
+ * belongs to a different Novapath agent than the parent session.
  */
 export const getSubagentTargetAgentName = (
   subagent: Pick<SubagentSessionSummary, 'agentId'>,

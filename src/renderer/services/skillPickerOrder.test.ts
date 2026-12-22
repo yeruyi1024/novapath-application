@@ -131,13 +131,13 @@ describe('recent skill storage', () => {
   });
 
   test('ignores corrupt storage', () => {
-    store.set('lobsterai.skill-picker-recent', '{not json');
+    store.set('novapath.skill-picker-recent', '{not json');
 
     expect(readRecentSkillIds()).toEqual([]);
   });
 
   test('drops non-string and duplicate entries', () => {
-    store.set('lobsterai.skill-picker-recent', JSON.stringify(['a', 1, 'a', null, 'b']));
+    store.set('novapath.skill-picker-recent', JSON.stringify(['a', 1, 'a', null, 'b']));
 
     expect(readRecentSkillIds()).toEqual(['a', 'b']);
   });

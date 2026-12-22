@@ -6,7 +6,7 @@ import {
   BrowserLoginStatus,
 } from './browserLoginSession';
 
-const LOGIN_URL = 'https://lobsterai.youdao.com/portal#/login?source=electron&state=s';
+const LOGIN_URL = 'https://ai.shilijia.xyz/portal#/login?source=electron&state=s';
 
 describe('browserLoginSession', () => {
   beforeEach(() => {

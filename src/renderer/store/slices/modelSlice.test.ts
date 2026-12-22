@@ -19,7 +19,7 @@ import modelReducer, {
 const modelA: Model = { id: 'gpt-4o', name: 'GPT-4o', providerKey: 'openai' };
 const modelB: Model = { id: 'glm-5.1', name: 'GLM 5.1', providerKey: 'zhipu' };
 const modelC: Model = { id: 'claude-3-sonnet', name: 'Claude 3 Sonnet', providerKey: 'anthropic' };
-const serverModel: Model = { id: 'server-model', name: 'Server Model', providerKey: 'lobsterai-server', isServerModel: true };
+const serverModel: Model = { id: 'server-model', name: 'Server Model', providerKey: 'novapath-server', isServerModel: true };
 const lockedServerModel: Model = { ...serverModel, accessible: false };
 
 test('account changes clear server models and preserve readable local models', () => {
@@ -32,7 +32,7 @@ test('account changes clear server models and preserve readable local models', (
   expect(availableModels.map(model => model.id)).toEqual([modelA.id]);
 });
 const customKimiModel: Model = { id: 'kimi-k2.6', name: 'Kimi K2.6', providerKey: 'moonshot' };
-const serverKimiModel: Model = { id: 'kimi-k2.6', name: 'Kimi K2.6', providerKey: 'lobsterai-server', isServerModel: true };
+const serverKimiModel: Model = { id: 'kimi-k2.6', name: 'Kimi K2.6', providerKey: 'novapath-server', isServerModel: true };
 
 function makeState(overrides?: Partial<ReturnType<typeof modelReducer>>) {
   const base = modelReducer(undefined, { type: 'init' });
@@ -136,7 +136,7 @@ describe('setServerModels / clearServerModels', () => {
     const publicCatalogModel: Model = {
       id: 'deepseek-flash',
       name: 'DeepSeek-V4.1-Flash',
-      providerKey: 'lobsterai-server',
+      providerKey: 'novapath-server',
       isServerModel: true,
       accessible: false,
     };
@@ -144,7 +144,7 @@ describe('setServerModels / clearServerModels', () => {
       id: 'yd-fast',
       presetId: ModelPresetId.Balanced,
       name: 'Fast',
-      providerKey: 'lobsterai-server',
+      providerKey: 'novapath-server',
       isServerModel: true,
       accessible: true,
     };
@@ -170,7 +170,7 @@ describe('setServerModels / clearServerModels', () => {
       id: 'yd-fast',
       presetId: ModelPresetId.Balanced,
       name: 'Fast',
-      providerKey: 'lobsterai-server',
+      providerKey: 'novapath-server',
       isServerModel: true,
     };
     let state = makeState({
@@ -269,7 +269,7 @@ describe('setServerModels / clearServerModels', () => {
     state = modelReducer(state, setServerModels([serverModel]));
     state = modelReducer(state, setDshPluginModels([pluginModel]));
     expect(state.availableModels.map(m => `${m.providerKey}:${m.id}`)).toEqual([
-      'lobsterai-server:server-model',
+      'novapath-server:server-model',
       'openai:gpt-4o',
       'our-free-model:deepseek-v4.1-flash',
     ]);
@@ -278,7 +278,7 @@ describe('setServerModels / clearServerModels', () => {
     state = modelReducer(state, setAvailableModels([modelB]));
     state = modelReducer(state, setServerModels([serverKimiModel]));
     expect(state.availableModels.map(m => `${m.providerKey}:${m.id}`)).toEqual([
-      'lobsterai-server:kimi-k2.6',
+      'novapath-server:kimi-k2.6',
       'zhipu:glm-5.1',
       'our-free-model:deepseek-v4.1-flash',
     ]);
@@ -322,7 +322,7 @@ describe('selectAgentSelectedModel', () => {
       defaultSelectedModel: customKimiModel,
     });
 
-    const result = selectAgentSelectedModel(state, 'agent-1', 'lobsterai-server/kimi-k2.6');
+    const result = selectAgentSelectedModel(state, 'agent-1', 'novapath-server/kimi-k2.6');
 
     expect(result).toEqual(serverKimiModel);
   });
@@ -346,7 +346,7 @@ describe('selectAgentSelectedModel', () => {
       defaultSelectedModel: modelA,
     });
 
-    const result = selectAgentSelectedModel(state, 'agent-1', 'lobsterai-server/server-model');
+    const result = selectAgentSelectedModel(state, 'agent-1', 'novapath-server/server-model');
 
     expect(result).toEqual(modelA);
   });

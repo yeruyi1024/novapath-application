@@ -1,7 +1,7 @@
 /**
  * Clean rich-text copy for rendered Markdown content.
  *
- * When a user drags to select text in a LobsterAI reply and presses Cmd/Ctrl+C,
+ * When a user drags to select text in a Novapath reply and presses Cmd/Ctrl+C,
  * Chromium serializes every computed style onto inline `<span>` elements —
  * including theme `background-color` / `color` and CSS Color 4 `color(srgb ...)`
  * from `color-mix()` utilities (such as blockquotes or inline code). Rich-text

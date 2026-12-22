@@ -730,7 +730,7 @@ describe('parseLocalServiceUrlsFromText', () => {
     const content = [
       '启动方式',
       '```bash',
-      'cd /Users/admin/lobsterai/project/fanren/fanren-vote',
+      'cd /Users/admin/novapath/project/fanren/fanren-vote',
       'npm run dev',
       '```',
       '预览地址：http://localhost:3000',
@@ -739,11 +739,11 @@ describe('parseLocalServiceUrlsFromText', () => {
       content,
       'msg1',
       'sess1',
-      { projectDirectory: '/Users/admin/lobsterai/project/fanren' },
+      { projectDirectory: '/Users/admin/novapath/project/fanren' },
     );
 
     expect(artifacts[0].localService?.projectDirectory).toBe(
-      '/Users/admin/lobsterai/project/fanren/fanren-vote',
+      '/Users/admin/novapath/project/fanren/fanren-vote',
     );
   });
 
@@ -768,60 +768,60 @@ describe('parseLocalServiceUrlsFromText', () => {
 
   test('prefers labeled project directory over session cwd', () => {
     const content = [
-      '项目目录： `/Users/admin/lobsterai/project/fanren/fanren-vote/`',
+      '项目目录： `/Users/admin/novapath/project/fanren/fanren-vote/`',
       '预览地址：http://localhost:3000',
     ].join('\n');
     const artifacts = parseLocalServiceUrlsFromText(
       content,
       'msg1',
       'sess1',
-      { projectDirectory: '/Users/admin/lobsterai/project/fanren' },
+      { projectDirectory: '/Users/admin/novapath/project/fanren' },
     );
 
     expect(artifacts[0].localService?.projectDirectory).toBe(
-      '/Users/admin/lobsterai/project/fanren/fanren-vote/',
+      '/Users/admin/novapath/project/fanren/fanren-vote/',
     );
   });
 
   test('extracts labeled project directory from markdown file link', () => {
     const content = [
       '✅ 服务已启动，运行在 http://localhost:3000',
-      '• 项目路径： [`/Users/admin/lobsterai/project/fanren/fanren-vote/`](file:///Users/admin/lobsterai/project/fanren/fanren-vote/)',
+      '• 项目路径： [`/Users/admin/novapath/project/fanren/fanren-vote/`](file:///Users/admin/novapath/project/fanren/fanren-vote/)',
       '• 状态： 正常运行，HTTP 200',
     ].join('\n');
     const artifacts = parseLocalServiceUrlsFromText(
       content,
       'msg1',
       'sess1',
-      { projectDirectory: '/Users/admin/lobsterai/project/fanren' },
+      { projectDirectory: '/Users/admin/novapath/project/fanren' },
     );
 
     expect(artifacts[0].localService?.projectDirectory).toBe(
-      '/Users/admin/lobsterai/project/fanren/fanren-vote/',
+      '/Users/admin/novapath/project/fanren/fanren-vote/',
     );
   });
 
   test('extracts project directory from project located markdown file link', () => {
     const content = [
-      '网站已全部完成！ 项目位于 [chinese-navy-site](file:///Users/admin/lobsterai/project/chinese-navy-site)，本地服务运行在 `http://localhost:8765`。',
+      '网站已全部完成！ 项目位于 [chinese-navy-site](file:///Users/admin/novapath/project/chinese-navy-site)，本地服务运行在 `http://localhost:8765`。',
       '',
       '**文件结构：**',
-      '- [index.html](file:///Users/admin/lobsterai/project/chinese-navy-site/index.html) — 页面结构',
+      '- [index.html](file:///Users/admin/novapath/project/chinese-navy-site/index.html) — 页面结构',
     ].join('\n');
     const artifacts = parseLocalServiceUrlsFromText(
       content,
       'msg1',
       'sess1',
-      { projectDirectory: '/Users/admin/lobsterai/project' },
+      { projectDirectory: '/Users/admin/novapath/project' },
     );
 
     expect(artifacts[0].localService?.projectDirectory).toBe(
-      '/Users/admin/lobsterai/project/chinese-navy-site',
+      '/Users/admin/novapath/project/chinese-navy-site',
     );
     expect(artifacts[0].localService?.projectCandidates).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          directory: '/Users/admin/lobsterai/project/chinese-navy-site',
+          directory: '/Users/admin/novapath/project/chinese-navy-site',
           source: ShareDeploymentCandidateSource.TextLabeledPath,
         }),
       ]),
@@ -831,19 +831,19 @@ describe('parseLocalServiceUrlsFromText', () => {
   test('derives project directory from common parent of file links', () => {
     const content = [
       '本地服务运行在 http://localhost:8765',
-      '- [index.html](file:///Users/admin/lobsterai/project/chinese-navy-site/index.html)',
-      '- [style.css](file:///Users/admin/lobsterai/project/chinese-navy-site/styles/style.css)',
-      '- [app.js](file:///Users/admin/lobsterai/project/chinese-navy-site/scripts/app.js)',
+      '- [index.html](file:///Users/admin/novapath/project/chinese-navy-site/index.html)',
+      '- [style.css](file:///Users/admin/novapath/project/chinese-navy-site/styles/style.css)',
+      '- [app.js](file:///Users/admin/novapath/project/chinese-navy-site/scripts/app.js)',
     ].join('\n');
     const artifacts = parseLocalServiceUrlsFromText(content, 'msg1', 'sess1');
 
     expect(artifacts[0].localService?.projectDirectory).toBe(
-      '/Users/admin/lobsterai/project/chinese-navy-site',
+      '/Users/admin/novapath/project/chinese-navy-site',
     );
     expect(artifacts[0].localService?.projectCandidates).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          directory: '/Users/admin/lobsterai/project/chinese-navy-site',
+          directory: '/Users/admin/novapath/project/chinese-navy-site',
           source: ShareDeploymentCandidateSource.TextCommonParent,
         }),
       ]),
@@ -859,7 +859,7 @@ describe('parseLocalServiceUrlsFromText', () => {
       content,
       'msg1',
       'sess1',
-      { projectDirectory: '/Users/admin/lobsterai/project/fanren' },
+      { projectDirectory: '/Users/admin/novapath/project/fanren' },
     );
 
     expect(artifacts[0].localService?.projectDirectory).toBeUndefined();
@@ -888,10 +888,10 @@ describe('parseMediaTokensFromText', () => {
   });
 
   test('parses macOS path with spaces (Application Support)', () => {
-    const content = 'MEDIA: /Users/test/Library/Application Support/com.lobsterai/images/output.png';
+    const content = 'MEDIA: /Users/test/Library/Application Support/com.novapath/images/output.png';
     const artifacts = parseMediaTokensFromText(content, 'msg1', 'sess1');
     expect(artifacts).toHaveLength(1);
-    expect(artifacts[0].filePath).toBe('/Users/test/Library/Application Support/com.lobsterai/images/output.png');
+    expect(artifacts[0].filePath).toBe('/Users/test/Library/Application Support/com.novapath/images/output.png');
     expect(artifacts[0].type).toBe('image');
   });
 
@@ -1211,13 +1211,13 @@ describe('shouldParseFilePathsFromToolResult', () => {
     expect(shouldParseFilePathsFromToolResult('image_generate')).toBe(true);
   });
 
-  test('returns true for lobsterai_image_generate tool', () => {
-    expect(shouldParseFilePathsFromToolResult('lobsterai_image_generate')).toBe(true);
+  test('returns true for novapath_image_generate tool', () => {
+    expect(shouldParseFilePathsFromToolResult('novapath_image_generate')).toBe(true);
   });
 
   test('is case-insensitive', () => {
     expect(shouldParseFilePathsFromToolResult('Image_Generate')).toBe(true);
-    expect(shouldParseFilePathsFromToolResult('LOBSTERAI_IMAGE_GENERATE')).toBe(true);
+    expect(shouldParseFilePathsFromToolResult('NOVAPATH_IMAGE_GENERATE')).toBe(true);
   });
 
   test('returns false for Bash tool (find/ls output should not become artifacts)', () => {

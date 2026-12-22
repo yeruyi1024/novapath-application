@@ -13,7 +13,7 @@ type ModelRefInput = Pick<Model, 'id' | 'providerKey' | 'openClawProviderId' | '
 
 function resolveModelOpenClawProviderId(model: ModelRefInput): string {
   if (model.isServerModel) {
-    return OpenClawProviderId.LobsteraiServer;
+    return OpenClawProviderId.NovapathServer;
   }
   return model.openClawProviderId || ProviderRegistry.getOpenClawProviderId(model.providerKey ?? '');
 }
@@ -22,7 +22,7 @@ export function toOpenClawModelRef(model: ModelRefInput): string {
   return `${resolveModelOpenClawProviderId(model)}/${model.id}`;
 }
 
-/** Plan models bill the LobsterAI plan; every other provider bills the user's own account. */
+/** Plan models bill the Novapath plan; every other provider bills the user's own account. */
 export const ModelBillingSide = {
   Plan: 'plan',
   Custom: 'custom',
@@ -30,7 +30,7 @@ export const ModelBillingSide = {
 export type ModelBillingSide = typeof ModelBillingSide[keyof typeof ModelBillingSide];
 
 export function getModelBillingSide(model: ModelRefInput): ModelBillingSide {
-  return resolveModelOpenClawProviderId(model) === OpenClawProviderId.LobsteraiServer
+  return resolveModelOpenClawProviderId(model) === OpenClawProviderId.NovapathServer
     ? ModelBillingSide.Plan
     : ModelBillingSide.Custom;
 }
@@ -40,7 +40,7 @@ export function getModelRefBillingSide(modelRef: string): ModelBillingSide | nul
   const normalizedRef = modelRef.trim();
   const slashIndex = normalizedRef.indexOf('/');
   if (slashIndex <= 0) return null;
-  return normalizedRef.slice(0, slashIndex) === OpenClawProviderId.LobsteraiServer
+  return normalizedRef.slice(0, slashIndex) === OpenClawProviderId.NovapathServer
     ? ModelBillingSide.Plan
     : ModelBillingSide.Custom;
 }
@@ -81,7 +81,7 @@ export function resolveOpenClawModelRef<T extends ModelRefInput>(
     const modelId = normalizedRef.slice(slashIndex + 1);
 
     // Canonical provider alias compatibility across OpenClaw <-> DSH provider IDs:
-    // zai <-> zhipu, google <-> gemini, lobsterai-copilot <-> github-copilot,
+    // zai <-> zhipu, google <-> gemini, novapath-copilot <-> github-copilot,
     // minimax-portal <-> minimax, openai-codex <-> openai.
     const canonicalProviderId = canonicalizeDshProviderId(providerId);
     const canonicalMatch = availableModels.find((model) => (

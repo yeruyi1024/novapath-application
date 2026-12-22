@@ -257,7 +257,7 @@ describe('publishing conversion attribution', () => {
 
   test('drops ownerless legacy attribution records', async () => {
     globalThis.localStorage.setItem(
-      'lobsterai_publishing_conversion_attribution_v2',
+      'novapath_publishing_conversion_attribution_v2',
       JSON.stringify({
         ...attribution,
         ownerAccountKey: undefined,

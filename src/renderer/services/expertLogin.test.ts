@@ -15,7 +15,7 @@ function state(isLoggedIn: boolean, models: Model[] = [], status: ServerModelLoa
 
 test('a fresh guest sees login before any expert preparation, including a locked public catalog', () => {
   expect(needsExpertLogin(state(false))).toBe(true);
-  expect(needsExpertLogin(state(false, [{ id: 'plan', name: 'Plan', providerKey: ProviderName.LobsteraiServer, isServerModel: true, accessible: false }]))).toBe(true);
+  expect(needsExpertLogin(state(false, [{ id: 'plan', name: 'Plan', providerKey: ProviderName.NovapathServer, isServerModel: true, accessible: false }]))).toBe(true);
 });
 
 test('signed-in users and guests with a usable custom model can summon directly', () => {

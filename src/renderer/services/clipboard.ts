@@ -44,7 +44,7 @@ export const copyTextToClipboard = async (text: string): Promise<boolean> => {
 };
 
 /**
- * Writes plain text alongside HTML, so rich editors (and LobsterAI's own input)
+ * Writes plain text alongside HTML, so rich editors (and Novapath's own input)
  * can pick up content such as images that plain text cannot carry. Falls back
  * to copying the text alone.
  */

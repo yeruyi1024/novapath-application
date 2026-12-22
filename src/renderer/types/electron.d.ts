@@ -1993,7 +1993,7 @@ interface IElectronAPI {
     relaunch: () => Promise<void>;
     openSystemNotificationSettings: () => Promise<{ success: boolean; error?: string }>;
   };
-  /** Files and folders macOS asked LobsterAI to open (Finder "Open With", Dock drops). */
+  /** Files and folders macOS asked Novapath to open (Finder "Open With", Dock drops). */
   openWith: {
     consumePaths: () => Promise<string[]>;
     onPathsAvailable: (callback: () => void) => () => void;
@@ -2396,7 +2396,7 @@ interface IElectronAPI {
         supportsVideo?: boolean;
         supportsThinking?: boolean;
         thinkingConfig?: import('../../shared/providers/modelThinking').ModelThinkingConfig;
-        requestCapabilities?: import('../../shared/providers/lobsterAIRequestOptions').LobsterAIRequestCapability[];
+        requestCapabilities?: import('../../shared/providers/novapathRequestOptions').NovapathRequestCapability[];
         supportsToolCalling?: boolean;
         agenticReady?: boolean;
         contextWindow?: number;
@@ -2443,7 +2443,7 @@ interface IElectronAPI {
         supportsVideo?: boolean;
         supportsThinking?: boolean;
         thinkingConfig?: import('../../shared/providers/modelThinking').ModelThinkingConfig;
-        requestCapabilities?: import('../../shared/providers/lobsterAIRequestOptions').LobsterAIRequestCapability[];
+        requestCapabilities?: import('../../shared/providers/novapathRequestOptions').NovapathRequestCapability[];
         supportsToolCalling?: boolean;
         agenticReady?: boolean;
         contextWindow?: number;

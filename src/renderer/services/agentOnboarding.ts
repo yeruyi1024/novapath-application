@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'lobsterai.agentOnboardingMeta.v1';
+const STORAGE_KEY = 'novapath.agentOnboardingMeta.v1';
 const MAX_STORED_AGENTS = 100;
 const MAX_STARTER_PROMPTS = 3;
 

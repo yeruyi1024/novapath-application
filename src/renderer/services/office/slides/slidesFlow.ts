@@ -3,7 +3,7 @@ import { nvProps, shapeHandles, storedShapeId } from './slidesShapeIdentity';
 import { create, descendants, el, elements, named, num } from './slidesXml';
 
 const prefix = 'flow-link-';
-const FLOW = 'urn:lobsterai:presentation:flow:1';
+const FLOW = 'urn:novapath:presentation:flow:1';
 const Side = { Top: 0, Left: 1, Bottom: 2, Right: 3 } as const;
 const fail = (): never => { throw new SlidesEditError('Check the flow endpoints.'); };
 
