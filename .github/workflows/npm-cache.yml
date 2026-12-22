@@ -32,7 +32,7 @@ jobs:
       - uses: actions/cache@v4
         id: downloads
         with:
-          path: ${{ runner.temp }}/lobsterai-npm-cache/_cacache
+          path: ${{ runner.temp }}/novapath-npm-cache/_cacache
           key: npm-downloads-v2-${{ runner.os }}-${{ runner.arch }}-node24-${{ hashFiles('package-lock.json', '.npmrc') }}
-      - run: npm ci --cache "$RUNNER_TEMP/lobsterai-npm-cache" --prefer-offline --no-audit --fund=false
+      - run: npm ci --cache "$RUNNER_TEMP/novapath-npm-cache" --prefer-offline --no-audit --fund=false
         if: steps.downloads.outputs.cache-hit != 'true'

@@ -1,8 +1,8 @@
-# Contributing to LobsterAI
+# Contributing to novapath
 
 **English** · [简体中文](CONTRIBUTING_zh.md)
 
-Thanks for helping improve LobsterAI. This guide covers setting up a development environment, the checks a change must pass, and how to build installers.
+Thanks for helping improve novapath. This guide covers setting up a development environment, the checks a change must pass, and how to build installers.
 
 - [Development setup](#development-setup)
 - [Tests and lint](#tests-and-lint)
@@ -27,8 +27,8 @@ Visual Studio C++ Build Tools on Windows. Other dependencies' install scripts
 still run. Recheck this entry when upgrading `better-sqlite3`.
 
 ```bash
-git clone https://github.com/netease-youdao/LobsterAI.git
-cd LobsterAI
+git clone <repository-url> novapath
+cd novapath
 npm install
 ```
 
@@ -82,7 +82,7 @@ CI lints only the TypeScript files a pull request changes. Leave every file you 
 The build fetches the published npm package (no sibling source checkout required),
 installs the target's production dependencies, bundles the pinned pnpm, applies
 `scripts/dsh-patches/<dsh.version>/`, prunes heavy redundant native packages
-(`libreoffice-kit-*`, `sherpa-onnx-*`) that LobsterAI replaces natively, and
+(`libreoffice-kit-*`, `sherpa-onnx-*`) that novapath replaces natively, and
 prepares `vendor/dsh-runtime/current` for development. Set `DSH_NPM_REGISTRY`
 to use a different npm registry or `DSH_FORCE_BUILD=1` to force a rebuild.
 
@@ -170,7 +170,7 @@ npm run dist:win            # Windows x64
 ```
 
 Each command builds the matching DSH runtime and ships it with the
-LobsterAI host and IM channel bundles. On macOS the runtime is under
+novapath host and IM channel bundles. On macOS the runtime is under
 `Contents/Resources/dsh-runtime/`, alongside `dsh-bundles/`, `SKILLs/`, and
 optional `computer-use/`; `afterPack` removes `node_modules/.bin` symlinks
 inside packaged DSH trees for codesign compatibility, and `dist:mac:arm64` runs
@@ -201,18 +201,18 @@ npm run dist:win:web -- --keyfrom <channel> [--silent] [--pkg-base-url <cdn-dir>
 
 Offline or private-source packaging can use:
 
-- `LOBSTERAI_PORTABLE_PYTHON_ARCHIVE`
-- `LOBSTERAI_PORTABLE_PYTHON_URL`
-- `LOBSTERAI_WINDOWS_EMBED_PYTHON_VERSION`
-- `LOBSTERAI_WINDOWS_EMBED_PYTHON_URL`
-- `LOBSTERAI_WINDOWS_GET_PIP_URL`
-- `LOBSTERAI_WINDOWS_PIP_PYZ_URL`
-- `LOBSTERAI_PORTABLE_GIT_ARCHIVE`
-- `LOBSTERAI_PORTABLE_GIT_URL`
+- `NOVAPATH_PORTABLE_PYTHON_ARCHIVE`
+- `NOVAPATH_PORTABLE_PYTHON_URL`
+- `NOVAPATH_WINDOWS_EMBED_PYTHON_VERSION`
+- `NOVAPATH_WINDOWS_EMBED_PYTHON_URL`
+- `NOVAPATH_WINDOWS_GET_PIP_URL`
+- `NOVAPATH_WINDOWS_PIP_PYZ_URL`
+- `NOVAPATH_PORTABLE_GIT_ARCHIVE`
+- `NOVAPATH_PORTABLE_GIT_URL`
 
 ## Mobile clients (iOS, Android, HarmonyOS)
 
-LobsterAI's native mobile companion apps live under `apps/ios/` (Swift / SwiftUI), `apps/android/` (Kotlin / Jetpack Compose), and `apps/harmony/` (ArkTS / ArkUI). All three default to public open-source builds with telemetry disabled and private auth cleanly decoupled.
+novapath's native mobile companion apps live under `apps/ios/` (Swift / SwiftUI), `apps/android/` (Kotlin / Jetpack Compose), and `apps/harmony/` (ArkTS / ArkUI). All three default to public open-source builds with telemetry disabled and private auth cleanly decoupled.
 
 ### iOS (`apps/ios`)
 
@@ -222,9 +222,9 @@ LobsterAI's native mobile companion apps live under `apps/ios/` (Swift / SwiftUI
   cd apps/ios
   bundle install --path vendor/bundle
   LOBSTER_BUILD=public bundle exec pod install --deployment
-  open LobsterAI.xcworkspace
+  open Novapath.xcworkspace
   ```
-- Before submitting changes, run the `LobsterAITests` scheme, validate localization keys (`ruby scripts/validate_localizations.rb`), and run the open-source audit (`./scripts/audit_open_source.sh`).
+- Before submitting changes, run the `NovapathTests` scheme, validate localization keys (`ruby scripts/validate_localizations.rb`), and run the open-source audit (`./scripts/audit_open_source.sh`).
 - Full details: [`apps/ios/README.md`](apps/ios/README.md), [`apps/ios/AGENTS.md`](apps/ios/AGENTS.md), and [`apps/ios/docs/remote-control.md`](apps/ios/docs/remote-control.md).
 
 ### Android (`apps/android`)
@@ -251,7 +251,7 @@ Build `entry` in DevEco Studio. From `apps/harmony`, run `node --test tests/*.te
 | `src/main/libs/dsh/dshBootstrap.ts` | DSH startup, settings sync, and app service wiring |
 | `src/main/libs/dsh/dshHostManager.ts` | Bundled DSH process, app-owned profile, and host status |
 | `src/main/libs/agentEngine/dshRuntimeAdapter.ts` | Adapts DSH sessions, turns, and events to Cowork |
-| `src/main/migration/legacyOpenClawMigrator.ts` | Imports legacy OpenClaw data into LobsterAI's DSH layout |
+| `src/main/migration/legacyOpenClawMigrator.ts` | Imports legacy OpenClaw data into novapath's DSH layout |
 | `src/main/coworkStore.ts` | Cowork sessions, messages, config, agents, memory metadata, and SQLite CRUD |
 | `src/main/skills/skillManager.ts` | Skill sync, install/upgrade, security scan, and enable state |
 | `src/main/office/` | In-place Word, Excel, and PowerPoint editors: file store, agent tool bridge, and MCP servers |
@@ -273,8 +273,8 @@ Build `entry` in DevEco Studio. From `apps/harmony`, run `node --test tests/*.te
 | `apps/ios/` | Native iOS companion app (Swift / SwiftUI / SQLite `RemoteStore` / `LoginProviding` boundary) |
 | `apps/android/` | Native Android companion app (Kotlin / Jetpack Compose / Material 3 / `auth-api` & `auth-public`) |
 | `apps/harmony/` | Native HarmonyOS companion app (ArkTS / ArkUI / C++ / `AccountService`) |
-| `SKILLs/` | Bundled LobsterAI skills |
-| `dsh-bundles/` | Bundled LobsterAI host tools and IM channel drivers for DSH |
+| `SKILLs/` | Bundled novapath skills |
+| `dsh-bundles/` | Bundled novapath host tools and IM channel drivers for DSH |
 | `scripts/` | Runtime build, patch, and packaging scripts |
 | `specs/` | Design docs per feature, refactor, and bugfix, written in Chinese |
 | `tests/` | Packaging, runtime, and integration tests |

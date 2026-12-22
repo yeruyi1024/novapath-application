@@ -1,8 +1,8 @@
-# 参与贡献 LobsterAI
+# 参与贡献 novapath
 
 [English](CONTRIBUTING.md) · **简体中文**
 
-感谢你帮助改进 LobsterAI。本文介绍如何搭建开发环境、提交改动前需要通过的检查，以及如何打包安装程序。
+感谢你帮助改进 novapath。本文介绍如何搭建开发环境、提交改动前需要通过的检查，以及如何打包安装程序。
 
 - [开发环境](#开发环境)
 - [测试与 Lint](#测试与-lint)
@@ -26,8 +26,8 @@
 升级 `better-sqlite3` 时需重新检查此配置。
 
 ```bash
-git clone https://github.com/netease-youdao/LobsterAI.git
-cd LobsterAI
+git clone <repository-url> novapath
+cd novapath
 npm install
 ```
 
@@ -78,7 +78,7 @@ CI 只对 PR 中改动过的 TypeScript 文件执行 lint。请确保你改动�
 `package.json` 的 `dsh` 字段锁定了 `@deepseek-ai/dsh` 和 pnpm 的版本。
 构建脚本直接拉取已发布的 npm 包（无需维护同级源码仓库）、安装对应平台的生产依赖、
 内置锁定版本的 pnpm、应用 `scripts/dsh-patches/<dsh.version>/` 下的补丁、
-裁剪 LobsterAI 已原生替代的重型依赖（`libreoffice-kit-*`、`sherpa-onnx-*`），
+裁剪 novapath 已原生替代的重型依赖（`libreoffice-kit-*`、`sherpa-onnx-*`），
 并准备开发使用的 `vendor/dsh-runtime/current`。
 可用 `DSH_NPM_REGISTRY` 指定 npm registry，用 `DSH_FORCE_BUILD=1` 强制重建。
 
@@ -159,7 +159,7 @@ npm run dist:mac:x64        # Intel Mac
 npm run dist:win            # Windows x64
 ```
 
-各命令会构建目标平台的 DSH 运行时，并随包放入 LobsterAI 宿主包和 IM 渠道包。
+各命令会构建目标平台的 DSH 运行时，并随包放入 novapath 宿主包和 IM 渠道包。
 macOS 的运行时位于 `Contents/Resources/dsh-runtime/`，同级包含 `dsh-bundles/`、
 `SKILLs/` 与可选的 `computer-use/`；`afterPack` 会移除打包后 DSH 目录内的
 `node_modules/.bin` 软链接以兼容代码签名，`dist:mac:arm64` 打包前还会执行
@@ -187,18 +187,18 @@ npm run dist:win:web -- --keyfrom <渠道> [--silent] [--pkg-base-url <CDN 目�
 
 离线或私有源打包可使用：
 
-- `LOBSTERAI_PORTABLE_PYTHON_ARCHIVE`
-- `LOBSTERAI_PORTABLE_PYTHON_URL`
-- `LOBSTERAI_WINDOWS_EMBED_PYTHON_VERSION`
-- `LOBSTERAI_WINDOWS_EMBED_PYTHON_URL`
-- `LOBSTERAI_WINDOWS_GET_PIP_URL`
-- `LOBSTERAI_WINDOWS_PIP_PYZ_URL`
-- `LOBSTERAI_PORTABLE_GIT_ARCHIVE`
-- `LOBSTERAI_PORTABLE_GIT_URL`
+- `NOVAPATH_PORTABLE_PYTHON_ARCHIVE`
+- `NOVAPATH_PORTABLE_PYTHON_URL`
+- `NOVAPATH_WINDOWS_EMBED_PYTHON_VERSION`
+- `NOVAPATH_WINDOWS_EMBED_PYTHON_URL`
+- `NOVAPATH_WINDOWS_GET_PIP_URL`
+- `NOVAPATH_WINDOWS_PIP_PYZ_URL`
+- `NOVAPATH_PORTABLE_GIT_ARCHIVE`
+- `NOVAPATH_PORTABLE_GIT_URL`
 
 ## 移动端客户端（iOS, Android, HarmonyOS）
 
-LobsterAI 的原生移动端客户端位于 `apps/ios/`（Swift / SwiftUI）、`apps/android/`（Kotlin / Jetpack Compose）和 `apps/harmony/`（ArkTS / ArkUI）。三个客户端默认构建公开版，关闭客户端统计，账号登录由可选扩展提供。
+novapath 的原生移动端客户端位于 `apps/ios/`（Swift / SwiftUI）、`apps/android/`（Kotlin / Jetpack Compose）和 `apps/harmony/`（ArkTS / ArkUI）。三个客户端默认构建公开版，关闭客户端统计，账号登录由可选扩展提供。
 
 ### iOS（`apps/ios`）
 
@@ -208,9 +208,9 @@ LobsterAI 的原生移动端客户端位于 `apps/ios/`（Swift / SwiftUI）、`
   cd apps/ios
   bundle install --path vendor/bundle
   LOBSTER_BUILD=public bundle exec pod install --deployment
-  open LobsterAI.xcworkspace
+  open Novapath.xcworkspace
   ```
-- 提交改动前，请运行 `LobsterAITests` Scheme、校验多语言文案（`ruby scripts/validate_localizations.rb`）并执行开源审计（`./scripts/audit_open_source.sh`）。
+- 提交改动前，请运行 `NovapathTests` Scheme、校验多语言文案（`ruby scripts/validate_localizations.rb`）并执行开源审计（`./scripts/audit_open_source.sh`）。
 - 完整说明见 [`apps/ios/README_zh.md`](apps/ios/README_zh.md)、[`apps/ios/AGENTS.md`](apps/ios/AGENTS.md) 与 [`apps/ios/docs/remote-control.md`](apps/ios/docs/remote-control.md)。
 
 ### Android（`apps/android`）
@@ -237,7 +237,7 @@ LobsterAI 的原生移动端客户端位于 `apps/ios/`（Swift / SwiftUI）、`
 | `src/main/libs/dsh/dshBootstrap.ts` | DSH 启动、配置同步和应用服务装配 |
 | `src/main/libs/dsh/dshHostManager.ts` | 内置 DSH 进程、应用专用配置目录和宿主状态 |
 | `src/main/libs/agentEngine/dshRuntimeAdapter.ts` | 将 DSH 的会话、轮次和事件适配到 Cowork |
-| `src/main/migration/legacyOpenClawMigrator.ts` | 将旧 OpenClaw 数据导入 LobsterAI 的 DSH 数据布局 |
+| `src/main/migration/legacyOpenClawMigrator.ts` | 将旧 OpenClaw 数据导入 novapath 的 DSH 数据布局 |
 | `src/main/coworkStore.ts` | Cowork 会话、消息、配置、Agents、记忆元数据和 SQLite CRUD |
 | `src/main/skills/skillManager.ts` | 技能同步、安装/升级、安全扫描和启用状态 |
 | `src/main/office/` | Word、Excel、PowerPoint 原生编辑器：文件存储、Agent 工具桥和 MCP 服务 |
@@ -259,8 +259,8 @@ LobsterAI 的原生移动端客户端位于 `apps/ios/`（Swift / SwiftUI）、`
 | `apps/ios/` | 原生 iOS 客户端（Swift / SwiftUI / SQLite `RemoteStore` / `LoginProviding` 抽象边界） |
 | `apps/android/` | 原生 Android 客户端（Kotlin / Jetpack Compose / Material 3 / `auth-api` 与 `auth-public`） |
 | `apps/harmony/` | 原生鸿蒙客户端（ArkTS / ArkUI / C++ / `AccountService`） |
-| `SKILLs/` | LobsterAI 内置技能 |
-| `dsh-bundles/` | 面向 DSH 的 LobsterAI 内置宿主工具和 IM 渠道驱动 |
+| `SKILLs/` | novapath 内置技能 |
+| `dsh-bundles/` | 面向 DSH 的 novapath 内置宿主工具和 IM 渠道驱动 |
 | `scripts/` | runtime 构建、补丁和打包脚本 |
 | `specs/` | 按功能、重构和缺陷修复划分的设计文档，用中文撰写 |
 | `tests/` | 打包、runtime 和集成测试 |

@@ -104,9 +104,9 @@ jobs:
       - uses: actions/cache@v4
         if: steps.lint-files.outputs.has_typescript == 'true'
         with:
-          path: ${{ runner.temp }}/lobsterai-npm-cache/_cacache
+          path: ${{ runner.temp }}/novapath-npm-cache/_cacache
           key: npm-downloads-v2-${{ runner.os }}-${{ runner.arch }}-node24-${{ hashFiles('package-lock.json', '.npmrc') }}
-      - run: npm ci --cache "$RUNNER_TEMP/lobsterai-npm-cache" --prefer-offline --no-audit --fund=false
+      - run: npm ci --cache "$RUNNER_TEMP/novapath-npm-cache" --prefer-offline --no-audit --fund=false
         if: steps.lint-files.outputs.has_typescript == 'true'
       - name: Lint changed files only
         if: steps.lint-files.outputs.has_typescript == 'true'
@@ -128,9 +128,9 @@ jobs:
           node-version: '24.x'
       - uses: actions/cache@v4
         with:
-          path: ${{ runner.temp }}/lobsterai-npm-cache/_cacache
+          path: ${{ runner.temp }}/novapath-npm-cache/_cacache
           key: npm-downloads-v2-${{ runner.os }}-${{ runner.arch }}-node24-${{ hashFiles('package-lock.json', '.npmrc') }}
-      - run: npm ci --cache "$RUNNER_TEMP/lobsterai-npm-cache" --prefer-offline --no-audit --fund=false
+      - run: npm ci --cache "$RUNNER_TEMP/novapath-npm-cache" --prefer-offline --no-audit --fund=false
       - run: npm run build
       - name: Verify Build Structure
         run: |
@@ -159,9 +159,9 @@ jobs:
           node-version: '24.x'
       - uses: actions/cache@v4
         with:
-          path: ${{ runner.temp }}/lobsterai-npm-cache/_cacache
+          path: ${{ runner.temp }}/novapath-npm-cache/_cacache
           key: npm-downloads-v2-${{ runner.os }}-${{ runner.arch }}-node24-${{ hashFiles('package-lock.json', '.npmrc') }}
-      - run: npm ci --cache "$RUNNER_TEMP/lobsterai-npm-cache" --prefer-offline --no-audit --fund=false
+      - run: npm ci --cache "$RUNNER_TEMP/novapath-npm-cache" --prefer-offline --no-audit --fund=false
       - run: npm run compile:electron
       - uses: actions/upload-artifact@v4
         with:
@@ -181,9 +181,9 @@ jobs:
           node-version: '24.x'
       - uses: actions/cache@v4
         with:
-          path: ${{ runner.temp }}/lobsterai-npm-cache/_cacache
+          path: ${{ runner.temp }}/novapath-npm-cache/_cacache
           key: npm-downloads-v2-${{ runner.os }}-${{ runner.arch }}-node24-${{ hashFiles('package-lock.json', '.npmrc') }}
-      - run: npm ci --cache "$RUNNER_TEMP/lobsterai-npm-cache" --prefer-offline --no-audit --fund=false
+      - run: npm ci --cache "$RUNNER_TEMP/novapath-npm-cache" --prefer-offline --no-audit --fund=false
       - run: npm run build:skills
 
   # ========== Stage 6: Vitest ==========
@@ -205,9 +205,9 @@ jobs:
           node-version: '24.x'
       - uses: actions/cache@v4
         with:
-          path: ${{ runner.temp }}/lobsterai-npm-cache/_cacache
+          path: ${{ runner.temp }}/novapath-npm-cache/_cacache
           key: npm-downloads-v2-${{ runner.os }}-${{ runner.arch }}-node24-${{ hashFiles('package-lock.json', '.npmrc') }}
-      - run: npm ci --cache "$RUNNER_TEMP/lobsterai-npm-cache" --prefer-offline --no-audit --fund=false
+      - run: npm ci --cache "$RUNNER_TEMP/novapath-npm-cache" --prefer-offline --no-audit --fund=false
       - run: npm test
 
   # Preserve the verify check while reporting failures from every parallel check.
