@@ -50,6 +50,14 @@ const makeItem = (itemKind: LibraryItemKind): LibraryItem => ({
 }) as LibraryItem;
 
 describe('library item action policy', () => {
+  test('keeps local file actions when cloud sharing is unavailable', () => {
+    expect(getLibraryCardActionIds(makeItem(LibraryItemKind.LocalArtifact), false)).toEqual([
+      LibraryItemAction.ToggleFavorite,
+      LibraryItemAction.OpenWithApp,
+      LibraryItemAction.RevealLocal,
+    ]);
+  });
+
   test('uses the overflow menu for local file management instead of preview', () => {
     const actions = getLibraryCardActionIds(makeItem(LibraryItemKind.LocalArtifact));
     expect(actions).toEqual([

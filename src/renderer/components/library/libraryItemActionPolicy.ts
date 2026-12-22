@@ -58,8 +58,12 @@ const getLibraryItemActionIds = (item: LibraryItem): readonly LibraryItemAction[
     : actions.filter(action => action !== LibraryItemAction.RelatedSessions);
 };
 
-export const getLibraryCardActionIds = (item: LibraryItem): readonly LibraryItemAction[] => {
-  return getLibraryItemActionIds(item);
+export const getLibraryCardActionIds = (
+  item: LibraryItem,
+  shareAvailable = true,
+): readonly LibraryItemAction[] => {
+  const actions = getLibraryItemActionIds(item);
+  return shareAvailable ? actions : actions.filter(action => action !== LibraryItemAction.ShareLocal);
 };
 
 export const getLibraryPreviewActionIds = (item: LibraryItem): readonly LibraryItemAction[] => {

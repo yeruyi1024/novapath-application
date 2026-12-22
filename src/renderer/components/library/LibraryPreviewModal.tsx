@@ -313,7 +313,7 @@ const LibraryPreviewModalContent: React.FC<LibraryPreviewModalProps> = ({
           </div>
 
           <div className="flex shrink-0 items-center gap-1" data-library-preview-popover>
-            {localItem && (
+            {localItem && artifactFileShare && (
               <PreviewHeaderAction
                 label={i18nService.t('htmlShare')}
                 onClick={handleShare}

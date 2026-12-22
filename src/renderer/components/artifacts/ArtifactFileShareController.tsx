@@ -1,4 +1,5 @@
 import { PublishingRecoveryAnalyticsSurface } from '@shared/analytics/constants';
+import { OTHER_REMOTE_SERVICES } from '@shared/config/server';
 import {
   HtmlShareAccessMode,
   type HtmlShareAccessMode as HtmlShareAccessModeValue,
@@ -387,7 +388,12 @@ function logShare(level: 'debug' | 'warn', message: string): void {
   }
 }
 
-export function ArtifactFileShareProvider({ sessionId, children }: ArtifactFileShareProviderProps) {
+export function ArtifactFileShareProvider(props: ArtifactFileShareProviderProps) {
+  if (!OTHER_REMOTE_SERVICES) return <>{props.children}</>;
+  return <EnabledArtifactFileShareProvider {...props} />;
+}
+
+function EnabledArtifactFileShareProvider({ sessionId, children }: ArtifactFileShareProviderProps) {
   const authState = useSelector((state: RootState) => state.auth);
   const [dialog, setDialog] = useState<ArtifactFileShareDialogState | null>(null);
   const [subscriptionPrompt, setSubscriptionPrompt] =

@@ -14,6 +14,7 @@ import {
 import { isWorkspaceDiffArtifact } from '@shared/artifactPreview/workspaceChanges';
 import { AuthSubscriptionStatus } from '@shared/auth/constants';
 import { buildBrowserSearchUrl } from '@shared/browserWebAccess/constants';
+import { OTHER_REMOTE_SERVICES } from '@shared/config/server';
 import {
   BrowserAnnotationGuestChannel,
   BrowserAnnotationGuestCommandType,
@@ -1077,7 +1078,7 @@ const ArtifactPanel: React.FC<ArtifactPanelProps> = ({
   );
   const browserAddress = activeBrowserTab?.address ?? '';
   const browserUrl = activeBrowserTab?.url ?? '';
-  const browserLocalService = isBrowserTabActive && !browserHtmlArtifact
+  const browserLocalService = OTHER_REMOTE_SERVICES && isBrowserTabActive && !browserHtmlArtifact
     ? parseLocalServiceUrl(browserUrl || browserAddress)
     : null;
   const browserLocalServiceUrl = browserLocalService?.url;

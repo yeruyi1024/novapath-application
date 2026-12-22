@@ -23,6 +23,7 @@ import React, {
 } from 'react';
 import { useSelector } from 'react-redux';
 
+import { OTHER_REMOTE_SERVICES } from '../../../shared/config/server';
 import {
   LibraryCategory,
   LibraryChangeReason,
@@ -225,7 +226,7 @@ const CATEGORY_FILTERS = [
 
 const SOURCE_FILTERS = [
   LibrarySourceFilter.Local,
-  LibrarySourceFilter.Cloud,
+  ...(OTHER_REMOTE_SERVICES ? [LibrarySourceFilter.Cloud] : []),
 ] as const;
 
 const getLocalLibraryError = (code?: LibraryErrorCode, fallback?: string): string => {
@@ -376,9 +377,10 @@ const LibraryViewContent: React.FC<LibraryViewProps> = ({
   sitesHidden = false,
   sitesReadOnly = false,
   updateBadge,
-  requestedSource = LibrarySourceFilter.Local,
+  requestedSource: navigationSource = LibrarySourceFilter.Local,
   navigationRequestId = 0,
 }) => {
+  const requestedSource = OTHER_REMOTE_SERVICES ? navigationSource : LibrarySourceFilter.Local;
   const artifactFileShare = useOptionalArtifactFileShare();
   const ownerAccountKey = useSelector((state: RootState) => state.auth.ownerAccountKey);
   const subscriptionStatus = useSelector(
@@ -1625,7 +1627,7 @@ const LibraryViewContent: React.FC<LibraryViewProps> = ({
   };
 
   const buildCardMenuItems = (item: LibraryItem): CardOverflowMenuItem[] => (
-    getLibraryCardActionIds(item).map(action => ({
+    getLibraryCardActionIds(item, Boolean(artifactFileShare)).map(action => ({
       key: action,
       label: getCardActionLabel(item, action),
       icon: getCardActionIcon(item, action),
