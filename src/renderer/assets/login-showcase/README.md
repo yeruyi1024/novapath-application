@@ -1,6 +1,6 @@
 # Login showcase assets
 
-Copied from the official [lobsterai-portal](https://gitlab.corp.youdao.com/lobsterai/lobsterai-portal)
+Copied from the official [novapath-portal](https://gitlab.corp.youdao.com/novapath/novapath-portal)
 `src/assets/login-interface/` at commit `9b5d108`.
 
 The login redesign was introduced in `8d60e19` (2026-09-09), and the current

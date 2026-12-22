@@ -42,5 +42,11 @@ if (checkingRemoteProfile && (process.platform !== 'win32' || !process.send)) {
     finally { clearTimeout(timeout); }
   });
 } else {
+  const electron = require('electron');
+  const path = require('node:path');
+  const configDir = path.resolve(electron.app.isPackaged ? process.resourcesPath : path.join(__dirname, '..'), 'src/shared/config');
+  const policy = require(path.join(configDir, 'service-policy.cjs'));
+  require(path.join(configDir, 'node-policy.cjs'));
+  policy.installElectron(electron, { apiOrigin: process.env.NODE_ENV === 'development' ? process.env.LOBSTER_SERVER_BASE_URL : undefined });
   require('../dist-electron/main.js');
 }
