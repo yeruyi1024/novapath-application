@@ -1,4 +1,4 @@
-Conversation export assets, synchronized from LobsterAI iOS Resources/MarkdownAssets.
+Conversation export assets, synchronized from Novapath iOS Resources/MarkdownAssets.
 KaTeX 0.18.7 JavaScript and CSS use the MIT license in KATEX-LICENSE.txt.
 The bundled WOFF2 fonts use the SIL Open Font License 1.1 in KATEX-FONTS-LICENSE.txt.
 conversation-share.js preserves the iOS export readiness contract; viewportWidth is configurable for the Android selection page.

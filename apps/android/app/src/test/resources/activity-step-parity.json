@@ -130,7 +130,7 @@
       "doneEnglish": "Waiting for subagents"
     },
     {
-      "tool": "lobsterai_image_generate",
+      "tool": "novapath_image_generate",
       "input": "{\"action\":\"status\",\"taskId\":\"img\"}",
       "running": "图片生成中...",
       "done": "生成了图片",
@@ -138,7 +138,7 @@
       "doneEnglish": "Generated an image"
     },
     {
-      "tool": "lobsterai_video_generate",
+      "tool": "novapath_video_generate",
       "input": "{\"action\":\"status\",\"taskId\":\"vid\"}",
       "running": "视频生成中...",
       "done": "生成了视频",

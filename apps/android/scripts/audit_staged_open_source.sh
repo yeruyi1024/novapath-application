@@ -16,8 +16,7 @@ git diff --cached --relative --name-only --diff-filter=ACMR -z -- . | while IFS=
     echo "Private dependency or credential staged in: $path" >&2
     exit 1
   fi
-  if git show ":${prefix}$path" | grep -IE '^[[:space:]]*import com\.(netease|youdao)\.' |
-      grep -Ev '^[[:space:]]*import com\.youdao\.lobsterai(\.|$)' >/dev/null; then
+  if git show ":${prefix}$path" | grep -IE '^[[:space:]]*import com\.(netease|youdao)\.' >/dev/null; then
     echo "Non-public SDK import staged in: $path" >&2
     exit 1
   fi

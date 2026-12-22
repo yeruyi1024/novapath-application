@@ -1,8 +1,8 @@
-# LobsterAI Android
+# novapath Android
 
 [简体中文](README_zh.md)
 
-LobsterAI Android is the mobile client for [LobsterAI Desktop](https://github.com/netease-youdao/LobsterAI). The desktop runs the Agent and its tools. The Android client displays conversations and sends commands over HTTPS and WebSocket.
+novapath Android is the mobile client for [novapath Desktop](../../README.md). The desktop runs the Agent and its tools. The Android client displays conversations and sends commands over HTTPS and WebSocket.
 
 ## What you can run
 
@@ -19,7 +19,7 @@ cd apps/android
 ./gradlew -Plobster.build=public :app:assembleDebug :app:testDebugUnitTest
 ```
 
-The APK is written to `app/build/outputs/apk/debug/app-debug.apk` with application ID `com.example.lobsterai`. To launch it, open the apps/android directory in Android Studio, sync Gradle, select the **app** configuration and a device, then choose **Run**.
+The APK is written to `app/build/outputs/apk/debug/app-debug.apk` with application ID `com.example.novapath`. To launch it, open the apps/android directory in Android Studio, sync Gradle, select the **app** configuration and a device, then choose **Run**.
 
 The production environment is selected by default. To use your own test API, set `LOBSTER_TEST_API_ORIGIN` in `local.properties` to its HTTPS origin, such as `https://api.example.org`, rebuild, and select the test environment in the app. Developers with access to the private account integration can follow the build instructions in the extension's README.
 

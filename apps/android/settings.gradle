@@ -41,6 +41,6 @@ dependencyResolutionManagement {
     }
 }
 if (internalBuild) apply from: extensionRepositories
-rootProject.name = 'lobsterai-android'
+rootProject.name = 'novapath-android'
 include ':app', ':auth-api', ':auth'
 project(':auth').projectDir = internalBuild ? extensionAuth : file('auth-public')

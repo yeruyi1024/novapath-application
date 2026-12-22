@@ -4,6 +4,10 @@ plugins {
     id 'org.jetbrains.kotlin.plugin.compose'
 }
 
+// 所有公开服务地址与功能开关来自仓库共用配置。
+def serviceConfig = new groovy.json.JsonSlurper().parse(rootProject.file('../../src/shared/config/services.json'))
+def remoteEnabled = serviceConfig.otherRemoteServices == true
+def serviceUrl = { name -> remoteEnabled ? serviceConfig.services[name] : 'novapath-disabled://offline' }
 def localConfig = new Properties()
 def localFile = rootProject.file('local.properties')
 if (localFile.exists()) localFile.withInputStream { localConfig.load(it) }
@@ -31,7 +35,7 @@ def subscriptionsEnabled = providers.gradleProperty('lobster.subscriptions.enabl
 android {
     sourceSets.main.java.srcDir(subscriptionsEnabled ? 'src/wechat/java' : 'src/noCheckout/java')
     if (subscriptionsEnabled) sourceSets.androidTest.java.srcDir('src/wechatAndroidTest/java')
-    namespace 'com.youdao.lobsterai'
+    namespace 'xyz.shilijia.novapath'
     compileSdk 36
     buildTypes {
         debug {
@@ -42,7 +46,7 @@ android {
         }
     }
     defaultConfig {
-        applicationId 'com.example.lobsterai'
+        applicationId 'com.example.novapath'
         buildConfigField 'boolean', 'SUBSCRIPTIONS_ENABLED', subscriptionsEnabled.toString()
         buildConfigField 'String', 'WECHAT_TEST_APP_ID', quoted(subscriptionsEnabled && internalBuild ? setting('LOBSTER_WECHAT_TEST_APP_ID') : '')
         buildConfigField 'String', 'TEST_API_ORIGIN', quoted(testApiOrigin)
@@ -51,17 +55,26 @@ android {
         versionCode 9
         versionName '1.0.2'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
-        buildConfigField 'String', 'TERMS_URL', quoted(setting('LOBSTER_TERMS_URL') ?: 'https://c.youdao.com/dict/hardware/law/service_agreement.html')
-        buildConfigField 'String', 'PRIVACY_URL', quoted(setting('LOBSTER_PRIVACY_URL') ?: 'https://c.youdao.com/dict/hardware/law/personal_information_processing.html')
-        buildConfigField 'String', 'THIRD_PARTY_SHARING_URL', quoted(setting('LOBSTER_THIRD_PARTY_SHARING_URL') ?: 'https://c.youdao.com/dict/hardware/law/lobsterai-sdk.html')
-        buildConfigField 'String', 'PERSONAL_INFORMATION_URL', quoted(setting('LOBSTER_PERSONAL_INFORMATION_URL') ?: 'https://c.youdao.com/dict/hardware/law/personal_information.html')
+        buildConfigField 'boolean', 'OTHER_REMOTE_SERVICES', remoteEnabled.toString()
+        buildConfigField 'String', 'API_ORIGIN', quoted(serviceConfig.environments.production.apiBaseUrl)
+        buildConfigField 'String', 'ALLOWED_PATHS', quoted((serviceConfig.apiPaths.GET + serviceConfig.apiPaths.POST + serviceConfig.mobileAccountPaths).join(','))
+        ['opensource_org', 'reportaproblem_apple_com', 'support_apple_com', 'www_umeng_com'].each { name ->
+            buildConfigField 'String', name.toUpperCase(Locale.ROOT), quoted(remoteEnabled ? serviceConfig.integrationOrigins[name] : 'novapath-disabled://offline')
+        }
+        ['website', 'catalogs', 'legalPages', 'staticPages', 'analytics', 'closureManual'].each { name ->
+            buildConfigField 'String', name.toUpperCase(Locale.ROOT), quoted(serviceUrl(name))
+        }
+        buildConfigField 'String', 'TERMS_URL', quoted(serviceUrl('legalPages') + '/service_agreement.html')
+        buildConfigField 'String', 'PRIVACY_URL', quoted(serviceUrl('legalPages') + '/personal_information_processing.html')
+        buildConfigField 'String', 'THIRD_PARTY_SHARING_URL', quoted(serviceUrl('legalPages') + '/novapath-sdk.html')
+        buildConfigField 'String', 'PERSONAL_INFORMATION_URL', quoted(serviceUrl('legalPages') + '/personal_information.html')
         // Internal builds override these values from the private extension.
         buildConfigField 'boolean', 'RLOG_ENABLED', 'false'
         buildConfigField 'String', 'RLOG_CHANNEL', '"unknown"'
         buildConfigField 'boolean', 'UMENG_ENABLED', 'false'
         buildConfigField 'String', 'UMENG_APP_KEY', '""'
         buildConfigField 'String', 'UMENG_CHANNEL', '"official"'
-        manifestPlaceholders.umengIntegrationScheme = 'lobsterai-umeng-disabled'
+        manifestPlaceholders.umengIntegrationScheme = 'novapath-umeng-disabled'
     }
     buildFeatures { buildConfig true; compose true }
     packagingOptions {
@@ -97,7 +110,7 @@ androidComponents.onVariants(androidComponents.selector().all()) { variant ->
 android.applicationVariants.all { variant ->
     if (variant.buildType.name == 'release') {
         variant.outputs.all { output ->
-            output.outputFileName = "LobsterAI-${variant.versionName}-${variant.versionCode}-${releaseChannel}-release.apk"
+            output.outputFileName = "Novapath-${variant.versionName}-${variant.versionCode}-${releaseChannel}-release.apk"
         }
         tasks.register('packageChannelRelease') {
             dependsOn 'assembleRelease'

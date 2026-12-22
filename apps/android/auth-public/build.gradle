@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace 'com.youdao.lobsterai.auth.publicbuild'
+    namespace 'xyz.shilijia.novapath.auth.publicbuild'
     compileSdk 36
     defaultConfig { minSdk 24 }
     compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }

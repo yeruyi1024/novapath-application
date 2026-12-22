@@ -1,8 +1,8 @@
-# LobsterAI Android
+# novapath Android
 
 [English](README.md)
 
-LobsterAI Android 是 [LobsterAI 桌面端](https://github.com/netease-youdao/LobsterAI)的移动客户端。桌面端运行 Agent 和工具，Android 客户端通过 HTTPS 和 WebSocket 展示会话并发送命令。
+novapath Android 是 [novapath 桌面端](../../README.md)的移动客户端。桌面端运行 Agent 和工具，Android 客户端通过 HTTPS 和 WebSocket 展示会话并发送命令。
 
 ## 开源版可以体验什么
 
@@ -19,7 +19,7 @@ cd apps/android
 ./gradlew -Plobster.build=public :app:assembleDebug :app:testDebugUnitTest
 ```
 
-生成的 APK 位于 `app/build/outputs/apk/debug/app-debug.apk`，应用 ID 为 `com.example.lobsterai`。要启动应用，在 Android Studio 打开 apps/android 目录，完成 Gradle 同步，选择 **app** 配置和设备，点击 **Run**。
+生成的 APK 位于 `app/build/outputs/apk/debug/app-debug.apk`，应用 ID 为 `com.example.novapath`。要启动应用，在 Android Studio 打开 apps/android 目录，完成 Gradle 同步，选择 **app** 配置和设备，点击 **Run**。
 
 应用默认使用生产环境。要调试自己的测试 API，可在 `local.properties` 中将 `LOBSTER_TEST_API_ORIGIN` 设为 HTTPS 源地址，例如 `https://api.example.org`，重新构建后在应用内选择测试环境。有私有账号组件访问权限的开发者，可按扩展仓库 README 中的步骤构建内部版。
 

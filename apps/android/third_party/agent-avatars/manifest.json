@@ -1,5 +1,5 @@
 {
-  "source": "LobsterAI/src/renderer/assets/agent-avatars",
+  "source": "Novapath/src/renderer/assets/agent-avatars",
   "converter": "Android SDK sdk-common 31.9.0 Svg2Vector",
   "default": "lobster",
   "icons": {

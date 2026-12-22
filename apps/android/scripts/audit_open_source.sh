@@ -20,8 +20,7 @@ git ls-files --cached --others --exclude-standard -z | while IFS= read -r -d '' 
     echo "Private dependency or credential in: $path" >&2
     exit 1
   fi
-  if grep -IhE '^[[:space:]]*import com\.(netease|youdao)\.' "$path" |
-      grep -Ev '^[[:space:]]*import com\.youdao\.lobsterai(\.|$)' >/dev/null; then
+  if grep -IhE '^[[:space:]]*import com\.(netease|youdao)\.' "$path" >/dev/null; then
     echo "Non-public SDK import in: $path" >&2
     exit 1
   fi
