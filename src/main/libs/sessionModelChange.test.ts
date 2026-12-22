@@ -7,7 +7,7 @@ import { recordSessionModelChange } from './sessionModelChange';
 
 vi.mock('./claudeSettings', () => ({ resolveRawApiConfig: () => ({ config: null }) }));
 
-const AgentDefaultModel = 'lobsterai-server/yd-fast';
+const AgentDefaultModel = 'novapath-server/yd-fast';
 
 const createStore = () => {
   const added: CoworkMessage[] = [];
@@ -39,7 +39,7 @@ describe('recordSessionModelChange', () => {
     recordSessionModelChange(
       store,
       session({}),
-      session({ modelOverride: 'lobsterai-server/deepseek-v4-flash-inhouse-YoudaoInner' }),
+      session({ modelOverride: 'novapath-server/deepseek-v4-flash-inhouse-YoudaoInner' }),
     );
 
     expect(added).toHaveLength(1);
@@ -58,7 +58,7 @@ describe('recordSessionModelChange', () => {
       store,
       session({}),
       session({
-        modelOverride: 'lobsterai-server/deepseek-flash-YoudaoInner',
+        modelOverride: 'novapath-server/deepseek-flash-YoudaoInner',
         modelPresetId: ModelPresetId.Balanced,
       }),
     );

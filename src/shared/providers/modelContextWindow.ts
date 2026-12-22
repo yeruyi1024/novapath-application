@@ -53,7 +53,7 @@ export function contextWindowPreferenceModelKey(modelId: string, presetId?: Mode
   return presetId ? modelPresetModelId(presetId) : modelId;
 }
 
-const LEGACY_OPENCLAW_CHANNEL_KEY_PATTERN = /^agent:[^:]+:(?!lobsterai:).+/;
+const LEGACY_OPENCLAW_CHANNEL_KEY_PATTERN = /^agent:[^:]+:(?!novapath:).+/;
 
 /**
  * Manual context-window controls and remembered desktop chat preferences apply
@@ -73,6 +73,6 @@ export function isManualContextWindowSession(session: {
   return !key
     || key.startsWith(DSH_SESSION_ID_PREFIX)
     || key.startsWith('session-')
-    || key.startsWith('lobsterai:')
-    || /^agent:[^:]+:lobsterai:.+/.test(key);
+    || key.startsWith('novapath:')
+    || /^agent:[^:]+:novapath:.+/.test(key);
 }

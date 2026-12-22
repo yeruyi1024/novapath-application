@@ -1,8 +1,8 @@
+import serviceSettings from '../../shared/config/services.json';
 // Unified local model auth proxy facade for DeepSeek Harness (DSH).
-// Routes LobsterAI Plan, GitHub Copilot, OpenAI Codex OAuth, and xAI OAuth
+// Routes Novapath Plan, GitHub Copilot, OpenAI Codex OAuth, and xAI OAuth
 // behind standard loopback `/v1/<providerId>/*` endpoints so DSH `pi-ai`
 // adapters never persist long-lived tokens on disk.
-
 import { getCopilotLoopbackAuthToken, getCopilotLoopbackBaseUrl } from './copilotLoopbackProxy';
 import { readOpenAICodexAuthFile } from './openaiCodexAuth';
 import {
@@ -29,7 +29,7 @@ export function resolveDefaultOAuthProviderUpstream(
 ): OAuthProviderUpstream | null {
   switch (providerId) {
     case 'github-copilot':
-    case 'lobsterai-copilot': {
+    case 'novapath-copilot': {
       const baseUrl = getCopilotLoopbackBaseUrl();
       if (!baseUrl) return null;
       const token = getCopilotLoopbackAuthToken();
@@ -43,7 +43,7 @@ export function resolveDefaultOAuthProviderUpstream(
       const tokens = readOpenAICodexAuthFile();
       if (!tokens?.accessToken) return null;
       return {
-        baseUrl: 'https://chatgpt.com/backend-api/codex',
+        baseUrl: `${serviceSettings.integrationOrigins.chatgpt_com}/backend-api/codex`,
         headers: {
           authorization: `Bearer ${tokens.accessToken}`,
           ...(tokens.accountId ? { 'chatgpt-account-id': tokens.accountId } : {}),
@@ -55,7 +55,7 @@ export function resolveDefaultOAuthProviderUpstream(
       const cred = readStoredXaiCredential();
       if (!cred?.access) return null;
       return {
-        baseUrl: 'https://api.x.ai/v1',
+        baseUrl: serviceSettings.providerUrls.api_x_ai_v1,
         headers: {
           authorization: `Bearer ${cred.access}`,
         },

@@ -5,7 +5,7 @@
  * parsing (OpenAI-compatible, Anthropic Messages, Gemini, plus common relay
  * and Copilot/Ollama response extensions) while running over an injectable
  * `fetch` (wired to `session.defaultSession.fetch` in main) so requests always
- * honor LobsterAI's "Use System Proxy" preference (direct vs system/PAC/SOCKS).
+ * honor Novapath's "Use System Proxy" preference (direct vs system/PAC/SOCKS).
  *
  * Zero Electron imports so this module is directly testable under Vitest.
  */

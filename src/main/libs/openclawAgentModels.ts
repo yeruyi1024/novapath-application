@@ -97,7 +97,7 @@ const LegacyQualifiedProviderMigration: Record<string, readonly string[]> = {
   [OpenClawProviderId.MinimaxPortal]: [ProviderName.Minimax],
   [OpenClawProviderId.Zai]: [ProviderName.Zhipu],
   [OpenClawProviderId.Google]: [ProviderName.Gemini],
-  [OpenClawProviderId.LobsteraiCopilot]: [ProviderName.Copilot],
+  [OpenClawProviderId.NovapathCopilot]: [ProviderName.Copilot],
 };
 
 function normalizeSubagentAllowAgentIds(agent: Agent): string[] {
@@ -278,7 +278,7 @@ export function resolveQualifiedAgentModelRef(options: {
 }
 
 /**
- * Resolve whether a run model reference belongs to lobsterai-server without
+ * Resolve whether a run model reference belongs to novapath-server without
  * silently assigning a historical bare id to the wrong provider.
  *
  * The candidate callback is intentionally checked before accepting a custom
@@ -300,7 +300,7 @@ export function resolveServerModelRefForRun(options: {
 
   const explicitTarget = parsePrimaryModelRef(modelRef);
   if (explicitTarget) {
-    if (explicitTarget.providerId === OpenClawProviderId.LobsteraiServer) {
+    if (explicitTarget.providerId === OpenClawProviderId.NovapathServer) {
       return {
         status: ServerModelRefResolutionStatus.Server,
         modelId: explicitTarget.modelId,
@@ -317,13 +317,13 @@ export function resolveServerModelRefForRun(options: {
   const matchingProviders = Object.entries(options.availableProviders)
     .filter(([, config]) => config.models.some(model => model.id === modelRef))
     .map(([providerId]) => providerId);
-  const serverMatched = matchingProviders.includes(OpenClawProviderId.LobsteraiServer);
+  const serverMatched = matchingProviders.includes(OpenClawProviderId.NovapathServer);
 
   if (serverMatched && matchingProviders.length === 1) {
     return {
       status: ServerModelRefResolutionStatus.Server,
       modelId: modelRef,
-      primaryModel: `${OpenClawProviderId.LobsteraiServer}/${modelRef}`,
+      primaryModel: `${OpenClawProviderId.NovapathServer}/${modelRef}`,
     };
   }
   if (serverMatched) {
@@ -394,7 +394,7 @@ export function buildManagedAgentEntries({
 // Provider IDs that were renamed in past refactors. Any stored agent model ref
 // using an old ID is rewritten to the current ID on startup.
 const RENAMED_PROVIDER_IDS: Record<string, string> = {
-  'github-copilot': 'lobsterai-copilot',
+  'github-copilot': 'novapath-copilot',
 };
 
 /**
@@ -417,7 +417,7 @@ export function migrateAgentModelRefs(options: {
     if (!normalizedModel) continue;
 
     // Apply explicit provider rename map before qualification so that renamed
-    // provider IDs (e.g. 'github-copilot' → 'lobsterai-copilot') are corrected
+    // provider IDs (e.g. 'github-copilot' → 'novapath-copilot') are corrected
     // even though resolveQualifiedAgentModelRef treats any slash-ref as valid.
     const slashIdx = normalizedModel.indexOf('/');
     if (slashIdx > 0) {

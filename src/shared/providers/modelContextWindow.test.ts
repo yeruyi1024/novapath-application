@@ -31,8 +31,8 @@ describe('isManualContextWindowSession', () => {
     ['fresh chat session', { claudeSessionId: null, scheduledTaskId: null, imPlatform: null }],
     ['DSH native session', { claudeSessionId: `${DSH_SESSION_ID_PREFIX}session-abc`, scheduledTaskId: null, imPlatform: null }],
     ['bare DSH session ID', { claudeSessionId: 'session-abc', scheduledTaskId: null, imPlatform: null }],
-    ['legacy lobsterai session', { claudeSessionId: 'lobsterai:session-1', scheduledTaskId: null, imPlatform: null }],
-    ['legacy agent lobsterai session', { claudeSessionId: 'agent:main:lobsterai:session-1', scheduledTaskId: null, imPlatform: null }],
+    ['legacy novapath session', { claudeSessionId: 'novapath:session-1', scheduledTaskId: null, imPlatform: null }],
+    ['legacy agent novapath session', { claudeSessionId: 'agent:main:novapath:session-1', scheduledTaskId: null, imPlatform: null }],
     ['scheduled task session', { claudeSessionId: `${DSH_SESSION_ID_PREFIX}session-cron`, scheduledTaskId: 'task-1', imPlatform: null }],
     ['legacy OpenClaw cron session', { claudeSessionId: 'agent:main:cron:job-1', scheduledTaskId: 'task-1', imPlatform: null }],
   ])('returns true for %s', (_label, session) => {

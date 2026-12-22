@@ -39,7 +39,7 @@ describe('resolveDefaultOAuthProviderUpstream', () => {
     mocks.readStoredXaiCredential.mockReturnValue(null);
   });
 
-  test('resolves GitHub Copilot upstream for both github-copilot and lobsterai-copilot', () => {
+  test('resolves GitHub Copilot upstream for both github-copilot and novapath-copilot', () => {
     mocks.getCopilotLoopbackBaseUrl.mockReturnValue('http://127.0.0.1:41234/v1');
     mocks.getCopilotLoopbackAuthToken.mockReturnValue('copilot-loopback-secret');
 
@@ -47,7 +47,7 @@ describe('resolveDefaultOAuthProviderUpstream', () => {
       baseUrl: 'http://127.0.0.1:41234/v1',
       headers: { authorization: 'Bearer copilot-loopback-secret' },
     });
-    expect(resolveDefaultOAuthProviderUpstream('lobsterai-copilot')).toEqual({
+    expect(resolveDefaultOAuthProviderUpstream('novapath-copilot')).toEqual({
       baseUrl: 'http://127.0.0.1:41234/v1',
       headers: { authorization: 'Bearer copilot-loopback-secret' },
     });

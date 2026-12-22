@@ -12,7 +12,7 @@ vi.mock('./claudeSettings', () => ({ getServerModelMetadata: vi.fn(), resolveRaw
 vi.mock('./sessionModelChange', () => ({ recordSessionModelChange: (_store: unknown, _before: unknown, after: unknown) => after }));
 
 const resolvedModel: ResolvedPresetModel = { modelId: 'selected-model', apiFormat: 'openai' };
-const modelRef = `${OpenClawProviderId.LobsteraiServer}/${resolvedModel.modelId}`;
+const modelRef = `${OpenClawProviderId.NovapathServer}/${resolvedModel.modelId}`;
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -265,7 +265,7 @@ describe('registerModelPresetIpc thinkingLevel forwarding', () => {
     };
     expect(ipcRes.success).toBe(true);
     expect(patchSession).toHaveBeenCalledWith('sess-1', expect.objectContaining({
-      model: 'lobsterai-server/glm-5.3',
+      model: 'novapath-server/glm-5.3',
       thinkingLevel: ModelThinkingLevel.Low,
     }), expect.objectContaining({ modelPresetId: ModelPresetId.Ultimate }));
     expect(sessionState.thinkingLevel).toBe(ModelThinkingLevel.Low);
@@ -340,7 +340,7 @@ describe('registerModelPresetIpc thinkingLevel forwarding', () => {
     expect(desktopCtxRes.data?.modelPresetId).toBe(ModelPresetId.Balanced);
     expect(desktopCtxRes.data?.contextWindowOverride).toBe(1_000_000);
     expect(imPatchSession).toHaveBeenLastCalledWith('sess-1', expect.objectContaining({
-      model: 'lobsterai-server/glm-5.3',
+      model: 'novapath-server/glm-5.3',
       contextWindow: 'user-context:yd-fast:1000000',
     }), { modelPresetId: ModelPresetId.Balanced, contextWindowOverride: 1_000_000, contextWindowOwnerKey: 'owner-1' });
 
@@ -358,7 +358,7 @@ describe('registerModelPresetIpc thinkingLevel forwarding', () => {
     expect(imRes.data?.contextWindowOverride).toBeNull();
     expect(imRes.data?.contextWindowOwnerKey).toBeNull();
     expect(imPatchSession).toHaveBeenLastCalledWith('sess-1', expect.objectContaining({
-      model: 'lobsterai-server/glm-5.3',
+      model: 'novapath-server/glm-5.3',
       contextWindow: modelPresetModelId(ModelPresetId.Balanced),
     }), { modelPresetId: ModelPresetId.Balanced, contextWindowOverride: null, contextWindowOwnerKey: null });
   });

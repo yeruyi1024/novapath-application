@@ -23,7 +23,7 @@ const GEMINI_DEFAULT_API_VERSION = '/v1beta';
 
 /**
  * Normalize a custom Gemini base URL to the versioned root that both the
- * Google GenAI SDK (OpenClaw) and LobsterAI's native clients append
+ * Google GenAI SDK (OpenClaw) and Novapath's native clients append
  * `/models/{model}:generateContent` to. Keeps any relay path prefix, drops an
  * OpenAI-compat `/openai` suffix, and adds `/v1beta` when no version is given.
  */

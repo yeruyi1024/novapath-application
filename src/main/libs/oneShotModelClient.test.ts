@@ -81,8 +81,8 @@ describe('toOneShotTarget', () => {
 
   test('rewrites remote baseUrl to loopback proxy for proxy-backed providers and never sends loopback secrets remotely', () => {
     const lobster = toOneShotTarget({
-      selection: selection(OpenClawApi.OpenAICompletions, '${LOBSTER_PROXY_TOKEN}', 'https://lobsterai-server.youdao.com/api/proxy/v1'),
-      providerName: ProviderName.LobsteraiServer,
+      selection: selection(OpenClawApi.OpenAICompletions, '${LOBSTER_PROXY_TOKEN}', 'https://novapath-server.shilijia.xyz/api/proxy/v1'),
+      providerName: ProviderName.NovapathServer,
       apiKey: 'real-jwt',
       proxyToken: 'loopback-secret',
       proxyBaseUrl: 'http://127.0.0.1:45555',
@@ -90,14 +90,14 @@ describe('toOneShotTarget', () => {
     expect(lobster).toMatchObject({
       target: {
         apiKey: 'loopback-secret',
-        baseUrl: 'http://127.0.0.1:45555/v1/lobsterai-server',
+        baseUrl: 'http://127.0.0.1:45555/v1/novapath-server',
       },
     });
 
     const copilot = toOneShotTarget({
       selection: selection(OpenClawApi.OpenAICompletions, '${LOBSTER_PROXY_TOKEN}', 'https://api.individual.githubcopilot.com'),
       providerName: ProviderName.Copilot,
-      apiKey: 'sk-lobsterai-local',
+      apiKey: 'sk-novapath-local',
       proxyToken: 'loopback-secret',
       proxyBaseUrl: 'http://127.0.0.1:45555',
     });
@@ -141,8 +141,8 @@ describe('toOneShotTarget', () => {
     });
 
     expect(toOneShotTarget({
-      selection: selection(OpenClawApi.OpenAICompletions, '${LOBSTER_PROXY_TOKEN}', 'https://lobsterai-server.youdao.com/api/proxy/v1'),
-      providerName: ProviderName.LobsteraiServer,
+      selection: selection(OpenClawApi.OpenAICompletions, '${LOBSTER_PROXY_TOKEN}', 'https://novapath-server.shilijia.xyz/api/proxy/v1'),
+      providerName: ProviderName.NovapathServer,
       apiKey: 'real-jwt',
       proxyToken: 'loopback-secret',
       proxyBaseUrl: null,
@@ -233,7 +233,7 @@ describe('resolveOneShotPreset', () => {
     [ModelPresetId.Ultimate, ApiFormat.Anthropic, OpenClawApi.AnthropicMessages],
   ])('resolves %s and uses the returned protocol without changing proxy credentials', async (presetId, apiFormat, api) => {
     const initial = target(OpenClawApi.OpenAICompletions, {
-      providerName: ProviderName.LobsteraiServer, model: modelPresetModelId(presetId as ModelPresetId),
+      providerName: ProviderName.NovapathServer, model: modelPresetModelId(presetId as ModelPresetId),
     });
     const resolve = vi.fn().mockResolvedValue({ modelId: 'resolved-model', apiFormat });
     const signal = new AbortController().signal;
@@ -246,7 +246,7 @@ describe('resolveOneShotPreset', () => {
 
   test('leaves concrete models and similarly named custom models unchanged', async () => {
     const resolve = vi.fn();
-    for (const initial of [target(OpenClawApi.OpenAICompletions, { providerName: ProviderName.LobsteraiServer }),
+    for (const initial of [target(OpenClawApi.OpenAICompletions, { providerName: ProviderName.NovapathServer }),
       target(OpenClawApi.OpenAICompletions, { model: modelPresetModelId(ModelPresetId.Balanced) })]) {
       expect(await resolveOneShotPreset(initial, resolve, new AbortController().signal)).toBe(initial);
     }
@@ -260,7 +260,7 @@ describe('resolveOneShotPreset', () => {
     { modelId: 'resolved-model', apiFormat: ApiFormat.OpenAI, accessible: false },
   ])('rejects invalid resolutions instead of sending an alias', async model => {
     await expect(resolveOneShotPreset(target(OpenClawApi.OpenAICompletions, {
-      providerName: ProviderName.LobsteraiServer, model: modelPresetModelId(ModelPresetId.Balanced),
+      providerName: ProviderName.NovapathServer, model: modelPresetModelId(ModelPresetId.Balanced),
     }), vi.fn().mockResolvedValue(model), new AbortController().signal)).rejects.toThrow(OneShotTargetError.UnsupportedModel);
   });
 });

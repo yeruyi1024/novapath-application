@@ -18,13 +18,6 @@ export {
   supportsGeminiApiFormatSelection,
   usesCustomGeminiApiFormat,
 } from './customProviders';
-export {
-  LOBSTERAI_REQUEST_OPTIONS_FIELD,
-  LOBSTERAI_REQUEST_OPTIONS_VERSION,
-  LobsterAIRequestCapability,
-  parseLobsterAIRequestCapabilities,
-  supportsLobsterAIRequestOptionsV1,
-} from './lobsterAIRequestOptions';
 export { buildModelCapabilityOverrides } from './modelCapabilityOverrides';
 export type {
   DiscoveredModel,
@@ -55,14 +48,14 @@ export {
   KIMI_K3_AGENTIC_CAPABILITY,
   KIMI_K3_RESERVED_CUSTOM_PARAM_KEYS,
   KIMI_K3_RUNTIME_PROFILE,
-  LOBSTERAI_CLIENT_CAPABILITIES,
-  LOBSTERAI_CLIENT_CAPABILITIES_HEADER,
-  LOBSTERAI_CLIENT_VERSION_HEADER,
   migrateKimiK3LegacyCustomParams,
   MODEL_RUNTIME_PROFILES,
   ModelRuntimeProfile,
   ModelRuntimeProfileSource,
   normalizeModelIdForComparison,
+  NOVAPATH_CLIENT_CAPABILITIES,
+  NOVAPATH_CLIENT_CAPABILITIES_HEADER,
+  NOVAPATH_CLIENT_VERSION_HEADER,
   parseModelRuntimeProfile,
   resolveModelRuntimeProfile,
   THINKING_LEVEL_CONTROL_CAPABILITY,
@@ -81,6 +74,13 @@ export {
   resolveOpenClawThinkingLevel,
   resolveProductThinkingLevel,
 } from './modelThinking';
+export {
+  NOVAPATH_REQUEST_OPTIONS_FIELD,
+  NOVAPATH_REQUEST_OPTIONS_VERSION,
+  NovapathRequestCapability,
+  parseNovapathRequestCapabilities,
+  supportsNovapathRequestOptionsV1,
+} from './novapathRequestOptions';
 export {
   getDefaultOpenAIApiMode,
   isOpenAIApiModeAvailable,

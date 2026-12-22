@@ -14,7 +14,7 @@ function effectiveModelRef(store: CoworkStore, session: CoworkSession): string {
   return providerId ? `${providerId}/${config.model}` : config.model;
 }
 
-/** An agent default such as `lobsterai-server/yd-fast` is the preset itself. */
+/** An agent default such as `novapath-server/yd-fast` is the preset itself. */
 function presetIdFor(modelRef: string, presetId: ModelPresetId | null | undefined): ModelPresetId | null {
   return presetId ?? parseModelPresetModelId(modelRef);
 }

@@ -1,11 +1,12 @@
+import serviceSettings from '../config/services.json';
 import { type DecisionModelConfigView, DecisionModelProvider } from './constants';
 
 const HTTP_PROTOCOLS = new Set(['http:', 'https:']);
 
-export const TYPESAFE_SYSTEM_ONE_URL = 'https://api.typesafe.ai/v1/systemone';
-export const OPENROUTER_DECISIONS_URL = 'https://openrouter.ai/api/alpha/decisions';
+export const TYPESAFE_SYSTEM_ONE_URL = `${serviceSettings.integrationOrigins.api_typesafe_ai}/v1/systemone`;
+export const OPENROUTER_DECISIONS_URL = `${serviceSettings.providerUrls.openrouter_ai}/api/alpha/decisions`;
 export const OPENROUTER_DECISIONS_ENDPOINT_PATH = '/api/alpha/decisions';
-const OPENROUTER_MODELS_BASE_URL = 'https://openrouter.ai/api/v1';
+const OPENROUTER_MODELS_BASE_URL = `${serviceSettings.providerUrls.openrouter_ai}/api/v1`;
 
 export function resolveDecisionModelEndpoint(
   config: Pick<DecisionModelConfigView, 'provider' | 'endpoint'>,

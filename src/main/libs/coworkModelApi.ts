@@ -1,3 +1,4 @@
+import serviceSettings from '../../shared/config/services.json';
 export const CoworkModelProtocol = {
   Anthropic: 'anthropic',
   GeminiNative: 'gemini_native',
@@ -58,7 +59,7 @@ export function buildAnthropicMessagesUrl(baseUrl: string): string {
 export function normalizeGeminiBaseUrl(rawBaseUrl: string): string {
   const normalized = rawBaseUrl.trim().replace(/\/+$/, '');
   if (!normalized) {
-    return 'https://generativelanguage.googleapis.com/v1beta';
+    return serviceSettings.providerUrls.generativelanguage_googleapis_com_v1beta;
   }
   if (!normalized.includes('generativelanguage.googleapis.com')) {
     return normalized;
@@ -75,7 +76,7 @@ export function normalizeGeminiBaseUrl(rawBaseUrl: string): string {
   if (normalized.endsWith('/v1')) {
     return `${normalized.slice(0, -3)}/v1beta`;
   }
-  return 'https://generativelanguage.googleapis.com/v1beta';
+  return serviceSettings.providerUrls.generativelanguage_googleapis_com_v1beta;
 }
 
 export function buildGeminiGenerateContentUrl(baseUrl: string, model: string): string {

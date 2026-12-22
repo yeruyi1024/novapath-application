@@ -20,8 +20,8 @@ const createHarness = () => {
   const set = vi.fn((key: string, value: unknown) => { values.set(key, value); });
   const store = { get: <T>(key: string): T | undefined => values.get(key) as T | undefined,
     set, delete: vi.fn((key: string) => values.delete(key)) } as unknown as SqliteStore;
-  const session = { id: 'session', modelOverride: 'lobsterai-server/model-a', modelPresetId: null,
-    claudeSessionId: 'lobsterai:session', status: CoworkSessionStatusValue.Idle, contextWindowOverride: null,
+  const session = { id: 'session', modelOverride: 'novapath-server/model-a', modelPresetId: null,
+    claudeSessionId: 'novapath:session', status: CoworkSessionStatusValue.Idle, contextWindowOverride: null,
     contextWindowOwnerKey: null } as CoworkSession;
   const sessions = { getSession: () => session, updateSession: vi.fn((_id: string, update: Partial<CoworkSession>) => Object.assign(session, update)) } as unknown as CoworkStore;
   const patchSession = vi.fn<CoworkModelConfigurationWriter>(async (id, _patch, projection) => {
@@ -170,7 +170,7 @@ describe('explicit context window intent', () => {
     expect(harness.session.contextWindowOverride).toBeNull();
   });
 
-  test.each(['lobsterai:session', 'dsh:session-existing', 'session-existing'])(
+  test.each(['novapath:session', 'dsh:session-existing', 'session-existing'])(
     'uses the saved preset to read, change, and reset the context window for %s',
     async (claudeSessionId) => {
       const harness = createHarness();
@@ -198,7 +198,7 @@ describe('explicit context window intent', () => {
         success: true, data: { defaultWindow: 450_000, override: null },
       });
       expect(harness.patchSession).toHaveBeenLastCalledWith(harness.session.id, { contextWindow: 'yd-fast' }, { contextWindowOverride: null, contextWindowOwnerKey: null });
-      expect(harness.session.modelOverride).toBe('lobsterai-server/model-a');
+      expect(harness.session.modelOverride).toBe('novapath-server/model-a');
     },
   );
 

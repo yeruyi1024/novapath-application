@@ -124,7 +124,7 @@ export function registerModelPresetIpc(dependencies: {
     if (!isCurrent()) throw new Error(t('modelPresetAccountChanged'));
     dependencies.assertSessionAccess(sessionId);
     if (selectionRevision.get(sessionId) !== revision) throw new Error(t('modelPresetModelMismatch'));
-    const modelRef = `${OpenClawProviderId.LobsteraiServer}/${model.modelId}`;
+    const modelRef = `${OpenClawProviderId.NovapathServer}/${model.modelId}`;
     const contextModel = getServerModelMetadata(model.modelId);
     const config = parseModelThinkingConfig(model.thinkingConfig) ?? contextModel?.thinkingConfig;
     const thinkingLevel: ModelThinkingLevel | '' = config

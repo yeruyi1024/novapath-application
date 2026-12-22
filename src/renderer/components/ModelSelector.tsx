@@ -14,7 +14,7 @@ import {
   type ModelThinkingConfig,
   type ModelThinkingLevel as ModelThinkingLevelType,
   ProviderName,
-  supportsLobsterAIRequestOptionsV1,
+  supportsNovapathRequestOptionsV1,
 } from '@shared/providers';
 import React from 'react';
 import { createPortal } from 'react-dom';
@@ -483,7 +483,7 @@ export function canConfigureModelThinking(
 ): boolean {
   return !!model?.thinkingConfig
     && !model.presetId
-    && (model.isDshPluginModel === true || supportsLobsterAIRequestOptionsV1(model.requestCapabilities))
+    && (model.isDshPluginModel === true || supportsNovapathRequestOptionsV1(model.requestCapabilities))
     && model.accessible !== false
     && model.busy !== true
     && !isModelAgenticBlocked(model);
@@ -494,7 +494,7 @@ export function supportsConfigurableModelThinkingProtocol(
 ): boolean {
   return !!model?.thinkingConfig
     && !model.presetId
-    && (model.isDshPluginModel === true || supportsLobsterAIRequestOptionsV1(model.requestCapabilities));
+    && (model.isDshPluginModel === true || supportsNovapathRequestOptionsV1(model.requestCapabilities));
 }
 
 /**
@@ -656,7 +656,7 @@ const ModelSelector: React.FC<ModelSelectorProps> = ({
   const isCustomModelSelected = Boolean(selectedModel?.providerKey
     && !selectedModel.isServerModel
     && !selectedModel.isDshPluginModel
-    && selectedModel.providerKey !== ProviderName.LobsteraiServer);
+    && selectedModel.providerKey !== ProviderName.NovapathServer);
   const customProviderName = isCustomModelSelected || isPluginModelSelected
     ? resolveCustomModelProviderName(selectedModel, currentModelMetadata)
     : '';
@@ -745,7 +745,7 @@ const ModelSelector: React.FC<ModelSelectorProps> = ({
   const triggerIconClassName = compact ? 'h-3.5 w-3.5' : 'h-4 w-4';
   const resolveModelIconProviderKey = (model: Model): string => {
     const providerKey = model.providerKey?.trim();
-    if (providerKey && providerKey !== ProviderName.LobsteraiServer && !model.isDshPluginModel) return providerKey;
+    if (providerKey && providerKey !== ProviderName.NovapathServer && !model.isDshPluginModel) return providerKey;
 
     const searchableText = `${model.presetId ? modelPresetName(model.presetId) : model.name} ${model.id}`;
     return MODEL_ICON_PROVIDER_HINTS.find(({ pattern }) => pattern.test(searchableText))?.providerName

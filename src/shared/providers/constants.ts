@@ -1,3 +1,5 @@
+import { PROVIDER_URLS, SERVICE_URLS } from '../config/server';
+
 /**
  * Provider Constants & Registry — Single Source of Truth
  *
@@ -21,7 +23,7 @@
 // ═══════════════════════════════════════════════════════
 
 // ─── Provider Name ──────────────────────────────────────────────────────
-// providerName identifies the LobsterAI internal provider (config key).
+// providerName identifies the Novapath internal provider (config key).
 export const ProviderName = {
   OpenAI: 'openai',
   Gemini: 'gemini',
@@ -44,7 +46,7 @@ export const ProviderName = {
   Ollama: 'ollama',
   LmStudio: 'lm-studio',
   Custom: 'custom',
-  LobsteraiServer: 'lobsterai-server',
+  NovapathServer: 'novapath-server',
   Copilot: 'github-copilot',
 } as const;
 export type ProviderName = typeof ProviderName[keyof typeof ProviderName];
@@ -52,7 +54,7 @@ export type ProviderName = typeof ProviderName[keyof typeof ProviderName];
 // ─── OpenClaw Provider ID ───────────────────────────────────────────────
 // OpenClaw gateway provider identifiers. May differ from ProviderName.
 export const OpenClawProviderId = {
-  LobsteraiServer: 'lobsterai-server',
+  NovapathServer: 'novapath-server',
   Moonshot: 'moonshot',
   Google: 'google',
   Xai: 'xai',
@@ -65,7 +67,7 @@ export const OpenClawProviderId = {
   Zai: 'zai', // OpenClaw official provider ID for Zhipu/GLM
   Volcengine: 'volcengine',
   // OpenClaw catalog provider for Volcengine Coding Plan models. Used for
-  // catalog lookups only; LobsterAI writes plan models under `volcengine`.
+  // catalog lookups only; Novapath writes plan models under `volcengine`.
   VolcenginePlan: 'volcengine-plan',
   Minimax: 'minimax',
   MinimaxPortal: 'minimax-portal',
@@ -77,7 +79,7 @@ export const OpenClawProviderId = {
   OpenCode: 'opencode',
   OpenCodeGo: 'opencode-go',
   Copilot: 'github-copilot',
-  LobsteraiCopilot: 'lobsterai-copilot',
+  NovapathCopilot: 'novapath-copilot',
   Ollama: 'ollama',
   LmStudio: 'lm-studio',
   Lobster: 'lobster',
@@ -85,19 +87,19 @@ export const OpenClawProviderId = {
 export type OpenClawProviderId = typeof OpenClawProviderId[keyof typeof OpenClawProviderId];
 
 // ─── Canonical DSH Provider ID Alias Map ────────────────────────────────
-// Maps legacy/OpenClaw gateway provider IDs to the canonical LobsterAI/DSH
+// Maps legacy/OpenClaw gateway provider IDs to the canonical Novapath/DSH
 // provider IDs registered in `dshProviderSync` (matching `ProviderName`).
 const DSH_PROVIDER_ID_ALIASES: Readonly<Record<string, string>> = {
   [OpenClawProviderId.Zai]: ProviderName.Zhipu,
   [OpenClawProviderId.Google]: ProviderName.Gemini,
-  [OpenClawProviderId.LobsteraiCopilot]: ProviderName.Copilot,
+  [OpenClawProviderId.NovapathCopilot]: ProviderName.Copilot,
   [OpenClawProviderId.MinimaxPortal]: ProviderName.Minimax,
   [OpenClawProviderId.OpenAICodex]: ProviderName.OpenAI,
 };
 
 /**
  * Canonicalize legacy/OpenClaw provider IDs (`zai`, `google`,
- * `lobsterai-copilot`, `minimax-portal`, `openai-codex`) to their canonical
+ * `novapath-copilot`, `minimax-portal`, `openai-codex`) to their canonical
  * DSH provider IDs (`zhipu`, `gemini`, `github-copilot`, `minimax`, `openai`).
  */
 export function canonicalizeDshProviderId(providerId: string): string {
@@ -278,15 +280,15 @@ const PROVIDER_DEFINITIONS = [
   {
     id: ProviderName.DeepSeek,
     label: 'DeepSeek',
-    website: 'https://platform.deepseek.com',
-    apiKeyUrl: 'https://platform.deepseek.com/api_keys',
+    website: PROVIDER_URLS.platform_deepseek_com,
+    apiKeyUrl: PROVIDER_URLS.platform_deepseek_com_api_keys,
     openClawProviderId: OpenClawProviderId.DeepSeek,
-    defaultBaseUrl: 'https://api.deepseek.com',
+    defaultBaseUrl: PROVIDER_URLS.api_deepseek_com,
     defaultApiFormat: ApiFormat.OpenAI,
     codingPlanSupported: false,
     switchableBaseUrls: {
-      anthropic: 'https://api.deepseek.com/anthropic',
-      openai: 'https://api.deepseek.com',
+      anthropic: PROVIDER_URLS.api_deepseek_com_anthropic,
+      openai: PROVIDER_URLS.api_deepseek_com,
     },
     region: 'china',
     enPriority: 0,
@@ -301,23 +303,23 @@ const PROVIDER_DEFINITIONS = [
   {
     id: ProviderName.Moonshot,
     label: 'Moonshot',
-    website: 'https://platform.moonshot.cn',
-    apiKeyUrl: 'https://platform.moonshot.cn/console/api-keys',
+    website: PROVIDER_URLS.platform_moonshot_cn,
+    apiKeyUrl: PROVIDER_URLS.platform_moonshot_cn_console_api_keys,
     openClawProviderId: OpenClawProviderId.Moonshot,
     // Moonshot's /anthropic endpoint does not fully implement the Anthropic Messages spec
     // (no tool use, incomplete streaming, etc.). API connectivity tests pass, but actual
     // cowork sessions fail to send/receive messages. Force OpenAI-compatible format instead.
-    defaultBaseUrl: 'https://api.moonshot.cn/v1',
+    defaultBaseUrl: PROVIDER_URLS.api_moonshot_cn_v1,
     defaultApiFormat: ApiFormat.OpenAI,
     codingPlanSupported: true,
     codingPlanUrls: {
-      openai: 'https://api.kimi.com/coding/v1',
-      anthropic: 'https://api.kimi.com/coding',
+      openai: PROVIDER_URLS.api_kimi_com_coding_v1,
+      anthropic: PROVIDER_URLS.api_kimi_com_coding,
     },
     preferredCodingPlanFormat: 'anthropic',
     switchableBaseUrls: {
-      anthropic: 'https://api.moonshot.cn/anthropic',
-      openai: 'https://api.moonshot.cn/v1',
+      anthropic: PROVIDER_URLS.api_moonshot_cn_anthropic,
+      openai: PROVIDER_URLS.api_moonshot_cn_v1,
     },
     region: 'china',
     enPriority: 0,
@@ -334,20 +336,20 @@ const PROVIDER_DEFINITIONS = [
   {
     id: ProviderName.Qwen,
     label: 'Qwen',
-    website: 'https://dashscope.console.aliyun.com',
-    apiKeyUrl: 'https://dashscope.console.aliyun.com/apiKey',
+    website: PROVIDER_URLS.dashscope_console_aliyun_com,
+    apiKeyUrl: PROVIDER_URLS.dashscope_console_aliyun_com_apiKey,
     openClawProviderId: OpenClawProviderId.Qwen,
-    defaultBaseUrl: 'https://dashscope.aliyuncs.com/apps/anthropic',
+    defaultBaseUrl: PROVIDER_URLS.dashscope_aliyuncs_com_apps_anthropic,
     defaultApiFormat: ApiFormat.Anthropic,
     codingPlanSupported: true,
     codingPlanUrls: {
-      openai: 'https://coding.dashscope.aliyuncs.com/v1',
-      anthropic: 'https://coding.dashscope.aliyuncs.com/apps/anthropic',
+      openai: PROVIDER_URLS.coding_dashscope_aliyuncs_com_v1,
+      anthropic: PROVIDER_URLS.coding_dashscope_aliyuncs_com_apps_anthropic,
     },
     preferredCodingPlanFormat: 'openai',
     switchableBaseUrls: {
-      anthropic: 'https://dashscope.aliyuncs.com/apps/anthropic',
-      openai: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
+      anthropic: PROVIDER_URLS.dashscope_aliyuncs_com_apps_anthropic,
+      openai: PROVIDER_URLS.dashscope_aliyuncs_com_compatible_mode_v1,
     },
     region: 'china',
     enPriority: 0,
@@ -364,20 +366,20 @@ const PROVIDER_DEFINITIONS = [
   {
     id: ProviderName.Zhipu,
     label: 'Zhipu',
-    website: 'https://open.bigmodel.cn',
-    apiKeyUrl: 'https://open.bigmodel.cn/usercenter/apikeys',
+    website: PROVIDER_URLS.open_bigmodel_cn,
+    apiKeyUrl: PROVIDER_URLS.open_bigmodel_cn_usercenter_apikeys,
     openClawProviderId: OpenClawProviderId.Zai,
-    defaultBaseUrl: 'https://open.bigmodel.cn/api/anthropic',
+    defaultBaseUrl: PROVIDER_URLS.open_bigmodel_cn_api_anthropic,
     defaultApiFormat: ApiFormat.Anthropic,
     codingPlanSupported: true,
     codingPlanUrls: {
-      openai: 'https://open.bigmodel.cn/api/coding/paas/v4',
-      anthropic: 'https://open.bigmodel.cn/api/anthropic',
+      openai: PROVIDER_URLS.open_bigmodel_cn_api_coding_paas_v4,
+      anthropic: PROVIDER_URLS.open_bigmodel_cn_api_anthropic,
     },
     preferredCodingPlanFormat: 'openai',
     switchableBaseUrls: {
-      anthropic: 'https://open.bigmodel.cn/api/anthropic',
-      openai: 'https://open.bigmodel.cn/api/paas/v4',
+      anthropic: PROVIDER_URLS.open_bigmodel_cn_api_anthropic,
+      openai: PROVIDER_URLS.open_bigmodel_cn_api_paas_v4,
     },
     region: 'china',
     enPriority: 0,
@@ -394,15 +396,15 @@ const PROVIDER_DEFINITIONS = [
   {
     id: ProviderName.Minimax,
     label: 'MiniMax',
-    website: 'https://platform.minimaxi.com',
-    apiKeyUrl: 'https://platform.minimaxi.com/user-center/basic-information/interface-key',
+    website: PROVIDER_URLS.platform_minimaxi_com,
+    apiKeyUrl: PROVIDER_URLS.platform_minimaxi_com_user_center_basic_information_interface_key,
     openClawProviderId: OpenClawProviderId.Minimax,
-    defaultBaseUrl: 'https://api.minimaxi.com/anthropic',
+    defaultBaseUrl: PROVIDER_URLS.api_minimaxi_com_anthropic,
     defaultApiFormat: ApiFormat.Anthropic,
     codingPlanSupported: false,
     switchableBaseUrls: {
-      anthropic: 'https://api.minimaxi.com/anthropic',
-      openai: 'https://api.minimaxi.com/v1',
+      anthropic: PROVIDER_URLS.api_minimaxi_com_anthropic,
+      openai: PROVIDER_URLS.api_minimaxi_com_v1,
     },
     region: 'china',
     enPriority: 0,
@@ -418,19 +420,19 @@ const PROVIDER_DEFINITIONS = [
   {
     id: ProviderName.Volcengine,
     label: 'Volcengine',
-    website: 'https://console.volcengine.com/ark',
-    apiKeyUrl: 'https://console.volcengine.com/ark',
+    website: PROVIDER_URLS.console_volcengine_com_ark,
+    apiKeyUrl: PROVIDER_URLS.console_volcengine_com_ark,
     openClawProviderId: OpenClawProviderId.Volcengine,
-    defaultBaseUrl: 'https://ark.cn-beijing.volces.com/api/compatible',
+    defaultBaseUrl: PROVIDER_URLS.ark_cn_beijing_volces_com_api_compatible,
     defaultApiFormat: ApiFormat.Anthropic,
     codingPlanSupported: true,
     codingPlanUrls: {
-      openai: 'https://ark.cn-beijing.volces.com/api/coding/v3',
-      anthropic: 'https://ark.cn-beijing.volces.com/api/coding',
+      openai: PROVIDER_URLS.ark_cn_beijing_volces_com_api_coding_v3,
+      anthropic: PROVIDER_URLS.ark_cn_beijing_volces_com_api_coding,
     },
     switchableBaseUrls: {
-      anthropic: 'https://ark.cn-beijing.volces.com/api/compatible',
-      openai: 'https://ark.cn-beijing.volces.com/api/v3',
+      anthropic: PROVIDER_URLS.ark_cn_beijing_volces_com_api_compatible,
+      openai: PROVIDER_URLS.ark_cn_beijing_volces_com_api_v3,
     },
     region: 'china',
     enPriority: 0,
@@ -444,10 +446,10 @@ const PROVIDER_DEFINITIONS = [
   {
     id: ProviderName.Youdaozhiyun,
     label: 'Youdao',
-    website: 'https://ai.youdao.com',
-    apiKeyUrl: 'https://ai.youdao.com/console',
+    website: SERVICE_URLS.youdaoWebsite,
+    apiKeyUrl: `${SERVICE_URLS.youdaoWebsite}/console`,
     openClawProviderId: OpenClawProviderId.Youdaozhiyun,
-    defaultBaseUrl: 'https://openapi.youdao.com/llmgateway/api/v1/chat/completions',
+    defaultBaseUrl: `${SERVICE_URLS.youdaoApi}/llmgateway/api/v1/chat/completions`,
     defaultApiFormat: ApiFormat.OpenAI,
     codingPlanSupported: false,
     region: 'china',
@@ -465,13 +467,13 @@ const PROVIDER_DEFINITIONS = [
   {
     id: ProviderName.Qianfan,
     label: 'Qianfan',
-    apiKeyUrl: 'https://console.bce.baidu.com/qianfan/ais/console/apiKey',
+    apiKeyUrl: PROVIDER_URLS.console_bce_baidu_com_qianfan_ais_console_apiKey,
     openClawProviderId: OpenClawProviderId.Qianfan,
-    defaultBaseUrl: 'https://qianfan.baidubce.com/v2',
+    defaultBaseUrl: PROVIDER_URLS.qianfan_baidubce_com_v2,
     defaultApiFormat: ApiFormat.OpenAI,
     codingPlanSupported: true,
     codingPlanUrls: {
-      openai: 'https://qianfan.baidubce.com/v2/coding/chat/completions',
+      openai: PROVIDER_URLS.qianfan_baidubce_com_v2_coding_chat_completions,
     },
     preferredCodingPlanFormat: 'openai',
     region: 'china',
@@ -487,10 +489,10 @@ const PROVIDER_DEFINITIONS = [
   {
     id: ProviderName.StepFun,
     label: 'StepFun',
-    website: 'https://platform.stepfun.com',
-    apiKeyUrl: 'https://platform.stepfun.com/interface-key',
+    website: PROVIDER_URLS.platform_stepfun_com,
+    apiKeyUrl: PROVIDER_URLS.platform_stepfun_com_interface_key,
     openClawProviderId: OpenClawProviderId.StepFun,
-    defaultBaseUrl: 'https://api.stepfun.com/v1',
+    defaultBaseUrl: PROVIDER_URLS.api_stepfun_com_v1,
     defaultApiFormat: ApiFormat.OpenAI,
     codingPlanSupported: false,
     region: 'china',
@@ -500,19 +502,19 @@ const PROVIDER_DEFINITIONS = [
   {
     id: ProviderName.Xiaomi,
     label: 'Xiaomi',
-    website: 'https://dev.mi.com/platform',
-    apiKeyUrl: 'https://dev.mi.com/platform',
+    website: PROVIDER_URLS.dev_mi_com_platform,
+    apiKeyUrl: PROVIDER_URLS.dev_mi_com_platform,
     openClawProviderId: OpenClawProviderId.Xiaomi,
-    defaultBaseUrl: 'https://api.xiaomimimo.com/v1/chat/completions',
+    defaultBaseUrl: PROVIDER_URLS.api_xiaomimimo_com_v1_chat_completions,
     defaultApiFormat: ApiFormat.OpenAI,
     codingPlanSupported: true,
     codingPlanUrls: {
-      openai: 'https://token-plan-cn.xiaomimimo.com/v1',
-      anthropic: 'https://token-plan-cn.xiaomimimo.com/anthropic',
+      openai: PROVIDER_URLS.token_plan_cn_xiaomimimo_com_v1,
+      anthropic: PROVIDER_URLS.token_plan_cn_xiaomimimo_com_anthropic,
     },
     switchableBaseUrls: {
-      anthropic: 'https://api.xiaomimimo.com/anthropic',
-      openai: 'https://api.xiaomimimo.com/v1/chat/completions',
+      anthropic: PROVIDER_URLS.api_xiaomimimo_com_anthropic,
+      openai: PROVIDER_URLS.api_xiaomimimo_com_v1_chat_completions,
     },
     region: 'china',
     enPriority: 0,
@@ -527,14 +529,14 @@ const PROVIDER_DEFINITIONS = [
   {
     id: ProviderName.Ollama,
     label: 'Ollama',
-    website: 'https://ollama.com',
+    website: PROVIDER_URLS.ollama_com,
     openClawProviderId: OpenClawProviderId.Ollama,
-    defaultBaseUrl: 'http://localhost:11434/v1',
+    defaultBaseUrl: PROVIDER_URLS.localhost_11434_v1,
     defaultApiFormat: ApiFormat.OpenAI,
     codingPlanSupported: false,
     switchableBaseUrls: {
-      anthropic: 'http://localhost:11434',
-      openai: 'http://localhost:11434/v1',
+      anthropic: PROVIDER_URLS.localhost_11434,
+      openai: PROVIDER_URLS.localhost_11434_v1,
     },
     region: 'china',
     enPriority: 0,
@@ -546,14 +548,14 @@ const PROVIDER_DEFINITIONS = [
   {
     id: ProviderName.LmStudio,
     label: 'LM Studio',
-    website: 'https://lmstudio.ai',
+    website: PROVIDER_URLS.lmstudio_ai,
     openClawProviderId: OpenClawProviderId.LmStudio,
-    defaultBaseUrl: 'http://localhost:1234/v1',
+    defaultBaseUrl: PROVIDER_URLS.localhost_1234_v1,
     defaultApiFormat: ApiFormat.OpenAI,
     codingPlanSupported: false,
     switchableBaseUrls: {
-      anthropic: 'http://localhost:1234',
-      openai: 'http://localhost:1234/v1',
+      anthropic: PROVIDER_URLS.localhost_1234,
+      openai: PROVIDER_URLS.localhost_1234_v1,
     },
     region: 'china',
     enPriority: 0,
@@ -563,8 +565,8 @@ const PROVIDER_DEFINITIONS = [
   {
     id: ProviderName.Copilot,
     label: 'GitHub Copilot',
-    openClawProviderId: OpenClawProviderId.LobsteraiCopilot,
-    defaultBaseUrl: 'https://api.individual.githubcopilot.com',
+    openClawProviderId: OpenClawProviderId.NovapathCopilot,
+    defaultBaseUrl: PROVIDER_URLS.api_individual_githubcopilot_com,
     defaultApiFormat: ApiFormat.OpenAI,
     codingPlanSupported: false,
     region: 'global',
@@ -579,10 +581,10 @@ const PROVIDER_DEFINITIONS = [
   {
     id: ProviderName.OpenAI,
     label: 'OpenAI',
-    website: 'https://platform.openai.com',
-    apiKeyUrl: 'https://platform.openai.com/api-keys',
+    website: PROVIDER_URLS.platform_openai_com,
+    apiKeyUrl: PROVIDER_URLS.platform_openai_com_api_keys,
     openClawProviderId: OpenClawProviderId.OpenAI,
-    defaultBaseUrl: 'https://api.openai.com/v1',
+    defaultBaseUrl: PROVIDER_URLS.api_openai_com_v1,
     defaultApiFormat: ApiFormat.OpenAI,
     codingPlanSupported: false,
     region: 'global',
@@ -598,10 +600,10 @@ const PROVIDER_DEFINITIONS = [
   {
     id: ProviderName.Gemini,
     label: 'Gemini',
-    website: 'https://aistudio.google.com',
-    apiKeyUrl: 'https://aistudio.google.com/apikey',
+    website: PROVIDER_URLS.aistudio_google_com,
+    apiKeyUrl: PROVIDER_URLS.aistudio_google_com_apikey,
     openClawProviderId: OpenClawProviderId.Google,
-    defaultBaseUrl: 'https://generativelanguage.googleapis.com/v1beta',
+    defaultBaseUrl: PROVIDER_URLS.generativelanguage_googleapis_com_v1beta,
     defaultApiFormat: ApiFormat.Gemini,
     codingPlanSupported: false,
     region: 'global',
@@ -615,10 +617,10 @@ const PROVIDER_DEFINITIONS = [
   {
     id: ProviderName.Xai,
     label: 'xAI (Grok)',
-    website: 'https://console.x.ai',
-    apiKeyUrl: 'https://console.x.ai',
+    website: PROVIDER_URLS.console_x_ai,
+    apiKeyUrl: PROVIDER_URLS.console_x_ai,
     openClawProviderId: OpenClawProviderId.Xai,
-    defaultBaseUrl: 'https://api.x.ai/v1',
+    defaultBaseUrl: PROVIDER_URLS.api_x_ai_v1,
     defaultApiFormat: ApiFormat.OpenAI,
     codingPlanSupported: false,
     region: 'global',
@@ -634,10 +636,10 @@ const PROVIDER_DEFINITIONS = [
   {
     id: ProviderName.Anthropic,
     label: 'Anthropic',
-    website: 'https://console.anthropic.com',
-    apiKeyUrl: 'https://console.anthropic.com/settings/keys',
+    website: PROVIDER_URLS.console_anthropic_com,
+    apiKeyUrl: PROVIDER_URLS.console_anthropic_com_settings_keys,
     openClawProviderId: OpenClawProviderId.Anthropic,
-    defaultBaseUrl: 'https://api.anthropic.com',
+    defaultBaseUrl: PROVIDER_URLS.api_anthropic_com,
     defaultApiFormat: ApiFormat.Anthropic,
     codingPlanSupported: false,
     region: 'global',
@@ -651,15 +653,15 @@ const PROVIDER_DEFINITIONS = [
   {
     id: ProviderName.OpenRouter,
     label: 'OpenRouter',
-    website: 'https://openrouter.ai',
-    apiKeyUrl: 'https://openrouter.ai/keys',
+    website: PROVIDER_URLS.openrouter_ai,
+    apiKeyUrl: PROVIDER_URLS.openrouter_ai_keys,
     openClawProviderId: OpenClawProviderId.OpenRouter,
-    defaultBaseUrl: 'https://openrouter.ai/api',
+    defaultBaseUrl: PROVIDER_URLS.openrouter_ai_api,
     defaultApiFormat: ApiFormat.Anthropic,
     codingPlanSupported: false,
     switchableBaseUrls: {
-      anthropic: 'https://openrouter.ai/api',
-      openai: 'https://openrouter.ai/api/v1',
+      anthropic: PROVIDER_URLS.openrouter_ai_api,
+      openai: PROVIDER_URLS.openrouter_ai_api_v1,
     },
     region: 'global',
     enPriority: 0,
@@ -673,10 +675,10 @@ const PROVIDER_DEFINITIONS = [
   {
     id: ProviderName.Nvidia,
     label: 'NVIDIA',
-    website: 'https://build.nvidia.com',
-    apiKeyUrl: 'https://build.nvidia.com/settings/api-keys',
+    website: PROVIDER_URLS.build_nvidia_com,
+    apiKeyUrl: PROVIDER_URLS.build_nvidia_com_settings_api_keys,
     openClawProviderId: OpenClawProviderId.Nvidia,
-    defaultBaseUrl: 'https://integrate.api.nvidia.com/v1',
+    defaultBaseUrl: PROVIDER_URLS.integrate_api_nvidia_com_v1,
     defaultApiFormat: ApiFormat.OpenAI,
     catalogProvider: 'nvidia',
     codingPlanSupported: false,
@@ -692,8 +694,8 @@ const PROVIDER_DEFINITIONS = [
   {
     id: ProviderName.OpenCode,
     label: 'OpenCode Zen',
-    website: 'https://opencode.ai/zen',
-    apiKeyUrl: 'https://opencode.ai/auth',
+    website: PROVIDER_URLS.opencode_ai_zen,
+    apiKeyUrl: PROVIDER_URLS.opencode_ai_auth,
     openClawProviderId: OpenClawProviderId.OpenCode,
     defaultBaseUrl: '',
     defaultApiFormat: ApiFormat.OpenAI,
@@ -713,8 +715,8 @@ const PROVIDER_DEFINITIONS = [
   {
     id: ProviderName.OpenCodeGo,
     label: 'OpenCode Go',
-    website: 'https://opencode.ai/go',
-    apiKeyUrl: 'https://opencode.ai/auth',
+    website: PROVIDER_URLS.opencode_ai_go,
+    apiKeyUrl: PROVIDER_URLS.opencode_ai_auth,
     openClawProviderId: OpenClawProviderId.OpenCodeGo,
     defaultBaseUrl: '',
     defaultApiFormat: ApiFormat.OpenAI,

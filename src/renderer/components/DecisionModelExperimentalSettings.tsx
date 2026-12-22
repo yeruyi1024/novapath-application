@@ -1,6 +1,7 @@
 import { ChevronDownIcon, EyeIcon, EyeSlashIcon, ScaleIcon, XCircleIcon as XCircleIconSolid } from '@heroicons/react/20/solid';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
+import serviceSettings from '../../shared/config/services.json';
 import {
   type DecisionModelConfigView,
   DecisionModelProvider,
@@ -51,8 +52,8 @@ const PROVIDER_OPTIONS: Array<{ value: DecisionModelProvider; labelKey: string }
 ];
 
 const API_KEY_URLS: Partial<Record<DecisionModelProvider, string>> = {
-  [DecisionModelProvider.TypeSafe]: 'https://console.typesafe.ai/keys',
-  [DecisionModelProvider.OpenRouter]: 'https://openrouter.ai/settings/keys',
+  [DecisionModelProvider.TypeSafe]: `${serviceSettings.integrationOrigins.console_typesafe_ai}/keys`,
+  [DecisionModelProvider.OpenRouter]: `${serviceSettings.providerUrls.openrouter_ai}/settings/keys`,
 };
 
 const MODEL_PLACEHOLDERS: Record<DecisionModelProvider, string> = {

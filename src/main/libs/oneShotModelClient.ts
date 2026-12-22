@@ -29,7 +29,7 @@ import {
  * openclaw.json, so they always match what the agent runtime uses.
  */
 
-const LOOPBACK_PROXY_PATH_PATTERN = /^\/v1(?:\/(?:lobsterai-server|lobster|lobsterai|youdao|github-copilot|copilot|openai-codex|xai-oauth))?$/;
+const LOOPBACK_PROXY_PATH_PATTERN = /^\/v1(?:\/(?:novapath-server|lobster|novapath|youdao|github-copilot|copilot|openai-codex|xai-oauth))?$/;
 const CODEX_PROXY_PATH_PATTERN = new RegExp(`^/v1/${ProxyRouteSegment.OpenAICodex}$`, 'i');
 
 function isLoopbackHost(hostname: string): boolean {
@@ -91,7 +91,7 @@ export async function resolveOneShotPreset(
   resolvePreset: OneShotPresetResolver | undefined,
   signal: AbortSignal,
 ): Promise<OneShotTarget> {
-  const presetId = target.providerName === ProviderName.LobsteraiServer ? parseModelPresetModelId(target.model) : null;
+  const presetId = target.providerName === ProviderName.NovapathServer ? parseModelPresetModelId(target.model) : null;
   if (!presetId) return target;
   signal.throwIfAborted();
   if (!resolvePreset) throw new Error(OneShotTargetError.UnsupportedModel);
@@ -118,7 +118,7 @@ type SelectionLike = Pick<ReturnType<typeof buildProviderSelection>, 'sessionMod
 /**
  * Turn a provider selection into a request target. Placeholders resolve the
  * same way OpenClaw resolves them: the loopback proxy token for providers
- * routed through a local proxy (LobsterAI server, Copilot), the provider's own
+ * routed through a local proxy (Novapath server, Copilot), the provider's own
  * key otherwise.
  */
 export function toOneShotTarget(options: {
