@@ -4,8 +4,8 @@ require "json"
 require "open3"
 
 ROOT = File.expand_path("..", __dir__)
-ENGLISH = File.join(ROOT, "LobsterAI/en.lproj/Localizable.strings")
-CHINESE = File.join(ROOT, "LobsterAI/zh-Hans.lproj/Localizable.strings")
+ENGLISH = File.join(ROOT, "Novapath/en.lproj/Localizable.strings")
+CHINESE = File.join(ROOT, "Novapath/zh-Hans.lproj/Localizable.strings")
 
 def strings_table(path)
   output, status = Open3.capture2e("plutil", "-convert", "json", "-o", "-", path)
@@ -14,7 +14,7 @@ def strings_table(path)
 end
 
 def swift_keys(pattern)
-  Dir[File.join(ROOT, "LobsterAI/**/*.swift")].flat_map do |path|
+  Dir[File.join(ROOT, "Novapath/**/*.swift")].flat_map do |path|
     File.read(path).scan(pattern).flatten
   end.uniq.sort
 end
@@ -44,9 +44,9 @@ errors << "Format placeholders differ: #{format_mismatches.join(', ')}" unless f
 
 # Runtime language switching does not reliably re-resolve SwiftUI's literal
 # LocalizedStringKey values on iOS 13. Require visible literals to pass through L10n.
-allowed_ui_literals = ["", "\\n", "·", "LobsterAI", "浙ICP备2023037206号-67A"]
+allowed_ui_literals = ["", "\\n", "·", "novapath"]
 raw_ui_literals = []
-Dir[File.join(ROOT, "LobsterAI/**/*.swift")].each do |path|
+Dir[File.join(ROOT, "Novapath/**/*.swift")].each do |path|
   File.readlines(path).each_with_index do |line, index|
     line.scan(/(?:Text|Button|Toggle|TextField|SecureField|Label)\(\s*"((?:[^"\\]|\\.)*)"/) do |match|
       value = match.first

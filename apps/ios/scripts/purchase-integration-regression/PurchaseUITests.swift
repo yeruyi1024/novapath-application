@@ -10,7 +10,7 @@ final class PurchaseUITests: XCTestCase {
         retry.tap()
         XCTAssertTrue(app.buttons["Subscribed"].waitForExistence(timeout: 8))
         app.buttons["Restore Purchases"].tap()
-        let message = app.staticTexts["No active subscription was found to restore for this Apple Account. Your LobsterAI membership is still active."]
+        let message = app.staticTexts["No active subscription was found to restore for this Apple Account. Your Novapath membership is still active."]
         XCTAssertTrue(message.waitForExistence(timeout: 8))
     }
 
@@ -56,7 +56,7 @@ final class PurchaseUITests: XCTestCase {
         app.buttons["完成"].tap()
         XCTAssertTrue(sync.isEnabled && sync.isHittable)
         sync.tap()
-        XCTAssertTrue(app.staticTexts["此 Apple 订阅已关联其他 LobsterAI 账号，请使用原账号或联系客服。尚未发起购买。"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["此 Apple 订阅已关联其他 Novapath 账号，请使用原账号或联系客服。尚未发起购买。"].waitForExistence(timeout: 8))
     }
 
     func testEmptyHistoryOffersExplicitAppleSyncBeforePreflightConflict() {

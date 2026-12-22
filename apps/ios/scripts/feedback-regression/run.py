@@ -19,7 +19,7 @@ import sys
 sys.path.insert(0, str(repo / "scripts"))
 from expert_avatar_regression_support import prepare_offline_expert_avatars
 prepare_offline_expert_avatars(repo, root)
-shutil.copy(repo / 'LobsterAI/Analytics/RLogEvent.swift', root)
+shutil.copy(repo / 'Novapath/Analytics/RLogEvent.swift', root)
 (root / 'AnalyticsStub.swift').write_text('''import Foundation
 struct AnalyticsOperation {
     func finish(outcome: String) {}
@@ -34,13 +34,13 @@ enum AppAnalytics {
 for path in ['Profile/ProfileModels.swift', 'Feedback/FeedbackTextEditor.swift', 'Feedback/FeedbackModels.swift', 'Feedback/FeedbackView.swift', 'Feedback/FeedbackPhotoPicker.swift',
              'DesignSystem/LobsterHaptics.swift', 'DesignSystem/LobsterTheme.swift', 'DesignSystem/LobsterIcon.swift', 'App/AppAppearanceStore.swift',
              'Localization/AppLanguage.swift', 'Localization/L10n.swift']:
-    shutil.copy(repo / 'LobsterAI' / path, root)
+    shutil.copy(repo / 'Novapath' / path, root)
 for folder in ['zh-Hans.lproj', 'en.lproj', 'Assets.xcassets']:
-    shutil.copytree(repo / 'LobsterAI' / folder, root / folder)
+    shutil.copytree(repo / 'Novapath' / folder, root / folder)
 shutil.copy(Path(__file__).with_name('FeedbackUITests.swift'), root)
 # Use the production stack, opaque page container, navigation callbacks, help
 # underlay and feedback form together; a standalone form misses double offsets.
-profile = (repo / 'LobsterAI/Profile/ProfileView.swift').read_text()
+profile = (repo / 'Novapath/Profile/ProfileView.swift').read_text()
 shell = profile[profile.index('        GeometryReader { geometry in'):profile.index('        .allowsHitTesting(!isModalPresented)')]
 container = profile[profile.index('    private func pageContainer(for destination:'):profile.index('    @ViewBuilder private func pageContent')]
 actions = profile[profile.index('    private func goBack()'):profile.index('    private func logout()')]
@@ -210,7 +210,7 @@ scheme.add_test_target(test)
 scheme.save_as(p.path, 'FeedbackReview', true)
 ''')
 # Use the same document configuration as the real app.
-privacy_url = plistlib.loads((repo / 'LobsterAI/Info.plist').read_bytes())['ProfilePrivacyPolicyURL']
+privacy_url = plistlib.loads((repo / 'Novapath/Info.plist').read_bytes())['ProfilePrivacyPolicyURL']
 (root / 'Info.plist').write_bytes(plistlib.dumps({'ProfilePrivacyPolicyURL': privacy_url}))
 ruby = (root / 'create.rb').read_text().replace("c.build_settings['GENERATE_INFOPLIST_FILE'] = 'YES'",
     "c.build_settings['GENERATE_INFOPLIST_FILE'] = 'YES'\n  c.build_settings['INFOPLIST_FILE'] = 'Info.plist' if t == app")

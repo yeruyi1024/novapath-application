@@ -11,7 +11,7 @@ parser.add_argument('--device', required=True)
 args = parser.parse_args()
 repo = Path(__file__).resolve().parents[2]
 root = Path(tempfile.mkdtemp(prefix='activity-timing-regression-'))
-shutil.copy(repo / 'LobsterAI/Remote/RemoteActiveProcessIndicator.swift', root)
+shutil.copy(repo / 'Novapath/Remote/RemoteActiveProcessIndicator.swift', root)
 for name in ['Harness.swift', 'TimingUITests.swift']:
     shutil.copy(Path(__file__).with_name(name), root)
 (root / 'create.rb').write_text('''require 'xcodeproj'

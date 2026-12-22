@@ -107,7 +107,7 @@ struct AgentSettingsBackHarness: View {
                 value = ["text": """
                 # 角色定位
 
-                你是 **LobsterAI** 的全场景个人助理 Agent，7×24 小时在线协助处理工作与日常任务。
+                你是 **Novapath** 的全场景个人助理 Agent，7×24 小时在线协助处理工作与日常任务。
 
                 ## 核心工作原则
                 - **结论先行**：直接给出清晰答案，减少客套废话

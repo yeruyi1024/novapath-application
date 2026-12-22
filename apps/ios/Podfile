@@ -28,7 +28,7 @@ use_frameworks! :linkage => :static
 inhibit_all_warnings!
 install! "cocoapods", :deterministic_uuids => false, :disable_input_output_paths => true
 
-target "LobsterAI" do
+target "Novapath" do
   pod "Down", "~> 0.11.0"
   pod "Toaster", :git => "https://github.com/devxoul/Toaster.git", :branch => "master"
 

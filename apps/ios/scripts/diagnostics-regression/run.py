@@ -33,7 +33,7 @@ precondition(finished.wait(timeout: .now() + 10) == .success)
 ''')
     subprocess.run([
         'xcrun', 'swiftc', '-module-cache-path', str(root / 'module-cache'),
-        str(repo / 'LobsterAI/App/DiagnosticLogStore.swift'), str(root / 'main.swift'),
+        str(repo / 'Novapath/App/DiagnosticLogStore.swift'), str(root / 'main.swift'),
         '-o', str(root / 'verify')
     ], check=True)
     subprocess.run([str(root / 'verify'), str(root)], check=True)

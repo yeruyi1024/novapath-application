@@ -1,6 +1,6 @@
 # iOS model icons
 
-Desktop reference: `LobsterAI` commit `dd9dd2c2`,
+Desktop reference: `Novapath` commit `dd9dd2c2`,
 `src/renderer/components/ModelSelector.tsx` (`renderProviderIcon`, `MODEL_ICON_PROVIDER_HINTS`),
 `src/renderer/providers/uiRegistry.tsx`, and `src/shared/providers/constants.ts`.
 

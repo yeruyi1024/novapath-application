@@ -1,8 +1,8 @@
-# LobsterAI iOS
+# novapath iOS
 
 [简体中文](README_zh.md)
 
-LobsterAI iOS is the mobile companion to [LobsterAI Desktop](https://github.com/netease-youdao/LobsterAI). The desktop runs the agents. The iOS client is designed to view sessions, follow task progress, and send commands to authorized computers.
+novapath iOS is the mobile companion to [novapath Desktop](../../README.md). The desktop runs the agents. The iOS client is designed to view sessions, follow task progress, and send commands to authorized computers.
 
 **Public build availability.** You can run the app in guest mode, explore the interface, and run the client tests. This build ships without account sign-in. Device discovery, remote sessions, and other account-backed operations require an authenticated integration. Client telemetry is off by default.
 
@@ -16,10 +16,10 @@ LobsterAI iOS is the mobile companion to [LobsterAI Desktop](https://github.com/
 cd apps/ios
 bundle install --path vendor/bundle
 LOBSTER_BUILD=public bundle exec pod install --deployment
-open LobsterAI.xcworkspace
+open Novapath.xcworkspace
 ```
 
-In Xcode, select the `LobsterAI` scheme and an installed iOS simulator, then choose **Run**.
+In Xcode, select the `Novapath` scheme and an installed iOS simulator, then choose **Run**.
 
 For a physical device, create `Config/Local.xcconfig` with your own bundle identifier and signing team. Trust your Mac and enable Developer Mode on the device.
 
@@ -30,12 +30,12 @@ LOBSTER_DEVELOPMENT_TEAM = YOUR_TEAM_ID
 
 ## Tests
 
-Run the shared `LobsterAITests` scheme on an installed simulator. Run `xcrun simctl list devices available` and replace `SIMULATOR_UDID` below with a device ID from the list.
+Run the shared `NovapathTests` scheme on an installed simulator. Run `xcrun simctl list devices available` and replace `SIMULATOR_UDID` below with a device ID from the list.
 
 ```sh
 xcodebuild test \
-  -workspace LobsterAI.xcworkspace \
-  -scheme LobsterAITests \
+  -workspace Novapath.xcworkspace \
+  -scheme NovapathTests \
   -destination 'platform=iOS Simulator,id=SIMULATOR_UDID'
 ```
 

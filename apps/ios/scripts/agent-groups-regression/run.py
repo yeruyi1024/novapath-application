@@ -4,11 +4,11 @@ from pathlib import Path
 import subprocess
 import tempfile
 repo = Path(__file__).resolve().parents[2]
-vm = (repo / 'LobsterAI/Remote/RemoteSessionsViewModel.swift').read_text()
+vm = (repo / 'Novapath/Remote/RemoteSessionsViewModel.swift').read_text()
 start = vm.index('    private func invalidateDrawerAgentRequests(')
 end = vm.index('    private func logRecentDiagnostic(', start)
 methods = vm[start:end].replace('private func ', 'func ')
-models = (repo / 'LobsterAI/Remote/RemoteSessionModels.swift').read_text()
+models = (repo / 'Novapath/Remote/RemoteSessionModels.swift').read_text()
 filters = models[models.index('struct RemoteHistoryAgentFilters {'):models.index('enum RemoteDecimalString {')]
 harness = Path(__file__).with_name('Harness.swift').read_text().replace('// PRODUCTION_FILTERS', filters)
 with tempfile.TemporaryDirectory(prefix='agent-groups-regression-') as temp:

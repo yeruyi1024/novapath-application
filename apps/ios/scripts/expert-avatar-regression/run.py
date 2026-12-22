@@ -10,15 +10,15 @@ parser.add_argument('--device', required=True)
 args = parser.parse_args()
 repo = Path(__file__).resolve().parents[2]
 root = Path(tempfile.mkdtemp(prefix='expert-avatar-review-'))
-source = (repo/'LobsterAI/DesignSystem/LobsterIcon.swift').read_text()
+source = (repo/'Novapath/DesignSystem/LobsterIcon.swift').read_text()
 source = 'import SwiftUI\n' + source[source.index('struct AgentAvatarIcon: View'):]
-theme = (repo/'LobsterAI/DesignSystem/LobsterTheme.swift').read_text()
+theme = (repo/'Novapath/DesignSystem/LobsterTheme.swift').read_text()
 source += theme[theme.index('extension Color {'):theme.index('/// Informational state')]
 (root/'Production.swift').write_text(source)
 for name in ['ExpertAvatarCatalog.swift', 'ExpertAvatarHTTPClient.swift', 'ExpertAvatarStore.swift', 'ExpertAvatarView.swift']:
-    shutil.copy(repo/'LobsterAI/Remote'/name, root)
-shutil.copy(repo/'LobsterAI/App/AppConfiguration.swift', root)
-shutil.copytree(repo/'LobsterAI/Assets.xcassets', root/'Assets.xcassets')
+    shutil.copy(repo/'Novapath/Remote'/name, root)
+shutil.copy(repo/'Novapath/App/AppConfiguration.swift', root)
+shutil.copytree(repo/'Novapath/Assets.xcassets', root/'Assets.xcassets')
 for name in ['Harness.swift', 'UITests.swift', 'ContentWriter.webp']:
     shutil.copy(Path(__file__).with_name(name), root)
 (root/'create.rb').write_text('''require 'xcodeproj'

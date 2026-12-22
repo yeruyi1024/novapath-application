@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 
 repo = Path(__file__).resolve().parents[2]
-source = (repo / 'LobsterAI/Remote/RemoteSessionListMenu.swift').read_text()
+source = (repo / 'Novapath/Remote/RemoteSessionListMenu.swift').read_text()
 layout = source[source.index('struct RemoteSessionListMenuLayout {'):source.index('struct RemoteSessionListMenuOverlay:')]
 checks = r'''
 import Foundation

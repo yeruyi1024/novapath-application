@@ -4,7 +4,7 @@ set -eu
 cd "$(dirname "$0")/.."
 prefix=$(git rev-parse --show-prefix)
 
-tmp_root=$(mktemp -d "${TMPDIR:-/tmp}/lobsterai-staged-audit.XXXXXX")
+tmp_root=$(mktemp -d "${TMPDIR:-/tmp}/novapath-staged-audit.XXXXXX")
 trap 'rm -rf "$tmp_root"' EXIT HUP INT TERM
 staged_paths="$tmp_root/staged-paths"
 findings="$tmp_root/findings"
@@ -15,12 +15,12 @@ if [ ! -s "$staged_paths" ]; then
   exit 0
 fi
 
-content_pattern='lobsterai-(ios|android)-internal|gitlab\.(corp|internal|intra)\.|lobsterai-server-test\.youdao\.com|https?://[^/]*(mvn|nexus)[^/]*(netease|youdao)|^[[:space:]]*import[[:space:]]+(NELoginEngine|YD[A-Za-z0-9_]+)|DEVELOPMENT_TEAM[[:space:]]*=[[:space:]]*[A-Z0-9]{10}|keychain-access-groups|accountShare|(wx|tencent)[A-Za-z0-9_-]*TODO|-----BEGIN ([A-Z ]+ )?PRIVATE KEY-----|AKIA[0-9A-Z]{16}|glpat-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}'
-specs_pattern='lobsterai-server-test\.youdao\.com|有道登录态|NELoginEngine|YDMobLogin|(^|[^[:alnum:]_])NOS([^[:alnum:]_]|$)|REMOTE_[A-Z0-9_]+|docs/(api|specs)/|(^|[^[:alnum:]_])V(8[0-9]|9[0-9])([^[:alnum:]_]|$)'
+content_pattern='(lobsterai|novapath)-(ios|android)-internal|gitlab\.(corp|internal|intra)\.|(lobsterai|novapath)-server-test\.youdao\.com|https?://[^/]*(mvn|nexus)[^/]*(netease|youdao)|^[[:space:]]*import[[:space:]]+(NELoginEngine|YD[A-Za-z0-9_]+)|DEVELOPMENT_TEAM[[:space:]]*=[[:space:]]*[A-Z0-9]{10}|keychain-access-groups|accountShare|(wx|tencent)[A-Za-z0-9_-]*TODO|-----BEGIN ([A-Z ]+ )?PRIVATE KEY-----|AKIA[0-9A-Z]{16}|glpat-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}'
+specs_pattern='(lobsterai|novapath)-server-test\.youdao\.com|有道登录态|NELoginEngine|YDMobLogin|(^|[^[:alnum:]_])NOS([^[:alnum:]_]|$)|REMOTE_[A-Z0-9_]+|docs/(api|specs)/|(^|[^[:alnum:]_])V(8[0-9]|9[0-9])([^[:alnum:]_]|$)'
 
 while IFS= read -r -d '' staged_path; do
   case "$staged_path" in
-    .gitmodules|Config/Local.xcconfig|Config/Local-Info.plist|developing_pods/NELoginEngine|developing_pods/NELoginEngine/*|vendor/NELoginEngine|vendor/NELoginEngine/*|LobsterAI/plugin.plist|LobsterAI/LobsterAI.entitlements|LobsterAI/Login/NativeLoginService.swift|LobsterAI/Login/NativeLoginSessionStore.swift|LobsterAI/Login/NativeLoginAccountProtocol.swift|LobsterAI/Login/NativeLoginViewController.swift|LobsterAITests/NativeLoginSessionStoreTests.swift|LobsterAITests/NativeLoginViewControllerTests.swift|Pods/*|*/private-auth|*/private-auth/*|*/private_auth|*/private_auth/*|*/internal-auth|*/internal-auth/*|*/internal_auth|*/internal_auth/*|*/internal-sdk|*/internal-sdk/*|*/internal_sdk|*/internal_sdk/*|*.framework|*.framework/*|*.xcframework|*.xcframework/*|*.a|*.dylib)
+    .gitmodules|Config/Local.xcconfig|Config/Local-Info.plist|developing_pods/NELoginEngine|developing_pods/NELoginEngine/*|vendor/NELoginEngine|vendor/NELoginEngine/*|Novapath/plugin.plist|Novapath/Novapath.entitlements|Novapath/Login/NativeLoginService.swift|Novapath/Login/NativeLoginSessionStore.swift|Novapath/Login/NativeLoginAccountProtocol.swift|Novapath/Login/NativeLoginViewController.swift|NovapathTests/NativeLoginSessionStoreTests.swift|NovapathTests/NativeLoginViewControllerTests.swift|Pods/*|*/private-auth|*/private-auth/*|*/private_auth|*/private_auth/*|*/internal-auth|*/internal-auth/*|*/internal_auth|*/internal_auth/*|*/internal-sdk|*/internal-sdk/*|*/internal_sdk|*/internal_sdk/*|*.framework|*.framework/*|*.xcframework|*.xcframework/*|*.a|*.dylib)
       echo "$staged_path: internal-only path" >> "$findings"
       continue
       ;;
@@ -51,8 +51,8 @@ while IFS= read -r -d '' staged_path; do
     echo "$staged_path: internal dependency" >> "$findings"
   fi
 
-  if [ "$staged_path" = "LobsterAI.xcodeproj/project.pbxproj" ] &&
-     git show ":${prefix}$staged_path" | grep -Fq 'Pods-LobsterAI-frameworks.sh'; then
+  if [ "$staged_path" = "Novapath.xcodeproj/project.pbxproj" ] &&
+     git show ":${prefix}$staged_path" | grep -Fq 'Pods-Novapath-frameworks.sh'; then
     echo "$staged_path: internal CocoaPods embed phase" >> "$findings"
   fi
 done < "$staged_paths"

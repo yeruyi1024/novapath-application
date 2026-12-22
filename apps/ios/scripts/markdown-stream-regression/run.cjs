@@ -5,8 +5,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '../..');
-const assets = path.join(root, 'LobsterAI/Resources/MarkdownAssets');
-const source = fs.readFileSync(path.join(root, 'LobsterAI/Remote/RemoteMarkdownView.swift'), 'utf8');
+const assets = path.join(root, 'Novapath/Resources/MarkdownAssets');
+const source = fs.readFileSync(path.join(root, 'Novapath/Remote/RemoteMarkdownView.swift'), 'utf8');
 const css = source.match(/<style>([\s\S]*?)<\/style>/)[1]
   .replaceAll('\\(tone.lightCSS)', '#252631').replaceAll('\\(tone.darkCSS)', '#eeeef3')
   .replaceAll('\\(bodyPointSize)', '17');

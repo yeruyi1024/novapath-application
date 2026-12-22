@@ -96,12 +96,12 @@ struct ActivityHarness: View {
         }
         return [
         ("web_search", #"{"query":"SwiftUI"}"#),
-        ("tavily__tavily_search", #"{"query":"LobsterAI"}"#),
+        ("tavily__tavily_search", #"{"query":"Novapath"}"#),
         ("progress_card", #"{"plan":[{"step":"Research","status":"completed"},{"step":"Build","status":"pending"}]}"#),
         ("process", #"{"action":"poll"}"#),
         ("view_image", #"{"paths":["/tmp/cover.png"]}"#),
         ("sessions_yield", "{}"),
-        ("lobsterai_image_generate", #"{"action":"status","taskId":"image"}"#),
+        ("novapath_image_generate", #"{"action":"status","taskId":"image"}"#),
         ("lobster-excel__excel_read", "{}")
         ]
     }
@@ -368,9 +368,9 @@ struct ErrorDetailsHarness: View {
                 Text("执行过程")
                 RemoteReplyErrorCard(text: """
                 模型响应超时，请稍后重试。
-                provider: lobsterai-server
+                provider: novapath-server
                 model: glm-5.3-flash
-                modelSource: lobsterai-plan
+                modelSource: novapath-plan
                 failoverReason: timeout
                 providerRuntimeFailureKind: timeout
                 rawErrorMessage: LLM request timed out.

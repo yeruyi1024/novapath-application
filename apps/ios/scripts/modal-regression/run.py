@@ -17,14 +17,14 @@ import sys
 sys.path.insert(0, str(repo / "scripts"))
 from expert_avatar_regression_support import prepare_offline_expert_avatars
 prepare_offline_expert_avatars(repo, root)
-shutil.copy(repo / 'LobsterAI/DesignSystem/LobsterTheme.swift', root)
-shutil.copy(repo / 'LobsterAI/DesignSystem/LobsterIcon.swift', root)
-typography = (repo / 'LobsterAI/App/AppAppearanceStore.swift').read_text()
+shutil.copy(repo / 'Novapath/DesignSystem/LobsterTheme.swift', root)
+shutil.copy(repo / 'Novapath/DesignSystem/LobsterIcon.swift', root)
+typography = (repo / 'Novapath/App/AppAppearanceStore.swift').read_text()
 (root / 'Typography.swift').write_text('import SwiftUI\nimport UIKit\n' + typography[typography.index('enum LobsterTypography {'):typography.index('private struct AppSystemSizeCategoryKey')])
 for name in ['Harness.swift', 'ModalUITests.swift']:
     shutil.copy(Path(__file__).with_name(name), root)
 for folder in ['zh-Hans.lproj', 'en.lproj', 'Assets.xcassets']:
-    shutil.copytree(repo / 'LobsterAI' / folder, root / folder)
+    shutil.copytree(repo / 'Novapath' / folder, root / folder)
 shutil.copytree(args.internal_root / 'Resources/LoginAssets.xcassets/NetEaseEmployee.imageset',
                 root / 'Assets.xcassets/NetEaseEmployee.imageset')
 native = args.internal_root / 'Sources/NativeLogin'
@@ -35,7 +35,7 @@ models += account[account.index('struct LoginUser {'):account.index('enum L10n {
 service = (native / 'NativeLoginService.swift').read_text()
 models += service[service.index('enum NativeLoginFailure:'):service.index('/// Phone verification')]
 (root / 'NativeModels.swift').write_text('import UIKit\nimport os.log\n' + models)
-bridge = (repo / 'LobsterAI/Login/LoginIntegration.swift').read_text()
+bridge = (repo / 'Novapath/Login/LoginIntegration.swift').read_text()
 (root / 'LegalDocument.swift').write_text('import UIKit\nimport WebKit\n' + bridge[bridge.index('final class LobsterLegalDocumentPresenter {'):])
 bridge = bridge[bridge.index('presentDialog: { presenter, dialog in') + len('presentDialog: '):bridge.index('            completion: completion')].rstrip().removesuffix(',')
 (root / 'Bridge.swift').write_text('import SwiftUI\nlet nativeDialogBridge: NativeLoginDialogPresenter = ' + bridge + '\n')
@@ -45,7 +45,7 @@ enum L10n {
     static func source(_ value: String) -> String { text(value) }
 }
 ''')
-with (repo / 'LobsterAI/Info.plist').open('rb') as source:
+with (repo / 'Novapath/Info.plist').open('rb') as source:
     legal_urls = {key: value for key, value in plistlib.load(source).items() if key in ['ProfilePrivacyPolicyURL', 'ProfileUserAgreementURL']}
 with (root / 'Info.plist').open('wb') as target:
     plistlib.dump(legal_urls, target)

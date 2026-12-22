@@ -5,8 +5,8 @@ import subprocess
 import tempfile
 
 repo = Path(__file__).resolve().parents[2]
-vm = (repo / 'LobsterAI/Remote/RemoteSessionsViewModel.swift').read_text()
-models = (repo / 'LobsterAI/Remote/RemoteSessionModels.swift').read_text()
+vm = (repo / 'Novapath/Remote/RemoteSessionsViewModel.swift').read_text()
+models = (repo / 'Novapath/Remote/RemoteSessionModels.swift').read_text()
 def section(source, start, end):
     return source[source.index(start):source.index(end, source.index(start))]
 

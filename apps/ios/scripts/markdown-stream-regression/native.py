@@ -15,13 +15,13 @@ parser.add_argument('--down-framework-dir', type=Path, required=True)
 args = parser.parse_args()
 repo = Path(__file__).resolve().parents[2]
 root = Path(tempfile.mkdtemp(prefix='markdown-native-regression-'))
-shutil.copy(repo / 'LobsterAI/DesignSystem/LobsterHaptics.swift', root)
-source = (repo / 'LobsterAI/Remote/RemoteMarkdownView.swift').read_text()
+shutil.copy(repo / 'Novapath/DesignSystem/LobsterHaptics.swift', root)
+source = (repo / 'Novapath/Remote/RemoteMarkdownView.swift').read_text()
 source = source.replace('private ', '').replace('Bundle.main', 'Bundle(for: HarnessMarker.self)')
 (root / 'RemoteMarkdownView.swift').write_text(source)
-shutil.copy(repo / 'LobsterAI/Remote/RemoteMathPlaceholderProcessor.swift', root)
+shutil.copy(repo / 'Novapath/Remote/RemoteMathPlaceholderProcessor.swift', root)
 shutil.copy(Path(__file__).with_name('NativeTests.swift'), root)
-shutil.copytree(repo / 'LobsterAI/Resources/MarkdownAssets', root / 'MarkdownAssets')
+shutil.copytree(repo / 'Novapath/Resources/MarkdownAssets', root / 'MarkdownAssets')
 shutil.copytree(repo / 'Pods/Down/Sources/Down/Resources/DownView.bundle', root / 'DownView.bundle')
 if args.hosted:
     (root / 'Host').mkdir()
@@ -41,7 +41,7 @@ import UIKit
     assets = root / 'Host/Assets.xcassets'
     assets.mkdir()
     (assets / 'Contents.json').write_text('{"info":{"author":"xcode","version":1}}')
-    shutil.copytree(repo / 'LobsterAI/Assets.xcassets/TablerIcons/tabler-close.imageset', assets / 'tabler-close.imageset')
+    shutil.copytree(repo / 'Novapath/Assets.xcassets/TablerIcons/tabler-close.imageset', assets / 'tabler-close.imageset')
 (root / 'create.rb').write_text('''require 'xcodeproj'
 root, framework_dir, repo, hosted = ARGV
 p = Xcodeproj::Project.new("#{root}/MarkdownReview.xcodeproj")

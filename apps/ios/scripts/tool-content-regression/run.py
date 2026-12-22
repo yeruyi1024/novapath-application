@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 
 repo = Path(__file__).resolve().parents[2]
-views = (repo / 'LobsterAI/Remote/RemoteSessionsView.swift').read_text()
+views = (repo / 'Novapath/Remote/RemoteSessionsView.swift').read_text()
 formatter = views[views.index('enum RemoteToolContentFormatter {'):
                   views.index('private struct RemoteZoomableImageView:')]
 harness = Path(__file__).with_name('Harness.swift').read_text()

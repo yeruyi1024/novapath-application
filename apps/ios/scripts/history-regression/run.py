@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the production history-loading methods with controllable network/disk callbacks.
 
-No live account or backend is used. Model/SQLite behavior is covered by LobsterAITests;
+No live account or backend is used. Model/SQLite behavior is covered by NovapathTests;
 this harness exercises the ViewModel wiring excluded from that lightweight target.
 """
 from pathlib import Path
@@ -9,8 +9,8 @@ import subprocess
 import tempfile
 
 repo = Path(__file__).resolve().parents[2]
-vm = (repo / 'LobsterAI/Remote/RemoteSessionsViewModel.swift').read_text()
-models = (repo / 'LobsterAI/Remote/RemoteSessionModels.swift').read_text()
+vm = (repo / 'Novapath/Remote/RemoteSessionsViewModel.swift').read_text()
+models = (repo / 'Novapath/Remote/RemoteSessionModels.swift').read_text()
 def section(source, start, end):
     return source[source.index(start):source.index(end, source.index(start))]
 

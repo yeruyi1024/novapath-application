@@ -4,8 +4,8 @@ from pathlib import Path
 import subprocess, tempfile
 repo = Path(__file__).resolve().parents[2]
 root = Path(tempfile.mkdtemp(prefix='model-pricing-tests-'))
-(root/'Models.swift').write_text((repo/'LobsterAI/Profile/ModelPricingModels.swift').read_text())
-(root/'Format.swift').write_text('import Foundation\n' + 'enum PricingFormat {' + (repo/'LobsterAI/Profile/ModelPricingView.swift').read_text().split('enum PricingFormat {', 1)[1])
+(root/'Models.swift').write_text((repo/'Novapath/Profile/ModelPricingModels.swift').read_text())
+(root/'Format.swift').write_text('import Foundation\n' + 'enum PricingFormat {' + (repo/'Novapath/Profile/ModelPricingView.swift').read_text().split('enum PricingFormat {', 1)[1])
 (root/'Harness.swift').write_text('''import Foundation
 import Combine
 

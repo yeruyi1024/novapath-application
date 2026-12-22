@@ -16,7 +16,7 @@ a=p.parse_args()
 if a.physical and not a.team:p.error('--physical requires --team')
 repo=Path(__file__).resolve().parents[2]
 root=Path(tempfile.mkdtemp(prefix='conversation-share-ui-'))
-source=(repo/'LobsterAI/Remote/RemoteSessionsViewModel.swift').read_text()
+source=(repo/'Novapath/Remote/RemoteSessionsViewModel.swift').read_text()
 snapshot={'session':{'sessionId':'share-review','deviceId':'local-fixture','deviceName':'Mac','deviceHostName':'mac.local','devicePlatform':'macos','deviceAppVersion':'1','deviceMetadataVersion':'1','title':'用贝叶斯公式理解概率','origin':'desktop','preview':'','createdAt':'2026-11-13T00:00:00Z','updatedAt':'2026-11-13T00:00:00Z','localStatus':'idle','controlVersion':'1','latestSeq':'10','syncStatus':'synced','syncedAt':'2026-11-13T00:00:00Z','run':None},'snapshotSeq':'10','messages':{'items':[],'beforeCursor':None},'tools':[],'pendingApprovals':[],'serverTime':'2026-11-13T00:00:00Z'}
 answer=r'''贝叶斯公式帮助我们在获得新证据后，更新对一件事的判断。
 
@@ -67,7 +67,7 @@ extension RemoteSessionsViewModel {
 '''
 (root/'RemoteSessionsViewModel.swift').write_text(source)
 # Fault injection is confined to this temporary test host; the app has no debug override.
-share_source=(repo/'LobsterAI/Remote/ConversationShareView.swift').read_text()
+share_source=(repo/'Novapath/Remote/ConversationShareView.swift').read_text()
 share_source=share_source.replace('final class ConversationShareJob: ObservableObject {',
     'final class ConversationShareJob: ObservableObject {\n    private var fixtureFailuresRemaining = 1')
 share_source=share_source.replace('                guard let assets = Bundle.main.url(forResource:',
@@ -79,7 +79,7 @@ share_source=share_source.replace('                guard let assets = Bundle.mai
         '                guard let assets = Bundle.main.url(forResource:',
     ]),1)
 (root/'ConversationShareView.swift').write_text(share_source)
-(root/'AppDelegate.swift').write_text((repo/'LobsterAI/AppDelegate.swift').read_text().replace('@main',''))
+(root/'AppDelegate.swift').write_text((repo/'Novapath/AppDelegate.swift').read_text().replace('@main',''))
 (root/'ReviewApp.swift').write_text('''import SwiftUI
 @main struct ShareReviewApp: App {
  @StateObject private var model = RemoteSessionsViewModel.shareReviewFixture()
@@ -96,11 +96,11 @@ share_source=share_source.replace('                guard let assets = Bundle.mai
 shutil.copy(Path(__file__).with_name('UITests.swift'),root)
 (root/'create.rb').write_text('''require 'xcodeproj'
 root,repo,products,physical,team = ARGV
-original = Xcodeproj::Project.open("#{repo}/LobsterAI.xcodeproj")
+original = Xcodeproj::Project.open("#{repo}/Novapath.xcodeproj")
 p = Xcodeproj::Project.new("#{root}/ShareReview.xcodeproj")
 app = p.new_target(:application,'ShareReview',:ios,'15.0')
 test = p.new_target(:ui_test_bundle,'ShareUITests',:ios,'15.0')
-production = original.targets.find { |t| t.name == 'LobsterAI' }
+production = original.targets.find { |t| t.name == 'Novapath' }
 production.package_product_dependencies.each do |dependency|
  package = p.new(Xcodeproj::Project::Object::XCRemoteSwiftPackageReference)
  package.repositoryURL = dependency.package.repositoryURL
@@ -123,7 +123,7 @@ end
 app.source_build_phase.add_file_reference(p.main_group.new_file('ReviewApp.swift'))
 test.source_build_phase.add_file_reference(p.main_group.new_file('UITests.swift'))
 ['Assets.xcassets','zh-Hans.lproj','en.lproj','Resources/MarkdownAssets'].each do |name|
- ref=p.main_group.new_file("#{repo}/LobsterAI/#{name}")
+ ref=p.main_group.new_file("#{repo}/Novapath/#{name}")
  ref.last_known_file_type='folder' unless name.end_with?('.xcassets')
  app.resources_build_phase.add_file_reference(ref)
 end
@@ -133,7 +133,7 @@ ref=p.main_group.new_file("#{repo}/Pods/Down/Sources/Down/Resources/DownView.bun
 app.add_system_library('sqlite3')
 [app,test].each do |t|
  t.build_configurations.each do |c|
- c.build_settings.merge!({'PRODUCT_BUNDLE_IDENTIFIER'=>"com.youdao.lobsterai.sharereview.#{t.name.downcase}",'GENERATE_INFOPLIST_FILE'=>'YES','INFOPLIST_KEY_UILaunchScreen_Generation'=>'YES','INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription'=>'用于将分享图片保存到照片图库。','SWIFT_VERSION'=>'5.0','SWIFT_ACTIVE_COMPILATION_CONDITIONS'=>'DEBUG','ARCHS'=>'arm64','CODE_SIGNING_ALLOWED'=>physical == 'true' ? 'YES' : 'NO','CODE_SIGN_STYLE'=>'Automatic','DEVELOPMENT_TEAM'=>team,'TARGETED_DEVICE_FAMILY'=>'1,2','HEADER_SEARCH_PATHS'=>["#{repo}/Pods/Down/Sources/cmark"],'SWIFT_INCLUDE_PATHS'=>["#{repo}/Pods/Down/Sources/cmark/include"],'FRAMEWORK_SEARCH_PATHS'=>["#{products}/Down","#{products}/Toaster"]})
+ c.build_settings.merge!({'PRODUCT_BUNDLE_IDENTIFIER'=>"com.youdao.novapath.sharereview.#{t.name.downcase}",'GENERATE_INFOPLIST_FILE'=>'YES','INFOPLIST_KEY_UILaunchScreen_Generation'=>'YES','INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription'=>'用于将分享图片保存到照片图库。','SWIFT_VERSION'=>'5.0','SWIFT_ACTIVE_COMPILATION_CONDITIONS'=>'DEBUG','ARCHS'=>'arm64','CODE_SIGNING_ALLOWED'=>physical == 'true' ? 'YES' : 'NO','CODE_SIGN_STYLE'=>'Automatic','DEVELOPMENT_TEAM'=>team,'TARGETED_DEVICE_FAMILY'=>'1,2','HEADER_SEARCH_PATHS'=>["#{repo}/Pods/Down/Sources/cmark"],'SWIFT_INCLUDE_PATHS'=>["#{repo}/Pods/Down/Sources/cmark/include"],'FRAMEWORK_SEARCH_PATHS'=>["#{products}/Down","#{products}/Toaster"]})
  end
 end
 test.add_dependency(app)

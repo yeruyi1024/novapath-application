@@ -11,16 +11,16 @@ import sys
 sys.path.insert(0, str(repo / "scripts"))
 from expert_avatar_regression_support import prepare_offline_expert_avatars
 prepare_offline_expert_avatars(repo, root)
-views = (repo / 'LobsterAI/Remote/RemoteSessionsView.swift').read_text()
+views = (repo / 'Novapath/Remote/RemoteSessionsView.swift').read_text()
 def section(s, a, b): return s[s.index(a):s.index(b,s.index(a))]
 source = 'import SwiftUI\n' + section(views, 'struct RemoteSessionDeletionLoadingView:', 'struct RemoteWorkspaceSessionView:')
-appearance = (repo / 'LobsterAI/App/AppAppearanceStore.swift').read_text()
+appearance = (repo / 'Novapath/App/AppAppearanceStore.swift').read_text()
 source += appearance[appearance.index('enum LobsterTypography {'):]
 (root / 'Production.swift').write_text(source)
 for f in ['DesignSystem/LobsterTheme.swift','DesignSystem/LobsterIcon.swift','Localization/L10n.swift','Localization/AppLanguage.swift']:
-    shutil.copy(repo / 'LobsterAI' / f, root)
+    shutil.copy(repo / 'Novapath' / f, root)
 for f in ['zh-Hans.lproj','en.lproj','Assets.xcassets']:
-    shutil.copytree(repo / 'LobsterAI' / f, root / f)
+    shutil.copytree(repo / 'Novapath' / f, root / f)
 (root / 'App.swift').write_text('''import SwiftUI
 @main struct ReviewApp: App {
  var body: some Scene { WindowGroup { Review() } }

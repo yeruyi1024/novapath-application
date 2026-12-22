@@ -12,4 +12,4 @@ The app declares the phone-qualified `UIRequiresFullScreen` and sets the phone-q
 
 ## Testing layout changes
 
-Run the `LobsterAITests` scheme and exercise open, folded, landscape and keyboard transitions in an iPhone Duo simulator. Check ordinary iPhone and iPad layouts as well, including large text sizes.
+Run the `NovapathTests` scheme and exercise open, folded, landscape and keyboard transitions in an iPhone Duo simulator. Check ordinary iPhone and iPad layouts as well, including large text sizes.

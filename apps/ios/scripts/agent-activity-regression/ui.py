@@ -10,15 +10,15 @@ import sys
 sys.path.insert(0, str(repo / "scripts"))
 from expert_avatar_regression_support import prepare_offline_expert_avatars
 prepare_offline_expert_avatars(repo, root)
-source = (repo/'LobsterAI/DesignSystem/LobsterIcon.swift').read_text()
+source = (repo/'Novapath/DesignSystem/LobsterIcon.swift').read_text()
 source = 'import SwiftUI\n' + source[source.index('struct AgentAvatarIcon: View'):]
-theme = (repo/'LobsterAI/DesignSystem/LobsterTheme.swift').read_text()
+theme = (repo/'Novapath/DesignSystem/LobsterTheme.swift').read_text()
 source += '\nenum LobsterTheme {\n' + theme[theme.index('    enum Colors {'):theme.index('    enum Spacing {')] + '\n}\n'
 source += theme[theme.index('extension Color {'):theme.index('/// Informational state')]
 (root/'Production.swift').write_text(source)
-shutil.copy(repo/'LobsterAI/Remote/RemoteAgentActivityAvatar.swift',root)
+shutil.copy(repo/'Novapath/Remote/RemoteAgentActivityAvatar.swift',root)
 shutil.copy(Path(__file__).with_name('Harness.swift'),root)
-shutil.copytree(repo/'LobsterAI/Assets.xcassets',root/'Assets.xcassets')
+shutil.copytree(repo/'Novapath/Assets.xcassets',root/'Assets.xcassets')
 (root/'create.rb').write_text('''require 'xcodeproj'
 root = ARGV.fetch(0)
 p = Xcodeproj::Project.new("#{root}/Review.xcodeproj")

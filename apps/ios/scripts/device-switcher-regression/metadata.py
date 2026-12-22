@@ -2,7 +2,7 @@
 """Compile the production metadata refresh method with controllable service replies."""
 from pathlib import Path
 import subprocess, tempfile
-source=(Path(__file__).resolve().parents[2]/'LobsterAI/Remote/RemoteSessionsViewModel.swift').read_text()
+source=(Path(__file__).resolve().parents[2]/'Novapath/Remote/RemoteSessionsViewModel.swift').read_text()
 method=source[source.index('    func refreshInputMetadata(on device:'):source.index('    private func defaultThinking(')]
 # Logging is the only platform-specific dependency removed from the production method.
 while 'os_log(' in method:

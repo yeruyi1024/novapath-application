@@ -9,8 +9,8 @@ p=argparse.ArgumentParser();p.add_argument('--device',required=True)
 p.add_argument('--only', action='append', default=[], help='Run a named UI test method (repeatable)')
 args=p.parse_args()
 repo=Path(__file__).resolve().parents[2]; root=Path(tempfile.mkdtemp(prefix='sync-state-review-'))
-shutil.copytree(repo/'LobsterAI',root/'LobsterAI')
-for f in (root/'LobsterAI').rglob('*.swift'):
+shutil.copytree(repo/'Novapath',root/'Novapath')
+for f in (root/'Novapath').rglob('*.swift'):
  s=f.read_text().replace('import Down\n','').replace('import Toaster\n','')
  if f.name=='AppDelegate.swift':s=s.replace('InstallationConsentRootView(languageStore: languageStore)','SyncReviewRoot()')
  if f.name=='RemoteSessionsView.swift':
@@ -24,7 +24,7 @@ for f in (root/'LobsterAI').rglob('*.swift'):
   s=s.replace('@Environment(\\.accessibilityReduceMotion) private var reduceMotion',
       'private var reduceMotion: Bool { ProcessInfo.processInfo.arguments.contains("--reduced-motion") || UIAccessibility.isReduceMotionEnabled }')
  f.write_text(s)
-f=root/'LobsterAI/Cloud/CloudWorkspace.swift'
+f=root/'Novapath/Cloud/CloudWorkspace.swift'
 f.write_text(f.read_text()+"""
 extension CloudWorkspace {
     func seedCloudSharingReview(key: String) {
@@ -39,7 +39,7 @@ extension CloudWorkspace {
     }
 }
 """)
-f=root/'LobsterAI/Remote/RemoteSessionsViewModel.swift'
+f=root/'Novapath/Remote/RemoteSessionsViewModel.swift'
 f.write_text(f.read_text()+Path(__file__).with_name('Fixture.swift').read_text())
 shutil.copy(Path(__file__).with_name('Harness.swift'),root)
 shutil.copy(Path(__file__).with_name('SyncStateUITests.swift'),root)
@@ -48,8 +48,8 @@ root=ARGV.fetch(0)
 p=Xcodeproj::Project.new("#{root}/SyncReview.xcodeproj")
 a=p.new_target(:application,'SyncReview',:ios,'15.0')
 t=p.new_target(:ui_test_bundle,'SyncStateUITests',:ios,'15.0');t.add_dependency(a)
-original = Xcodeproj::Project.open('LobsterAI.xcodeproj')
-production = original.targets.find { |t| t.name == 'LobsterAI' }
+original = Xcodeproj::Project.open('Novapath.xcodeproj')
+production = original.targets.find { |t| t.name == 'Novapath' }
 production.package_product_dependencies.each do |dependency|
  package = p.new(Xcodeproj::Project::Object::XCRemoteSwiftPackageReference)
  package.repositoryURL = dependency.package.repositoryURL
@@ -68,7 +68,7 @@ Dir.glob("#{root}/**/*.swift").each do |f|
  target.source_build_phase.add_file_reference(p.main_group.new_file(f))
 end
 ['zh-Hans.lproj','en.lproj','Assets.xcassets','Resources/MarkdownAssets'].each do |f|
- a.resources_build_phase.add_file_reference(p.main_group.new_file("#{root}/LobsterAI/#{f}"))
+ a.resources_build_phase.add_file_reference(p.main_group.new_file("#{root}/Novapath/#{f}"))
 end
 [a,t].each do |target|
  target.build_configurations.each do |c|

@@ -6,7 +6,7 @@ require "json"
 root = File.expand_path("..", __dir__)
 vendor_root = File.join(root, "vendor", "tabler-icons")
 manifest = JSON.parse(File.read(File.join(vendor_root, "manifest.json")))
-output_root = File.join(root, "LobsterAI", "Assets.xcassets", "TablerIcons")
+output_root = File.join(root, "Novapath", "Assets.xcassets", "TablerIcons")
 
 # Preserve hand-authored imagesets (for example points-stack) outside the vendor manifest.
 FileUtils.mkdir_p(output_root)

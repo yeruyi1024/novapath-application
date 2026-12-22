@@ -5,15 +5,15 @@ import subprocess
 import tempfile
 
 repo = Path(__file__).resolve().parents[2]
-source = (repo / 'LobsterAI/DesignSystem/LobsterIcon.swift').read_text()
+source = (repo / 'Novapath/DesignSystem/LobsterIcon.swift').read_text()
 source = source[source.index('struct AgentAvatarIcon: View {'):]
 source = source[:source.index('    var body: some View {')] + '}\n'
 source = source.replace('struct AgentAvatarIcon: View {', 'struct AgentAvatarIcon {')
 source = source.replace('        var background: Color { Color(dynamicLight: light, dark: dark) }', '')
-source = (repo / 'LobsterAI/Remote/ExpertAvatarCatalog.swift').read_text() + '\n' + source
+source = (repo / 'Novapath/Remote/ExpertAvatarCatalog.swift').read_text() + '\n' + source
 assets = sorted(p.name.removeprefix('agent-avatar-').removesuffix('.imageset')
-                for p in (repo / 'LobsterAI/Assets.xcassets/AgentAvatars').glob('*.imageset'))
-models = (repo / 'LobsterAI/Remote/RemoteSessionModels.swift').read_text()
+                for p in (repo / 'Novapath/Assets.xcassets/AgentAvatars').glob('*.imageset'))
+models = (repo / 'Novapath/Remote/RemoteSessionModels.swift').read_text()
 source += models[models.index('enum RemoteDecimalString {'):models.index('struct RemoteSessionRun:')]
 source += models[models.index('struct RemoteAgentSummary:'):models.index('struct RemoteInputModel:')]
 source += models[models.index('extension RemoteAgentSummary {'):models.index('extension RemoteMessage {')]

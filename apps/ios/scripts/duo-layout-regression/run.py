@@ -11,7 +11,7 @@ parser.add_argument('--device', required=True)
 args = parser.parse_args()
 repo = Path(__file__).resolve().parents[2]
 root = Path(tempfile.mkdtemp(prefix='duo-layout-tests-'))
-theme = (repo / 'LobsterAI/DesignSystem/LobsterTheme.swift').read_text()
+theme = (repo / 'Novapath/DesignSystem/LobsterTheme.swift').read_text()
 (root / 'Layout.swift').write_text(theme[:theme.index('enum LobsterTheme {')])
 shutil.copy(Path(__file__).with_name('LayoutTests.swift'), root)
 (root / 'create.rb').write_text('''require 'xcodeproj'

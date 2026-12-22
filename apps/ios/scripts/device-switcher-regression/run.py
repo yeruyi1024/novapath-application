@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 repo = Path(__file__).resolve().parents[2]
-source = (repo / 'LobsterAI/Remote/RemoteSessionsViewModel.swift').read_text()
+source = (repo / 'Novapath/Remote/RemoteSessionsViewModel.swift').read_text()
 start = source.index('    @discardableResult\n    func selectCreateDeviceFromSwitcher')
 end = source.index('    func selectCreateDevice(_ device:', start)
 method = source[start:end]

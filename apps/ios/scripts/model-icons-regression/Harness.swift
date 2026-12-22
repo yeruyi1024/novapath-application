@@ -21,8 +21,8 @@ for (name, expected) in [("kimi-k3.1-pro", "Moonshot"), ("Kimi-K2.8-Preview", "M
                          ("Kimi-K2.6", "Moonshot"), ("Kimi-K2.5", "Moonshot"),
                          ("MiniMax-M3.1-Flash", "MiniMax"), ("MiniMax-M3", "MiniMax"),
                          ("MiniMax-M2.7", "MiniMax"), ("Doubao-Seed-2.1-pro", "Doubao")] {
-    check(online.iconKey(for: .init(name: name, provider: "LobsterAI")) == expected, "legacy directory retains icon: \(name)")
-    check(online.iconKey(for: .init(name: name, provider: "LobsterAI", modelID: "unlisted-new-model")) == expected, "unlisted public ID retains icon-only compatibility: \(name)")
+    check(online.iconKey(for: .init(name: name, provider: "Novapath")) == expected, "legacy directory retains icon: \(name)")
+    check(online.iconKey(for: .init(name: name, provider: "Novapath", modelID: "unlisted-new-model")) == expected, "unlisted public ID retains icon-only compatibility: \(name)")
     check(ModelIconCatalog.desktopFallback(for: .init(name: name)) == expected, "offline startup retains icon: \(name)")
 }
 check(online.iconKey(for: .init(name: "MiniMax-M2.5", modelID: "minimax-m2.5")) == "Qianfan", "exact lowercase ID overrides legacy brand and case-colliding ID")

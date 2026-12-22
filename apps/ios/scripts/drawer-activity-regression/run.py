@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 
 repo = Path(__file__).resolve().parents[2]
-models = (repo / 'LobsterAI/Remote/RemoteSessionModels.swift').read_text()
+models = (repo / 'Novapath/Remote/RemoteSessionModels.swift').read_text()
 policy = models[models.index('enum RemoteSessionLoadingPolicy {'):models.index('struct RemoteSessionStatusPresentation:')]
 tests = '''
 let now = Date(timeIntervalSince1970: 10000)

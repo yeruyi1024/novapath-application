@@ -1,8 +1,8 @@
-# LobsterAI iOS
+# novapath iOS
 
 [English](README.md)
 
-LobsterAI iOS 是 [LobsterAI 桌面端](https://github.com/netease-youdao/LobsterAI)的移动客户端。Agent 在桌面端运行，iOS 客户端用于查看会话、跟进任务进度，并向已授权的电脑发送指令。
+novapath iOS 是 [novapath 桌面端](../../README.md)的移动客户端。Agent 在桌面端运行，iOS 客户端用于查看会话、跟进任务进度，并向已授权的电脑发送指令。
 
 **公开版可用范围。** 可以以访客身份运行应用、查看界面并执行客户端测试。公开版未接入账号登录，设备发现、远程会话及其他账号功能需要接入鉴权。客户端行为统计默认关闭。
 
@@ -16,10 +16,10 @@ LobsterAI iOS 是 [LobsterAI 桌面端](https://github.com/netease-youdao/Lobste
 cd apps/ios
 bundle install --path vendor/bundle
 LOBSTER_BUILD=public bundle exec pod install --deployment
-open LobsterAI.xcworkspace
+open Novapath.xcworkspace
 ```
 
-在 Xcode 中选择 `LobsterAI` Scheme 和已安装的 iOS 模拟器，然后点击 **Run**。
+在 Xcode 中选择 `Novapath` Scheme 和已安装的 iOS 模拟器，然后点击 **Run**。
 
 如需使用真机，新建 `Config/Local.xcconfig`，填写自己的 Bundle Identifier 和签名团队。在设备上信任当前 Mac，并开启开发者模式。
 
@@ -30,12 +30,12 @@ LOBSTER_DEVELOPMENT_TEAM = YOUR_TEAM_ID
 
 ## 运行测试
 
-使用共享的 `LobsterAITests` Scheme。执行 `xcrun simctl list devices available`，将下方的 `SIMULATOR_UDID` 替换为列表中的设备 ID。
+使用共享的 `NovapathTests` Scheme。执行 `xcrun simctl list devices available`，将下方的 `SIMULATOR_UDID` 替换为列表中的设备 ID。
 
 ```sh
 xcodebuild test \
-  -workspace LobsterAI.xcworkspace \
-  -scheme LobsterAITests \
+  -workspace Novapath.xcworkspace \
+  -scheme NovapathTests \
   -destination 'platform=iOS Simulator,id=SIMULATOR_UDID'
 ```
 

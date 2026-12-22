@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess, tempfile
 repo = Path(__file__).resolve().parents[2]
 root = Path(tempfile.mkdtemp(prefix='checkin-tests-'))
-source = (repo/'LobsterAI/Profile/DailyCheckInView.swift').read_text().split('struct DailyCheckInView: View')[0].replace('import SwiftUI', 'import Foundation')
+source = (repo/'Novapath/Profile/DailyCheckInView.swift').read_text().split('struct DailyCheckInView: View')[0].replace('import SwiftUI', 'import Foundation')
 (root/'Store.swift').write_text(source)
 import sys
 sys.path.insert(0, str(repo/'scripts'))

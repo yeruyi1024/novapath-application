@@ -4,8 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
 const root = path.resolve(__dirname, '../..');
-const assets = path.join(root, 'LobsterAI/Resources/MarkdownAssets');
-const source = fs.readFileSync(path.join(root,'LobsterAI/Remote/ConversationShareDocument.swift'),'utf8');
+const assets = path.join(root, 'Novapath/Resources/MarkdownAssets');
+const source = fs.readFileSync(path.join(root,'Novapath/Remote/ConversationShareDocument.swift'),'utf8');
 const css = source.match(/<style>([\s\S]*?)<\/style>/)[1];
 (async()=>{
   const server = http.createServer((req,res)=>{

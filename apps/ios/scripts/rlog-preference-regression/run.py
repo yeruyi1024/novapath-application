@@ -25,7 +25,7 @@ prepare_offline_expert_avatars(repo, root)
 for path in ['Analytics/AppAnalytics.swift', 'Analytics/RLogEvent.swift', 'Analytics/RLogReporter.swift',
              'DesignSystem/LobsterTheme.swift', 'DesignSystem/LobsterIcon.swift', 'App/AppAppearanceStore.swift',
              'Localization/AppLanguage.swift', 'Localization/L10n.swift']:
-    shutil.copy(repo / 'LobsterAI' / path, root)
+    shutil.copy(repo / 'Novapath' / path, root)
 # Sole production transport substitution: intercept every session, including identity reads.
 # The runtime, persistence, event gate and reporter remain production implementations.
 transport = root / 'RLogReporter.swift'
@@ -33,17 +33,17 @@ source = transport.read_text()
 assert source.count('let config = URLSessionConfiguration.ephemeral') == 1
 transport.write_text(source.replace('let config = URLSessionConfiguration.ephemeral',
     'let config = URLSessionConfiguration.ephemeral\n        config.protocolClasses = [FixtureHTTP.self]'))
-profile = (repo / 'LobsterAI/Profile/ProfileView.swift').read_text()
+profile = (repo / 'Novapath/Profile/ProfileView.swift').read_text()
 privacy = profile[profile.index('    private var privacyContent:'):profile.index('    private var languageContent:')]
 privacy += profile[profile.index('    private func profileCard<'):profile.index('    private var profilePlanName:')]
 privacy += profile[profile.index('    private func monochromeSymbolIcon('):profile.index('    private func menuRow(')]
-drawer = (repo / 'LobsterAI/App/AppDrawerShell.swift').read_text()
+drawer = (repo / 'Novapath/App/AppDrawerShell.swift').read_text()
 style = drawer[drawer.index('struct HomeRecentTaskButtonStyle:'):drawer.index('/// Deep conversation surfaces')]
 harness = Path(__file__).with_name('Harness.swift').read_text() + '\n' + style
 (root / 'Harness.swift').write_text(harness.replace('// PRODUCTION_PRIVACY_CONTENT', privacy))
 shutil.copy(Path(__file__).with_name('PrivacyUITests.swift'), root)
 for folder in ['zh-Hans.lproj', 'en.lproj', 'Assets.xcassets']:
-    shutil.copytree(repo / 'LobsterAI' / folder, root / folder)
+    shutil.copytree(repo / 'Novapath' / folder, root / folder)
 (root / 'Info.plist').write_bytes(plistlib.dumps({'LobsterAnalyticsEnabled': True, 'LobsterAnalyticsChannel': 'unknown'}))
 (root / 'create.rb').write_text('''require 'xcodeproj'
 root = ARGV.fetch(0)
@@ -81,7 +81,7 @@ scheme.save_as(p.path, 'PrivacyReview', true)
 env = dict(os.environ, GEM_HOME=str(repo / 'vendor/bundle/ruby/2.6.0'), GEM_PATH=str(repo / 'vendor/bundle/ruby/2.6.0'))
 if args.physical:
     create = root / 'create.rb'
-    code = create.read_text().replace('local.review.#{t.name}', 'com.youdao.lobsterai.review.#{t.name}')
+    code = create.read_text().replace('local.review.#{t.name}', 'com.youdao.novapath.review.#{t.name}')
     code = code.replace("c.build_settings['CODE_SIGNING_ALLOWED'] = 'NO'",
         "c.build_settings['CODE_SIGN_STYLE'] = 'Automatic'\n  c.build_settings['DEVELOPMENT_TEAM'] = ENV.fetch('REVIEW_SIGNING_TEAM')")
     create.write_text(code)

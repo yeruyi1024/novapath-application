@@ -19,9 +19,9 @@ args = parser.parse_args()
 repo = Path(__file__).resolve().parents[2]
 root = Path(tempfile.mkdtemp(prefix='composer-regression-'))
 prepare_core(repo, root)
-shutil.copy(repo / 'LobsterAI/DesignSystem/LobsterHaptics.swift', root)
-shutil.copy(repo / 'LobsterAI/Analytics/RLogEvent.swift', root)
-home_source = (repo / 'LobsterAI/Home/HomeView.swift').read_text()
+shutil.copy(repo / 'Novapath/DesignSystem/LobsterHaptics.swift', root)
+shutil.copy(repo / 'Novapath/Analytics/RLogEvent.swift', root)
+home_source = (repo / 'Novapath/Home/HomeView.swift').read_text()
 source = home_source
 start = source.index('private enum ComposerTextStyle')
 end = source.index('\nprivate enum Keyboard', start)
@@ -148,7 +148,7 @@ final class AppAppearanceStore {
     let uiContentSizeCategory = UIContentSizeCategory.large
 }
 '''
-theme = (repo / 'LobsterAI/DesignSystem/LobsterTheme.swift').read_text()
+theme = (repo / 'Novapath/DesignSystem/LobsterTheme.swift').read_text()
 surface = theme[theme.index('struct ComposerSurface:'):theme.index('private struct LobsterAlertView:')]
 footer_end = theme.index('\n}', theme.index('struct ComposerGenerationNotice: View')) + len('\n}')
 footer = theme[theme.index('private struct ComposerNoticeBottomSafeAreaKey'):footer_end]
@@ -172,13 +172,13 @@ dismiss_area = home_source[home_source.index('private struct HomeKeyboardDismiss
 shutil.copy(Path(__file__).with_name('ComposerReviewTests.swift'), root)
 shutil.copy(Path(__file__).with_name('DirectVoiceComposerTests.swift'), root)
 shutil.copy(Path(__file__).with_name('TaskComposerIntegrationTests.swift'), root)
-shutil.copy(repo / 'LobsterAI/App/ComposerInputModeStore.swift', root)
-shutil.copy(repo / 'LobsterAI/Remote/ModelIconCatalog.swift', root)
+shutil.copy(repo / 'Novapath/App/ComposerInputModeStore.swift', root)
+shutil.copy(repo / 'Novapath/Remote/ModelIconCatalog.swift', root)
 for name in ('VoiceHoldTouchSurface', 'VoiceHoldTrackingState', 'HomeViewModel', 'HomeModels', 'HomeContentProvider'):
-    shutil.copy(repo / f'LobsterAI/Home/{name}.swift', root)
+    shutil.copy(repo / f'Novapath/Home/{name}.swift', root)
 for name in ('VoiceHoldGestureTests', 'VoiceHoldTrackingStateTests', 'ComposerInputModeStoreTests'):
-    shutil.copy(repo / f'LobsterAITests/{name}.swift', root)
-voice = (repo / 'LobsterAI/Home/VoiceInputController.swift').read_text()
+    shutil.copy(repo / f'NovapathTests/{name}.swift', root)
+voice = (repo / 'Novapath/Home/VoiceInputController.swift').read_text()
 voice = voice[:voice.index('struct MobileAsrRecognizeResponse')]
 # Recording/network services are injected fakes; the controller is production code.
 voice += '''

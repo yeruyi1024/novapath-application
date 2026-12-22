@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 
 repo = Path(__file__).resolve().parents[2]
-source = (repo / 'LobsterAI/Remote/RemoteAgentActivityAvatar.swift').read_text()
+source = (repo / 'Novapath/Remote/RemoteAgentActivityAvatar.swift').read_text()
 source = source[:source.index('struct RemoteAgentActivityAvatar: View')].replace('import SwiftUI', 'import Foundation')
 checks = r'''
 func phase(_ status: String?, pending: Bool = false, interrupted: Bool = false,

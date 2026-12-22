@@ -14,9 +14,9 @@ args = parser.parse_args()
 repo = Path(__file__).resolve().parents[2]
 root = Path(tempfile.mkdtemp(prefix='media-import-regression-'))
 prepare_core(repo, root)
-shutil.copy(repo / "LobsterAI/App/StorageMaintenance.swift", root)
-shutil.copy(repo / "LobsterAI/Remote/WrappedVideoFile.swift", root)
-source = (repo / 'LobsterAI/Home/HomeView.swift').read_text()
+shutil.copy(repo / "Novapath/App/StorageMaintenance.swift", root)
+shutil.copy(repo / "Novapath/Remote/WrappedVideoFile.swift", root)
+source = (repo / 'Novapath/Home/HomeView.swift').read_text()
 prefix = source[:source.index('extension CloudCatalog.InputPolicy')].replace('import Toaster', '')
 prefix += source[source.index('enum HomeAttachmentPolicy'):source.index('struct HomeView:')]
 media = source[source.index('/// Owns the copy'):source.index('private enum ComposerTextStyle')]
@@ -31,7 +31,7 @@ enum L10n {
 enum AppLog { static let renderer = OSLog.default }
 """)
 # Exercise the same per-attempt staging, hashing and cleanup used by desktop sends.
-models = (repo / 'LobsterAI/Remote/RemoteSessionModels.swift').read_text()
+models = (repo / 'Novapath/Remote/RemoteSessionModels.swift').read_text()
 intent = models[models.index('enum RemotePreparationAttachmentIntent:'):models.index('struct RemotePreparationAttachment:')]
 upload = models[models.index('struct RemoteUploadAttachment:'):models.index('enum RemoteArtifactFileError:')]
 (root / 'Upload.swift').write_text('import Foundation\nimport CryptoKit\n' + intent + upload)

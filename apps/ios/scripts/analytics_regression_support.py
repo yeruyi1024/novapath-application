@@ -4,8 +4,8 @@ from pathlib import Path
 def prepare_core(repo: Path, root: Path):
     # Exercise production event validation, one-shot completion and bounded reporter.
     for filename in ['RLogEvent.swift', 'RLogReporter.swift']:
-        (root/filename).write_text((repo/'LobsterAI/Analytics'/filename).read_text())
-    operations = (repo/'LobsterAI/Analytics/AppAnalytics.swift').read_text().split('enum AppAnalytics {')[0]
+        (root/filename).write_text((repo/'Novapath/Analytics'/filename).read_text())
+    operations = (repo/'Novapath/Analytics/AppAnalytics.swift').read_text().split('enum AppAnalytics {')[0]
     (root/'AnalyticsOperations.swift').write_text(operations.replace('import UIKit\n', ''))
     (root/'AnalyticsBridge.swift').write_text(r'''import Foundation
     final class ProbeTransport: RLogTransport {

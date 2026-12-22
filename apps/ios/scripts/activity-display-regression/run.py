@@ -20,14 +20,14 @@ import sys
 sys.path.insert(0, str(repo / "scripts"))
 from expert_avatar_regression_support import prepare_offline_expert_avatars
 prepare_offline_expert_avatars(repo, root)
-views = (repo / 'LobsterAI/Remote/RemoteSessionsView.swift').read_text()
-models = (repo / 'LobsterAI/Remote/RemoteSessionModels.swift').read_text()
+views = (repo / 'Novapath/Remote/RemoteSessionsView.swift').read_text()
+models = (repo / 'Novapath/Remote/RemoteSessionModels.swift').read_text()
 
 def section(text, start, end):
     return text[text.index(start):text.index(end, text.index(start))]
 
 source = 'import SwiftUI\nimport Combine\nimport UIKit\n'
-bridge = (repo / 'LobsterAI/Remote/RemoteConversationListBridge.swift').read_text()
+bridge = (repo / 'Novapath/Remote/RemoteConversationListBridge.swift').read_text()
 source += section(bridge, 'private struct RemoteProcessExpansionChangedKey:', '/// UIKit scroll ownership')
 for start, end in [
     ('private enum RemoteNoticeTitleAlignment:', 'private struct RemoteConversationNotice:'),
@@ -44,7 +44,7 @@ source += section(models, 'struct RemoteArtifact:', 'struct RemoteArtifactPage:'
 source += section(models, 'enum ConversationArtifactIconStyle:', 'enum ConversationArtifactPartitioner')
 source += section(models, 'struct RemoteToolState:', 'enum RemoteDetailSynchronizationState')
 source += section(models, 'struct RemoteResponseBlock:', 'enum RemoteActivityPresentation {')
-avatar = (repo / 'LobsterAI/Remote/RemoteAgentActivityAvatar.swift').read_text()
+avatar = (repo / 'Novapath/Remote/RemoteAgentActivityAvatar.swift').read_text()
 source += section(avatar, 'enum RemoteAgentActivityPhase:', 'struct RemoteAgentActivitySnapshot:')
 source += 'enum RemoteActivityPresentation {\n    static let syncWarningDelay: TimeInterval = 90\n'
 source += section(models, '    enum TurnDurationFormat:', '    static func latestUserMessage(')
@@ -52,17 +52,17 @@ source += section(models, '    static func interruptionMessage(', '    static fu
 source += section(models, '    static func summary(', '    static func header(')
 source += section(models, '    static func isToolActive(', '    private static func isTerminal(')
 source += '}\n'
-fixtures = (repo / 'LobsterAITests/RemoteSessionModelsTests.swift').read_text()
+fixtures = (repo / 'NovapathTests/RemoteSessionModelsTests.swift').read_text()
 source += section(fixtures, 'enum RemoteWeatherProjectionFixture {', '"""#') + '"""#\n}\n'
-appearance = (repo / 'LobsterAI/App/AppAppearanceStore.swift').read_text()
+appearance = (repo / 'Novapath/App/AppAppearanceStore.swift').read_text()
 source += appearance[appearance.index('enum LobsterTypography {'):]
 (root / 'Production.swift').write_text(source)
 for relative in ['DesignSystem/LobsterTheme.swift', 'DesignSystem/LobsterIcon.swift',
                  'DesignSystem/LobsterHaptics.swift', 'Localization/L10n.swift', 'Localization/AppLanguage.swift']:
-    shutil.copy(repo / 'LobsterAI' / relative, root)
-shutil.copy(repo / 'LobsterAI/Remote/RemoteActiveProcessIndicator.swift', root)
+    shutil.copy(repo / 'Novapath' / relative, root)
+shutil.copy(repo / 'Novapath/Remote/RemoteActiveProcessIndicator.swift', root)
 for folder in ['zh-Hans.lproj', 'en.lproj', 'Assets.xcassets']:
-    shutil.copytree(repo / 'LobsterAI' / folder, root / folder)
+    shutil.copytree(repo / 'Novapath' / folder, root / folder)
 for name in ['Harness.swift', 'ActivityDisplayUITests.swift']:
     shutil.copy(Path(__file__).with_name(name), root)
 (root / 'create.rb').write_text('''require 'xcodeproj'

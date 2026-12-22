@@ -19,9 +19,9 @@ prepare_core(repo, root)
 for path in ['App/StorageMaintenance.swift', 'App/DiagnosticLogStore.swift', 'Profile/StorageSpaceView.swift',
              'DesignSystem/LobsterTheme.swift', 'DesignSystem/LobsterIcon.swift', 'App/AppAppearanceStore.swift',
              'Analytics/RLogEvent.swift', 'Localization/AppLanguage.swift', 'Localization/L10n.swift']:
-    shutil.copy(repo / 'LobsterAI' / path, root)
+    shutil.copy(repo / 'Novapath' / path, root)
 for folder in ['zh-Hans.lproj', 'en.lproj', 'Assets.xcassets']:
-    shutil.copytree(repo / 'LobsterAI' / folder, root / folder)
+    shutil.copytree(repo / 'Novapath' / folder, root / folder)
 (root / 'Harness.swift').write_text(r'''
 import SwiftUI
 import os.log
@@ -56,7 +56,7 @@ struct DialogReview: View {
         DiagnosticLog.configureAccount("fixture")
         DiagnosticLog.record("storage_fixture")
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        var cache = base.appendingPathComponent("LobsterAI/Remote/ArtifactCache")
+        var cache = base.appendingPathComponent("Novapath/Remote/ArtifactCache")
         for _ in 0..<4 { cache.appendPathComponent(String(repeating: "a", count: 64)) }
         try! FileManager.default.createDirectory(at: cache, withIntermediateDirectories: true)
         try! Data("{\"complete\":true}".utf8).write(to: cache.appendingPathComponent("metadata.json"))

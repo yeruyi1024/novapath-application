@@ -10,7 +10,7 @@ enum L10n {
     static let locale = Locale(identifier: "zh_CN")
     static func source(_ value: String) -> String { value }
     static func text(_ value: String, _ args: CVarArg...) -> String {
-        let strings = ["usage.share_brand":"LobsterAI 有道龙虾", "conversation.share.disclaimer":"内容由 AI 生成，仅供参考", "conversation.share.export_date":"%@ · 对话分享"]
+        let strings = ["usage.share_brand":"Novapath 有道龙虾", "conversation.share.disclaimer":"内容由 AI 生成，仅供参考", "conversation.share.export_date":"%@ · 对话分享"]
         let format = strings[value] ?? value
         return args.isEmpty ? format : String(format:format,arguments:args)
     }
@@ -185,7 +185,7 @@ enum LobsterTheme {
                 exported.draw(in:CGRect(x:0,y:0,width:width,height:exported.size.height*width/exported.size.width))
             }
             let codes = detector.features(in:CIImage(cgImage:try XCTUnwrap(image.cgImage))).compactMap { ($0 as? CIQRCodeFeature)?.messageString }
-            XCTAssertEqual(codes,["https://lobsterai.youdao.com/"], "QR must survive exported image at \(width)px width")
+            XCTAssertEqual(codes,["https://ai.shilijia.xyz/"], "QR must survive exported image at \(width)px width")
         }
     }
     func testQuestionBubblesFitContentAndWrapWithoutClipping() async throws {
@@ -243,7 +243,7 @@ enum LobsterTheme {
     func testMissingImageFailsInsteadOfSilentlyOmittingIt() async throws {
         let doc = try ConversationShareDocument.html(title:"image",messages:[.init(isUser:false,blocks:[.init(id:"a",content:.image(directory.appendingPathComponent("missing.png")))])],jobID:"test")
         do { _ = try await renderer.render(file:file(doc),jobID:"test",blockCount:1,progress:{_ in}); XCTFail("must not export partial content") }
-        catch { XCTAssertFalse(FileManager.default.fileExists(atPath:directory.appendingPathComponent("LobsterAI.png").path)) }
+        catch { XCTAssertFalse(FileManager.default.fileExists(atPath:directory.appendingPathComponent("Novapath.png").path)) }
     }
     func testChangedDocumentCannotBeCaptured() async throws {
         _ = try await renderer.render(file:file(html("Stable content")),jobID:"test",blockCount:2,progress:{_ in})

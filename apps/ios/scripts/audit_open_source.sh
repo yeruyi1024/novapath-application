@@ -4,7 +4,7 @@ set -euo pipefail
 repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$repo_root"
 
-tmp_root=$(mktemp -d "${TMPDIR:-/tmp}/lobsterai-open-source-audit.XXXXXX")
+tmp_root=$(mktemp -d "${TMPDIR:-/tmp}/novapath-open-source-audit.XXXXXX")
 trap 'rm -rf "$tmp_root"' EXIT HUP INT TERM
 publishable_files="$tmp_root/publishable-files"
 publishable_paths_nul="$tmp_root/publishable-paths-nul"
@@ -27,13 +27,13 @@ for path in $required_files; do
   fi
 done
 
-if grep -Ei '^(Config/Local\.xcconfig|Config/Local-Info\.plist|\.gitmodules|developing_pods/NELoginEngine(/|$)|vendor/NELoginEngine(/|$)|LobsterAI/plugin\.plist|LobsterAI/LobsterAI\.entitlements|LobsterAI/Login/NativeLogin(Service|SessionStore|AccountProtocol|ViewController)\.swift|LobsterAITests/NativeLogin(SessionStore|ViewController)Tests\.swift)$|(^|/)(private[-_]?auth|internal[-_]?(auth|sdk))(/|$)|\.(framework|xcframework)(/|$)|\.(a|dylib)$' "$publishable_paths" > "$tmp_root/internal-path-findings"; then
+if grep -Ei '^(Config/Local\.xcconfig|Config/Local-Info\.plist|\.gitmodules|developing_pods/NELoginEngine(/|$)|vendor/NELoginEngine(/|$)|Novapath/plugin\.plist|Novapath/Novapath\.entitlements|Novapath/Login/NativeLogin(Service|SessionStore|AccountProtocol|ViewController)\.swift|NovapathTests/NativeLogin(SessionStore|ViewController)Tests\.swift)$|(^|/)(private[-_]?auth|internal[-_]?(auth|sdk))(/|$)|\.(framework|xcframework)(/|$)|\.(a|dylib)$' "$publishable_paths" > "$tmp_root/internal-path-findings"; then
   echo "Internal-only paths are present in the publishable file set:" >&2
   cat "$tmp_root/internal-path-findings" >&2
   exit 1
 fi
 
-xargs -0 grep -IlE 'lobsterai-(ios|android)-internal|gitlab\.(corp|internal|intra)\.|lobsterai-server-test\.youdao\.com|https?://[^/]*(mvn|nexus)[^/]*(netease|youdao)|^[[:space:]]*import[[:space:]]+(NELoginEngine|YD[A-Za-z0-9_]+)|DEVELOPMENT_TEAM[[:space:]]*=[[:space:]]*[A-Z0-9]{10}|keychain-access-groups|accountShare|(wx|tencent)[A-Za-z0-9_-]*TODO|-----BEGIN ([A-Z ]+ )?PRIVATE KEY-----|AKIA[0-9A-Z]{16}|glpat-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}' < "$publishable_files" > "$tmp_root/content-findings-raw" || true
+xargs -0 grep -IlE '(lobsterai|novapath)-(ios|android)-internal|gitlab\.(corp|internal|intra)\.|(lobsterai|novapath)-server-test\.youdao\.com|https?://[^/]*(mvn|nexus)[^/]*(netease|youdao)|^[[:space:]]*import[[:space:]]+(NELoginEngine|YD[A-Za-z0-9_]+)|DEVELOPMENT_TEAM[[:space:]]*=[[:space:]]*[A-Z0-9]{10}|keychain-access-groups|accountShare|(wx|tencent)[A-Za-z0-9_-]*TODO|-----BEGIN ([A-Z ]+ )?PRIVATE KEY-----|AKIA[0-9A-Z]{16}|glpat-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}' < "$publishable_files" > "$tmp_root/content-findings-raw" || true
 grep -Ev '^scripts/audit_(open_source|staged_open_source)\.sh$' "$tmp_root/content-findings-raw" > "$tmp_root/content-findings" || true
 if [ -s "$tmp_root/content-findings" ]; then
   echo "Sensitive or internal-only content found:" >&2
@@ -48,7 +48,7 @@ if [ -f "Podfile.lock" ] &&
   exit 1
 fi
 
-specs_pattern='lobsterai-server-test\.youdao\.com|有道登录态|NELoginEngine|YDMobLogin|(^|[^[:alnum:]_])NOS([^[:alnum:]_]|$)|REMOTE_[A-Z0-9_]+|docs/(api|specs)/|(^|[^[:alnum:]_])V(8[0-9]|9[0-9])([^[:alnum:]_]|$)'
+specs_pattern='(lobsterai|novapath)-server-test\.youdao\.com|有道登录态|NELoginEngine|YDMobLogin|(^|[^[:alnum:]_])NOS([^[:alnum:]_]|$)|REMOTE_[A-Z0-9_]+|docs/(api|specs)/|(^|[^[:alnum:]_])V(8[0-9]|9[0-9])([^[:alnum:]_]|$)'
 : > "$tmp_root/internal-spec-findings"
 while IFS= read -r path; do
   case "$path" in
@@ -65,9 +65,9 @@ if [ -s "$tmp_root/internal-spec-findings" ]; then
   exit 1
 fi
 
-if [ -f "LobsterAI.xcodeproj/project.pbxproj" ] &&
-   grep -Fq 'Pods-LobsterAI-frameworks.sh' "LobsterAI.xcodeproj/project.pbxproj"; then
-  echo "Internal CocoaPods embed phase found in LobsterAI.xcodeproj/project.pbxproj." >&2
+if [ -f "Novapath.xcodeproj/project.pbxproj" ] &&
+   grep -Fq 'Pods-Novapath-frameworks.sh' "Novapath.xcodeproj/project.pbxproj"; then
+  echo "Internal CocoaPods embed phase found in Novapath.xcodeproj/project.pbxproj." >&2
   echo "Run LOBSTER_BUILD=public bundle exec pod install before publishing." >&2
   exit 1
 fi

@@ -5,11 +5,11 @@ import subprocess
 import tempfile
 
 repo = Path(__file__).resolve().parents[2]
-source = (repo / 'LobsterAI/Remote/RemoteSessionsViewModel.swift').read_text()
+source = (repo / 'Novapath/Remote/RemoteSessionsViewModel.swift').read_text()
 start = source.index('    private func refreshChangedSessionCatalogs(')
 end = source.index('    private func refreshSessionCatalogIfNeeded(', start)
 method = source[start:end].replace('private func ', 'func ')
-models = (repo / 'LobsterAI/Remote/RemoteRealtimeModels.swift').read_text()
+models = (repo / 'Novapath/Remote/RemoteRealtimeModels.swift').read_text()
 models = models[models.index('struct RemoteCatalogChange:'):models.index('enum RemoteInboundFrame:')]
 harness = r'''
 import Foundation

@@ -20,7 +20,7 @@ func put(_ url: URL, _ data: Data = Data("keep".utf8)) throws {
     try data.write(to: url)
 }
 func cache(_ name: String, _ id: Character, complete: Bool = true) throws -> URL {
-    var url = support.appendingPathComponent("LobsterAI/Remote/" + name)
+    var url = support.appendingPathComponent("Novapath/Remote/" + name)
     for _ in 0..<(name == "ArtifactCache" ? 4 : 5) { url.appendPathComponent(String(repeating: String(id), count: 64)) }
     try put(url.appendingPathComponent("metadata.json"), Data("{\"complete\":\(complete)}".utf8))
     try put(url.appendingPathComponent(complete ? "content.pdf" : "content.part"))
@@ -44,8 +44,8 @@ try fm.removeItem(at: linked.appendingPathComponent("content.pdf"))
 let outside = root.appendingPathComponent("outside.pdf")
 try put(outside)
 try fm.createSymbolicLink(at: linked.appendingPathComponent("content.pdf"), withDestinationURL: outside)
-let preserved = ["LobsterAI/Remote/remote-v1.sqlite", "LobsterAI/Remote/remote-v1.sqlite-wal",
- "LobsterAI/Remote/InputStaging/pending.pdf", "AppleIAP/recovery-v1.json", "Analytics/installation.json"]
+let preserved = ["Novapath/Remote/remote-v1.sqlite", "Novapath/Remote/remote-v1.sqlite-wal",
+ "Novapath/Remote/InputStaging/pending.pdf", "AppleIAP/recovery-v1.json", "Analytics/installation.json"]
 for path in preserved { try put(support.appendingPathComponent(path)) }
 let old = temp.appendingPathComponent("feedback-\(UUID())")
 let current = temp.appendingPathComponent("photo-video-\(UUID())")
@@ -71,9 +71,9 @@ cleaner.protect(race)
 precondition(cleaner.perform(.files, remove: true).bytes == 0)
 // A symlinked cache root must never traverse into another directory.
 let aliasSupport = root.appendingPathComponent("alias-support")
-let aliasRoot = aliasSupport.appendingPathComponent("LobsterAI/Remote/ArtifactCache")
+let aliasRoot = aliasSupport.appendingPathComponent("Novapath/Remote/ArtifactCache")
 try fm.createDirectory(at: aliasRoot.deletingLastPathComponent(), withIntermediateDirectories: true)
-try fm.createSymbolicLink(at: aliasRoot, withDestinationURL: support.appendingPathComponent("LobsterAI/Remote/ArtifactCache"))
+try fm.createSymbolicLink(at: aliasRoot, withDestinationURL: support.appendingPathComponent("Novapath/Remote/ArtifactCache"))
 precondition(StorageMaintenance(support: aliasSupport, temporary: temp).perform(.files, remove: true).bytes == 0)
 
 func maintain(_ log: DiagnosticLogStore, remove: Bool) -> Result<Int64, Error> {
@@ -114,7 +114,7 @@ precondition(try maintain(log, remove: true).get() == 0)
 print("PASS: cache allowlist, drafts/recovery protection, active/partial files, symlinks, temp expiry, repeat cleanup, scan/clear admission, log export leases and post-clear writes")
 '''.replace('precondition(try ', 'precondition(try! '))
     subprocess.run(['xcrun', 'swiftc', '-module-cache-path', str(root / 'modules'),
-                    str(repo / 'LobsterAI/App/StorageMaintenance.swift'),
-                    str(repo / 'LobsterAI/App/DiagnosticLogStore.swift'),
+                    str(repo / 'Novapath/App/StorageMaintenance.swift'),
+                    str(repo / 'Novapath/App/DiagnosticLogStore.swift'),
                     str(root / 'main.swift'), '-o', str(root / 'verify')], check=True)
     subprocess.run([str(root / 'verify'), str(root)], check=True)

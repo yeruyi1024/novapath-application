@@ -125,7 +125,7 @@ do {
     m.historyAgentFilters.observe(m.sessions)
     m.sessions = []
     check(m.drawerAgents(on: device).count == 3, "history filtering or empty pages cannot remove known Agent groups")
-    m.agentCatalogs["A"] = Catalog(items: [Agent(agentId: "main", name: "LobsterAI"), Agent(agentId: "agentA", name: "Renamed A"), Agent(agentId: "empty", name: "No tasks yet")])
+    m.agentCatalogs["A"] = Catalog(items: [Agent(agentId: "main", name: "Novapath"), Agent(agentId: "agentA", name: "Renamed A"), Agent(agentId: "empty", name: "No tasks yet")])
     let merged = m.drawerAgents(on: device)
     check(merged.map(\.id) == ["main", "agentA", "empty", "agentB"] && merged[0].name == "主 Agent" && merged[1].name == "Renamed A", "catalog order and fresh names win; main agent displays as 主 Agent and Agents with no tasks remain visible")
     m.selectedCreateDevice = Device(deviceId: "B")

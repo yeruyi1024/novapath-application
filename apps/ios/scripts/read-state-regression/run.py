@@ -18,15 +18,15 @@ prepare_offline_expert_avatars(repo, root)
 for path in ['Analytics/RLogEvent.swift', 'App/AppDrawerShell.swift', 'Remote/RemoteSessionListMenu.swift', 'App/AppNavigationState.swift', 'Home/HomeModels.swift',
              'DesignSystem/LobsterHaptics.swift', 'DesignSystem/LobsterTheme.swift', 'DesignSystem/LobsterIcon.swift', 'App/AppAppearanceStore.swift',
              'Localization/AppLanguage.swift', 'Localization/L10n.swift']:
-    shutil.copy(repo / 'LobsterAI' / path, root)
+    shutil.copy(repo / 'Novapath' / path, root)
 for folder in ['zh-Hans.lproj', 'en.lproj', 'Assets.xcassets']:
-    shutil.copytree(repo / 'LobsterAI' / folder, root / folder)
-models = (repo / 'LobsterAI/Remote/RemoteSessionModels.swift').read_text()
+    shutil.copytree(repo / 'Novapath' / folder, root / folder)
+models = (repo / 'Novapath/Remote/RemoteSessionModels.swift').read_text()
 (root / 'RemoteSessionStatusPresentation.swift').write_text('import Foundation\n' + models[models.index('struct RemoteSessionStatusPresentation:'):models.index('struct RemoteSessionDeletionGuard:')])
 (root / 'RemoteRecentSessionPolicy.swift').write_text('import Foundation\n' + models[models.index('enum RemoteRecentSessionPolicy {'):models.index('enum RemoteSessionCatalogPublicationPolicy {')])
-home = (repo / 'LobsterAI/Home/HomeView.swift').read_text()
+home = (repo / 'Novapath/Home/HomeView.swift').read_text()
 (root / 'HomeDeviceButton.swift').write_text('import SwiftUI\n' + home[home.index('struct HomeDeviceButton: View {'):])
-views = (repo / 'LobsterAI/Remote/RemoteSessionsView.swift').read_text()
+views = (repo / 'Novapath/Remote/RemoteSessionsView.swift').read_text()
 (root / 'RemoteSessionRow.swift').write_text('import SwiftUI\n' + views[views.index('private struct RemoteSessionRow: View {'):views.index('private struct RemoteSessionActionMenu: View {')].replace('private struct RemoteSessionRow:', 'struct RemoteSessionRow:'))
 shutil.copy(Path(__file__).with_name('ReadStateUITests.swift'), root)
 shutil.copy(Path(__file__).with_name('Harness.swift'), root)

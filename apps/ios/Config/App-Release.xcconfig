@@ -1,2 +1,2 @@
-#include? "../Pods/Target Support Files/Pods-LobsterAI/Pods-LobsterAI.release.xcconfig"
+#include? "../Pods/Target Support Files/Pods-Novapath/Pods-Novapath.release.xcconfig"
 #include "Shared.xcconfig"

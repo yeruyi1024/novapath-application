@@ -17,21 +17,21 @@ prepare_offline_expert_avatars(repo, root)
 paths = ['Profile/UsageModels.swift', 'DesignSystem/LobsterTheme.swift', 'DesignSystem/LobsterIcon.swift',
          'Localization/AppLanguage.swift', 'Localization/L10n.swift']
 for path in paths:
-    shutil.copy(repo / 'LobsterAI' / path, root)
-view = (repo / 'LobsterAI/Profile/UsageView.swift').read_text()
+    shutil.copy(repo / 'Novapath' / path, root)
+view = (repo / 'Novapath/Profile/UsageView.swift').read_text()
 card = view[view.index('    private var recordsCard:'):view.index('    @ViewBuilder private func issue(')]
 components = view[view.index('private struct UsageCardModifier:'):view.index('private struct ActivityHeatmap:')]
 footer = view[view.index('private struct UsageViewportHeightKey:'):]
 source = 'import SwiftUI\nimport os.log\n' + components.replace('private extension View', 'extension View') + footer
 (root / 'Production.swift').write_text(source)
-detail = (repo / 'LobsterAI/Profile/UsageDetailView.swift').read_text().replace('import Toaster\n', '')
+detail = (repo / 'Novapath/Profile/UsageDetailView.swift').read_text().replace('import Toaster\n', '')
 (root / 'UsageDetailView.swift').write_text(detail)
 harness = Path(__file__).with_name('Harness.swift').read_text().replace('// PRODUCTION_RECORDS_CARD', card)
 (root / 'Harness.swift').write_text(harness)
 for name in ['UsageUITests.swift']:
     shutil.copy(Path(__file__).with_name(name), root)
 for folder in ['zh-Hans.lproj', 'en.lproj', 'Assets.xcassets']:
-    shutil.copytree(repo / 'LobsterAI' / folder, root / folder)
+    shutil.copytree(repo / 'Novapath' / folder, root / folder)
 (root / 'create.rb').write_text('''require 'xcodeproj'
 root = ARGV.fetch(0)
 p = Xcodeproj::Project.new("#{root}/UsageReview.xcodeproj")

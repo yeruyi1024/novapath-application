@@ -20,13 +20,13 @@ prepare_core(repo, root)
 for file in ['Remote/RemoteTaskSearchView.swift', 'DesignSystem/LobsterTheme.swift',
              'DesignSystem/LobsterIcon.swift', 'App/AppAppearanceStore.swift',
              'Localization/AppLanguage.swift', 'Localization/L10n.swift']:
-    source = repo / 'LobsterAI' / file
+    source = repo / 'Novapath' / file
     text = source.read_text()
     if source.name == 'AppAppearanceStore.swift':
         text = ''.join(line for line in text.splitlines(True) if 'AppAnalytics.record' not in line)
     (root / source.name).write_text(text)
 for folder in ['Assets.xcassets', 'zh-Hans.lproj', 'en.lproj']:
-    shutil.copytree(repo / 'LobsterAI' / folder, root / folder)
+    shutil.copytree(repo / 'Novapath' / folder, root / folder)
 for file in ['Harness.swift', 'SearchUITests.swift', 'create.rb']:
     shutil.copy(Path(__file__).with_name(file), root)
 subprocess.run(['bundle', 'exec', 'ruby', str(root / 'create.rb'), str(root)], cwd=repo, check=True)

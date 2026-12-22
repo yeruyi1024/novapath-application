@@ -21,23 +21,23 @@ if not args.hosted:
     parser.error("--hosted is required for foreground WKWebView snapshots")
 repo = Path(__file__).resolve().parents[2]
 root = Path(tempfile.mkdtemp(prefix='conversation-share-regression-'))
-shutil.copy(repo / 'LobsterAI/DesignSystem/LobsterHaptics.swift', root)
-source = (repo / 'LobsterAI/Remote/RemoteMarkdownView.swift').read_text()
+shutil.copy(repo / 'Novapath/DesignSystem/LobsterHaptics.swift', root)
+source = (repo / 'Novapath/Remote/RemoteMarkdownView.swift').read_text()
 # The share document uses the Markdown renderer, independently of the reader UI.
 tone = source[source.index('enum RemoteMarkdownTone:'):source.index('enum RemoteMarkdownRevealTracker')]
 renderer = source[source.index('enum RemoteMarkdownRenderer {'):]
 source = 'import Down\nimport SwiftUI\nimport WebKit\n' + tone + renderer
 source = source.replace('Bundle.main', 'Bundle(for: HarnessMarker.self)')
 (root / 'RemoteMarkdownView.swift').write_text(source)
-shutil.copy(repo / 'LobsterAI/Remote/RemoteMathPlaceholderProcessor.swift', root)
+shutil.copy(repo / 'Novapath/Remote/RemoteMathPlaceholderProcessor.swift', root)
 shutil.copy(Path(__file__).with_name('NativeTests.swift'), root)
 for name in ['ConversationShareDocument.swift', 'ConversationShareRenderer.swift']:
-    shutil.copy(repo / 'LobsterAI/Remote' / name, root)
-models = (repo / 'LobsterAI/Remote/ConversationShareModels.swift').read_text()
+    shutil.copy(repo / 'Novapath/Remote' / name, root)
+models = (repo / 'Novapath/Remote/ConversationShareModels.swift').read_text()
 start = models.index('/// A visible question')
 end = models.index('struct ConversationShareBlock')
 (root / 'ConversationShareModels.swift').write_text(models[:start] + models[end:])
-shutil.copytree(repo / 'LobsterAI/Resources/MarkdownAssets', root / 'MarkdownAssets')
+shutil.copytree(repo / 'Novapath/Resources/MarkdownAssets', root / 'MarkdownAssets')
 shutil.copytree(repo / 'Pods/Down/Sources/Down/Resources/DownView.bundle', root / 'DownView.bundle')
 if args.hosted:
     (root / 'Host').mkdir()
@@ -50,7 +50,7 @@ import SwiftUI
     assets = root / 'Host/Assets.xcassets'
     assets.mkdir()
     (assets / 'Contents.json').write_text('{"info":{"author":"xcode","version":1}}')
-    shutil.copytree(repo / 'LobsterAI/Assets.xcassets/TablerIcons/tabler-close.imageset', assets / 'tabler-close.imageset')
+    shutil.copytree(repo / 'Novapath/Assets.xcassets/TablerIcons/tabler-close.imageset', assets / 'tabler-close.imageset')
 (root / 'create.rb').write_text('''require 'xcodeproj'
 root, framework_dir, repo, hosted, physical, team = ARGV
 p = Xcodeproj::Project.new("#{root}/MarkdownReview.xcodeproj")
@@ -92,7 +92,7 @@ if physical == 'true'
    c.build_settings['CODE_SIGNING_ALLOWED'] = 'YES'
    c.build_settings['CODE_SIGN_STYLE'] = 'Automatic'
    c.build_settings['DEVELOPMENT_TEAM'] = team
-   c.build_settings['PRODUCT_BUNDLE_IDENTIFIER'] = 'com.youdao.lobsterai.sharetest.' + target.name.downcase
+   c.build_settings['PRODUCT_BUNDLE_IDENTIFIER'] = 'com.youdao.novapath.sharetest.' + target.name.downcase
   end
  end
  host.copy_files_build_phases.each { |phase| phase.remove_from_project }

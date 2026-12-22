@@ -132,7 +132,7 @@ final class PrivacyUITests: XCTestCase {
             // XCTest exposes the native switch track, not the enclosing 44pt row.
             XCTAssertGreaterThan(toggle.frame.height, 0)
             XCTAssertLessThanOrEqual(toggle.frame.maxX, app.frame.maxX)
-            XCTAssertTrue(toggle.label.contains(language == "en" ? "Help improve LobsterAI" : "帮助改进 LobsterAI"))
+            XCTAssertTrue(toggle.label.contains(language == "en" ? "Help improve Novapath" : "帮助改进 Novapath"))
             capture("privacy-\(language)-\(mode.first ?? "light")")
             app.terminate()
         }

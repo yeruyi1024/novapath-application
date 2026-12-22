@@ -140,7 +140,7 @@ struct ModelPickerHarness: View {
             levels = ["off", "low", "medium", "high"]
         }
         return entries.map { id, name in
-            RemoteModelCatalogItem(modelRef: id, version: "1", source: .subscription, displayName: name, providerLabel: "LobsterAI",
+            RemoteModelCatalogItem(modelRef: id, version: "1", source: .subscription, displayName: name, providerLabel: "Novapath",
                 available: !(arguments.contains("--locked-models") && id == "kimi-k3"),
                 unavailableReason: arguments.contains("--locked-models") && id == "kimi-k3" ? "PERMISSION_DENIED" : nil,
                 inputCapabilities: .init(text: true, image: true, toolCalling: true),

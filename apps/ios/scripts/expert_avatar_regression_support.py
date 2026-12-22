@@ -8,7 +8,7 @@ import shutil
 
 
 def prepare_offline_expert_avatars(repo: Path, root: Path):
-    shutil.copy(repo / 'LobsterAI/Remote/ExpertAvatarCatalog.swift', root)
+    shutil.copy(repo / 'Novapath/Remote/ExpertAvatarCatalog.swift', root)
     (root / 'ExpertAvatarView.swift').write_text('''import SwiftUI
 struct ExpertAvatarView: View {
     let icon: String

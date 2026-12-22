@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 
 repo = Path(__file__).resolve().parents[2]
-source = (repo / 'LobsterAI/Remote/RemoteSessionsViewModel.swift').read_text()
+source = (repo / 'Novapath/Remote/RemoteSessionsViewModel.swift').read_text()
 selection = source[source.index('    func selectAgent('):source.index('    func refreshAgents(')]
 switching = source[source.index('    func selectCreateDevice(_'):source.index('    func cancelCurrentRun()')]
 resolved = source[source.index('    func selectedAgent(on'):source.index('    func selectedDefaultModelLabel(')]

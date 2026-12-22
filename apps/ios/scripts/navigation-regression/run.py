@@ -23,13 +23,13 @@ prepare_core(repo, root)
 for path in ['Remote/RemoteSettingsConversation.swift', 'Remote/RemoteTaskCredits.swift', 'Remote/RemoteCreditsView.swift', 'Remote/RemoteAgentSettings.swift', 'Remote/AgentSettingsView.swift', 'Profile/ModelPricingModels.swift', 'Remote/RemoteModelPickerView.swift', 'Remote/ModelIconCatalog.swift', 'Remote/ModelIconStore.swift', 'App/AppConfiguration.swift', 'Remote/RemoteDeviceSwitcher.swift', 'Profile/DailyCheckInView.swift', 'Analytics/RLogEvent.swift', 'App/AppDrawerShell.swift', 'Remote/RemoteSessionListMenu.swift', 'App/AppNavigationState.swift', 'Home/HomeModels.swift',
              'DesignSystem/LobsterHaptics.swift', 'DesignSystem/LobsterTheme.swift', 'DesignSystem/LobsterIcon.swift', 'App/AppAppearanceStore.swift',
              'Localization/AppLanguage.swift', 'Localization/L10n.swift']:
-    shutil.copy(repo / 'LobsterAI' / path, root)
+    shutil.copy(repo / 'Novapath' / path, root)
 for folder in ['zh-Hans.lproj', 'en.lproj', 'Assets.xcassets']:
-    shutil.copytree(repo / 'LobsterAI' / folder, root / folder)
-views = (repo / 'LobsterAI/Remote/RemoteSessionsView.swift').read_text()
+    shutil.copytree(repo / 'Novapath' / folder, root / folder)
+views = (repo / 'Novapath/Remote/RemoteSessionsView.swift').read_text()
 (root / 'RemoteDeleteSessionDialog.swift').write_text('import SwiftUI\n' + views[views.index('struct RemoteDeleteSessionDialog:'):views.index('/// Modal progress stays')])
-models = (repo / 'LobsterAI/Remote/RemoteSessionModels.swift').read_text()
-app_root = (repo / 'LobsterAI/App/AppRootView.swift').read_text()
+models = (repo / 'Novapath/Remote/RemoteSessionModels.swift').read_text()
+app_root = (repo / 'Novapath/App/AppRootView.swift').read_text()
 (root / 'PurchaseEnvironment.swift').write_text('import SwiftUI\n' + app_root[app_root.index('private struct OpenPurchasePageKey:'):app_root.index('struct AppRootView:')])
 (root / 'PickerModels.swift').write_text('import Foundation\n' + models[models.index('struct RemoteModelInputCapabilities:'):models.index('struct RemoteModelCatalog:')])
 (root / 'AgentModels.swift').write_text(
@@ -43,7 +43,7 @@ shutil.copy(Path(__file__).with_name('AgentSettingsHarness.swift'), root)
 shutil.copy(Path(__file__).with_name('BackPagePreviewHarness.swift'), root)
 # Exercise the actual ProfileView navigation shell and callbacks. Substitute only
 # business content/services so no login, purchase, or account changes are needed.
-profile = (repo / 'LobsterAI/Profile/ProfileView.swift').read_text()
+profile = (repo / 'Novapath/Profile/ProfileView.swift').read_text()
 shell = profile[profile.index('        GeometryReader { geometry in'):profile.index('        .allowsHitTesting(!isModalPresented)')]
 actions = profile[profile.index('    private func goBack()'):profile.index('    private func logout()')]
 (root / 'ProfileBackHarness.swift').write_text(r'''
@@ -125,11 +125,11 @@ shutil.copy(Path(__file__).with_name('CreditsHarness.swift'), root)
 # Keep drawer activity decisions identical to production; only service data is a fixture.
 activity = models[models.index('enum RemoteDecimalString {'):models.index('struct RemoteAgentSummary:')]
 activity += models[models.index('enum RemoteSessionLoadingPolicy {'):models.index('struct RemoteSessionDeletionGuard:')]
-commands = (repo / 'LobsterAI/Remote/RemoteCommandModels.swift').read_text()
+commands = (repo / 'Novapath/Remote/RemoteCommandModels.swift').read_text()
 activity += commands[commands.index('enum RemoteCommandDate {'):]
 (root / 'DrawerActivityModels.swift').write_text('import Foundation\n' + activity)
 (root / 'RemoteRecentSessionPolicy.swift').write_text('import Foundation\n' + models[models.index('enum RemoteRecentSessionPolicy {'):models.index('enum RemoteSessionCatalogPublicationPolicy {')])
-home = (repo / 'LobsterAI/Home/HomeView.swift').read_text()
+home = (repo / 'Novapath/Home/HomeView.swift').read_text()
 (root / 'HomeDeviceButton.swift').write_text('import SwiftUI\n' + home[home.index('struct HomeDeviceButton: View {'):])
 shutil.copy(Path(__file__).with_name('NavigationUITests.swift'), root)
 shutil.copy(Path(__file__).with_name('Harness.swift'), root)

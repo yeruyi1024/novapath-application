@@ -77,14 +77,14 @@ final class ActivityDisplayUITests: XCTestCase {
         for english in [false, true] {
             launch(["--desktop-labels"] + (english ? ["--english", "--dark"] : []))
             let running = english
-                ? ["Searching \"SwiftUI\"", "Searching \"LobsterAI\"", "Updating the task list", "Waiting for command output", "Viewing cover.png", "Waiting for subagents", "Generating image...", "Using excel read"]
-                : ["正在搜索「SwiftUI」", "正在搜索「LobsterAI」", "正在更新任务清单", "正在等待命令输出", "正在查看图片 cover.png", "正在等待子 Agent 完成", "图片生成中...", "正在使用 excel read"]
+                ? ["Searching \"SwiftUI\"", "Searching \"Novapath\"", "Updating the task list", "Waiting for command output", "Viewing cover.png", "Waiting for subagents", "Generating image...", "Using excel read"]
+                : ["正在搜索「SwiftUI」", "正在搜索「Novapath」", "正在更新任务清单", "正在等待命令输出", "正在查看图片 cover.png", "正在等待子 Agent 完成", "图片生成中...", "正在使用 excel read"]
             for title in running { XCTAssertTrue(app.buttons[title].exists, title) }
             capture(english ? "desktop-labels-running-en" : "desktop-labels-running-zh")
             app.buttons["complete"].tap()
             let done = english
-                ? ["Searched \"SwiftUI\"", "Searched \"LobsterAI\"", "Updated progress 1/2", "Checked command output", "Viewed cover.png", "Waiting for subagents", "Generated an image", "Used excel read"]
-                : ["搜索了「SwiftUI」", "搜索了「LobsterAI」", "更新了任务进度 1/2", "查看了命令输出", "查看了图片 cover.png", "等待子 Agent 完成", "生成了图片", "使用了 excel read"]
+                ? ["Searched \"SwiftUI\"", "Searched \"Novapath\"", "Updated progress 1/2", "Checked command output", "Viewed cover.png", "Waiting for subagents", "Generated an image", "Used excel read"]
+                : ["搜索了「SwiftUI」", "搜索了「Novapath」", "更新了任务进度 1/2", "查看了命令输出", "查看了图片 cover.png", "等待子 Agent 完成", "生成了图片", "使用了 excel read"]
             for title in done { XCTAssertTrue(app.buttons[title].exists, title) }
             capture(english ? "desktop-labels-done-en" : "desktop-labels-done-zh")
             app.terminate()
@@ -495,7 +495,7 @@ final class ActivityDisplayUITests: XCTestCase {
             let toggle = app.buttons["技术详情"]
             let title = app.staticTexts["模型响应超时，请稍后重试。"]
             let following = app.staticTexts["after-error"]
-            let details = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "provider: lobsterai-server")).firstMatch
+            let details = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "provider: novapath-server")).firstMatch
             XCTAssertTrue(toggle.waitForExistence(timeout: 5))
             let titleY = title.frame.minY
             let toggleY = toggle.frame.minY

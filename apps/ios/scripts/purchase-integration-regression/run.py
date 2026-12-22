@@ -19,13 +19,13 @@ paths = ['DesignSystem/LobsterHaptics.swift', 'Profile/PurchaseView.swift', 'Des
          'Localization/L10n.swift', 'Analytics/RLogEvent.swift']
 paths += ['Purchase/' + name for name in ['AppleIAPModels.swift', 'AppleIAPCoordinator.swift', 'AppleIAPRecoveryStore.swift', 'AppleIAPStore.swift']]
 for path in paths:
-    shutil.copy(repo / 'LobsterAI' / path, root)
-api = (repo / 'LobsterAI/Purchase/AppleIAPAPI.swift').read_text()
+    shutil.copy(repo / 'Novapath' / path, root)
+api = (repo / 'Novapath/Purchase/AppleIAPAPI.swift').read_text()
 (root / 'APIProtocol.swift').write_text(api[:api.index('/// Separate transport')])
 for name in ['Harness.swift', 'PurchaseUITests.swift']:
     shutil.copy(Path(__file__).with_name(name), root)
 for folder in ['zh-Hans.lproj', 'en.lproj', 'Assets.xcassets']:
-    shutil.copytree(repo / 'LobsterAI' / folder, root / folder)
+    shutil.copytree(repo / 'Novapath' / folder, root / folder)
 (root / 'create.rb').write_text('''require 'xcodeproj'
 root = ARGV.fetch(0)
 p = Xcodeproj::Project.new("#{root}/PurchaseReview.xcodeproj")

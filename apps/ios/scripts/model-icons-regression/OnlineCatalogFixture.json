@@ -39,7 +39,7 @@
         "displayName": "旗舰",
         "iconKey": "UltimateModel",
         "providers": {
-          "lobsterai-server": {
+          "novapath-server": {
             "displayName": "旗舰",
             "iconKey": "UltimateModel"
           }
@@ -164,7 +164,7 @@
         "displayName": "快速",
         "iconKey": "BalancedModel",
         "providers": {
-          "lobsterai-server": {
+          "novapath-server": {
             "displayName": "快速",
             "iconKey": "BalancedModel"
           }
