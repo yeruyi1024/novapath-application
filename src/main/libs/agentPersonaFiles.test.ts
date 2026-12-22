@@ -17,7 +17,7 @@ const readPersonaFile = (filename: AgentPersonaFile): string =>
   fs.readFileSync(path.join(workspaceDir, filename), 'utf8');
 
 beforeEach(() => {
-  workspaceDir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-agent-persona-')), 'workspace-writer');
+  workspaceDir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-agent-persona-')), 'workspace-writer');
 });
 
 afterEach(() => {
