@@ -50,7 +50,6 @@ import { DshEmbeddedPluginView } from './components/dsh/DshEmbeddedPluginView';
 import { getDshPluginPanelKey } from './components/dsh/pluginViewModel';
 import ExpertPlazaView from './components/experts/ExpertPlazaView';
 import FeedbackDialog from './components/feedback/FeedbackDialog';
-import LaunchAdModal from './components/LaunchAdModal';
 import LibraryView from './components/library/LibraryView';
 import FirstRunLoginIntroduction from './components/login/FirstRunLoginIntroduction';
 import { MigrationReportModal } from './components/migration/MigrationReportModal';
@@ -64,7 +63,6 @@ import Sidebar from './components/Sidebar';
 import { SkillsAndConnectorsView, SkillsConnectorsSection } from './components/skillsAndConnectors';
 import SkinBackdrop, { SkinBackdropVariant } from './components/skin/SkinBackdrop';
 import SkinPresentationScope from './components/skin/SkinPresentationScope';
-import StartupCreditCampaign from './components/StartupCreditCampaign';
 import Toast, {
   APP_SHOW_TOAST_EVENT,
   resolveToastDurationMs,
@@ -86,7 +84,6 @@ import { resolveWhatsNewInfo } from './components/update/appUpdateStageModel';
 import AppUpdateWhatsNewDialog from './components/update/AppUpdateWhatsNewDialog';
 import WindowsAppTitleBar from './components/window/WindowsAppTitleBar';
 import { defaultConfig, getProviderDisplayName, ShortcutAction } from './config';
-import { selectIsEnterpriseAccount } from './features/enterpriseAccount/selectors';
 import { SkinProvider } from './providers/SkinProvider';
 import { agentService } from './services/agent';
 import { apiService } from './services/api';
@@ -274,12 +271,8 @@ const App: React.FC = () => {
   const [currentAppVersion, setCurrentAppVersion] = useState<string | null>(null);
   const [whatsNewInfo, setWhatsNewInfo] = useState<AppUpdateInfo | null>(null);
   const [showUpdateInstallConfirm, setShowUpdateInstallConfirm] = useState(false);
-  const [isUpdateCardExpanded, setIsUpdateCardExpanded] = useState(false);
   const [isUserInitiatedUpdateFlowActive, setIsUserInitiatedUpdateFlowActive] = useState(false);
   const [privacyAgreed, setPrivacyAgreed] = useState<boolean | null>(null);
-  // Start blocked on mount so secondary startup pop-ups wait until LaunchAdModal
-  // finishes its initial eligibility check (or settles via its guard timer).
-  const [isLaunchAdBlocking, setIsLaunchAdBlocking] = useState(true);
   const [isNewUserOnboardingDismissed, setIsNewUserOnboardingDismissed] = useState(false);
   const [enterpriseConfig, setEnterpriseConfig] = useState<{
     ui?: Record<string, 'hide' | 'disable' | 'readonly'>;
@@ -311,7 +304,6 @@ const App: React.FC = () => {
   const authIsLoggedIn = useSelector((state: RootState) => state.auth.isLoggedIn);
   const authSessionStatus = useSelector((state: RootState) => state.auth.sessionStatus);
   const authAccessState = useSelector((state: RootState) => state.auth.accessState);
-  const isEnterpriseAccount = useSelector(selectIsEnterpriseAccount);
   const isWindows = window.electron.platform === 'win32';
   const [minimizedPermissionIds, setMinimizedPermissionIds] = useState<string[]>([]);
   const isPendingPermissionMinimized = pendingPermission
@@ -1088,7 +1080,7 @@ const App: React.FC = () => {
     }, 0);
   }, [dispatch, mainView, currentSessionId]);
 
-  // In-app links from ads and other server-configured entries (lobsterai://settings/…, lobsterai://view/…).
+  // In-app links from ads and other server-configured entries (novapath://settings/…, novapath://view/…).
   useEffect(() => {
     const handleDeepLink = (event: Event) => {
       if (isAuthGateRestricted) return;
@@ -2075,11 +2067,10 @@ const App: React.FC = () => {
     );
   }, [pendingPermission, handlePermissionResponse, handleMinimizePermission, isPendingPermissionMinimized]);
 
-  // The post-restart notes wait for the launch ad check and any other blocking
+  // The post-restart notes wait for other blocking
   // surface so they never stack on top of another dialog.
   const isWhatsNewVisible = whatsNewInfo !== null
     && privacyAgreed === true
-    && !isLaunchAdBlocking
     && !showSettings
     && !showFeedback
     && !showUpdateModal
@@ -2106,20 +2097,19 @@ const App: React.FC = () => {
   useEffect(() => ENABLE_MOBILE_REMOTE_AND_CLOUD_SYNC ? ownershipBatchService.start() : undefined, []);
 
   useEffect(() => {
-    if (pendingRemoteControl === null || isOverlayActive || isLaunchAdBlocking || sidebarBatchMode || !isInitialized) return;
+    if (pendingRemoteControl === null || isOverlayActive || sidebarBatchMode || !isInitialized) return;
     if (pendingRemoteControl === accountGeneration) {
       setIsSidebarCollapsed(false);
       setRemoteControlGeneration(accountGeneration);
     }
     setPendingRemoteControl(null);
-  }, [pendingRemoteControl, accountGeneration, isOverlayActive, isLaunchAdBlocking, sidebarBatchMode, isInitialized]);
+  }, [pendingRemoteControl, accountGeneration, isOverlayActive, sidebarBatchMode, isInitialized]);
 
   useEffect(() => {
     const summary = legacySummarySnapshot.summary;
     if (
       privacyAgreed !== true
       || isOverlayActive
-      || isLaunchAdBlocking
       || sidebarBatchMode
       || !isInitialized
       || !summary?.shouldPrompt
@@ -2140,7 +2130,6 @@ const App: React.FC = () => {
   }, [
     privacyAgreed,
     isOverlayActive,
-    isLaunchAdBlocking,
     sidebarBatchMode,
     isInitialized,
     legacySummarySnapshot.summary,
@@ -2160,7 +2149,6 @@ const App: React.FC = () => {
       updateState={appUpdateState}
       onUpdate={handleConfirmUpdate}
       onShowDetails={handleOpenUpdateModal}
-      onExpandedChange={setIsUpdateCardExpanded}
     />
   ) : null;
   const canUseWindowsTopBarActions = isInitialized
@@ -2330,14 +2318,6 @@ const App: React.FC = () => {
         <OwnershipHost onOpenTask={handleOpenOwnershipTask} />
         <LegacyHistorySyncModal onOpenTask={handleOpenLegacyTask} />
       </>}
-      <LaunchAdModal
-        enabled={privacyAgreed === true && !isOverlayActive}
-        onBlockingChange={setIsLaunchAdBlocking}
-      />
-      <StartupCreditCampaign
-        enabled={privacyAgreed === true && !isEnterpriseAccount}
-        deferred={isLaunchAdBlocking}
-      />
       <DailyCheckInCelebrationHost />
       {windowsStandaloneTitleBar}
       <div
@@ -2351,7 +2331,7 @@ const App: React.FC = () => {
           remoteControlOpen={remoteControlGeneration === accountGeneration}
           onRemoteControlOpenChange={handleRemoteControlOpen}
           onBatchModeChange={setSidebarBatchMode}
-          remoteControlBlocked={isOverlayActive || isLaunchAdBlocking}
+          remoteControlBlocked={isOverlayActive}
           activeView={mainView}
           onShowCowork={handleShowCowork}
           onShowScheduledTasks={handleShowScheduledTasks}
@@ -2369,7 +2349,6 @@ const App: React.FC = () => {
           onTaskFilterChange={handleTaskFilterChange}
           onWidthChange={setSidebarWidth}
           updateNotice={!isSidebarCollapsed && !isUpdateInteractionBlocked ? updateCard : null}
-          hideAdBanner={isUpdateCardExpanded}
           hideLogin={enterpriseConfig?.ui?.login === 'hide'}
         />
         <div className="flex-1 min-w-0">

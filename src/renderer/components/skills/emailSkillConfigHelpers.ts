@@ -1,3 +1,4 @@
+import serviceSettings from '../../../shared/config/services.json';
 import type { EmailSkillAccountConfig, EmailSkillAccountsConfig } from '../../services/skill';
 
 export const EmailProviderId = {
@@ -26,7 +27,7 @@ export interface EmailProviderPreset {
 }
 
 const NETEASE_HELP_URL =
-  'https://help.mail.163.com/faqDetail.do?code=d7a5dc8471cd0c0e8b4b8f4f8e49998b374173cfe9171305fa1ce630d7f67ac286624f309a1a7089';
+  `${serviceSettings.integrationOrigins.help_mail_163_com}/faqDetail.do?code=d7a5dc8471cd0c0e8b4b8f4f8e49998b374173cfe9171305fa1ce630d7f67ac286624f309a1a7089`;
 
 export const EMAIL_PROVIDER_ORDER: readonly EmailProviderId[] = [
   EmailProviderId.Netease163,
@@ -74,7 +75,7 @@ export const EMAIL_PROVIDER_PRESETS: Record<EmailProviderId, EmailProviderPreset
     smtpPort: 587,
     smtpSecure: false,
     hintKey: 'emailHintQQ',
-    helpUrl: 'https://help.mail.qq.com/detail/106/985',
+    helpUrl: `${serviceSettings.integrationOrigins.help_mail_qq_com}/detail/106/985`,
     helpLinkKey: 'emailGetAuthCodeLink',
   },
   [EmailProviderId.Gmail]: {
@@ -87,7 +88,7 @@ export const EMAIL_PROVIDER_PRESETS: Record<EmailProviderId, EmailProviderPreset
     smtpPort: 587,
     smtpSecure: false,
     hintKey: 'emailHintGmail',
-    helpUrl: 'https://support.google.com/accounts/answer/185833',
+    helpUrl: `${serviceSettings.integrationOrigins.support_google_com}/accounts/answer/185833`,
     helpLinkKey: 'emailGetAppPasswordLink',
   },
   [EmailProviderId.Outlook]: {
@@ -101,7 +102,7 @@ export const EMAIL_PROVIDER_PRESETS: Record<EmailProviderId, EmailProviderPreset
     smtpSecure: false,
     hintKey: 'emailHintOutlook',
     helpUrl:
-      'https://support.microsoft.com/office/pop-imap-and-smtp-settings-8361e398-8af4-4e97-b147-6c6c4ac95353',
+      `${serviceSettings.integrationOrigins.support_microsoft_com}/office/pop-imap-and-smtp-settings-8361e398-8af4-4e97-b147-6c6c4ac95353`,
     helpLinkKey: 'emailProviderGuideShort',
   },
   [EmailProviderId.Custom]: {

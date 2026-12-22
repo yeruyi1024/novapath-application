@@ -25,7 +25,7 @@ const banner = (
 ): ClientBanner => ({
   id,
   activityDescription: `Banner ${id}`,
-  linkUrl: `https://lobsterai.youdao.com/banner/${id}`,
+  linkUrl: `https://ai.shilijia.xyz/banner/${id}`,
   imageUrl: `https://nos.example.com/banner-${id}.png`,
   updatedAt,
 });

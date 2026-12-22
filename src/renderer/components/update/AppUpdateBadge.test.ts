@@ -18,7 +18,7 @@ const createState = (
       zh: { title: '', content: [] },
       en: { title: '', content: [] },
     },
-    url: 'https://updates.example.com/lobsterai-2026.11.25.dmg',
+    url: 'https://updates.example.com/novapath-2026.11.25.dmg',
   },
   progress: null,
   readyFilePath: status === AppUpdateStatus.Ready ? '/tmp/update.dmg' : null,

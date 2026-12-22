@@ -23,11 +23,11 @@ const createState = (
       zh: { title: '本次更新', content: ['优化卡片视觉体系', '修复皮肤悬停样式'] },
       en: { title: 'This release', content: ['Refined update card UI', 'Fixed skin hover styles'] },
     },
-    url: 'https://updates.example.com/lobsterai-2026.11.25.dmg',
+    url: 'https://updates.example.com/novapath-2026.11.25.dmg',
   },
   progress: null,
   readyFilePath: status === AppUpdateStatus.Ready || status === AppUpdateStatus.Installing
-    ? '/tmp/lobsterai-update.dmg'
+    ? '/tmp/novapath-update.dmg'
     : null,
   readyFileHash: null,
   errorMessage: null,
@@ -57,7 +57,7 @@ describe('AppUpdateModal', () => {
     expect(html).toContain('app-update-dialog');
     expect(html).toContain('data-has-notes="true"');
     expect(html).toContain('更新已就绪');
-    expect(html).toContain('LobsterAI 2026.11.25');
+    expect(html).toContain('novapath 2026.11.25');
     expect(html).toContain('v2026.11.18');
     expect(html).toContain('v2026.11.25');
     expect(html).toContain('发布于 2026-11-25');

@@ -12,7 +12,7 @@ const info: AppUpdateInfo = {
     zh: { title: '全新上线手机 APP 并开源', content: ['上线云端同步', '支持 `/stop` 指令'] },
     en: { title: 'Mobile app launched', content: ['Cloud sync', 'Supports `/stop`'] },
   },
-  url: 'https://updates.example.com/lobsterai-2026.12.10.dmg',
+  url: 'https://updates.example.com/novapath-2026.12.10.dmg',
 };
 
 describe('AppUpdateWhatsNewDialog', () => {

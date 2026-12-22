@@ -27,7 +27,7 @@ describe('memorySettingsHelpers', () => {
     const options = buildMemoryAgentOptions(
       [
         makeAgent({ id: 'coder', name: 'Code Expert' }),
-        makeAgent({ id: AgentId.Main, name: 'LobsterAI' }),
+        makeAgent({ id: AgentId.Main, name: 'Novapath' }),
         makeAgent({ id: 'writer', name: 'Writer', source: AgentSource.Preset, presetId: 'writer' }),
       ],
       'Main Assistant',
@@ -42,7 +42,7 @@ describe('memorySettingsHelpers', () => {
   test('resolveInitialMemoryAgentId falls back to main when requested id is absent', () => {
     const options = buildMemoryAgentOptions(
       [
-        makeAgent({ id: AgentId.Main, name: 'LobsterAI' }),
+        makeAgent({ id: AgentId.Main, name: 'Novapath' }),
         makeAgent({ id: 'coder', name: 'Code Expert' }),
       ],
       'Main Assistant',
@@ -54,10 +54,10 @@ describe('memorySettingsHelpers', () => {
   });
 
   test('formatProjectKeyLabel formats git remotes and local paths cleanly', () => {
-    expect(formatProjectKeyLabel('github.com/acme/lobsterai')).toBe('acme/lobsterai');
+    expect(formatProjectKeyLabel('github.com/acme/novapath')).toBe('acme/novapath');
     expect(formatProjectKeyLabel('path:/Users/dev/projects/my-app/')).toBe('my-app');
     expect(formatProjectKeyLabel('path:C:\\Users\\dev\\demo')).toBe('demo');
-    expect(formatProjectKeyLabel('lobsterai')).toBe('lobsterai');
+    expect(formatProjectKeyLabel('novapath')).toBe('novapath');
   });
 
   test('filterMemoryEntries filters by scope and matches text, section, and formatted project labels', () => {
@@ -67,7 +67,7 @@ describe('memorySettingsHelpers', () => {
         id: '2',
         text: 'Use pnpm build in CI',
         section: 'Build Rules',
-        projectKeys: ['github.com/acme/lobsterai'],
+        projectKeys: ['github.com/acme/novapath'],
       },
       {
         id: '3',
@@ -86,7 +86,7 @@ describe('memorySettingsHelpers', () => {
       filterMemoryEntries(entries, { query: '', scope: MemoryScopeFilter.Project }).map((e) => e.id),
     ).toEqual(['2']);
     expect(
-      filterMemoryEntries(entries, { query: 'acme/lobsterai', scope: MemoryScopeFilter.All }).map((e) => e.id),
+      filterMemoryEntries(entries, { query: 'acme/novapath', scope: MemoryScopeFilter.All }).map((e) => e.id),
     ).toEqual(['2']);
     expect(
       filterMemoryEntries(entries, { query: 'style', scope: MemoryScopeFilter.All }).map((e) => e.id),

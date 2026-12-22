@@ -22,11 +22,11 @@ const createState = (
       zh: { title: '本次更新', content: ['第一项优化', '第二项优化', '第三项优化'] },
       en: { title: 'This release', content: ['First change', 'Second change', 'Third change'] },
     },
-    url: 'https://updates.example.com/lobsterai-2026.11.25.dmg',
+    url: 'https://updates.example.com/novapath-2026.11.25.dmg',
   },
   progress: null,
   readyFilePath: status === AppUpdateStatus.Ready || status === AppUpdateStatus.Installing
-    ? '/tmp/lobsterai-update.dmg'
+    ? '/tmp/novapath-update.dmg'
     : null,
   readyFileHash: null,
   errorMessage: null,

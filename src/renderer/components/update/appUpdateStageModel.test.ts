@@ -125,7 +125,7 @@ describe('resolveWhatsNewInfo', () => {
       zh: { title: '全新上线手机 APP 并开源', content: ['上线云端同步'] },
       en: { title: '', content: [] },
     },
-    url: 'https://updates.example.com/lobsterai-2026.12.10.dmg',
+    url: 'https://updates.example.com/novapath-2026.12.10.dmg',
   };
 
   test('returns the stored notes when the completed version matches and has notes in the language', () => {

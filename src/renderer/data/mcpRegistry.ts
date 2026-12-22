@@ -1,3 +1,4 @@
+import serviceSettings from '../../shared/config/services.json';
 import { McpAuthMode } from '../../shared/mcp/auth';
 import { getTdxMcpUrl, McpManagedProvider } from '../../shared/mcp/constants';
 import { NeteaseMail, NeteaseMailReadTools } from '../../shared/neteaseMail/constants';
@@ -35,7 +36,7 @@ export const qichachaEntry: McpRegistryEntry = {
   category: 'data-api',
   categoryKey: 'mcpCategoryDataApi',
   transportType: 'http',
-  command: 'https://agent.qcc.com/mcp',
+  command: `${serviceSettings.integrationOrigins.agent_qcc_com}/mcp`,
   defaultArgs: ['6 servers'],
   oauthProvider: McpManagedProvider.Qichacha,
   kind: McpRegistryEntryKind.Bundle,

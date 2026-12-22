@@ -2,7 +2,7 @@ import React from 'react';
 
 import { i18nService } from '@/services/i18n';
 
-const SERVICE_TERMS_URL = 'https://c.youdao.com/dict/hardware/lobsterai/lobsterai_service.html';
+import { SERVICE_TERMS_URL } from '../../shared/config/server';
 
 // Ripple rings radiating from the logo: diameter and opacity per ring.
 const LOGO_RINGS: Array<{ size: number; opacity: number }> = [
@@ -35,10 +35,6 @@ const WelcomeDialog: React.FC<WelcomeDialogProps> = ({
   const notice = i18nService.t('welcomeAgreementNotice');
   const linkText = i18nService.t('welcomeAgreementLinkText');
   const [noticeBefore, noticeAfter] = notice.split('{link}');
-  const copyright = i18nService
-    .t('welcomeCopyright')
-    .replace('{year}', String(new Date().getFullYear()));
-
   return (
     <div className="fixed inset-0 z-[60] bg-surface flex flex-col items-center overflow-hidden">
       {/* ambient brand glows: warm top-left echoing the logo, cool bottom-right echoing primary */}
@@ -76,7 +72,7 @@ const WelcomeDialog: React.FC<WelcomeDialogProps> = ({
           </div>
           <img
             src="logo.png"
-            alt="LobsterAI"
+            alt="NovaPath"
             width={72}
             height={72}
             className="relative rounded-2xl select-none"
@@ -134,7 +130,7 @@ const WelcomeDialog: React.FC<WelcomeDialogProps> = ({
         </div>
       </div>
 
-      {/* footer: consent notice + copyright */}
+      {/* footer: consent notice */}
       <div className="relative z-10 flex flex-col items-center gap-1 pb-8 px-8 text-center">
         <p className="text-xs text-secondary leading-relaxed">
           {noticeBefore}
@@ -147,7 +143,6 @@ const WelcomeDialog: React.FC<WelcomeDialogProps> = ({
           </a>
           {noticeAfter}
         </p>
-        <p className="text-xs text-secondary/70">{copyright}</p>
       </div>
     </div>
   );

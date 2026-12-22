@@ -27,7 +27,7 @@ export function StopGlyph() {
 }
 
 interface HeaderProps {
-  /** Defaults to the LobsterAI mark; standalone tools can use their own icon. */
+  /** Defaults to the Novapath mark; standalone tools can use their own icon. */
   icon?: SelectionIcon;
   title: string;
   pinned: boolean;

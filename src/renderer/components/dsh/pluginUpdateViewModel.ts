@@ -50,7 +50,7 @@ export const UPDATE_STEP_ORDER: readonly DshPluginUpdateStep[] = [
 
 /**
  * Third-party npm Registry plugins managed by the user profile.
- * Built-in managed bundles and DSH official packages update alongside LobsterAI releases.
+ * Built-in managed bundles and DSH official packages update alongside Novapath releases.
  */
 export function isRegistryUpdatablePlugin(plugin: DshPluginEntry): boolean {
   return !plugin.managed && !plugin.official && plugin.update === DshPluginUpdateKind.Registry;

@@ -11,6 +11,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { READ_ALOUD_ENABLED } from '../../../shared/config/server';
 import { CompanionAnalyticsSource } from '../../../shared/desktopCompanion/analytics';
 import {
   COMPANION_COPY_MAX_BYTES,
@@ -305,7 +306,7 @@ export default function SelectionSurface({ state }: { state: DesktopCompanionSta
         },
       };
     };
-    const { visible, overflow } = companionToolbarItems(state.preferences.selectionToolbarOrder);
+    const { visible, overflow } = companionToolbarItems(state.preferences.selectionToolbarOrder, READ_ALOUD_ENABLED);
     const tools = visible.map(toolItem);
     const menu: MenuItem[] = [
       ...overflow.map(toolItem),

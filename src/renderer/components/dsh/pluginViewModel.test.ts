@@ -81,7 +81,7 @@ describe('pluginViewModel', () => {
 
     const coreBundle: DshPluginEntry = {
       name: DSH_HOST_BUNDLE_NAME,
-      specifier: 'file:/Users/dev/lobsterai-host',
+      specifier: 'file:/Users/dev/novapath-host',
       managed: true,
       enabled: true,
     };

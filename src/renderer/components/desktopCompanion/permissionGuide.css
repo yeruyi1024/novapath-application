@@ -45,7 +45,7 @@
   .permission-guide-arrow { animation: none; }
 }
 
-/* Screen Recording applies only after LobsterAI restarts; macOS offers to quit and reopen too, so this stays quiet. */
+/* Screen Recording applies only after Novapath restarts; macOS offers to quit and reopen too, so this stays quiet. */
 .permission-guide-relaunch {
   margin: 0; padding: 0 2px 0 4px; font-size: 12px; line-height: 18px; color: var(--c-ink-3);
 }

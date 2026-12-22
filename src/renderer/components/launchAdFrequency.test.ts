@@ -15,7 +15,7 @@ import type { ClientBanner } from './sidebarAdBannerState';
 const banner = (id: number, displayFrequency?: string, weight = 1): ClientBanner => ({
   id,
   activityDescription: `Launch ${id}`,
-  linkUrl: `https://lobsterai.youdao.com/launch/${id}`,
+  linkUrl: `https://ai.shilijia.xyz/launch/${id}`,
   imageUrl: `https://nos.example.com/launch-${id}.png`,
   updatedAt: '2026-11-11T01:00:00',
   displayFrequency,

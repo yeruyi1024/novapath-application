@@ -1,6 +1,6 @@
-// Pure presentation helpers for the LobsterAI Plugins settings view.
+import serviceSettings from '../../../shared/config/services.json';
+// Pure presentation helpers for the Novapath Plugins settings view.
 // Kept React- and DOM-free so Vitest can test every rule under Node.
-
 import {
   DSH_BASE_BUNDLE_NAME,
   DSH_CHANNELS_BUNDLE_NAME,
@@ -21,8 +21,8 @@ import {
   sanitizeDshPluginOrder,
 } from '../../services/dshHost';
 
-export const OFFICIAL_NPM_REGISTRY = 'https://registry.npmjs.org/';
-export const NPMMIRROR_REGISTRY = 'https://registry.npmmirror.com/';
+export const OFFICIAL_NPM_REGISTRY = `${serviceSettings.integrationOrigins.registry_npmjs_org}/`;
+export const NPMMIRROR_REGISTRY = `${serviceSettings.integrationOrigins.registry_npmmirror_com}/`;
 
 export const RegistryPreset = {
   Auto: 'auto',

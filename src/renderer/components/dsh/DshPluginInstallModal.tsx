@@ -1188,7 +1188,7 @@ export const DshPluginInstallModal: React.FC<DshPluginInstallModalProps> = ({
     );
   }
 
-  // Screen C: Web-only / Theme Compatibility Preview Confirmation (LobsterAI guard)
+  // Screen C: Web-only / Theme Compatibility Preview Confirmation (Novapath guard)
   if (phase === InstallModalPhase.Preview && inspection) {
     const isWebOnlyWarning = isWebOnlyOrThemeInspection(inspection);
     return (

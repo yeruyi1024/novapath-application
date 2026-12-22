@@ -143,7 +143,7 @@ describe('current remote device settings', () => {
     expect(html).toContain(i18nService.t('remoteDevicesBannerTitle'));
     expect(html).toContain(i18nService.t('remoteDevicesBannerDownloadDescription'));
     expect(html).toContain(i18nService.t('remoteQrAppDownload'));
-    expect(html).toContain('https://c.youdao.com/dict/hardware/lobsterai/m-download.html');
+    expect(html).toContain('https://c.shilijia.xyz/dict/hardware/novapath/m-download.html');
     expect(html).not.toContain(i18nService.t('remoteDevicesBannerBenefits'));
     expect(html).not.toContain(i18nService.t('remoteQrAppDownloadHint'));
     expect(html).toContain(i18nService.t('remoteAllowConnection'));

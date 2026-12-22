@@ -5,6 +5,7 @@ import {
   type BrowserWebAccessConfig,
   defaultBrowserWebAccessConfig,
 } from '../shared/browserWebAccess/constants';
+import serviceSettings from '../shared/config/services.json';
 import {
   defaultNotificationSettings,
   type NotificationSettings,
@@ -202,7 +203,7 @@ const buildDefaultProviders = (): AppConfig['providers'] => {
 export const defaultConfig: AppConfig = {
   api: {
     key: '',
-    baseUrl: 'https://api.deepseek.com',
+    baseUrl: serviceSettings.providerUrls.api_deepseek_com,
   },
   model: {
     availableModels: [
@@ -223,18 +224,14 @@ export const defaultConfig: AppConfig = {
   artifactAutoPreviewEnabled: false,
   artifactAutoPreviewMigrationVersion: ARTIFACT_AUTO_PREVIEW_MIGRATION_VERSION,
   developerModeEnabled: false,
-  usageAnalyticsEnabled: true,
+  usageAnalyticsEnabled: false,
   notificationSettings: defaultNotificationSettings,
   browserWebAccess: defaultBrowserWebAccessConfig,
   browserDisplayModeMigrationVersion: BROWSER_DISPLAY_MODE_MIGRATION_VERSION,
   app: {
     port: 3000,
     isDevelopment: process.env.NODE_ENV === 'development',
-    // Default to production (official) services. Source-launched dev builds run
-    // with NODE_ENV=development, but must not auto-target the internal-only test
-    // endpoints (*.inner.youdao.com) — external/open-source users can't reach
-    // them. Flip test mode via the hidden switch in Settings → About when the
-    // internal endpoints are actually needed.
+    // 默认关闭手动测试模式。开发启动仍按 services.json 中的 development 地址访问账号和模型。
     testMode: false,
   },
   shortcuts: {

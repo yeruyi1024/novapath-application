@@ -78,7 +78,7 @@ export default function SelectionLoginRequired({ source, tool, feature, contextI
     ? t(translationQuota.unlimitedAfterLogin === true ? 'desktopToolsTranslationUnlimitedAfterLogin' : 'desktopToolsTranslationContinueAfterLogin')
     : t('loginIntroductionPromo');
   const state = failed ? 'failed' : waiting ? 'waiting' : 'idle';
-  // The card header already carries the LobsterAI mark; the prompt stays a quiet row of text and one button.
+  // The card header already carries the Novapath mark; the prompt stays a quiet row of text and one button.
   return (
     <div className="sel-login" role="group" aria-label={title} data-state={state}>
       <div className="sel-login-text">

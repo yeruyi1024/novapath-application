@@ -12,12 +12,13 @@ import { TrashIcon, XMarkIcon } from '@heroicons/react/20/solid';
 import { NoSymbolIcon, Squares2X2Icon } from '@heroicons/react/24/outline';
 import { useEffect, useRef, useState } from 'react';
 
+import { READ_ALOUD_ENABLED } from '../../../shared/config/server';
 import type { DesktopCompanionPreferences } from '../../../shared/desktopCompanion/constants';
 import { type CompanionSelectionApp, companionSelectionAppFallback } from '../../../shared/desktopCompanion/selectionApps';
 import {
+  availableToolbarOrder,
   COMPANION_TOOLBAR_VISIBLE_COUNT,
   type CompanionToolbarItem,
-  DEFAULT_COMPANION_TOOLBAR_ORDER,
   normalizeCompanionToolbarOrder,
 } from '../../../shared/desktopCompanion/selectionToolbar';
 import { i18nService } from '../../services/i18n';
@@ -69,7 +70,17 @@ export default function SelectionToolbarSettings({ preferences, saving, error, o
   const [dragging, setDragging] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const order = normalizeCompanionToolbarOrder(preferences.selectionToolbarOrder);
+  const savedOrder = normalizeCompanionToolbarOrder(preferences.selectionToolbarOrder);
+  const order = availableToolbarOrder(savedOrder, READ_ALOUD_ENABLED);
+  const defaultOrder = availableToolbarOrder(undefined, READ_ALOUD_ENABLED);
+  const saveOrder = (next: CompanionToolbarItem[]) => {
+    // 拖动或重置可见工具时保留隐藏工具原来的位置。
+    const selectionToolbarOrder = savedOrder.map(item => {
+      const index = order.indexOf(item);
+      return index < 0 ? item : next[index];
+    });
+    void onUpdate({ selectionToolbarOrder });
+  };
   const excluded = preferences.selectionExcludedApps;
   const excludedKey = JSON.stringify(excluded);
   const sensors = useSensors(
@@ -93,7 +104,7 @@ export default function SelectionToolbarSettings({ preferences, saving, error, o
 
   const move = (from: number, to: number) => {
     if (saving || from < 0 || to < 0 || from === to) return;
-    void onUpdate({ selectionToolbarOrder: arrayMove(order, from, to) });
+    saveOrder(arrayMove(order, from, to));
   };
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     setDragging(false);
@@ -127,9 +138,9 @@ export default function SelectionToolbarSettings({ preferences, saving, error, o
           <section aria-labelledby="selection-toolbar-order-title">
             <div className="flex items-center justify-between gap-3">
               <h4 id="selection-toolbar-order-title" className="text-sm font-semibold text-foreground">{t('desktopCompanionToolbarOrder')}</h4>
-              <button type="button" disabled={saving || order.every((item, index) => item === DEFAULT_COMPANION_TOOLBAR_ORDER[index])}
+              <button type="button" disabled={saving || order.every((item, index) => item === defaultOrder[index])}
                 className="text-xs text-primary disabled:text-secondary disabled:opacity-50"
-                onClick={() => { void onUpdate({ selectionToolbarOrder: [...DEFAULT_COMPANION_TOOLBAR_ORDER] }); }}>
+                onClick={() => { saveOrder(defaultOrder); }}>
                 {t('desktopCompanionToolbarReset')}
               </button>
             </div>

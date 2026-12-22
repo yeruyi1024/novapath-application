@@ -322,8 +322,8 @@ test.each(['$ x$', '$x $', '$x$1'])('single-dollar math follows Pandoc delimiter
 });
 
 test('kit links are treated as safe internal links', () => {
-  expect(safeUrlTransform('kit://design@lobsterai-kits')).toBe('kit://design@lobsterai-kits');
-  expect(isInternalHref('kit://design@lobsterai-kits')).toBe(true);
+  expect(safeUrlTransform('kit://design@novapath-kits')).toBe('kit://design@novapath-kits');
+  expect(isInternalHref('kit://design@novapath-kits')).toBe(true);
 });
 
 test('unsafe markdown protocols are still stripped', () => {
@@ -331,7 +331,7 @@ test('unsafe markdown protocols are still stripped', () => {
 });
 
 test('localMediaAttachments file:// images with spaces (macOS Application Support) do not double-encode to %2520', () => {
-  const localPath = '/Users/demo/Library/Application Support/LobsterAI/cowork-image-originals/sess/img.png';
+  const localPath = '/Users/demo/Library/Application Support/Novapath/cowork-image-originals/sess/img.png';
   const markdown = parseUserMessageForDisplay('', {
     localMediaAttachments: [{ localPath, mimeType: 'image/png', name: 'weixin-image-1.png' }],
   });
@@ -340,7 +340,7 @@ test('localMediaAttachments file:// images with spaces (macOS Application Suppor
 
   expect(srcMatch).not.toBeNull();
   const imgSrc = srcMatch![1];
-  expect(imgSrc).toBe('localfile:///Users/demo/Library/Application%20Support/LobsterAI/cowork-image-originals/sess/img.png');
+  expect(imgSrc).toBe('localfile:///Users/demo/Library/Application%20Support/Novapath/cowork-image-originals/sess/img.png');
   expect(imgSrc).not.toContain('%2520');
   expect(getLocalFileProtocolPath(imgSrc)).toBe(localPath);
 });

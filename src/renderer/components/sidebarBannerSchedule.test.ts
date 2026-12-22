@@ -34,7 +34,7 @@ const banner = (
 ): ClientBanner => ({
   id: 42,
   activityDescription: 'Banner 42',
-  linkUrl: 'https://lobsterai.youdao.com/banner/42',
+  linkUrl: 'https://ai.shilijia.xyz/banner/42',
   imageUrl: 'https://nos.example.com/banner-42.png',
   onlineAt,
   offlineAt,
@@ -107,9 +107,9 @@ describe('sidebar banner schedule', () => {
       nextRefreshAt: null,
       clientVersion: CLIENT_VERSION,
       banners: [
-        { ...banner(), linkUrl: 'lobsterai://settings/remoteControl' },
-        { ...banner(), id: 43, linkUrl: 'lobsterai://settings/remoteDevices' },
-        { ...banner(), id: 44, linkUrl: 'lobsterai://settings/dataPrivacy' },
+        { ...banner(), linkUrl: 'novapath://settings/remoteControl' },
+        { ...banner(), id: 43, linkUrl: 'novapath://settings/remoteDevices' },
+        { ...banner(), id: 44, linkUrl: 'novapath://settings/dataPrivacy' },
       ],
     }, 1000)!;
     expect(getActiveCachedBanners(schedule, 1000).map(item => item.id)).toEqual(ENABLE_MOBILE_REMOTE_AND_CLOUD_SYNC ? [42, 43, 44] : [44]);

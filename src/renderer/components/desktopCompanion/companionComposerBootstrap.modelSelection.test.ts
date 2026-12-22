@@ -13,7 +13,7 @@ import { clearServerModels, selectAgentSelectedModel } from '../../store/slices/
 import { bootstrapCompanionComposer } from './companionComposerBootstrap';
 
 const FAST_MODEL_ID = modelPresetModelId(ModelPresetId.Balanced);
-const FAST_MODEL_REF = `${OpenClawProviderId.LobsteraiServer}/${FAST_MODEL_ID}`;
+const FAST_MODEL_REF = `${OpenClawProviderId.NovapathServer}/${FAST_MODEL_ID}`;
 
 const mocks = vi.hoisted(() => ({
   defaultModel: 'kimi-k3',
@@ -56,7 +56,7 @@ const fastServerModel = {
   modelId: FAST_MODEL_ID,
   presetId: ModelPresetId.Balanced,
   modelName: '快速',
-  provider: 'LobsterAI',
+  provider: 'Novapath',
   apiFormat: 'openai',
   accessible: true,
 };
@@ -182,7 +182,7 @@ describe('companion composer cold-open model selection', () => {
 
   test('preserves a plan defaultModel when cached server models hydrate before applyAppConfigToStore', async () => {
     mocks.defaultModel = FAST_MODEL_ID;
-    mocks.defaultModelProvider = ProviderName.LobsteraiServer;
+    mocks.defaultModelProvider = ProviderName.NovapathServer;
     stubElectron({
       cachedSnapshot: {
         success: true,
@@ -201,7 +201,7 @@ describe('companion composer cold-open model selection', () => {
 
     const { model } = store.getState();
     expect(model.defaultSelectedModel.id).toBe(FAST_MODEL_ID);
-    expect(model.defaultSelectedModel.providerKey).toBe(ProviderName.LobsteraiServer);
+    expect(model.defaultSelectedModel.providerKey).toBe(ProviderName.NovapathServer);
   });
 
   test('advances accountGeneration past the returned generation when auth restores without a cached snapshot', async () => {

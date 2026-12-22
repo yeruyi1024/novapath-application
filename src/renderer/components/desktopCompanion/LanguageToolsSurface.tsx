@@ -6,6 +6,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { useEffect, useRef, useState } from 'react';
 
+import { READ_ALOUD_ENABLED } from '../../../shared/config/server';
 import { CompanionAnalyticsSource, CompanionAnalyticsTool } from '../../../shared/desktopCompanion/analytics';
 import { type DesktopCompanionState } from '../../../shared/desktopCompanion/constants';
 import {
@@ -112,7 +113,7 @@ export default function LanguageToolsSurface({ state }: { state: DesktopCompanio
     <SelectionLoginRequired source={CompanionAnalyticsSource.LanguageTools} tool={loginTool} feature={loginFeature}
       contextId={input.id ?? ''} resume={loginResume} translationQuota={translationLimitReached ? translationQuota : undefined} />
   );
-  const speechVisible = !isTranslation || playback.status !== SpeechStatus.Idle;
+  const speechVisible = READ_ALOUD_ENABLED && (!isTranslation || playback.status !== SpeechStatus.Idle);
   const speechActive = playback.status !== SpeechStatus.Idle;
   const speechLoading = playback.status === SpeechStatus.Loading;
   const canReplay = playback.status === SpeechStatus.Ended || playback.status === SpeechStatus.Error;

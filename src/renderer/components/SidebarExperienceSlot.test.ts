@@ -17,7 +17,7 @@ import SidebarExperienceSlot from './SidebarExperienceSlot';
 const makeBanner = (id: number, overrides: Partial<ClientBanner> = {}): ClientBanner => ({
   id,
   activityDescription: `Banner ${id}`,
-  linkUrl: `https://lobsterai.youdao.com/banner/${id}`,
+  linkUrl: `https://ai.shilijia.xyz/banner/${id}`,
   imageUrl: `https://nos.example.com/banner-${id}.png`,
   updatedAt: '2026-12-15T00:00:00',
   ...overrides,

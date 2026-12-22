@@ -28,10 +28,10 @@ const createState = (
         content: ['First change', 'Supports `/stop` and `/new` commands', 'Third change'],
       },
     },
-    url: 'https://updates.example.com/lobsterai-2026.7.16.dmg',
+    url: 'https://updates.example.com/novapath-2026.7.16.dmg',
   },
   progress: null,
-  readyFilePath: '/tmp/lobsterai-update.dmg',
+  readyFilePath: '/tmp/novapath-update.dmg',
   readyFileHash: 'hash',
   errorMessage: null,
   installStage: status === AppUpdateStatus.Installing ? AppUpdateInstallStage.Installing : null,
@@ -48,7 +48,7 @@ describe('AppUpdateBlockingPanel', () => {
 
     expect(html).toContain('data-app-update-install-scene="true"');
     expect(html).toContain('正在升级到 2026.7.16');
-    expect(html).toContain('LobsterAI 会短暂退出，完成后自动重新打开');
+    expect(html).toContain('novapath 会短暂退出，完成后自动重新打开');
     expect(html).toContain('已验证安装包完整性');
     expect(html).toContain('正在替换应用文件…');
     expect(html).toContain('完成后自动重启');
@@ -75,7 +75,7 @@ describe('AppUpdateBlockingPanel', () => {
     );
 
     expect(html).toContain('应用文件替换完成');
-    expect(html).toContain('正在自动重启 LobsterAI…');
+    expect(html).toContain('正在自动重启 novapath…');
   });
 
   test('shows verification as active between confirming and the installer taking over', () => {

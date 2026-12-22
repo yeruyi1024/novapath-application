@@ -49,12 +49,12 @@ describe('openClientBannerLink', () => {
     expect(logDiagnosticMock).not.toHaveBeenCalled();
   });
 
-  test('routes lobsterai:// links inside the app without calling openExternal', async () => {
+  test('routes novapath:// links inside the app without calling openExternal', async () => {
     openAppDeepLinkMock.mockReturnValue(true);
 
-    await openClientBannerLink(makeBanner('lobsterai://view/cowork'));
+    await openClientBannerLink(makeBanner('novapath://view/cowork'));
 
-    expect(openAppDeepLinkMock).toHaveBeenCalledWith('lobsterai://view/cowork');
+    expect(openAppDeepLinkMock).toHaveBeenCalledWith('novapath://view/cowork');
     expect(openExternalMock).not.toHaveBeenCalled();
   });
 
