@@ -2,6 +2,7 @@ import { ArrowUpTrayIcon, FolderIcon, PhotoIcon } from '@heroicons/react/24/outl
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { LocalFileThumbnailFit } from '../../../../shared/artifactPreview/localFileThumbnail';
+import { DESKTOP_FEATURES } from '../../../../shared/config/server';
 import { ImageEditOperation } from '../../../../shared/imageEditing/types';
 import { i18nService } from '../../../services/i18n';
 import { openImageInStudio } from '../../../services/imageEditing';
@@ -158,7 +159,7 @@ export default function InlineImageGallery({ artifacts, editable = true }: { art
     <div className={single ? 'max-w-full' : 'grid max-w-[480px] grid-cols-2 gap-2'}>
       {tiles.map((artifact, index) => {
         const hiddenCount = index === tiles.length - 1 ? hidden : 0;
-        return <ImageTile key={artifact.id} artifact={artifact} single={single} hiddenCount={hiddenCount} editable={editable}
+        return <ImageTile key={artifact.id} artifact={artifact} single={single} hiddenCount={hiddenCount} editable={editable && DESKTOP_FEATURES.imageGeneration}
           canShare={Boolean(share) && isArtifactFileShareable(artifact)}
           onOpen={() => hiddenCount ? setExpanded(true) : open(artifact, index)}
           onEdit={() => open(artifact, index, ImageEditOperation.Comment)}

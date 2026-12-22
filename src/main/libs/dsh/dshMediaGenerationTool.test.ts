@@ -1,10 +1,16 @@
 import { describe, expect, test, vi } from 'vitest';
 
+import { DESKTOP_FEATURES } from '../../../shared/config/server';
 import { MediaDeliveryStatus, MediaTaskStatus } from '../../../shared/media/constants';
 import { MediaPreferenceMode, MediaSelectionMode } from '../../../shared/media/defaultPolicy';
 import { SkinToolAction, SkinToolName, SkinWorkflowKind } from '../../../shared/skin/constants';
 import { MediaGenerationAction, MediaGenerationTool } from '../../mediaGenerationPolicy';
 import { buildDshMediaTurnInstruction, createDshMediaGenerationProvider } from './dshMediaGenerationTool';
+
+vi.mock('../../../shared/config/server', async importOriginal => ({
+  ...await importOriginal<typeof import('../../../shared/config/server')>(),
+  DESKTOP_FEATURES: { imageGeneration: true, videoGeneration: true },
+}));
 
 vi.mock('node:timers/promises', () => ({ setTimeout: vi.fn().mockResolvedValue(undefined) }));
 
@@ -12,6 +18,23 @@ const name = MediaGenerationTool.Image;
 const context = { agentId: 'artist', coworkSessionId: 'conversation', callId: 'call-1' };
 
 describe('Novapath media generation in dsh', () => {
+  test.each([[false, false], [false, true], [true, false], [true, true]])(
+    'exposes only enabled tools (image=%s, video=%s)', async (imageGeneration, videoGeneration) => {
+      const previous = { ...DESKTOP_FEATURES };
+      try {
+        Object.assign(DESKTOP_FEATURES, { imageGeneration, videoGeneration });
+        const submit = vi.fn();
+        const provider = createDshMediaGenerationProvider(submit);
+        const tools = provider.listDescriptors().map(tool => tool.name);
+        expect(tools.includes(MediaGenerationTool.Image)).toBe(imageGeneration);
+        expect(tools.includes(MediaGenerationTool.Video)).toBe(videoGeneration);
+        expect(tools).toContain(SkinToolName.Manage);
+        if (!imageGeneration) await expect(provider.execute(MediaGenerationTool.Image, {}, context)).rejects.toThrow();
+        if (!videoGeneration) await expect(provider.execute(MediaGenerationTool.Video, {}, context)).rejects.toThrow();
+        expect(submit).not.toHaveBeenCalled();
+      } finally { Object.assign(DESKTOP_FEATURES, previous); }
+    },
+  );
   test('uses the bound conversation and native call ID, preserving the desktop response', async () => {
     const response = { content: [{ type: 'text', text: 'Task 1' }], details: { taskId: '1', status: 'pending' } };
     const submit = vi.fn().mockResolvedValue(response);

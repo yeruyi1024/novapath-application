@@ -47,11 +47,13 @@ const resolveSelectedModelName = (
 export function resolveCustomMediaModelBadge(
   selection: MediaSelection | undefined,
   mediaModels?: { image: readonly MediaModelSummary[]; video: readonly MediaModelSummary[] },
+  enabled = { imageGeneration: true, videoGeneration: true },
 ): CustomMediaModelBadge | null {
   if (!selection) return null;
 
   const entries: Array<{ type: MediaType; name: string }> = [];
   for (const type of [MediaType.Image, MediaType.Video] as const) {
+    if (!(type === MediaType.Image ? enabled.imageGeneration : enabled.videoGeneration)) continue;
     const choice = resolveMediaTypeChoice(selection, type);
     if (choice.preference !== MediaPreferenceMode.Selected || !choice.modelId) {
       continue;

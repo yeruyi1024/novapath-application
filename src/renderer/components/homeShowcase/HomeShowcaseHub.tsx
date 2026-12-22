@@ -9,6 +9,7 @@ import {
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 
+import { DESKTOP_FEATURES } from '../../../shared/config/server';
 import {
   BUILTIN_SHOWCASE_CATALOGS,
   type BuiltinShowcaseCategoryId,
@@ -147,9 +148,9 @@ const HomeShowcaseHub: React.FC<HomeShowcaseHubProps> = ({
   const mountedRef = useRef(true);
   const preparationRef = useRef(0);
 
-  const hasImageCatalog = Boolean(imageCatalog?.enabled || (!imageCatalog && !imageFailed));
+  const hasImageCatalog = DESKTOP_FEATURES.imageGeneration && Boolean(imageCatalog?.enabled || (!imageCatalog && !imageFailed));
   const activeEntry: HomeShowcasePrimaryEntryId | null = useMemo(() => {
-    if (!selectedCategoryId) return null;
+    if (!selectedCategoryId || (!DESKTOP_FEATURES.imageGeneration && selectedCategoryId === HomeShowcaseCategoryId.ImageCreation)) return null;
     if (HOME_SHOWCASE_PRIMARY_ORDER.includes(selectedCategoryId as HomeShowcasePrimaryEntryId)) {
       return selectedCategoryId as HomeShowcasePrimaryEntryId;
     }
@@ -371,9 +372,10 @@ const HomeShowcaseHub: React.FC<HomeShowcaseHubProps> = ({
       <div className="[container-type:inline-size] w-full">
         <div
           data-skin-quick-actions="true"
-          className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 [@container_(max-width:559px)]:!grid-cols-3 [@container_(max-width:399px)]:!grid-cols-2"
+          className={`grid w-full grid-cols-2 gap-3 sm:grid-cols-3 ${DESKTOP_FEATURES.imageGeneration ? 'md:grid-cols-5' : 'md:grid-cols-4'} [@container_(max-width:559px)]:!grid-cols-3 [@container_(max-width:399px)]:!grid-cols-2`}
         >
           {HOME_SHOWCASE_PRIMARY_ORDER.map((entryId) => {
+            if (entryId === HomeShowcaseCategoryId.ImageCreation && !DESKTOP_FEATURES.imageGeneration) return null;
             const meta = PRIMARY_CARDS[entryId];
             const Icon = meta.icon;
             const selected = activeEntry === entryId;

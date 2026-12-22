@@ -5,6 +5,7 @@ import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { pptCatalogFixture } from '../../../../tests/fixtures/pptCreation';
+import { DESKTOP_FEATURES } from '../../../shared/config/server';
 import {
   getAllBuiltinShowcaseExamples,
   getBuiltinShowcaseExamples,
@@ -30,6 +31,11 @@ vi.hoisted(() => {
     electron: {},
   });
 });
+
+vi.mock('../../../shared/config/server', async importOriginal => ({
+  ...await importOriginal<typeof import('../../../shared/config/server')>(),
+  DESKTOP_FEATURES: { imageGeneration: true, videoGeneration: true },
+}));
 
 vi.mock('../imageCreation/useImageCreationCatalog', () => ({
   useImageCreationCatalog: () => ({
@@ -83,6 +89,19 @@ describe('HomeShowcaseHub single-row Manus layout & cover image gallery', () => 
     for (const example of allExamples) {
       expect(SHOWCASE_COVER_IMAGES[example.id]).toBeTruthy();
     }
+  });
+
+  test('hides image creation even with a cached catalog and a saved category', () => {
+    DESKTOP_FEATURES.imageGeneration = false;
+    try {
+      const html = renderWithStore(React.createElement(HomeShowcaseHub, {
+        selectedCategoryId: HomeShowcaseCategoryId.ImageCreation, onCategorySelect: vi.fn(), onDraftReady: vi.fn(),
+      }));
+      expect(html).toContain('md:grid-cols-4');
+      expect(html).not.toContain('data-home-category-card="image-creation"');
+      expect(html).not.toContain('data-home-showcase-gallery="image-creation"');
+      expect(html).toContain('data-home-category-card="website"');
+    } finally { DESKTOP_FEATURES.imageGeneration = true; }
   });
 
   test('renders single-row 5 cards in exact order: Slides, Deep Research, Website, Image, Explore More', () => {

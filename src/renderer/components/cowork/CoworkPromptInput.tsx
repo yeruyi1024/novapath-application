@@ -8,6 +8,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { ArrowUpIcon } from '@heroicons/react/24/solid';
 import { AuthSubscriptionStatus } from '@shared/auth/constants';
+import { DESKTOP_FEATURES } from '@shared/config/server';
 import {
   type CoworkBrowserAnnotationBatch,
   type CoworkBrowserAnnotationMessageBatch,
@@ -652,7 +653,7 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
         || EMPTY_BROWSER_ANNOTATION_BATCHES
       ),
     );
-    useMediaPreferences(draftKey, !remoteManaged);
+    useMediaPreferences(draftKey, !remoteManaged && (DESKTOP_FEATURES.imageGeneration || DESKTOP_FEATURES.videoGeneration));
     const queuedMediaSelection = useSelector((state: RootState) => state.cowork.mediaSelection[draftKey]);
     const cachedMediaModels = useSelector((state: RootState) => state.cowork.mediaModels);
     const mediaModelsOwnerAccountKey = useSelector(
@@ -1279,6 +1280,7 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
     resolveCustomMediaModelBadge(
       queuedMediaSelection,
       authOwnerAccountKey === mediaModelsOwnerAccountKey ? cachedMediaModels : undefined,
+      DESKTOP_FEATURES,
     )
   ), [authOwnerAccountKey, cachedMediaModels, mediaModelsOwnerAccountKey, queuedMediaSelection]);
   const hasCustomMediaModelPill = !narrow && !remoteManaged && Boolean(customMediaModelBadge);
@@ -3480,11 +3482,11 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
             <span className="min-w-0 flex-1 truncate">{i18nService.t('useSkill')}</span>
             <ChevronRightIcon className="h-4 w-4 shrink-0 text-secondary" />
           </button>
-          <MediaModelPicker
+          {(DESKTOP_FEATURES.imageGeneration || DESKTOP_FEATURES.videoGeneration) && <MediaModelPicker
             draftKey={draftKey}
             disabled={disabled || voiceInputLocksEditing}
             menuItem={{ open: foldedTool === PromptFoldedTool.Media, side: submenuSide, onOpenChange: handleMediaMenuItemChange }}
-          />
+          />}
           {!sessionId && dshAgentPresetSettings.enabled && (
             <DshAgentPresetMenuItem
               value={dshAgentPreset}

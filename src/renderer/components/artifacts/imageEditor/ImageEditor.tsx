@@ -6,6 +6,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { useDispatch, useSelector } from 'react-redux';
 
 import { LocalFileThumbnailFit } from '../../../../shared/artifactPreview/localFileThumbnail';
+import { DESKTOP_FEATURES } from '../../../../shared/config/server';
 import { imagePoint, imageRectangle } from '../../../../shared/imageEditing/geometry';
 import {
   IMAGE_EDIT_MAX_REGIONS, IMAGE_EDIT_RATIOS, ImageEditOperation, ImageEditorTool,
@@ -49,7 +50,10 @@ export const ImageEditorSurface = { Panel: 'panel', Studio: 'studio' } as const;
 export type ImageEditorSurface = typeof ImageEditorSurface[keyof typeof ImageEditorSurface];
 const MODE_OPERATIONS: [Mode, ImageEditOperation][] = [[Mode.Markup, ImageEditOperation.Markup], [Mode.Comment, ImageEditOperation.Comment],
   [Mode.RemoveBackground, ImageEditOperation.RemoveBackground], [Mode.Erase, ImageEditOperation.Erase], [Mode.Resize, ImageEditOperation.Reframe]];
-const modeFor = (operation?: ImageEditOperation): Mode => MODE_OPERATIONS.find(([, value]) => value === operation)?.[0] ?? Mode.View;
+const modeFor = (operation?: ImageEditOperation): Mode => {
+  if (!DESKTOP_FEATURES.imageGeneration) return Mode.View;
+  return MODE_OPERATIONS.find(([, value]) => value === operation)?.[0] ?? Mode.View;
+};
 const operationFor = (mode: Mode): ImageEditOperation | undefined => MODE_OPERATIONS.find(([value]) => value === mode)?.[1];
 const STAGE_GUTTER = 24;
 const GALLERY_STAGE_GUTTER = 68;
@@ -393,7 +397,7 @@ export default function ImageEditor({
   }, [artifact.sessionId, bridge, dispatch, loadVersion]);
 
   useEffect(() => {
-    if (!isStudio || !focusRequest || focusRequest.source.sessionId !== artifact.sessionId || focusRequest.source.rootId !== loaded?.version.rootId) return;
+    if (!DESKTOP_FEATURES.imageGeneration || !isStudio || !focusRequest || focusRequest.source.sessionId !== artifact.sessionId || focusRequest.source.rootId !== loaded?.version.rootId) return;
     dispatch(consumeImageEditorFocus(focusRequest.id));
     setMode(!focusRequest.operation || focusRequest.operation === ImageEditOperation.Comment ? Mode.Comment
       : focusRequest.operation === ImageEditOperation.RemoveBackground ? Mode.RemoveBackground : Mode.View);
@@ -881,9 +885,9 @@ export default function ImageEditor({
   </div>;
   // Keyed alike in both renders below, so finishing the load keeps the bar's elements and does not replay its panel's entry animation.
   const bottomBarElement = <div key="bottom-bar" ref={bottomBar} className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-2 px-3 pb-3 pt-2">
-    {modePanel}
+    {DESKTOP_FEATURES.imageGeneration && modePanel}
     {galleryFilmstrip}
-    <div role="toolbar" aria-label={t('imageEditTools')} className={`${floatingClass} flex max-w-full items-center gap-0.5 overflow-x-auto rounded-2xl p-1`}>
+    {DESKTOP_FEATURES.imageGeneration && <div role="toolbar" aria-label={t('imageEditTools')} className={`${floatingClass} flex max-w-full items-center gap-0.5 overflow-x-auto rounded-2xl p-1`}>
       {tools.map(([value, Icon, label], index) => <React.Fragment key={value}>
         {index === 1 && <span className={dividerClass} />}
         <button type="button" title={t(label)} aria-label={t(label)} aria-pressed={mode === value} disabled={busy || !!job} onClick={() => switchMode(value)}
@@ -892,7 +896,7 @@ export default function ImageEditor({
           <Icon className="h-[18px] w-[18px] shrink-0" />{!compact && <span>{t(label)}</span>}
         </button>
       </React.Fragment>)}
-    </div>
+    </div>}
   </div>;
   const rootClass = 'relative h-full min-h-0 overflow-hidden text-foreground';
   const viewportClass = `absolute inset-0 overflow-auto ${stageBackgroundClass}`;

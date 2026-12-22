@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { DESKTOP_FEATURES } from '../../../shared/config/server';
 import { ImageCreation, type ImageCreationCatalog } from '../../../shared/imageCreation/constants';
 import { ConfigServiceEvent } from '../../services/config';
 
@@ -20,6 +21,7 @@ export function useImageCreationCatalog() {
     }
   }, []);
   useEffect(() => {
+    if (!DESKTOP_FEATURES.imageGeneration) return;
     const invalidate = () => { sequence.current++; };
     void load();
     const timer = window.setInterval(() => { void load(); }, ImageCreation.RefreshMs);

@@ -1,6 +1,7 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { AgentSource } from '@shared/agent/constants';
 import { AuthSessionStatus } from '@shared/auth/constants';
+import { DESKTOP_FEATURES } from '@shared/config/server';
 import {
   MediaPreferenceMode,
   type MediaSelection,
@@ -31,6 +32,11 @@ vi.hoisted(() => {
     electron: {},
   });
 });
+vi.mock('../../../shared/config/server', async importOriginal => ({
+  ...await importOriginal<typeof import('../../../shared/config/server')>(),
+  DESKTOP_FEATURES: { imageGeneration: true, videoGeneration: true },
+}));
+
 vi.mock('../../services/agent', () => ({ agentService: { updateAgent: vi.fn() } }));
 vi.mock('../../services/cowork', () => ({
   coworkService: {
@@ -174,6 +180,19 @@ function renderPrompt(options: {
 }
 
 describe('CoworkPromptInput unified top-cap home layout', () => {
+  test.each([[false, false], [false, true], [true, false], [true, true]])(
+    'filters the add menu by feature (image=%s, video=%s)', (imageGeneration, videoGeneration) => {
+      const previous = { ...DESKTOP_FEATURES };
+      try {
+        Object.assign(DESKTOP_FEATURES, { imageGeneration, videoGeneration });
+        const html = renderPrompt({ narrow: true });
+        expect(html.includes(`>${i18nService.t('mediaGenerationMenuItem')}<`)).toBe(imageGeneration && videoGeneration);
+        expect(html.includes(`>${i18nService.t('mediaImageGenerationMenuItem')}<`)).toBe(imageGeneration && !videoGeneration);
+        expect(html.includes(`>${i18nService.t('mediaVideoGenerationMenuItem')}<`)).toBe(!imageGeneration && videoGeneration);
+      } finally { Object.assign(DESKTOP_FEATURES, previous); }
+    },
+  );
+
   test('wraps folder and agent in a top-cap shell above the nested home card and moves permission inside the card', () => {
     const html = renderPrompt();
     const trayIndex = html.indexOf('data-prompt-context-tray');

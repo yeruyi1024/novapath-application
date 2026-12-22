@@ -16,6 +16,7 @@ import type { Artifact } from '@/types/artifact';
 import { revealLocalPathWithToast } from '@/utils/localFileActions';
 
 import { LocalFileThumbnailFit } from '../../../shared/artifactPreview/localFileThumbnail';
+import { DESKTOP_FEATURES } from '../../../shared/config/server';
 import { ImageEditOperation } from '../../../shared/imageEditing/types';
 import ImagePreviewModal, { type ImagePreviewSource } from '../cowork/ImagePreviewModal';
 import VideoPreviewModal, { type VideoPreviewSource } from '../cowork/VideoPreviewModal';
@@ -670,7 +671,7 @@ const InlineVideoGallery: React.FC<InlineVideoGalleryProps> = ({
                 <ProcessImageCard
                   key={artifact.id}
                   artifact={artifact}
-                  editable={editable}
+                  editable={editable && DESKTOP_FEATURES.imageGeneration}
                   canShare={Boolean(artifactFileShare) && isArtifactFileShareable(artifact)}
                   onOpen={() => handleOpenProcessImage(artifact, index)}
                   onEdit={() => handleOpenProcessImage(artifact, index, ImageEditOperation.Comment)}

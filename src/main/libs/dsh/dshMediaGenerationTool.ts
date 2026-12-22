@@ -1,6 +1,7 @@
 import { setTimeout as delay } from 'node:timers/promises';
 
 import { UsageStage } from '../../../shared/analytics/usage';
+import { DESKTOP_FEATURES } from '../../../shared/config/server';
 import { buildManagedSessionKey } from '../../../shared/cowork/managedSessionKey';
 import { ImageProcessingOperation, MediaDeliveryStatus, MediaTaskStatus, NOVAPATH_WATERMARK_TARGET, REMOVE_WATERMARK_OPERATION, TERMINAL_MEDIA_TASK_STATUSES } from '../../../shared/media/constants';
 import { MediaPreferenceMode, type MediaSelection, MediaSelectionMode } from '../../../shared/media/defaultPolicy';
@@ -101,16 +102,17 @@ export function buildDshMediaTurnInstruction(
   refs?: CoworkMediaAttachmentRef[],
   workflowKind?: SkinWorkflowKind,
 ): string {
-  if (workflowKind === SkinWorkflowKind.SkinPack) return buildSkinPackInstruction(selection, refs);
+  if (!DESKTOP_FEATURES.imageGeneration && !DESKTOP_FEATURES.videoGeneration) return '';
+  if (DESKTOP_FEATURES.imageGeneration && workflowKind === SkinWorkflowKind.SkinPack) return buildSkinPackInstruction(selection, refs);
   if (!selection) return '';
   const image = selection.imageModelId ?? (selection.mode === MediaSelectionMode.Image ? selection.modelId : undefined);
   const video = selection.videoModelId ?? (selection.mode === MediaSelectionMode.Video ? selection.modelId : undefined);
-  const useImage = image && selection.imagePreference !== MediaPreferenceMode.Off
+  const useImage = DESKTOP_FEATURES.imageGeneration && image && selection.imagePreference !== MediaPreferenceMode.Off
     && (selection.mode === MediaSelectionMode.Image || selection.mode === MediaSelectionMode.Auto);
-  const useVideo = video && selection.videoPreference !== MediaPreferenceMode.Off
+  const useVideo = DESKTOP_FEATURES.videoGeneration && video && selection.videoPreference !== MediaPreferenceMode.Off
     && (selection.mode === MediaSelectionMode.Video || selection.mode === MediaSelectionMode.Auto);
   const instructions = [
-    'For a novapath or unspecified watermark, use erase with eraseTarget novapath_watermark. A match is free, even with image generation off. On template mismatch the desktop handles the model edit in the same call. For a known third-party mark such as WorkBuddy, use erase_watermark directly. Use the saved image if a link has expired. Track any returned task ID.',
+    DESKTOP_FEATURES.imageGeneration ? 'For a novapath or unspecified watermark, use erase with eraseTarget novapath_watermark. A match is free, even with image generation off. On template mismatch the desktop handles the model edit in the same call. For a known third-party mark such as WorkBuddy, use erase_watermark directly. Use the saved image if a link has expired. Track any returned task ID.' : '',
     useImage ? `For an explicit request to generate or edit an image, use ${MediaGenerationTool.Image} with the selected novapath model ${JSON.stringify(image)}.`
       : 'novapath image generation is unavailable for this turn.',
     useVideo ? `For an explicit video generation request, use ${MediaGenerationTool.Video} with the selected novapath model ${JSON.stringify(video)}. List its capabilities before generation. The desktop collects confirmation and verifies the saved file. Once status returns its file link, reply with that exact link. Use shell or file tools only for further work the user explicitly requests.`
@@ -129,11 +131,19 @@ export function createDshMediaGenerationProvider(
 ): HostToolProvider {
   const videoQuotes = new WeakMap<AbortSignal, MediaGenerationResponse>();
   return {
-    listDescriptors: () => [imageTool, videoTool, dshSkinTool],
+    listDescriptors: () => [
+      ...(DESKTOP_FEATURES.imageGeneration ? [imageTool] : []),
+      ...(DESKTOP_FEATURES.videoGeneration ? [videoTool] : []),
+      dshSkinTool,
+    ],
     async execute(tool, args, context) {
       if ((tool !== MediaGenerationTool.Image && tool !== MediaGenerationTool.Video && tool !== SkinToolName.Manage)
         || !context.coworkSessionId?.trim() || !context.callId?.trim()) {
         throw new Error('Media generation requires a bound novapath conversation and tool call.');
+      }
+      if ((tool === MediaGenerationTool.Image && !DESKTOP_FEATURES.imageGeneration)
+        || (tool === MediaGenerationTool.Video && !DESKTOP_FEATURES.videoGeneration)) {
+        throw new Error(t('mediaSelectedModelUnavailable'));
       }
       const request: MediaGenerationRequest = {
         tool, args, signal: context.signal,

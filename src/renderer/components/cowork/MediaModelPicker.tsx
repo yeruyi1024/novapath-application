@@ -13,7 +13,8 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { createPortal } from 'react-dom';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { type MediaPreference, MediaPreferenceMode } from '../../../shared/media/defaultPolicy';
+import { DESKTOP_FEATURES } from '../../../shared/config/server';
+import { type MediaPreference, MediaPreferenceMode, MediaType } from '../../../shared/media/defaultPolicy';
 import { EnterpriseQuotaPrompt } from '../../features/enterpriseAccount/components/EnterpriseQuotaPrompt';
 import {
   enterpriseMediaAccountSnapshotsMatch,
@@ -586,7 +587,10 @@ const MediaModelPicker: React.FC<MediaModelPickerProps> = ({ draftKey, disabled,
     if (onMenuOpenChange) onMenuOpenChange(open);
     else setUncontrolledOpen(open);
   }, [onMenuOpenChange]);
-  const [activeTab, setActiveTab] = useState<'image' | 'video'>('image');
+  const [activeTab, setActiveTab] = useState<MediaType>(DESKTOP_FEATURES.imageGeneration ? MediaType.Image : MediaType.Video);
+  const menuLabel = DESKTOP_FEATURES.imageGeneration && DESKTOP_FEATURES.videoGeneration
+    ? i18nService.t('mediaGenerationMenuItem')
+    : i18nService.t(DESKTOP_FEATURES.imageGeneration ? 'mediaImageGenerationMenuItem' : 'mediaVideoGenerationMenuItem');
   const [isLoading, setIsLoading] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -680,8 +684,8 @@ const MediaModelPicker: React.FC<MediaModelPickerProps> = ({ draftKey, disabled,
     }
     try {
       const [imageResult, videoResult] = await Promise.all([
-        window.electron.media.getModels('image'),
-        window.electron.media.getModels('video'),
+        DESKTOP_FEATURES.imageGeneration ? window.electron.media.getModels('image') : { success: true, models: [], error: undefined },
+        DESKTOP_FEATURES.videoGeneration ? window.electron.media.getModels('video') : { success: true, models: [], error: undefined },
       ]);
       if (
         fetchRequestIdRef.current !== requestId
@@ -829,8 +833,8 @@ const MediaModelPicker: React.FC<MediaModelPickerProps> = ({ draftKey, disabled,
   const handleSubscribe = async () => {
     reportMedia(UsageStage.Subscribe);
     setIsOpen(false);
-    const { getPortalPricingUrl } = await import('../../services/endpoints');
-    await window.electron.shell.openExternal(getPortalPricingUrl());
+    const { getPortalRechargeUrl } = await import('../../services/endpoints');
+    await window.electron.shell.openExternal(getPortalRechargeUrl());
   };
 
   const handleEnterpriseRefresh = async () => {
@@ -1185,7 +1189,7 @@ const MediaModelPicker: React.FC<MediaModelPickerProps> = ({ draftKey, disabled,
         {/* Tabs */}
         <div className="shrink-0 border-b border-border/60 p-2">
           <div className="flex rounded-lg bg-surface-raised p-0.5" role="tablist">
-            <button
+            {DESKTOP_FEATURES.imageGeneration && <button
               type="button"
               role="tab"
               aria-selected={activeTab === 'image'}
@@ -1197,8 +1201,8 @@ const MediaModelPicker: React.FC<MediaModelPickerProps> = ({ draftKey, disabled,
               }`}
             >
               <span className="truncate">{i18nService.t('mediaImage')}</span>
-            </button>
-            <button
+            </button>}
+            {DESKTOP_FEATURES.videoGeneration && <button
               type="button"
               role="tab"
               aria-selected={activeTab === 'video'}
@@ -1210,7 +1214,7 @@ const MediaModelPicker: React.FC<MediaModelPickerProps> = ({ draftKey, disabled,
               }`}
             >
               <span className="truncate">{i18nService.t('mediaVideo')}</span>
-            </button>
+            </button>}
           </div>
         </div>
 
@@ -1320,7 +1324,7 @@ const MediaModelPicker: React.FC<MediaModelPickerProps> = ({ draftKey, disabled,
           aria-expanded={isOpen}
         >
           <MagicIcon className="h-5 w-5 shrink-0 text-secondary" />
-          <span className="min-w-0 flex-1 truncate">{i18nService.t('mediaGenerationMenuItem')}</span>
+          <span className="min-w-0 flex-1 truncate">{menuLabel}</span>
           {isCustomized && (
             <span
               className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
@@ -1358,8 +1362,8 @@ const MediaModelPicker: React.FC<MediaModelPickerProps> = ({ draftKey, disabled,
               ? 'text-foreground hover:bg-surface-raised'
               : 'text-secondary hover:bg-surface-raised hover:text-foreground/80'
         } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
-        title={i18nService.t('mediaGenerationMenuItem')}
-        aria-label={i18nService.t('mediaGenerationMenuItem')}
+        title={menuLabel}
+        aria-label={menuLabel}
         aria-haspopup="menu"
         aria-expanded={isOpen}
       >

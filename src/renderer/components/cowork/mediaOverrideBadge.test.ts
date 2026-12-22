@@ -116,6 +116,9 @@ describe('resolveCustomMediaModelBadge', () => {
       ),
       policy,
     );
+    expect(resolveCustomMediaModelBadge(selection, catalog, { imageGeneration: false, videoGeneration: false })).toBeNull();
+    expect(resolveCustomMediaModelBadge(selection, catalog, { imageGeneration: false, videoGeneration: true })?.names).toEqual(['Kling Pro']);
+    expect(resolveCustomMediaModelBadge(selection, catalog, { imageGeneration: true, videoGeneration: false })?.names).toEqual(['Nano Banana 2']);
     expect(resolveCustomMediaModelBadge(selection, catalog)).toEqual({
       primaryName: 'Nano Banana 2',
       names: ['Nano Banana 2', 'Kling Pro'],

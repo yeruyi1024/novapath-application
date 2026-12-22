@@ -4058,6 +4058,8 @@ const translations: Record<LanguageType, Record<string, string>> = {
     // Media Generation
     mediaGeneration: '媒体生成',
     mediaGenerationMenuItem: '图片/视频生成',
+    mediaImageGenerationMenuItem: '图片生成',
+    mediaVideoGenerationMenuItem: '视频生成',
     clearMediaModel: '清除生成模型',
     mediaImage: '图片',
     mediaVideo: '视频',
@@ -10828,6 +10830,8 @@ const translations: Record<LanguageType, Record<string, string>> = {
     // Media Generation
     mediaGeneration: 'Media Generation',
     mediaGenerationMenuItem: 'Images & Videos',
+    mediaImageGenerationMenuItem: 'Image Generation',
+    mediaVideoGenerationMenuItem: 'Video Generation',
     clearMediaModel: 'Clear Generation Model',
     mediaImage: 'Image',
     mediaVideo: 'Video',
