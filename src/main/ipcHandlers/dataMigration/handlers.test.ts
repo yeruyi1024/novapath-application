@@ -64,7 +64,7 @@ describe('resolvePluginInstallTarget', () => {
   });
 
   test('accepts existing local file: plugin paths', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-local-plugin-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-local-plugin-'));
     tempDirs.push(dir);
     const res = resolvePluginInstallTarget({
       name: 'local-plugin',

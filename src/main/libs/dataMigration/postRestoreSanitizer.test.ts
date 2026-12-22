@@ -26,7 +26,7 @@ import {
 const tempDirs: string[] = [];
 
 const makeTempDir = (): string => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-post-restore-sanitizer-test-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-post-restore-sanitizer-test-'));
   tempDirs.push(dir);
   return dir;
 };
@@ -71,10 +71,10 @@ afterEach(() => {
 describe('postRestoreSanitizer', () => {
   test('clears transient keys, undecryptable cross-machine safeStorage secrets, resets missing default cwd, and detects missing 3rd-party plugins', () => {
     const dir = makeTempDir();
-    const targetUserData = path.join(dir, 'target', 'LobsterAI');
+    const targetUserData = path.join(dir, 'target', 'novapath');
     const defaultCwd = path.join(dir, 'default-project');
     fs.mkdirSync(defaultCwd, { recursive: true });
-    const dbPath = path.join(targetUserData, 'lobsterai.sqlite');
+    const dbPath = path.join(targetUserData, 'novapath.sqlite');
 
     const db = createTestDb(dbPath);
     try {
@@ -125,20 +125,20 @@ describe('postRestoreSanitizer', () => {
     }
 
     // Seed DSH profile package.json with managed + 2 third-party plugins (one npm, one local path)
-    const profileDir = path.join(targetUserData, 'dsh-profile', 'profiles', 'lobsterai');
+    const profileDir = path.join(targetUserData, 'dsh-profile', 'profiles', 'novapath');
     writeFile(
       path.join(profileDir, 'package.json'),
       JSON.stringify({
-        name: 'lobsterai-dsh-profile',
+        name: 'novapath-dsh-profile',
         private: true,
         dependencies: {
-          '@lobsterai/dsh-bundle': 'file:/app/dsh-bundles/lobsterai-host',
+          '@novapath/dsh-bundle': 'file:/app/dsh-bundles/novapath-host',
           'dsh-plugin-weather': '^1.2.0',
           'dsh-plugin-local': 'file:/Users/alice/dev/local-plugin',
         },
         dsh: {
           profile: {
-            bundles: ['@deepseek-ai/dsh-base', '@lobsterai/dsh-bundle', 'dsh-plugin-weather'],
+            bundles: ['@deepseek-ai/dsh-base', '@novapath/dsh-bundle', 'dsh-plugin-weather'],
           },
         },
       }),
@@ -154,7 +154,7 @@ describe('postRestoreSanitizer', () => {
     const notices = sanitizeRestoredStateSync({
       dbPath,
       userDataPath: targetUserData,
-      sourceUserDataPath: '/Users/alice/Library/Application Support/LobsterAI',
+      sourceUserDataPath: '/Users/alice/Library/Application Support/novapath',
       sourcePlatform: 'darwin',
       defaultWorkingDirectory: defaultCwd,
       safeStorage: targetSafeStorage,
@@ -199,8 +199,8 @@ describe('postRestoreSanitizer', () => {
 
   test('preserves decryptable safeStorage secrets and installed plugins on same-machine restore', () => {
     const dir = makeTempDir();
-    const userData = path.join(dir, 'LobsterAI');
-    const dbPath = path.join(userData, 'lobsterai.sqlite');
+    const userData = path.join(dir, 'novapath');
+    const dbPath = path.join(userData, 'novapath.sqlite');
     const db = createTestDb(dbPath);
     try {
       db.prepare('INSERT INTO kv (key, value, updated_at) VALUES (?, ?, ?)').run(
@@ -214,11 +214,11 @@ describe('postRestoreSanitizer', () => {
       db.close();
     }
 
-    const profileDir = path.join(userData, 'dsh-profile', 'profiles', 'lobsterai');
+    const profileDir = path.join(userData, 'dsh-profile', 'profiles', 'novapath');
     writeFile(
       path.join(profileDir, 'package.json'),
       JSON.stringify({
-        name: 'lobsterai-dsh-profile',
+        name: 'novapath-dsh-profile',
         private: true,
         dependencies: { 'dsh-plugin-weather': '^1.0.0' },
         dsh: { profile: { bundles: ['dsh-plugin-weather'] } },
@@ -256,7 +256,7 @@ describe('postRestoreSanitizer', () => {
 
   test('backfills legacy_optional policy when restoring an older backup without auth_access_policy', () => {
     const userData = makeTempDir();
-    const dbPath = path.join(userData, 'lobsterai.sqlite');
+    const dbPath = path.join(userData, 'novapath.sqlite');
     const db = new Database(dbPath);
     db.exec(`
       CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL);
@@ -290,7 +290,7 @@ describe('postRestoreSanitizer', () => {
 
   test('preserves an explicit login_required policy present in a newer backup', () => {
     const userData = makeTempDir();
-    const dbPath = path.join(userData, 'lobsterai.sqlite');
+    const dbPath = path.join(userData, 'novapath.sqlite');
     const db = new Database(dbPath);
     db.exec(`
       CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL);
@@ -324,8 +324,8 @@ describe('postRestoreSanitizer', () => {
 
   test('drops legacy dsh_config on restore and skips ~/.dsh cleanup on cross-machine restores', () => {
     const dir = makeTempDir();
-    const targetUserData = path.join(dir, 'target', 'LobsterAI');
-    const dbPath = path.join(targetUserData, 'lobsterai.sqlite');
+    const targetUserData = path.join(dir, 'target', 'novapath');
+    const dbPath = path.join(targetUserData, 'novapath.sqlite');
 
     const db = createTestDb(dbPath);
     db.prepare('INSERT INTO kv (key, value, updated_at) VALUES (?, ?, ?)').run(
@@ -338,7 +338,7 @@ describe('postRestoreSanitizer', () => {
     sanitizeRestoredStateSync({
       dbPath,
       userDataPath: targetUserData,
-      sourceUserDataPath: '/Users/source-machine/Library/Application Support/LobsterAI',
+      sourceUserDataPath: '/Users/source-machine/Library/Application Support/novapath',
       sourcePlatform: process.platform,
     });
 
@@ -363,7 +363,7 @@ describe('postRestoreSanitizer', () => {
 
   test('backfills legacy_default_off cloud_sync_default_policy when missing on restore and preserves explicit value', () => {
     const dir = makeTempDir();
-    const dbPathMissing = path.join(dir, 'missing', 'lobsterai.sqlite');
+    const dbPathMissing = path.join(dir, 'missing', 'novapath.sqlite');
     const dbMissing = createTestDb(dbPathMissing);
     dbMissing.close();
 
@@ -384,7 +384,7 @@ describe('postRestoreSanitizer', () => {
       checkMissing.close();
     }
 
-    const dbPathExplicit = path.join(dir, 'explicit', 'lobsterai.sqlite');
+    const dbPathExplicit = path.join(dir, 'explicit', 'novapath.sqlite');
     const dbExplicit = createTestDb(dbPathExplicit);
     dbExplicit
       .prepare('INSERT INTO kv (key, value, updated_at) VALUES (?, ?, ?)')
@@ -411,7 +411,7 @@ describe('postRestoreSanitizer', () => {
 
   test('backfills forever scheduled task retention policy when missing or malformed on restore and preserves explicit value', () => {
     const dir = makeTempDir();
-    const dbPathMissing = path.join(dir, 'missing', 'lobsterai.sqlite');
+    const dbPathMissing = path.join(dir, 'missing', 'novapath.sqlite');
     createTestDb(dbPathMissing).close();
 
     sanitizeRestoredStateSync({
@@ -434,7 +434,7 @@ describe('postRestoreSanitizer', () => {
       checkMissing.close();
     }
 
-    const dbPathMalformed = path.join(dir, 'malformed', 'lobsterai.sqlite');
+    const dbPathMalformed = path.join(dir, 'malformed', 'novapath.sqlite');
     const dbMalformed = createTestDb(dbPathMalformed);
     dbMalformed
       .prepare('INSERT INTO kv (key, value, updated_at) VALUES (?, ?, ?)')
@@ -461,7 +461,7 @@ describe('postRestoreSanitizer', () => {
       checkMalformed.close();
     }
 
-    const dbPathExplicit = path.join(dir, 'explicit', 'lobsterai.sqlite');
+    const dbPathExplicit = path.join(dir, 'explicit', 'novapath.sqlite');
     const dbExplicit = createTestDb(dbPathExplicit);
     dbExplicit
       .prepare('INSERT INTO kv (key, value, updated_at) VALUES (?, ?, ?)')

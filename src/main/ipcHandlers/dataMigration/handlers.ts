@@ -4,6 +4,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
+import { OTHER_REMOTE_SERVICES } from '../../../shared/config/server';
 import {
   type DataMigrationBackupResult,
   DataMigrationErrorCode,
@@ -165,7 +166,7 @@ export function registerDataMigrationHandlers(deps: DataMigrationIpcDeps): void 
         }
 
         const snapshotTempDir = await fs.promises.mkdtemp(
-          path.join(os.tmpdir(), 'lobsterai-sqlite-snapshot-'),
+          path.join(os.tmpdir(), 'novapath-sqlite-snapshot-'),
         );
         try {
           sendProgressToSender(event.sender, {
@@ -198,7 +199,7 @@ export function registerDataMigrationHandlers(deps: DataMigrationIpcDeps): void 
         return {
           success: false,
           errorCode: isDataMigrationError(error) ? error.code : undefined,
-          error: error instanceof Error ? error.message : 'Failed to back up LobsterAI data',
+          error: error instanceof Error ? error.message : 'Failed to back up novapath data',
         };
       }
     },
@@ -339,11 +340,11 @@ export function registerDataMigrationHandlers(deps: DataMigrationIpcDeps): void 
           scheduledRestart: rendererReleased,
           rollbackPath: restoreResult.rollbackPath,
           errorCode: restoreResult.errorCode,
-          error: success ? undefined : restoreResult.error || 'Failed to import LobsterAI data backup',
+          error: success ? undefined : restoreResult.error || 'Failed to import novapath data backup',
         };
       } catch (error) {
         deps.setRestoreLifecycleFlags({ cleanupInProgress: false });
-        const message = error instanceof Error ? error.message : 'Failed to import LobsterAI data backup';
+        const message = error instanceof Error ? error.message : 'Failed to import novapath data backup';
         const errorCode = isDataMigrationError(error) ? error.code : DataMigrationErrorCode.RestoreFailed;
         console.error('[DataMigration] restore failed:', error);
         if (rendererReleased) {
@@ -385,6 +386,7 @@ export function registerDataMigrationHandlers(deps: DataMigrationIpcDeps): void 
   ipcMain.handle(
     DataMigrationIpc.ReinstallPlugins,
     async (_event, request: DataMigrationReinstallPluginsRequest): Promise<DataMigrationReinstallPluginsResult> => {
+      if (!OTHER_REMOTE_SERVICES) return { success: false, results: [], error: 'Plugin reinstallation is disabled' };
       const manager = deps.getDshHostManager();
       if (!manager) {
         return {

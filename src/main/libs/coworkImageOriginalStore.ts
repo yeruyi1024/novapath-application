@@ -63,7 +63,7 @@ export class CoworkImageOriginalStore {
 
   /**
    * Persist an inbound IM image original on disk under the session directory so
-   * LobsterAI can display the original image via `localfile://` without storing
+   * Novapath can display the original image via `localfile://` without storing
    * large base64 payloads in SQLite. Never throws; returns null on failure.
    */
   persistInboundImage(

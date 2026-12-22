@@ -76,8 +76,8 @@ export {
   readDshStateMigrationSummarySync,
 };
 
-const PENDING_RESTORE_FILE_NAME = '.lobsterai-data-migration-restore-pending.json';
-const LAST_RESTORE_RESULT_FILE_NAME = '.lobsterai-data-migration-restore-result.json';
+const PENDING_RESTORE_FILE_NAME = '.novapath-data-migration-restore-pending.json';
+const LAST_RESTORE_RESULT_FILE_NAME = '.novapath-data-migration-restore-result.json';
 
 const SQLITE_REPLACE_RETRY_DELAYS_MS = [
   50,
@@ -153,10 +153,10 @@ export const formatDataMigrationTimestamp = (date = new Date()): string => (
 );
 
 export const buildDataMigrationBackupFileName = (date = new Date()): string =>
-  `lobsterai-backup-${formatDataMigrationTimestamp(date)}.tar.gz`;
+  `novapath-backup-${formatDataMigrationTimestamp(date)}.tar.gz`;
 
 export const buildDataMigrationRollbackFileName = (date = new Date()): string =>
-  `lobsterai-rollback-${formatDataMigrationTimestamp(date)}.tar.gz`;
+  `novapath-rollback-${formatDataMigrationTimestamp(date)}.tar.gz`;
 
 export const ensureTarGzFileName = (filePath: string): string => {
   const trimmed = filePath.trim();
@@ -370,7 +370,7 @@ const shouldExtractArchiveRelativePath = (
 /**
  * Synchronous backup/rollback archive creator (used by synchronous rollback
  * creation and synchronous unit-test flows). Always produces a plaintext
- * `.tar.gz` containing strictly whitelisted DSH data and `lobsterai.sqlite`.
+ * `.tar.gz` containing strictly whitelisted DSH data and `novapath.sqlite`.
  */
 export const createMigrationArchiveSync = (
   input: CreateMigrationArchiveInput,
@@ -378,7 +378,7 @@ export const createMigrationArchiveSync = (
   const userDataPath = resolvePath(input.userDataPath);
   const outputPath = resolvePath(input.outputPath);
   const archiveKind = input.archiveKind ?? 'backup';
-  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-data-migration-'));
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-data-migration-'));
   const stageParent = path.join(tempRoot, 'stage');
   const stageUserDataRoot = path.join(stageParent, CURRENT_ARCHIVE_ROOT);
 
@@ -464,7 +464,7 @@ export const createMigrationArchive = async (
     });
   };
 
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'lobsterai-data-migration-'));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'novapath-data-migration-'));
   const stageParent = path.join(tempRoot, 'stage');
   const stageUserDataRoot = path.join(stageParent, CURRENT_ARCHIVE_ROOT);
 
@@ -616,7 +616,7 @@ const inspectArchiveEntrySync = (
 };
 
 const validateArchiveContentSync = (archivePath: string, root: string): void => {
-  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-data-migration-inspect-'));
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-data-migration-inspect-'));
   try {
     tar.extract({
       sync: true,
@@ -686,7 +686,7 @@ export const inspectMigrationArchiveSync = (
   if (!state.root || state.entryCount <= 0) {
     throw new DataMigrationError(
       DataMigrationErrorCode.CorruptedArchive,
-      'Backup archive is empty or missing LobsterAI user data.',
+      'Backup archive is empty or missing novapath user data.',
     );
   }
   if (requireSqliteDatabase && !state.hasSqliteDatabase) {
@@ -719,7 +719,7 @@ export const inspectMigrationArchiveSync = (
 
 /**
  * Lightweight streaming preview for an archive:
- * reads `.lobsterai-migration.json` without extracting any files to disk,
+ * reads `.novapath-migration.json` without extracting any files to disk,
  * rejects legacy v1 OpenClaw archives with `LegacyOpenClawUnsupported`, and
  * returns structured summary stats for the confirmation dialog.
  */
@@ -823,7 +823,7 @@ const extractTarGzToTempSync = (
     validateSqliteDatabase: false,
     validateManifest: false,
   });
-  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-data-migration-restore-'));
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-data-migration-restore-'));
 
   try {
     tar.extract({
@@ -859,7 +859,7 @@ const extractTarGzToTempSync = (
     if (!fs.existsSync(sourceRoot) || !fs.statSync(sourceRoot).isDirectory()) {
       throw new DataMigrationError(
         DataMigrationErrorCode.CorruptedArchive,
-        'Backup archive did not extract a valid LobsterAI user data directory.',
+        'Backup archive did not extract a valid novapath user data directory.',
       );
     }
     if (options.validateArchiveContent ?? true) {
@@ -886,7 +886,7 @@ const extractTarGzToTempAsync = async (
     validateManifest: options.validateArchiveContent ?? true,
   });
 
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'lobsterai-data-migration-restore-'));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'novapath-data-migration-restore-'));
   try {
     await tar.extract({
       file: tarGzPath,
@@ -918,7 +918,7 @@ const extractTarGzToTempAsync = async (
     if (!fs.existsSync(sourceRoot) || !fs.statSync(sourceRoot).isDirectory()) {
       throw new DataMigrationError(
         DataMigrationErrorCode.CorruptedArchive,
-        'Backup archive did not extract a valid LobsterAI user data directory.',
+        'Backup archive did not extract a valid novapath user data directory.',
       );
     }
     if (options.validateArchiveContent ?? true) {

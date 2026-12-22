@@ -21,7 +21,7 @@ import {
 const tempDirs: string[] = [];
 
 function createTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-session-seeder-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-session-seeder-'));
   tempDirs.push(dir);
   return dir;
 }
@@ -348,7 +348,7 @@ describe('buildLegacySessionSeedLog', () => {
 describe('seedLegacySessionsToDsh', () => {
   test('seeds legacy sessions into dsh-profile/sessions, binds dsh:<id>, leaves empty sessions for lazy bridge, and skips already-dsh sessions', () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
     const db = new Database(sqlitePath);
     db.exec(`
       CREATE TABLE cowork_sessions (
@@ -427,7 +427,7 @@ describe('seedLegacySessionsToDsh', () => {
 
   test('isolates per-session seeding failures without aborting remaining sessions', () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
     const db = new Database(sqlitePath);
     db.exec(`
       CREATE TABLE cowork_sessions (

@@ -87,7 +87,7 @@ export function preserveLegacyImBotIdentities(db: Database.Database, upgradedPro
     try {
       const stamp = path.posix.basename(JSON.parse(report.value).backupDir.replace(/\\/g, '/'));
       if (!/^\d{4}-\d{2}-\d{2}T[\d-]+Z$/.test(stamp)) return;
-      const file = path.join(upgradedProfileDir, LEGACY_OPENCLAW_BACKUP_DIR_NAME, stamp, 'lobsterai.pre-v2.sqlite');
+      const file = path.join(upgradedProfileDir, LEGACY_OPENCLAW_BACKUP_DIR_NAME, stamp, 'novapath.pre-v2.sqlite');
       if (!existsSync(file)) return;
       snapshot = new Database(file, { readonly: true, fileMustExist: true });
       identities = snapshotIdentities(snapshot);

@@ -1,5 +1,5 @@
 // Offline extractor & migrator for legacy OpenClaw plugin/search Tavily configs
-// into LobsterAI's SQLite `mcp_servers` table (`npx -y tavily-mcp@latest`).
+// into Novapath's SQLite `mcp_servers` table (`npx -y tavily-mcp@latest`).
 //
 // Zero Electron imports — directly testable under Node Vitest.
 

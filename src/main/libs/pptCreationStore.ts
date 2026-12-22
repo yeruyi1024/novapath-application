@@ -4,6 +4,7 @@ import path from 'node:path';
 
 import JSZip from 'jszip';
 
+import { OTHER_REMOTE_SERVICES } from '../../shared/config/server';
 import { emptyPptCatalog, parsePptCatalog, PptAssetKind, type PptAssetRequest, type PptCatalog, PptCreation, type PptPreparedFile } from '../../shared/pptCreation/constants';
 import { readOfficeZip } from '../office/core/officeZip';
 
@@ -67,6 +68,7 @@ export class PptCreationStore {
   private readonly entries = new Map<string, Entry>();
   constructor(private readonly options: { getEndpoint: () => string; cacheDirectory: string; download?: typeof download; now?: () => number }) {}
   getCatalog(): Promise<PptCatalog> {
+    if (!OTHER_REMOTE_SERVICES) return Promise.resolve(emptyPptCatalog());
     const endpoint = this.options.getEndpoint();
     const entry = this.entries.get(endpoint) ?? { refreshAfter: 0 };
     this.entries.set(endpoint, entry);
@@ -76,6 +78,7 @@ export class PptCreationStore {
     return entry.pending;
   }
   async getAsset(request: PptAssetRequest): Promise<PptPreparedFile> {
+    if (!OTHER_REMOTE_SERVICES) throw new Error('Remote downloads are disabled');
     if (!request || typeof request.version !== 'string' || typeof request.assetId !== 'string'
       || request.assetId.length > 100 || Boolean(request.exampleId) === Boolean(request.templateId)) throw new Error('Invalid PPT asset request');
     const endpoint = this.options.getEndpoint();

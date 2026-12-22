@@ -1,6 +1,6 @@
 // Pure Offline 6-Step Atomic OpenClaw -> DeepSeek Harness (DSH) Migrator.
 //
-// Runs BEFORE DSH boots on first launch after upgrading to LobsterAI v2.
+// Runs BEFORE DSH boots on first launch after upgrading to Novapath v2.
 // Zero OpenClaw runtime dependency — reads legacy OpenClaw files and SQLite
 // tables purely offline, snapshots SQLite before any mutation, archives every
 // incompatible/retired module into `legacy-openclaw-backup/<ts>/`, verifies
@@ -129,7 +129,7 @@ import { TrustedWriteContext, withTrustedMigrationWrite } from './remoteWriteCon
 export interface RunLegacyOpenClawMigrationOptions {
   /** Electron userData root directory. */
   userDataDir: string;
-  /** Absolute path to `lobsterai.sqlite`. */
+  /** Absolute path to `novapath.sqlite`. */
   sqlitePath: string;
   isPackaged?: boolean;
   /** Optional clock override for deterministic backup folder timestamps. */
@@ -245,7 +245,7 @@ function openLegacyOpenClawDbReadOnly(openclawDbPath: string): OpenedLegacyDb | 
 
   let tmpDir: string | null = null;
   try {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-legacy-db-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-legacy-db-'));
     const copiedDbPath = path.join(tmpDir, 'openclaw.sqlite');
     fs.copyFileSync(openclawDbPath, copiedDbPath);
     for (const suffix of ['-wal', '-shm']) {
@@ -1101,7 +1101,7 @@ export async function backfillLegacyScheduledTasksFromBackup(options: {
     return { status: 'skipped', tasksImported: 0, runsImported: 0 };
   }
 
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-cron-backfill-'));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-cron-backfill-'));
   try {
     await extractMatchingEntriesFromTarGz(archivePath, tmpDir, isCronMigrationArchiveEntry);
     const extractedStateDir = path.join(tmpDir, 'openclaw-state');
@@ -1385,7 +1385,7 @@ function legacySanitizeServerName(raw: string): string {
 
 /**
  * Compute OpenClaw's canonical operator `mcp_oauth_stores.store_key` for a
- * LobsterAI MCP server name & URL.
+ * Novapath MCP server name & URL.
  */
 export function computeLegacyMcpOAuthStoreKey(serverName: string, serverUrl: string): string {
   const serverKey = legacySafeServerKey(serverName);
@@ -1683,7 +1683,7 @@ export interface MigrateLegacyMcpOAuthTokensResult {
 
 /**
  * Migrate valid or refreshable Remote MCP OAuth tokens from OpenClaw's
- * `openclaw.sqlite` (`mcp_oauth_stores`) into LobsterAI's SQLite `kv` table
+ * `openclaw.sqlite` (`mcp_oauth_stores`) into Novapath's SQLite `kv` table
  * under `mcp.oauth.token.<server.id>`. Only reports servers in `reauthRequired`
  * when no valid/refreshable token exists or could be migrated.
  */
@@ -1844,7 +1844,7 @@ export async function backfillLegacyMcpOAuthTokensFromBackup(options: {
     return { status: 'skipped', tokensMigrated: 0, migratedServerIds: [] };
   }
 
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-mcp-oauth-backfill-'));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-mcp-oauth-backfill-'));
   try {
     await extractMatchingEntriesFromTarGz(archivePath, tmpDir, isMcpOAuthMigrationArchiveEntry);
     const extractedStateDir = path.join(tmpDir, 'openclaw-state');
@@ -1944,7 +1944,7 @@ export async function backfillLegacyTavilyFromBackup(options: {
   }
 
   const archivePath = findIncompatibleModulesArchivePath(userDataDir, db);
-  const tmpDir = archivePath ? fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-tavily-backfill-')) : null;
+  const tmpDir = archivePath ? fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-tavily-backfill-')) : null;
 
   try {
     let archivedUserPlugins: LegacyUserPluginRow[] | undefined;
@@ -2050,7 +2050,7 @@ export async function backfillLegacyDreamDiariesFromBackup(options: {
   }
 
   const workspacesDir = path.join(userDataDir, WORKSPACES_DIR_NAME);
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-dream-diary-backfill-'));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-dream-diary-backfill-'));
   try {
     const extractedEntries = await extractMatchingEntriesFromTarGz(
       archivePath,
@@ -2503,7 +2503,7 @@ const PENDING_MESSAGE_EDITS_CLEARED_KV_KEY = 'engine.migration.v2.pendingMessage
 
 /**
  * Archive (when `incompatibleEntries` is provided) and clear stale legacy
- * in-place message edit / version switch rows. LobsterAI v2 retires in-place
+ * in-place message edit / version switch rows. Novapath v2 retires in-place
  * edit recovery in favor of session forking, so uncommitted rows left over
  * from OpenClaw must be cleared to avoid leaving sessions permanently stuck.
  */
@@ -3172,7 +3172,7 @@ export function runLegacyOpenClawMigration(
       formatBackupTimestamp(now()),
     );
     fs.mkdirSync(backupDir, { recursive: true });
-    const sqliteSnapshotPath = path.join(backupDir, 'lobsterai.pre-v2.sqlite');
+    const sqliteSnapshotPath = path.join(backupDir, 'novapath.pre-v2.sqlite');
 
     // Flush WAL frames cleanly and create an exact point-in-time snapshot.
     try {

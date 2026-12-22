@@ -39,7 +39,7 @@ const DSH_PROFILE_SUBDIR = `${DSH_PROFILE_DIR_NAME}/profiles/${DSH_PROFILE_NAME}
  * Everything outside this whitelist (Chromium caches, `external-browser/`,
  * `Partitions/`, `openclaw/`, `legacy-openclaw-backup/`, `dsh-profile/logs`,
  * `dsh-profile/bin`, `dsh-profile/cache`, `dsh-profile/dsh-launcher`,
- * `dsh-profile/profiles/lobsterai/node_modules`, thumbnails, update downloads,
+ * `dsh-profile/profiles/novapath/node_modules`, thumbnails, update downloads,
  * `runtimes/`, `mcp-packages/`, etc.) is excluded automatically from backups
  * and left untouched on the target machine during restore.
  */
@@ -276,7 +276,7 @@ export const copyWhitelistedFilesSync = (
   return copied;
 };
 
-const ROLLBACK_ARCHIVE_RE = /^lobsterai-rollback-\d{8}-\d{6}\.tar\.gz$/i;
+const ROLLBACK_ARCHIVE_RE = /^novapath-rollback-\d{8}-\d{6}\.tar\.gz$/i;
 
 /**
  * Keeps only the newest `maxKeep` rollback archives under `rollbackRootPath`.

@@ -11,8 +11,8 @@ import { RemoteSyncTargetStore } from './remoteSyncTargetStore';
 
 const owner = { userId: 'user', scopeKey: 'enterprise:42' };
 const other = { userId: 'other', scopeKey: owner.scopeKey };
-const legacy = 'https://lobsterai-server-dev.inner.youdao.com';
-const production = 'https://lobsterai-server.youdao.com';
+const legacy = 'https://novapath-server-dev.inner.shilijia.xyz';
+const production = 'https://novapath-server.shilijia.xyz';
 const context = { owner, deviceId: 'desktop', environment: RemoteEnvironment.Test,
   legacyEnvironments: legacyRemoteEnvironments(RemoteEnvironment.Test, legacy) };
 const databases: Database.Database[] = [];

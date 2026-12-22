@@ -11,7 +11,7 @@ import {
 const tempDirs: string[] = [];
 
 function createTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-targz-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-targz-'));
   tempDirs.push(dir);
   return dir;
 }

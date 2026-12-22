@@ -340,7 +340,7 @@ function createEmptyStep(time: number): StepDraft {
 }
 
 /**
- * Convert legacy LobsterAI `cowork_messages` + optional continuity capsule into
+ * Convert legacy Novapath `cowork_messages` + optional continuity capsule into
  * a complete, DSH v4 relationship-valid session header + event log.
  *
  * Returns `null` when the session carries no conversational content and no

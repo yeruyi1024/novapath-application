@@ -10,7 +10,7 @@ import {
   AgentModelSelectionMode,
   DefaultAgentAvatarIcon,
   DefaultAgentProfile,
-  LegacyAgentName,
+  isLegacyMainAgentName,
   normalizeAgentAvatarIcon,
   SubagentCollaborationMode,
 } from '../shared/agent';
@@ -397,7 +397,7 @@ export class SqliteStore {
       CREATE INDEX IF NOT EXISTS idx_subagent_messages_run_id
       ON subagent_messages(run_id);
     `);
-    // Durable mapping from delegated DSH child sessions to their LobsterAI target agent IDs
+    // Durable mapping from delegated DSH child sessions to their Novapath target agent IDs
     // and direct parent DSH sessions (supporting cold resume and depth-2 history reads).
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS dsh_subagent_agent_bindings (
@@ -862,7 +862,7 @@ export class SqliteStore {
           .run(AgentId.Main, DefaultAgentProfile.Name, existingSystemPrompt, DefaultAgentAvatarIcon, now, now);
       } else {
         const normalizedName = mainAgent.name.trim();
-        const shouldUpgradeName = !normalizedName || normalizedName.toLowerCase() === LegacyAgentName.Main;
+        const shouldUpgradeName = isLegacyMainAgentName(normalizedName);
         if (shouldUpgradeName) {
           withTrustedAgentWrite(this.db, () => this.db
             .prepare('UPDATE agents SET name = ?, updated_at = ? WHERE id = ?')

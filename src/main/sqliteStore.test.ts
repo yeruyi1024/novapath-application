@@ -44,12 +44,12 @@ afterEach(() => {
 });
 
 const createTempUserDataPath = (): string => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-sqlite-store-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-sqlite-store-'));
   tempDirs.push(dir);
   return dir;
 };
 
-const createLegacyDatabase = (userDataPath: string): void => {
+const createLegacyDatabase = (userDataPath: string, mainName = 'main'): void => {
   const db = new Database(path.join(userDataPath, DB_FILENAME));
   const now = Date.now();
 
@@ -91,7 +91,7 @@ const createLegacyDatabase = (userDataPath: string): void => {
       id, name, description, system_prompt, identity, model, icon, skill_ids,
       enabled, is_default, source, preset_id, created_at, updated_at
     ) VALUES (?, ?, '', '', '', '', '', '[]', 1, ?, 'custom', '', ?, ?)`,
-  ).run('main', 'main', 1, now, now);
+  ).run('main', mainName, 1, now, now);
   db.prepare(
     `INSERT INTO agents (
       id, name, description, system_prompt, identity, model, icon, skill_ids,
@@ -247,12 +247,12 @@ test('model inheritance migration preserves legacy expert choices and survives a
   const store = await SqliteStore.create(userDataPath);
   const coworkers = new CoworkStore(store.getDatabase());
   expect(coworkers.getAgent('docs')).toMatchObject({ model: 'custom/user-choice', modelSelectionMode: AgentModelSelectionMode.Explicit });
-  coworkers.updateAgent('docs', { modelSelectionMode: AgentModelSelectionMode.Inherit, model: 'lobsterai-server/yd-fast', thinkingLevel: ModelThinkingLevel.High });
+  coworkers.updateAgent('docs', { modelSelectionMode: AgentModelSelectionMode.Inherit, model: 'novapath-server/yd-fast', thinkingLevel: ModelThinkingLevel.High });
   store.close();
 
   const reopened = await SqliteStore.create(userDataPath);
   expect(new CoworkStore(reopened.getDatabase()).getAgent('docs')).toMatchObject({
-    modelSelectionMode: AgentModelSelectionMode.Inherit, model: 'lobsterai-server/yd-fast', thinkingLevel: ModelThinkingLevel.High,
+    modelSelectionMode: AgentModelSelectionMode.Inherit, model: 'novapath-server/yd-fast', thinkingLevel: ModelThinkingLevel.High,
   });
   reopened.close();
 });
@@ -434,16 +434,21 @@ test('upgrades legacy message ordering and creates an index-backed pagination pa
   store.close();
 });
 
-test('upgrades legacy default agent name during migration', async () => {
+test.each([
+  ['main', DefaultAgentProfile.Name],
+  ['novapath', DefaultAgentProfile.Name],
+  ['Novapath', DefaultAgentProfile.Name],
+  ['My assistant', 'My assistant'],
+])('migrates built-in names without changing custom names (%s)', async (original, expected) => {
   const userDataPath = createTempUserDataPath();
-  createLegacyDatabase(userDataPath);
+  createLegacyDatabase(userDataPath, original);
 
   const store = await SqliteStore.create(userDataPath);
   const row = store.getDatabase()
     .prepare("SELECT name FROM agents WHERE id = 'main'")
     .get() as { name: string };
 
-  expect(row.name).toBe(DefaultAgentProfile.Name);
+  expect(row.name).toBe(expected);
 
   store.close();
 });

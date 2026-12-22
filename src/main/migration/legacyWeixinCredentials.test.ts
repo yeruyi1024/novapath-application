@@ -33,7 +33,7 @@ const globalFile = 'credentials/' + WeixinPlugin.Id + '/credentials.json';
 beforeEach(() => {
   dir = mkdtempSync(path.join(tmpdir(), 'weixin-upgrade-'));
   state = path.join(dir, 'openclaw', 'state');
-  db = new Database(path.join(dir, 'lobsterai.sqlite'));
+  db = new Database(path.join(dir, 'novapath.sqlite'));
   db.exec('CREATE TABLE im_config (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER)');
   bind(binding);
 });

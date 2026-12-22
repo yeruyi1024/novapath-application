@@ -5,11 +5,17 @@ import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
+// These cases exercise the optional online mode with mocked transports.
+vi.mock('../../shared/config/server', async importOriginal => ({
+  ...await importOriginal<typeof import('../../shared/config/server')>(),
+  OTHER_REMOTE_SERVICES: true,
+}));
+
 import { isRemoteExpertImageKey } from '../../shared/agent/avatar';
 import { createExpertCatalogFixture } from '../../shared/agent/expertCatalogFixture';
 import { ExpertStore } from './expertStore';
 
-const TEST_ENDPOINT = 'https://api-overmind.youdao.com/openapi/get/luna/hardware/lobsterai/test/expert-store';
+const TEST_ENDPOINT = 'https://api-overmind.shilijia.xyz/openapi/get/luna/hardware/novapath/test/expert-store';
 const PROD_ENDPOINT = TEST_ENDPOINT.replace('/test/', '/prod/');
 const CATALOG_URL = 'https://ydhardwarecommon.nosdn.127.net/fixture.json';
 const AVATAR_URL = 'https://ydhardwarecommon.nosdn.127.net/5b9dcdd34d648e2071c8998b2b09da22.webp';

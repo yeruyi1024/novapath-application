@@ -663,7 +663,7 @@ const rewriteLibraryManualSourcesTable = (
  * Rewrite stale `userData`-rooted media, attachment, and library paths across
  * `cowork_messages`, `cowork_message_versions`, `cowork_message_edits`,
  * `library_local_artifacts`, and `library_manual_sources` in a restored
- * `lobsterai.sqlite` database.
+ * `novapath.sqlite` database.
  */
 export const rewriteRestoredUserDataPathsInSqliteSync = (
   dbPath: string,

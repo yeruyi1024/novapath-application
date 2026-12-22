@@ -136,7 +136,7 @@ describe('active synchronization target working sets', () => {
     expect(f.targets.matchesEnvironment(target.targetId, alias)).toBe(true);
     expect(f.targets.matchesEnvironment(target.targetId, 'https://other-owner.example')).toBe(false);
     expect(f.targets.matchesEnvironment(target.targetId, 'https://other-device.example')).toBe(false);
-    expect(f.targets.matchesEnvironment(target.targetId, 'https://lobsterai-server-dev.inner.youdao.com')).toBe(false);
+    expect(f.targets.matchesEnvironment(target.targetId, 'https://novapath-server-dev.inner.shilijia.xyz')).toBe(false);
     for (const prefix of ['projectionMode:', 'questionProjectionMode:projectionMode:', 'retentionFence:']) expect(f.store.get(`${prefix}${JSON.stringify([target.targetId, owner.userId, owner.scopeKey, 'device-a'])}`))
       .toEqual(prefix === 'retentionFence:' ? { requestId: 'original-fence', expectedFenceVersion: '5' } : true);
   });

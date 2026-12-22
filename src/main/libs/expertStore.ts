@@ -5,8 +5,9 @@ import path from 'node:path';
 
 import { parseAgentAvatarImageUrl, RemoteExpertAvatar } from '../../shared/agent/avatar';
 import { parseExpertCatalog, parseExpertStoreManifest } from '../../shared/agent/expertCatalogValidation';
-import type { ExpertCatalog, ExpertStoreManifest } from '../../shared/agent/presets';
+import { type ExpertCatalog, ExpertCatalogSchemaVersion, type ExpertStoreManifest } from '../../shared/agent/presets';
 import { usageFailureCode, type UsageParams } from '../../shared/analytics/usage';
+import { OTHER_REMOTE_SERVICES } from '../../shared/config/server';
 
 const MAX_CATALOG_BYTES = 4 * 1024 * 1024;
 const MAX_MANIFEST_BYTES = 32 * 1024;
@@ -105,6 +106,9 @@ export class ExpertStore {
   }
 
   getCatalog(): Promise<ExpertCatalog> {
+    if (!OTHER_REMOTE_SERVICES) {
+      return Promise.resolve({ schemaVersion: ExpertCatalogSchemaVersion, version: 'local', categories: [], scenarios: [], experts: [] });
+    }
     const endpoint = this.options.getEndpoint();
     let entry = this.entries.get(endpoint);
     if (!entry) {
@@ -120,6 +124,7 @@ export class ExpertStore {
 
   /** Non-blocking lookup for desktop projection. Network and disk loads share the plaza's existing request. */
   getRemoteAvatarKeys(): ReadonlyMap<string, string> | undefined {
+    if (!OTHER_REMOTE_SERVICES) return undefined;
     const entry = this.entries.get(this.options.getEndpoint());
     if (!entry?.pending && (!entry || this.now() >= entry.refreshAfter)) {
       void this.getCatalog().catch(() => { /* load sets the retry deadline; the Agent remains usable. */ });

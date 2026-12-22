@@ -17,6 +17,7 @@ import {
 } from '../shared/agent';
 import { AgentAccessErrorCode } from '../shared/agent/constants';
 import { usesManagedPresetAvatar } from '../shared/agent/presetAvatar';
+import serviceSettings from '../shared/config/services.json';
 import {
   COWORK_MESSAGE_PAGE_SIZE,
   COWORK_SEARCH_HISTORY_MAX_MESSAGE_CONTENT_CODE_UNITS,
@@ -137,10 +138,10 @@ const serializeMessageMetadata = (metadata: CoworkMessageMetadata | null | undef
 
 // Default working directory for new users
 const getDefaultWorkingDirectory = (): string => {
-  return path.join(os.homedir(), 'lobsterai', 'project');
+  return path.join(os.homedir(), 'novapath', 'project');
 };
 
-const TASK_WORKSPACE_CONTAINER_DIR = '.lobsterai-tasks';
+const TASK_WORKSPACE_CONTAINER_DIR = '.novapath-tasks';
 
 const normalizeRecentWorkspacePath = (cwd: string): string => {
   const resolved = path.resolve(cwd);
@@ -609,7 +610,7 @@ export interface CoworkMessageMetadata {
     /** Local origin ownership survives history reconciliation and process reload. */
     usageContext?: { sessionId: string; ownerAccountKey: string; serverBaseUrl: string };
   };
-  /** User messages: credits and tokens the turn consumed on LobsterAI models. */
+  /** User messages: credits and tokens the turn consumed on Novapath models. */
   turnUsage?: CoworkTurnUsage;
   /** Server media task IDs created by this turn; prices are read from the server. */
   turnMediaTaskIds?: string[];
@@ -2926,7 +2927,7 @@ export class CoworkStore {
       timestamp: row.created_at,
       preview: getCoworkRailPreview(
         row.preview_content,
-        row.type === 'user' ? `Turn ${index + 1}` : 'LobsterAI',
+        row.type === 'user' ? `Turn ${index + 1}` : 'novapath',
         COWORK_RAIL_TOOLTIP_PREVIEW_MAX_LENGTH,
       ),
       contentLen: row.content_len,
@@ -4120,7 +4121,7 @@ export class CoworkStore {
           sessionId: row.session_id,
           title: row.title || 'Untitled',
           updatedAt: Number(row.updated_at) || 0,
-          url: `https://claude.ai/chat/${row.session_id}`,
+          url: `${serviceSettings.integrationOrigins.claude_ai}/chat/${row.session_id}`,
           human: '',
           assistant: '',
         };
@@ -4199,7 +4200,7 @@ export class CoworkStore {
       sessionId: row.id,
       title: row.title || 'Untitled',
       updatedAt: Number(row.updated_at) || 0,
-      url: `https://claude.ai/chat/${row.id}`,
+      url: `${serviceSettings.integrationOrigins.claude_ai}/chat/${row.id}`,
       human: this.getLatestMessageByType(row.id, 'user'),
       assistant: this.getLatestMessageByType(row.id, 'assistant'),
     }));

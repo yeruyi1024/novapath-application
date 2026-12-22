@@ -79,3 +79,9 @@ test('accepts editable chart workbooks but rejects macros inside them and other 
   deck.remove(embedded); deck.file('ppt/embeddings/oleObject.bin', 'object');
   await expect(validatePptAsset(await deck.generateAsync({ type: 'nodebuffer' }), PptAssetKind.Pptx)).rejects.toThrow('embedded');
 });
+
+// The original lifecycle tests exercise the online mode with simulated downloads.
+vi.mock('../../shared/config/server', async importOriginal => ({
+  ...await importOriginal<typeof import('../../shared/config/server')>(),
+  OTHER_REMOTE_SERVICES: true,
+}));

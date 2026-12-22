@@ -16,7 +16,7 @@ test('recovers only the original Weixin identity from this profile’s migration
     const stamp = '2026-11-24T02-38-05-108Z';
     const folder = path.join(dir, LEGACY_OPENCLAW_BACKUP_DIR_NAME, stamp);
     mkdirSync(folder, { recursive: true });
-    const snapshot = new Database(path.join(folder, 'lobsterai.pre-v2.sqlite'));
+    const snapshot = new Database(path.join(folder, 'novapath.pre-v2.sqlite'));
     try {
       snapshot.exec('CREATE TABLE im_config (key TEXT PRIMARY KEY, value TEXT)');
       snapshot.prepare('INSERT INTO im_config VALUES (?, ?)').run('weixin', JSON.stringify({

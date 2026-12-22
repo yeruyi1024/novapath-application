@@ -28,8 +28,8 @@ import {
 } from './sqliteMigrationSnapshot';
 
 export const CURRENT_ARCHIVE_ROOT = APP_NAME;
-export const MANIFEST_FILE_NAME = '.lobsterai-migration.json';
-export const ARCHIVE_FORMAT = 'lobsterai-data-migration';
+export const MANIFEST_FILE_NAME = '.novapath-migration.json';
+export const ARCHIVE_FORMAT = 'novapath-data-migration';
 export const ARCHIVE_ENGINE = 'dsh';
 export const ARCHIVE_FORMAT_VERSION = 3;
 export const SUPPORTED_DSH_MANIFEST_VERSIONS = new Set([2, 3]);
@@ -546,7 +546,7 @@ export const validateMigrationManifestObject = (manifest: MigrationManifest): Mi
   if (manifest.version === 1) {
     throw new DataMigrationError(
       DataMigrationErrorCode.LegacyOpenClawUnsupported,
-      'This backup was exported from the legacy OpenClaw engine and cannot be imported directly. Please upgrade LobsterAI on the original device first, then export a new backup.',
+      'This backup was exported from the legacy OpenClaw engine and cannot be imported directly. Please upgrade Novapath on the original device first, then export a new backup.',
     );
   }
   if (manifest.version === undefined || !SUPPORTED_DSH_MANIFEST_VERSIONS.has(manifest.version)) {
@@ -665,7 +665,7 @@ export interface StreamedTarInspectResult {
 /**
  * Streams through a `.tar.gz` archive in a single pass without extracting files
  * to disk: verifies gzip/tar stream integrity, validates every entry path and
- * type, and parses `.lobsterai-migration.json` directly from the stream.
+ * type, and parses `.novapath-migration.json` directly from the stream.
  */
 export const inspectTarGzStreamAsync = async (
   tarGzPath: string,
@@ -755,7 +755,7 @@ export const inspectTarGzStreamAsync = async (
   if (!root || entryCount <= 0) {
     throw new DataMigrationError(
       DataMigrationErrorCode.CorruptedArchive,
-      'Backup archive is empty or missing LobsterAI user data.',
+      'Backup archive is empty or missing novapath user data.',
     );
   }
   if (requireSqliteDatabase && !hasSqliteDatabase) {

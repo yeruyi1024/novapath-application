@@ -60,7 +60,7 @@ import {
 const tempDirs: string[] = [];
 
 function createTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-mig-v2-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-mig-v2-'));
   tempDirs.push(dir);
   return dir;
 }
@@ -74,7 +74,7 @@ afterEach(() => {
 describe('runLegacyOpenClawMigration', () => {
   test('hydrates missing expert persona files before first use and preserves edited or cleared files', () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
     const db = new Database(sqlitePath);
     db.exec("CREATE TABLE agents (id TEXT, system_prompt TEXT, identity TEXT)");
     const add = db.prepare('INSERT INTO agents VALUES (?, ?, ?)');
@@ -100,7 +100,7 @@ describe('runLegacyOpenClawMigration', () => {
 
   test('executes full 6-step offline migration, archives incompatible modules, cleans caches, and is idempotent', () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
 
     // Seed legacy SQLite tables matching production schemas.
     const db = new Database(sqlitePath);
@@ -242,7 +242,7 @@ describe('runLegacyOpenClawMigration', () => {
 
   test('skips cleanly on fresh installs with no legacy OpenClaw state', () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
     const db = new Database(sqlitePath);
     db.exec('CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER)');
     db.close();
@@ -253,7 +253,7 @@ describe('runLegacyOpenClawMigration', () => {
 
   test('migrates OpenClaw SQLite cron_jobs, task_runs, cron_run_receipts, and cowork_sessions while skipping internal jobs', () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
 
     const db = new Database(sqlitePath);
     db.exec(`
@@ -571,7 +571,7 @@ describe('runLegacyOpenClawMigration', () => {
 
   test('backfillLegacyScheduledTasksFromBackup restores missing tasks and runs idempotently for already-migrated users', async () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
 
     // Build a legacy OpenClaw state archive mimicking an already-migrated backup.
     const stagingStateDir = path.join(createTempDir(), 'openclaw-state');
@@ -632,7 +632,7 @@ describe('runLegacyOpenClawMigration', () => {
       collectDirectoryTarEntries(stagingStateDir, 'openclaw-state'),
     );
 
-    // Seed an already-migrated lobsterai.sqlite where scheduledTasksMigrated was 0.
+    // Seed an already-migrated novapath.sqlite where scheduledTasksMigrated was 0.
     const db = new Database(sqlitePath);
     db.exec('CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER)');
     const initialReport = {
@@ -641,7 +641,7 @@ describe('runLegacyOpenClawMigration', () => {
       backupDir,
       incompatibleArchivePath: path.join(backupDir, 'incompatible-modules-backup.tar.gz'),
       legacyStateArchivePath: archivePath,
-      sqliteSnapshotPath: path.join(backupDir, 'lobsterai.pre-v2.sqlite'),
+      sqliteSnapshotPath: path.join(backupDir, 'novapath.pre-v2.sqlite'),
       dismissed: true,
       summary: {
         workspacesMigrated: 1,
@@ -704,7 +704,7 @@ describe('runLegacyOpenClawMigration', () => {
 
   test('pre-seeds legacy cowork sessions into DSH v4 storage before window open and records report counts', () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
     const projectDir = path.join(userDataDir, 'project');
     fs.mkdirSync(projectDir, { recursive: true });
 
@@ -846,7 +846,7 @@ describe('runLegacyOpenClawMigration', () => {
 
       // 1. Fresh install boot check
       const freshUserData = createTempDir();
-      const freshSqlite = path.join(freshUserData, 'lobsterai.sqlite');
+      const freshSqlite = path.join(freshUserData, 'novapath.sqlite');
       const freshDb = new Database(freshSqlite);
       freshDb.exec('CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER)');
       freshDb.close();
@@ -858,7 +858,7 @@ describe('runLegacyOpenClawMigration', () => {
 
       // 2. Legacy OpenClaw -> DSH v2 upgrade migration (including old userData/dsh-runtime cleanup)
       const upgradeUserData = createTempDir();
-      const upgradeSqlite = path.join(upgradeUserData, 'lobsterai.sqlite');
+      const upgradeSqlite = path.join(upgradeUserData, 'novapath.sqlite');
       const upgradeDb = new Database(upgradeSqlite);
       upgradeDb.exec('CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER)');
       upgradeDb.prepare('INSERT INTO kv VALUES (?, ?, ?)').run('cowork.agent_engine', 'openclaw', 1);
@@ -866,7 +866,7 @@ describe('runLegacyOpenClawMigration', () => {
 
       const legacyWs = path.join(upgradeUserData, 'openclaw', 'state', 'workspace-main');
       fs.mkdirSync(legacyWs, { recursive: true });
-      fs.writeFileSync(path.join(legacyWs, 'SOUL.md'), 'LobsterAI user persona\n', 'utf8');
+      fs.writeFileSync(path.join(legacyWs, 'SOUL.md'), 'Novapath user persona\n', 'utf8');
       fs.mkdirSync(path.join(upgradeUserData, 'dsh-runtime'), { recursive: true });
       fs.writeFileSync(path.join(upgradeUserData, 'dsh-runtime', 'stale.bin'), 'stale-cache', 'utf8');
 
@@ -889,7 +889,7 @@ describe('runLegacyOpenClawMigration', () => {
 
   test('archives and clears uncommitted cowork_message_edits and pending cowork_message_version_switches during migration', async () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
 
     const db = new Database(sqlitePath);
     db.exec(`
@@ -1019,7 +1019,7 @@ describe('runLegacyOpenClawMigration', () => {
 
   test('clears leftover pending cowork_message_edits and switches on already-migrated v2 databases', () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
 
     const db = new Database(sqlitePath);
     db.exec(`
@@ -1075,7 +1075,7 @@ describe('runLegacyOpenClawMigration', () => {
 
   test('migrates legacy cowork_config.executionMode and per-session execution_mode to DSH permission presets', () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
     const openclawStateDir = path.join(userDataDir, 'openclaw', 'state');
     fs.mkdirSync(openclawStateDir, { recursive: true });
 
@@ -1116,7 +1116,7 @@ describe('runLegacyOpenClawMigration', () => {
 
   test('backfills legacy executionMode on already-migrated DB once without overwriting user-chosen preset', () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
 
     const db = new Database(sqlitePath);
     db.exec(`
@@ -1182,7 +1182,7 @@ describe('runLegacyOpenClawMigration', () => {
 
   test('migrates bare legacy workspace/ when workspace-main is absent and recursively copies nested memory/**/*.md excluding .dreams/', () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
     const db = new Database(sqlitePath);
     db.exec('CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER);');
     db.close();
@@ -1234,7 +1234,7 @@ describe('runLegacyOpenClawMigration', () => {
 
   test('prefers workspace-main over bare workspace/ when both exist', () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
     const db = new Database(sqlitePath);
     db.exec('CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER);');
     db.close();
@@ -1257,7 +1257,7 @@ describe('runLegacyOpenClawMigration', () => {
 
   test('migrates ALL (>200) active SQLite user_memories without cap, excludes deleted/stale, and preserves user_memory_sources', () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
 
     const db = new Database(sqlitePath);
     db.exec(`
@@ -1373,7 +1373,7 @@ describe('runLegacyOpenClawMigration', () => {
 
   test('backfillLegacyUserMemories recovers SQLite-only memories idempotently for already-migrated v2 DBs', () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
     const workspacesDir = path.join(userDataDir, WORKSPACES_DIR_NAME);
     const backupDir = path.join(userDataDir, LEGACY_OPENCLAW_BACKUP_DIR_NAME, '2026-11-20T01-00-00-000Z');
     fs.mkdirSync(backupDir, { recursive: true });
@@ -1417,7 +1417,7 @@ describe('runLegacyOpenClawMigration', () => {
       backupDir,
       incompatibleArchivePath: path.join(backupDir, 'incompatible-modules-backup.tar.gz'),
       legacyStateArchivePath: null,
-      sqliteSnapshotPath: path.join(backupDir, 'lobsterai.pre-v2.sqlite'),
+      sqliteSnapshotPath: path.join(backupDir, 'novapath.pre-v2.sqlite'),
       dismissed: true,
       summary: {
         workspacesMigrated: 1,
@@ -1516,7 +1516,7 @@ describe('runLegacyOpenClawMigration', () => {
 
   test('runLegacyOpenClawMigration automatically backfills legacy user_memories on already-migrated v2 DBs', () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
 
     const db = new Database(sqlitePath);
     db.exec(`
@@ -1575,7 +1575,7 @@ describe('runLegacyOpenClawMigration', () => {
 
   test('migrates DREAMS.md and dreams.md normalized to DREAMS.md and archives memory/.dreams/', async () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
 
     const db = new Database(sqlitePath);
     db.exec('CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER)');
@@ -1658,7 +1658,7 @@ describe('runLegacyOpenClawMigration', () => {
 
   test('backfillLegacyDreamDiariesFromBackup restores DREAMS.md from legacy-openclaw-state.tar.gz idempotently', async () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
 
     // Build a legacy OpenClaw state archive mimicking an earlier v2 migration backup.
     const stagingStateDir = path.join(createTempDir(), 'openclaw-state');
@@ -1720,7 +1720,7 @@ describe('runLegacyOpenClawMigration', () => {
         backupDir,
         incompatibleArchivePath: path.join(backupDir, 'incompatible-modules-backup.tar.gz'),
         legacyStateArchivePath: archivePath,
-        sqliteSnapshotPath: path.join(backupDir, 'lobsterai.pre-v2.sqlite'),
+        sqliteSnapshotPath: path.join(backupDir, 'novapath.pre-v2.sqlite'),
         dismissed: true,
         summary: {
           workspacesMigrated: 2,
@@ -1766,7 +1766,7 @@ describe('runLegacyOpenClawMigration', () => {
   test('backfillLegacyDreamDiariesFromBackup falls back to bare workspace/DREAMS.md and skips fresh installs', async () => {
     // 1. Bare workspace/DREAMS.md without workspace-main
     const upgradedDir = createTempDir();
-    const upgradedDb = new Database(path.join(upgradedDir, 'lobsterai.sqlite'));
+    const upgradedDb = new Database(path.join(upgradedDir, 'novapath.sqlite'));
     upgradedDb.exec('CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER)');
     const staging = path.join(createTempDir(), 'openclaw-state');
     fs.mkdirSync(path.join(staging, 'workspace'), { recursive: true });
@@ -1795,7 +1795,7 @@ describe('runLegacyOpenClawMigration', () => {
 
     // 2. Fresh install must skip immediately without creating workspaces.
     const freshDir = createTempDir();
-    const freshDb = new Database(path.join(freshDir, 'lobsterai.sqlite'));
+    const freshDb = new Database(path.join(freshDir, 'novapath.sqlite'));
     freshDb.exec('CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER)');
     freshDb.prepare('INSERT INTO kv VALUES (?, ?, ?)').run(
       MIGRATION_V2_COMPLETED_KV_KEY,
@@ -1813,7 +1813,7 @@ describe('runLegacyOpenClawMigration', () => {
 
   test('migrates custom skills from openclaw/state/skills and workspace-*/skills without overwriting existing SKILLs or wiping SQLite skill bindings', () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
 
     const db = new Database(sqlitePath);
     db.exec(`
@@ -1906,7 +1906,7 @@ describe('runLegacyOpenClawMigration', () => {
 
   test('retires im_config.email while preserving SKILLs/imap-smtp-email/accounts.json, .env, and skills_state', () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
 
     const db = new Database(sqlitePath);
     db.exec(`
@@ -2026,7 +2026,7 @@ describe('runLegacyOpenClawMigration', () => {
 
     // 2. Full v2 migration from user_plugins (enabled = 1).
     const userData1 = createTempDir();
-    const sqlite1 = path.join(userData1, 'lobsterai.sqlite');
+    const sqlite1 = path.join(userData1, 'novapath.sqlite');
     const db1 = new Database(sqlite1);
     db1.exec(`
       CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER);
@@ -2077,7 +2077,7 @@ describe('runLegacyOpenClawMigration', () => {
 
     // 3. Full v2 migration from openclaw.json with disabled Tavily preserves enabled = 0.
     const userData2 = createTempDir();
-    const sqlite2 = path.join(userData2, 'lobsterai.sqlite');
+    const sqlite2 = path.join(userData2, 'novapath.sqlite');
     const db2 = new Database(sqlite2);
     db2.exec('CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER)');
     db2.prepare('INSERT INTO kv VALUES (?, ?, ?)').run('cowork.agent_engine', 'openclaw', 1);
@@ -2114,7 +2114,7 @@ describe('runLegacyOpenClawMigration', () => {
 
     // 4. Existing Tavily MCP server in mcp_servers is preserved untouched (no duplicate).
     const userData3 = createTempDir();
-    const sqlite3 = path.join(userData3, 'lobsterai.sqlite');
+    const sqlite3 = path.join(userData3, 'novapath.sqlite');
     const db3 = new Database(sqlite3);
     db3.exec(`
       CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER);
@@ -2170,7 +2170,7 @@ describe('runLegacyOpenClawMigration', () => {
 
   test('backfillLegacyTavilyFromBackup restores Tavily MCP from archived incompatible-modules backup idempotently', async () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
     const backupDir = path.join(userDataDir, LEGACY_OPENCLAW_BACKUP_DIR_NAME, '2026-11-20T05-00-00Z');
     fs.mkdirSync(backupDir, { recursive: true });
 
@@ -2222,7 +2222,7 @@ describe('runLegacyOpenClawMigration', () => {
 
   test('relocates cached openclaw/mcp-packages to <userData>/mcp-packages and rewrites valid mcp_launch_resolutions rows while clearing broken ones', () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
 
     const legacyPkgDir = path.join(userDataDir, 'openclaw', 'mcp-packages', 'srv-valid-demo-mcp');
     const legacyBinPath = path.join(legacyPkgDir, 'node_modules', 'demo-mcp', 'bin.js');
@@ -2304,7 +2304,7 @@ describe('runLegacyOpenClawMigration', () => {
 
   test('migrates valid and refreshable legacy OpenClaw mcp_oauth_stores tokens and only marks unmigratable servers for reauth', () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
     const migrationNow = new Date('2026-11-21T00:00:00.000Z');
     const nowMs = migrationNow.getTime();
 
@@ -2528,7 +2528,7 @@ describe('runLegacyOpenClawMigration', () => {
 
   test('backfillLegacyMcpOAuthTokensFromBackup restores tokens from legacy-openclaw-state.tar.gz and preserves existing v2 tokens', async () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
     const now = new Date('2026-11-21T06:00:00.000Z');
     const nowMs = now.getTime();
 
@@ -2622,7 +2622,7 @@ describe('runLegacyOpenClawMigration', () => {
       backupDir,
       incompatibleArchivePath: path.join(backupDir, 'incompatible-modules-backup.tar.gz'),
       legacyStateArchivePath: archivePath,
-      sqliteSnapshotPath: path.join(backupDir, 'lobsterai.pre-v2.sqlite'),
+      sqliteSnapshotPath: path.join(backupDir, 'novapath.pre-v2.sqlite'),
       dismissed: false,
       summary: {
         workspacesMigrated: 1,
@@ -2679,7 +2679,7 @@ describe('runLegacyOpenClawMigration', () => {
 
   test('preserves external browser mode and connection settings during offline v2 migration', async () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
     const browserWebAccess = {
       displayMode: BrowserDisplayMode.External,
       networkMode: 'strict',
@@ -2756,7 +2756,7 @@ describe('runLegacyOpenClawMigration', () => {
 
   test('preserves in-app browser mode during offline v2 migration', () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
 
     const db = new Database(sqlitePath);
     db.exec('CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER)');
@@ -2801,7 +2801,7 @@ describe('runLegacyOpenClawMigration', () => {
 
   test('preserves external browser mode when backfilling a completed v2 migration', () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
 
     const db = new Database(sqlitePath);
     db.exec('CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER)');
@@ -2848,7 +2848,7 @@ describe('runLegacyOpenClawMigration', () => {
 
   test('migrates legacy xAI OAuth credential from auth-profiles.json into auth/xai-oauth.json before deleting openclaw/', () => {
     const tmp = createTempDir();
-    const sqlitePath = path.join(tmp, 'lobsterai.sqlite');
+    const sqlitePath = path.join(tmp, 'novapath.sqlite');
     const openclawState = path.join(tmp, 'openclaw', 'state');
     const mainAgentDir = path.join(openclawState, 'agents', 'main', 'agent');
     fs.mkdirSync(mainAgentDir, { recursive: true });
@@ -2903,7 +2903,7 @@ describe('runLegacyOpenClawMigration', () => {
   test('migrates legacy xAI OAuth credential from openclaw.sqlite auth_profile_store and flags reauth if unreadable', () => {
     // Part A: valid SQLite auth_profile_store
     const tmpOk = createTempDir();
-    const sqliteOk = path.join(tmpOk, 'lobsterai.sqlite');
+    const sqliteOk = path.join(tmpOk, 'novapath.sqlite');
     const stateOk = path.join(tmpOk, 'openclaw', 'state', 'state');
     fs.mkdirSync(stateOk, { recursive: true });
     const legacyDb = new Database(path.join(stateOk, 'openclaw.sqlite'));
@@ -2938,7 +2938,7 @@ describe('runLegacyOpenClawMigration', () => {
 
     // Part B: corrupted auth-profiles.json flags xai in reauthRequired
     const tmpBad = createTempDir();
-    const sqliteBad = path.join(tmpBad, 'lobsterai.sqlite');
+    const sqliteBad = path.join(tmpBad, 'novapath.sqlite');
     const badAgentDir = path.join(tmpBad, 'openclaw', 'state', 'agents', 'main', 'agent');
     fs.mkdirSync(badAgentDir, { recursive: true });
     fs.writeFileSync(path.join(badAgentDir, 'auth-profiles.json'), '{not-valid-json', 'utf8');
@@ -2958,7 +2958,7 @@ describe('runLegacyOpenClawMigration', () => {
 
   test('deferDisposableCacheCleanup skips sync cache deletion, preserves openclaw/state/media, and cleans pure caches asynchronously', async () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
     const stateDir = path.join(userDataDir, 'openclaw', 'state');
     const mediaFile = path.join(stateDir, 'media', 'outbound', 'clip.mp4');
     const compileCacheFile = path.join(stateDir, '.compile-cache', 'chunk.bin');
@@ -3028,7 +3028,7 @@ describe('runLegacyOpenClawMigration', () => {
 
   test('strips legacy OpenClaw Dreaming promotion blocks during migration and one-shot v2 cleanup', () => {
     const userDataDir = createTempDir();
-    const sqlitePath = path.join(userDataDir, 'lobsterai.sqlite');
+    const sqlitePath = path.join(userDataDir, 'novapath.sqlite');
     const db = new Database(sqlitePath);
     db.exec('CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER);');
     db.prepare('INSERT INTO kv VALUES (?, ?, ?)').run('cowork.agent_engine', 'openclaw', 1);
@@ -3069,7 +3069,7 @@ describe('runLegacyOpenClawMigration', () => {
 
     // Simulate an already-migrated v2 workspace that still has dreaming promotion noise
     const v2Dir = createTempDir();
-    const v2Db = new Database(path.join(v2Dir, 'lobsterai.sqlite'));
+    const v2Db = new Database(path.join(v2Dir, 'novapath.sqlite'));
     v2Db.exec('CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER);');
     const workspacesDir = path.join(v2Dir, WORKSPACES_DIR_NAME);
     const svc = new LobsterMemoryService(workspacesDir);

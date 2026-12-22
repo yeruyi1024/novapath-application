@@ -17,8 +17,8 @@ import {
   DSH_WRITER_LOCK_FILENAME,
   type ExperimentalDshCleanupKvPort,
   ExperimentalDshCleanupStatus,
-  stripLobsterAiFromDshProfilePatch,
-  stripLobsterAiFromLegacyDshSettings,
+  stripNovapathFromDshProfilePatch,
+  stripNovapathFromLegacyDshSettings,
 } from './legacyExperimentalDshCleanup';
 
 const tempDirs: string[] = [];
@@ -56,7 +56,7 @@ afterEach(() => {
   }
 });
 
-describe('stripLobsterAiFromDshProfilePatch', () => {
+describe('stripNovapathFromDshProfilePatch', () => {
   test('removes lobsterai-* providers and dangling agent-default-model while preserving user routes, other rows, header comments, and !!js expressions', () => {
     const input = [
       '# Managed by dsh web profile',
@@ -66,16 +66,16 @@ describe('stripLobsterAiFromDshProfilePatch', () => {
       '    timeoutMs: 30000',
       '    providers:',
       '      lobsterai-plan:',
-      '        displayName: "LobsterAI · Plan"',
-      '        apiKeyEnv: LOBSTERAI_PLAN_API_KEY',
+      '        displayName: "Novapath · Plan"',
+      '        apiKeyEnv: NOVAPATH_PLAN_API_KEY',
       '        api: openai-completions',
       '        baseURL: http://127.0.0.1:41234/v1',
       '        models:',
       '          - id: deepseek-v3',
       '            name: DeepSeek V3',
       '      lobsterai-deepseek:',
-      '        displayName: "LobsterAI · DeepSeek"',
-      '        apiKeyEnv: LOBSTERAI_DEEPSEEK_API_KEY',
+      '        displayName: "Novapath · DeepSeek"',
+      '        apiKeyEnv: NOVAPATH_DEEPSEEK_API_KEY',
       '        api: openai-completions',
       '        baseURL: https://api.deepseek.com/v1',
       '        models:',
@@ -100,7 +100,7 @@ describe('stripLobsterAiFromDshProfilePatch', () => {
       '',
     ].join('\n');
 
-    const result = stripLobsterAiFromDshProfilePatch(input);
+    const result = stripNovapathFromDshProfilePatch(input);
 
     expect(result.changed).toBe(true);
     expect(result.removedRoutes.sort()).toEqual(['lobsterai-deepseek', 'lobsterai-plan']);
@@ -122,8 +122,8 @@ describe('stripLobsterAiFromDshProfilePatch', () => {
       '  config:',
       '    providers:',
       '      lobsterai-openai:',
-      '        displayName: "LobsterAI · OpenAI"',
-      '        apiKeyEnv: LOBSTERAI_OPENAI_API_KEY',
+      '        displayName: "Novapath · OpenAI"',
+      '        apiKeyEnv: NOVAPATH_OPENAI_API_KEY',
       '        api: openai-completions',
       '        baseURL: https://api.openai.com/v1',
       '        models:',
@@ -137,7 +137,7 @@ describe('stripLobsterAiFromDshProfilePatch', () => {
       '',
     ].join('\n');
 
-    const result = stripLobsterAiFromDshProfilePatch(input);
+    const result = stripNovapathFromDshProfilePatch(input);
 
     expect(result.changed).toBe(true);
     expect(result.removedRoutes).toEqual(['lobsterai-openai']);
@@ -163,7 +163,7 @@ describe('stripLobsterAiFromDshProfilePatch', () => {
       '',
     ].join('\n');
 
-    const result = stripLobsterAiFromDshProfilePatch(input);
+    const result = stripNovapathFromDshProfilePatch(input);
 
     expect(result.changed).toBe(true);
     const rows = yaml.load(result.text) as Array<Record<string, unknown>>;
@@ -173,7 +173,7 @@ describe('stripLobsterAiFromDshProfilePatch', () => {
     ]);
   });
 
-  test('keeps user-selected non-lobsterai agent-default-model untouched', () => {
+  test('keeps user-selected non-novapath agent-default-model untouched', () => {
     const input = [
       '- id: llm-pi-ai',
       '  config:',
@@ -187,7 +187,7 @@ describe('stripLobsterAiFromDshProfilePatch', () => {
       '',
     ].join('\n');
 
-    const result = stripLobsterAiFromDshProfilePatch(input);
+    const result = stripNovapathFromDshProfilePatch(input);
 
     expect(result.changed).toBe(true);
     expect(result.clearedDefaultModel).toBe(false);
@@ -196,20 +196,20 @@ describe('stripLobsterAiFromDshProfilePatch', () => {
     expect(result.text).toContain('model: deepseek-chat');
   });
 
-  test('returns changed=false and exact original text when no lobsterai entries exist', () => {
+  test('returns changed=false and exact original text when no novapath entries exist', () => {
     const input = '# keep my inline comment\n- id: agent-default-model # inline\n  config:\n    provider: deepseek-official\n    model: deepseek-flash\n';
-    const result = stripLobsterAiFromDshProfilePatch(input);
+    const result = stripNovapathFromDshProfilePatch(input);
     expect(result.changed).toBe(false);
     expect(result.text).toBe(input);
   });
 
   test('throws on invalid YAML sequence so caller can skip without corrupting user file', () => {
-    expect(() => stripLobsterAiFromDshProfilePatch('not: a-sequence')).toThrow(/sequence/i);
+    expect(() => stripNovapathFromDshProfilePatch('not: a-sequence')).toThrow(/sequence/i);
   });
 });
 
-describe('stripLobsterAiFromLegacyDshSettings', () => {
-  test('returns text=null when removing lobsterai entries leaves legacy settings.yaml empty', () => {
+describe('stripNovapathFromLegacyDshSettings', () => {
+  test('returns text=null when removing novapath entries leaves legacy settings.yaml empty', () => {
     const input = [
       'llm-pi-ai:',
       '  providers:',
@@ -221,14 +221,14 @@ describe('stripLobsterAiFromLegacyDshSettings', () => {
       '',
     ].join('\n');
 
-    const result = stripLobsterAiFromLegacyDshSettings(input);
+    const result = stripNovapathFromLegacyDshSettings(input);
     expect(result.changed).toBe(true);
     expect(result.text).toBeNull();
     expect(result.removedRoutes).toEqual(['lobsterai-plan']);
     expect(result.clearedDefaultModel).toBe(true);
   });
 
-  test('preserves unrelated namespaces, user providers, and non-lobsterai default model', () => {
+  test('preserves unrelated namespaces, user providers, and non-novapath default model', () => {
     const input = [
       'theme:',
       '  mode: dark',
@@ -244,7 +244,7 @@ describe('stripLobsterAiFromLegacyDshSettings', () => {
       '',
     ].join('\n');
 
-    const result = stripLobsterAiFromLegacyDshSettings(input);
+    const result = stripNovapathFromLegacyDshSettings(input);
     expect(result.changed).toBe(true);
     expect(result.clearedDefaultModel).toBe(false);
     expect(result.removedRoutes).toEqual(['lobsterai-deepseek']);

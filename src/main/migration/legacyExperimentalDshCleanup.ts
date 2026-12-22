@@ -1,20 +1,20 @@
 // One-shot, non-blocking cleanup for legacy experimental DSH model configs.
 //
-// Earlier LobsterAI builds offered an experimental DeepSeek Harness workbench
+// Earlier Novapath builds offered an experimental DeepSeek Harness workbench
 // under Settings -> Experimental that ran directly against the user's shared
 // `~/.dsh` home (falling back to `<userData>/dsh` on writer lock conflict) and
-// synced LobsterAI-managed provider routes (`lobsterai-*`) plus an optional
+// synced Novapath-managed provider routes (`lobsterai-*`) plus an optional
 // `agent-default-model` override into:
 //   - `$DSH_HOME/profiles/web/cordis.patch.yml` (DSH 0.2 era)
 //   - `$DSH_HOME/settings.yaml` (DSH 0.1.x era, which standalone DSH 0.2 could
 //     also have auto-imported into any active profile under `$DSH_HOME/profiles/*`)
 //   - `$DSH_HOME/.lobsterai-dsh-writer.json` (shared-home writer lock)
 //
-// LobsterAI v2 runs DSH exclusively in its isolated App-Owned Profile
+// Novapath v2 runs DSH exclusively in its isolated App-Owned Profile
 // (`<userData>/dsh-profile`) and registers models in memory, so those persisted
 // `lobsterai-*` routes are permanently dead in standalone DSH. This module
-// surgically strips only LobsterAI-owned entries while preserving all user
-// routes, `!!js` expressions, non-LobsterAI default models, credentials,
+// surgically strips only Novapath-owned entries while preserving all user
+// routes, `!!js` expressions, non-Novapath default models, credentials,
 // plugins, and session histories.
 //
 // No Electron imports; paths and KV access are injected so everything stays
@@ -185,15 +185,15 @@ function extractLeadingCommentHeader(text: string): string {
 }
 
 /**
- * Pure removal of LobsterAI-managed provider routes (`lobsterai-*`) and any
+ * Pure removal of Novapath-managed provider routes (`lobsterai-*`) and any
  * `agent-default-model` pointing at a `lobsterai-*` route from a DSH 0.2
  * profile `cordis.patch.yml`.
  *
- * Preserves all non-LobsterAI rows, user-defined providers, `!!js` expressions,
+ * Preserves all non-Novapath rows, user-defined providers, `!!js` expressions,
  * and leading file header comments. Returns `changed: false` when nothing
- * LobsterAI-managed is present so callers avoid rewriting untouched files.
+ * Novapath-managed is present so callers avoid rewriting untouched files.
  */
-export function stripLobsterAiFromDshProfilePatch(text: string): StripDshProfilePatchResult {
+export function stripNovapathFromDshProfilePatch(text: string): StripDshProfilePatchResult {
   if (text.trim() === '') {
     return { text, changed: false, removedRoutes: [], clearedDefaultModel: false };
   }
@@ -278,15 +278,15 @@ export function stripLobsterAiFromDshProfilePatch(text: string): StripDshProfile
 }
 
 /**
- * Pure removal of LobsterAI-managed provider routes (`lobsterai-*`) and any
+ * Pure removal of Novapath-managed provider routes (`lobsterai-*`) and any
  * `agent-default-model` pointing at a `lobsterai-*` route from a legacy
  * DSH 0.1.x `$DSH_HOME/settings.yaml`.
  *
- * Returns `text: null` when removing LobsterAI entries leaves the entire YAML
+ * Returns `text: null` when removing Novapath entries leaves the entire YAML
  * map empty so the caller can delete the file cleanly instead of leaving an
  * empty `{}` document behind.
  */
-export function stripLobsterAiFromLegacyDshSettings(text: string): StripLegacyDshSettingsResult {
+export function stripNovapathFromLegacyDshSettings(text: string): StripLegacyDshSettingsResult {
   if (text.trim() === '') {
     return { text, changed: false, removedRoutes: [], clearedDefaultModel: false };
   }
@@ -529,9 +529,9 @@ async function writePreEditBackup(
 }
 
 /**
- * Surgically strip LobsterAI-managed routes and default-model overrides from a
+ * Surgically strip Novapath-managed routes and default-model overrides from a
  * single DSH home directory (e.g., `~/.dsh` or `<userData>/dsh`), preserving
- * the directory itself and all non-LobsterAI user data.
+ * the directory itself and all non-Novapath user data.
  */
 export async function cleanupExperimentalDshHome(options: {
   dshHomeDir: string;
@@ -565,7 +565,7 @@ export async function cleanupExperimentalDshHome(options: {
   }
 
   // 1. Scan all profile patches under `<dshHomeDir>/profiles/*/cordis.patch.yml`
-  //    (covers `web` written by LobsterAI 0.2 AND any other profile standalone
+  //    (covers `web` written by Novapath 0.2 AND any other profile standalone
   //    DSH 0.2 might have imported old `settings.yaml` into).
   const profilesDir = path.join(dshHomeDir, PROFILES_DIR_NAME);
   let profileEntries: fs.Dirent[] = [];
@@ -614,7 +614,7 @@ export async function cleanupExperimentalDshHome(options: {
 
           let stripped: StripDshProfilePatchResult;
           try {
-            stripped = stripLobsterAiFromDshProfilePatch(currentText);
+            stripped = stripNovapathFromDshProfilePatch(currentText);
           } catch (parseError) {
             const message = parseError instanceof Error ? parseError.message : String(parseError);
             result.warnings.push(`skipped unreadable profile patch ${patchPath}: ${message}`);
@@ -670,7 +670,7 @@ export async function cleanupExperimentalDshHome(options: {
 
           let stripped: StripLegacyDshSettingsResult;
           try {
-            stripped = stripLobsterAiFromLegacyDshSettings(currentText);
+            stripped = stripNovapathFromLegacyDshSettings(currentText);
           } catch (parseError) {
             const message = parseError instanceof Error ? parseError.message : String(parseError);
             result.warnings.push(`skipped unreadable legacy settings ${settingsPath}: ${message}`);
@@ -801,7 +801,7 @@ function formatBackupTimestamp(date: Date): string {
 /**
  * Run the one-shot, idempotent async cleanup of legacy experimental DSH model
  * configuration across both `~/.dsh` and `<userData>/dsh` (preserving the
- * directories themselves and all non-LobsterAI user data), and remove the
+ * directories themselves and all non-Novapath user data), and remove the
  * obsolete `dsh_config` KV key from SQLite.
  */
 export async function cleanupLegacyExperimentalDsh(
