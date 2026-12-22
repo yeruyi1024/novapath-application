@@ -104,7 +104,7 @@ const createHarness = (options: {
     getSessionKey: () => harness.owner,
     isTurnActive: () => harness.active === true,
     isTraceOwnedByCurrentAccount: () => harness.traceOwnedByCurrentAccount === true,
-    buildServerUrl: pathWithQuery => `https://server.test${pathWithQuery}&keyfrom=lobsterai`,
+    buildServerUrl: pathWithQuery => `https://server.test${pathWithQuery}&keyfrom=novapath`,
     getTraceStats: traceId => (harness.statsByTrace ? harness.statsByTrace[traceId] ?? null : harness.stats),
     emitTurnUsage: event => events.push(event),
     captureSessionAccess: options.captureSessionAccess,
@@ -136,7 +136,7 @@ describe('CoworkTurnUsageService', () => {
     await harness.service.settleLatestTurn(SESSION_ID);
 
     expect(harness.fetchWithAuth).toHaveBeenCalledWith(
-      `https://server.test/api/usage/llm-traces/${TRACE_ID}?since=1790000000000&keyfrom=lobsterai`,
+      `https://server.test/api/usage/llm-traces/${TRACE_ID}?since=1790000000000&keyfrom=novapath`,
       expect.objectContaining({ method: 'GET' }),
     );
     expect(harness.events.map(event => event.turnUsage?.status)).toEqual([
@@ -453,7 +453,7 @@ describe('CoworkTurnUsageService', () => {
 
     expect(harness.claimNativeRunTurnUsage).toHaveBeenCalledWith(['run-1']);
     expect(harness.fetchWithAuth).toHaveBeenCalledWith(
-      `https://server.test/api/usage/llm-traces/${TRACE_ID}?since=1790000000000&mediaTaskIds=7&keyfrom=lobsterai`,
+      `https://server.test/api/usage/llm-traces/${TRACE_ID}?since=1790000000000&mediaTaskIds=7&keyfrom=novapath`,
       expect.anything(),
     );
     expect(harness.message.metadata).toMatchObject({
@@ -576,8 +576,8 @@ describe('CoworkTurnUsageService', () => {
     await harness.service.settleLatestTurn(SESSION_ID);
 
     expect(harness.fetchWithAuth.mock.calls.map(call => call[0])).toEqual([
-      `https://server.test/api/usage/llm-traces/${TRACE_ID}?since=1790000000000&mediaTaskIds=7&keyfrom=lobsterai`,
-      `https://server.test/api/usage/llm-traces/${RELATED_TRACE_ID}?since=1790000000000&keyfrom=lobsterai`,
+      `https://server.test/api/usage/llm-traces/${TRACE_ID}?since=1790000000000&mediaTaskIds=7&keyfrom=novapath`,
+      `https://server.test/api/usage/llm-traces/${RELATED_TRACE_ID}?since=1790000000000&keyfrom=novapath`,
     ]);
     expect(harness.message.metadata?.turnUsage).toMatchObject({
       traceId: TRACE_ID,
@@ -604,7 +604,7 @@ describe('CoworkTurnUsageService', () => {
     expect(harness.message.metadata?.turnUsage).toMatchObject({ status: CoworkTurnUsageStatus.Failed });
   });
 
-  test('skips turns that made no LobsterAI model requests', async () => {
+  test('skips turns that made no Novapath model requests', async () => {
     const harness = createHarness();
     harness.stats = null;
 

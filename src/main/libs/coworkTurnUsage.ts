@@ -101,7 +101,7 @@ type TurnUsageObservation = Pick<CoworkTurnUsage, 'observedCompletedRequests' | 
 
 /**
  * Settles the credits and token usage of a Cowork turn from the
- * lobsterai-server ledger and stores it on the turn's user message.
+ * novapath-server ledger and stores it on the turn's user message.
  */
 export class CoworkTurnUsageService {
   private readonly inFlight = new Map<string, {
@@ -143,7 +143,7 @@ export class CoworkTurnUsageService {
     const stats = this.getTurnTraceStats(trace);
     if ((!stats || stats.billableCandidates === 0) && !message.metadata?.turnMediaTaskIds?.length) {
       console.debug(
-        `[TurnUsage] skipped session ${sessionId}: trace ${trace.traceId} made no billable LobsterAI model requests.`,
+        `[TurnUsage] skipped session ${sessionId}: trace ${trace.traceId} made no billable novapath model requests.`,
       );
       return;
     }

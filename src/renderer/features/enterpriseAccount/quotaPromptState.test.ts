@@ -257,7 +257,7 @@ describe('resolveActiveEnterpriseQuotaSignal', () => {
     reason: EnterpriseQuotaReason.MemberMonthlyQuotaExhausted,
   };
   const serverModel = {
-    providerKey: ProviderName.LobsteraiServer,
+    providerKey: ProviderName.NovapathServer,
     isServerModel: true,
   };
 

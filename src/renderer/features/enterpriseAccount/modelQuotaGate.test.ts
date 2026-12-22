@@ -4,24 +4,24 @@ import { describe, expect, test } from 'vitest';
 import { EnterpriseQuotaReason } from '../../../shared/enterpriseAccount/constants';
 import {
   resolveBlockingEnterpriseQuotaReason,
-  usesLobsterAIServerQuota,
+  usesNovapathServerQuota,
 } from './modelQuotaGate';
 
 const quotaReason = EnterpriseQuotaReason.MemberMonthlyQuotaExhausted;
 
-describe('usesLobsterAIServerQuota', () => {
+describe('usesNovapathServerQuota', () => {
   test('identifies server models by flag or provider key', () => {
-    expect(usesLobsterAIServerQuota({
+    expect(usesNovapathServerQuota({
       providerKey: ProviderName.OpenAI,
       isServerModel: true,
     })).toBe(true);
-    expect(usesLobsterAIServerQuota({
-      providerKey: ProviderName.LobsteraiServer,
+    expect(usesNovapathServerQuota({
+      providerKey: ProviderName.NovapathServer,
     })).toBe(true);
   });
 
   test('identifies a user-configured model as independent from server quota', () => {
-    expect(usesLobsterAIServerQuota({
+    expect(usesNovapathServerQuota({
       providerKey: ProviderName.Qwen,
       isServerModel: false,
     })).toBe(false);
@@ -29,9 +29,9 @@ describe('usesLobsterAIServerQuota', () => {
 });
 
 describe('resolveBlockingEnterpriseQuotaReason', () => {
-  test('keeps the quota gate for LobsterAI server models', () => {
+  test('keeps the quota gate for Novapath server models', () => {
     expect(resolveBlockingEnterpriseQuotaReason(quotaReason, {
-      providerKey: ProviderName.LobsteraiServer,
+      providerKey: ProviderName.NovapathServer,
       isServerModel: true,
     })).toBe(quotaReason);
   });
@@ -49,7 +49,7 @@ describe('resolveBlockingEnterpriseQuotaReason', () => {
 
   test('does not gate any model when enterprise quota is available', () => {
     expect(resolveBlockingEnterpriseQuotaReason(null, {
-      providerKey: ProviderName.LobsteraiServer,
+      providerKey: ProviderName.NovapathServer,
       isServerModel: true,
     })).toBeNull();
   });

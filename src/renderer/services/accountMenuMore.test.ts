@@ -10,14 +10,14 @@ const menu: AccountMenuMoreState = {
       key: 'billing',
       label: '账单与发票',
       labelEn: 'Billing & invoices',
-      url: 'https://lobsterai.youdao.com/portal#/subscription',
+      url: 'https://ai.shilijia.xyz/portal#/subscription',
     },
     {
       kind: 'link',
       key: 'redemption',
       label: '兑换中心',
       labelEn: '',
-      url: 'https://lobsterai.youdao.com/portal#/profile/redemption',
+      url: 'https://ai.shilijia.xyz/portal#/profile/redemption',
     },
   ],
 };

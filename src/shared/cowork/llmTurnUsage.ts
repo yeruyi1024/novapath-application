@@ -1,22 +1,22 @@
 import { CoworkTurnOutcome, getCoworkTurnOutcome } from './turnOutcome';
 
 /**
- * Per-turn LLM usage (credits, tokens, request count) for LobsterAI package
+ * Per-turn LLM usage (credits, tokens, request count) for Novapath package
  * models, and the W3C trace context that ties every model request of a turn
- * from the client logs to lobsterai-server logs and its usage ledger.
+ * from the client logs to novapath-server logs and its usage ledger.
  */
 
 /** W3C trace context header OpenClaw attaches to each model request. */
 export const LLM_TRACEPARENT_HEADER = 'traceparent';
-/** Server-side trace id echoed by lobsterai-server's proxy responses. */
+/** Server-side trace id echoed by novapath-server's proxy responses. */
 export const LOBSTER_SERVER_TRACE_ID_HEADER = 'x-lobster-trace-id';
-/** lobsterai-server endpoint that summarizes one turn's usage by trace id. */
+/** novapath-server endpoint that summarizes one turn's usage by trace id. */
 export const LLM_TRACE_USAGE_API_PATH = '/api/usage/llm-traces';
 /**
  * Local token proxy route where the model-routing plugin reports the trace of
  * each run OpenClaw starts itself (IM, cron). Mirrored in that plugin.
  */
-export const NATIVE_RUN_LLM_TRACE_PROXY_PATH = '/lobsterai/native-run-llm-traces';
+export const NATIVE_RUN_LLM_TRACE_PROXY_PATH = '/novapath/native-run-llm-traces';
 
 export const CoworkTurnUsageStatus = {
   /** The turn finished and its summary is being fetched. */

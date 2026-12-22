@@ -16,7 +16,7 @@ const billing = {
   key: 'billing',
   label: '账单与发票',
   labelEn: 'Billing & invoices',
-  url: 'https://lobsterai.youdao.com/portal#/subscription',
+  url: 'https://ai.shilijia.xyz/portal#/subscription',
 };
 const billingLink = { kind: 'link', ...billing };
 
@@ -63,7 +63,7 @@ describe('normalizeAccountMenuMore', () => {
       items: [
         billing,
         { ...billing },
-        { ...billing, key: 'http', url: 'http://lobsterai.youdao.com' },
+        { ...billing, key: 'http', url: 'http://ai.shilijia.xyz' },
         { ...billing, key: 'script', url: 'javascript:alert(1)' },
         { ...billing, key: 'file', url: 'file:///etc/passwd' },
         { ...billing, key: 'nolabel', label: ' ' },
@@ -84,7 +84,7 @@ describe('normalizeAccountMenuMore', () => {
           labelEn: 'Legal',
           children: [
             { ...billing, key: 'privacy' },
-            { ...billing, key: 'unsafe', url: 'http://lobsterai.youdao.com' },
+            { ...billing, key: 'unsafe', url: 'http://ai.shilijia.xyz' },
             { key: 'nested', label: '嵌套', children: [billing] },
           ],
         },

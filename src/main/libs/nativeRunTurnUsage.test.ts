@@ -109,7 +109,7 @@ describe('nativeRunTurnUsage', () => {
     configureUsageTitleReporter((_id, title) => { if (title) titles.push(title); });
     const report = {
       runId: 'heartbeat', trigger: 'heartbeat', messageProvider: 'webchat',
-      sessionKey: 'agent:main:lobsterai:desktop-session:heartbeat',
+      sessionKey: 'agent:main:novapath:desktop-session:heartbeat',
     };
     // An older runtime must not overwrite the parent task's attribution.
     expect(recordNativeRunLlmTrace({ ...report, traceId: TRACE_A })).toBe(false);

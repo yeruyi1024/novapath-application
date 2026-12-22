@@ -72,7 +72,7 @@ export function classifyCapability(
   getMcpServerNames?: () => Iterable<string>,
 ): UsageParams & { capabilityKind: string } {
   const normalized = name.toLowerCase();
-  if (/^lobsterai_(image|video)_generate$/.test(normalized))
+  if (/^novapath_(image|video)_generate$/.test(normalized))
     return { capabilityKind: CapabilityKind.Media, toolName: normalized };
   const record = input && typeof input === 'object' ? (input as Record<string, unknown>) : {};
   const file = record.path ?? record.file_path;

@@ -30,7 +30,8 @@ const unavailableEntry: StartupCreditCampaignEntry = {
   label: '',
 };
 
-let entrySnapshot = unresolvedEntry;
+// novapath does not mount the upstream campaign host.
+let entrySnapshot = unavailableEntry;
 const listeners = new Set<() => void>();
 
 export function setStartupCreditCampaignEntry(

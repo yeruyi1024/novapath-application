@@ -40,6 +40,7 @@ import {
 
 interface TurnUsageChipProps {
   userMessageId: string;
+  startedAt?: number;
   turnUsage: CoworkTurnUsage;
   durationMs: number | null;
 }
@@ -50,7 +51,7 @@ const COPIED_RESET_MS = 2000;
 const POPOVER_GAP_PX = 8;
 const POPOVER_BOUNDARY_MARGIN_PX = 12;
 
-const TurnUsageChip: React.FC<TurnUsageChipProps> = ({ userMessageId, turnUsage, durationMs }) => {
+const TurnUsageChip: React.FC<TurnUsageChipProps> = ({ userMessageId, startedAt, turnUsage, durationMs }) => {
   const sessionId = useSelector((state: RootState) => state.cowork.currentSession?.id ?? null);
   const enterpriseContext = useSelector(selectEnterpriseAccountContext);
   const [open, setOpen] = useState(false);
@@ -192,10 +193,15 @@ const TurnUsageChip: React.FC<TurnUsageChipProps> = ({ userMessageId, turnUsage,
 
   const handleOpenDetails = async () => {
     if (!canOpenDetails) return;
-    const url = isEnterprise && enterpriseContext
-      ? getEnterpriseMemberProfileUrl(enterpriseContext.enterpriseId) : getPortalTurnUsageUrl(turnUsage.traceId);
     try {
-      await window.electron.shell.openExternal(url);
+      const url = isEnterprise && enterpriseContext
+        ? getEnterpriseMemberProfileUrl(enterpriseContext.enterpriseId)
+        : getPortalTurnUsageUrl(startedAt, turnUsage.updatedAt);
+      const result = await window.electron.shell.openExternal(url);
+      if (!result.success) {
+        setDetailsFailed(true);
+        return;
+      }
       setOpen(false);
     } catch {
       setDetailsFailed(true);

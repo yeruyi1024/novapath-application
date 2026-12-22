@@ -15,7 +15,7 @@ import { CapabilityUsageStore, makeUsageKey } from './capabilityUsageStore';
 const tempDirs: string[] = [];
 
 function createTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lobsterai-cap-usage-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'novapath-cap-usage-'));
   tempDirs.push(dir);
   return dir;
 }
