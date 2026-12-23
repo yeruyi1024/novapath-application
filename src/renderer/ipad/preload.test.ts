@@ -1,6 +1,7 @@
-import { ApiFormat } from '@shared/providers/constants';
+import { ApiFormat, OpenClawProviderId } from '@shared/providers/constants';
 import { afterEach, expect, test, vi } from 'vitest';
 
+import { PayloadKind, ScheduleKind, SessionTarget, TaskStatus, WakeMode } from '../../scheduledTask/constants';
 import { messageCapabilities } from '../components/cowork/messageCapabilities';
 import { filterVisibleSettingsTabs, SETTINGS_TAB_ORDER, SettingsTabId } from '../components/settings/settingsTabs';
 
@@ -85,4 +86,30 @@ test('workspace selection dispatches preview and external opening through the re
   expect(await request('shareDocument', path)).toBe(true);
   expect(postMessage).toHaveBeenCalledWith({ action: 'shareDocument', payload: path });
   expect((await bridge.shell.openExternal('https://example.org')).success).toBe(true);
+});
+
+test('a scheduled run reaches the same native chat, records a report and clears its notice', async () => {
+  const { bridge, postMessage } = await boot({
+    restore: { success: true, user: { userId: 31 } }, load: [], save: true, chat: { text: 'answer' },
+  });
+  await bridge.auth.getUser();
+  const api = bridge.scheduledTasks;
+  const created = await api.create({
+    name: 'test', description: '', enabled: true, sessionTarget: SessionTarget.Isolated, wakeMode: WakeMode.Now,
+    payload: { kind: PayloadKind.AgentTurn, message: 'test input', model: OpenClawProviderId.NovapathServer + '/sample' },
+    schedule: { kind: ScheduleKind.At, at: new Date(Date.now() + 60000).toISOString() },
+  });
+  const id = created.task!.id;
+  expect((await api.runManually(id)).success).toBe(true);
+  await vi.waitFor(async () => expect((await api.listRuns(id)).runs?.[0]?.status).toBe(TaskStatus.Success));
+  const run = (await api.listRuns(id)).runs![0];
+  expect(run.summary).toBe('answer');
+  expect((await bridge.cowork.getSession(run.sessionId!)).session?.scheduledTaskId).toBe(id);
+  expect(postMessage.mock.calls.find(([call]) => call.action === 'chat')?.[0].payload).toMatchObject({
+    model: 'sample', messages: [{ role: 'user', content: 'test input' }],
+  });
+  expect(await api.runNotices()).toHaveLength(1);
+  expect(await api.runNotices([run.id])).toHaveLength(0);
+  expect((await api.delete(id, { deleteSessions: true })).success).toBe(true);
+  expect((await bridge.cowork.getSession(run.sessionId!)).success).toBe(false);
 });

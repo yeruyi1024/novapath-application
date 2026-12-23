@@ -5,7 +5,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSelector } from 'react-redux';
 
 import { ShortcutAction } from '../config';
-import { supportsDesktopTools } from '../ipad/platform';
 import { agentService } from '../services/agent';
 import { coworkService } from '../services/cowork';
 import {
@@ -883,12 +882,12 @@ const Sidebar: React.FC<SidebarProps> = ({
               </span>
             )}
           </button>
-          {supportsDesktopTools() && <>
           <button
             type="button"
             onClick={() => {
               reportSidebarAction('open_scheduled_tasks', { activeView, isCollapsed });
               setIsSearchOpen(false);
+              closeDrawer();
               onShowScheduledTasks();
             }}
             className={activeView === MainView.ScheduledTasks ? activeSidebarNavItemClassName : sidebarNavItemClassName}
@@ -938,6 +937,7 @@ const Sidebar: React.FC<SidebarProps> = ({
               const destination = destinations[view];
               reportSidebarAction(destination.action, { activeView, isCollapsed });
               setIsSearchOpen(false);
+              closeDrawer();
               destination.navigate();
             }}
           />
@@ -946,6 +946,7 @@ const Sidebar: React.FC<SidebarProps> = ({
             onClick={() => {
               reportSidebarAction('open_library', { activeView, isCollapsed });
               setIsSearchOpen(false);
+              closeDrawer();
               onShowLibrary();
             }}
             className={activeView === MainView.Library ? activeSidebarNavItemClassName : sidebarNavItemClassName}
@@ -956,7 +957,6 @@ const Sidebar: React.FC<SidebarProps> = ({
             />
             <span className="min-w-0 truncate">{i18nService.t('librarySidebarTitle')}</span>
           </button>
-          </>}
           {visiblePluginPanels.map((panel) => {
             const panelKey = getDshPluginPanelKey(panel);
             const isPanelActive =

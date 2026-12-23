@@ -2,14 +2,19 @@ import './layout.css';
 
 import { AppUpdateStatus } from '@shared/appUpdate/constants';
 import type { ListWorkspaceDirectoryRequest } from '@shared/artifactPreview/blankDocument';
+import { type AccountOwnerUser, resolveAccountOwnerUserId } from '@shared/auth/accountOwner';
 import { AuthLoginFailureReason } from '@shared/auth/constants';
 import { ApiFormat } from '@shared/providers/constants';
 
+import { PayloadKind } from '../../scheduledTask/constants';
 import { createAccessController } from './access';
 import { createAgentStore } from './agents';
-import { patch, removeAgentTasks, sessions, switchAccount } from './chat';
+import { chatBusy, patch, removeAgentTasks, removeScheduled, sessions, startScheduled, switchAccount } from './chat';
+import { importDocument, library, selectLibrary } from './library';
 import { channel, chatDelta, documentActions, expired, request } from './native';
 import { IPAD_PLATFORM } from './platform';
+import { createSchedules } from './schedules';
+import { selectSkills, skills } from './skills';
 
 declare const __IPAD_VERSION__: string;
 
@@ -23,7 +28,7 @@ const store = {
 
 const access = createAccessController(() => store.get('privacy_agreed'));
 expired.subscribe(() => {
-  agents.select();
+  selectOwner();
   access.expire();
   void switchAccount(false);
 });
@@ -42,7 +47,45 @@ const ui = Object.fromEntries([
 ].map(tab => [`settings.${tab}`, 'hide']));
 
 const agents = createAgentStore(localStorage, removeAgentTasks);
+let ready = false;
+const schedules = createSchedules(localStorage, {
+  busy: () => !ready || chatBusy(),
+  start: async task => {
+    if (task.payload.kind !== PayloadKind.AgentTurn) return {};
+    const result = await startScheduled(task.id, agents.forSession({ title: task.name, agentId: task.agentId ?? undefined,
+      prompt: task.payload.message, modelOverride: task.payload.model }));
+    return { sessionId: result.session?.id, error: result.error };
+  },
+  stop: sessions.stopSession,
+  remove: removeScheduled,
+});
+function selectOwner(user?: AccountOwnerUser) {
+  const owner = resolveAccountOwnerUserId(user) ?? undefined;
+  ready = false;
+  agents.select(user);
+  selectSkills(owner);
+  selectLibrary(owner);
+  schedules.select(owner);
+}
+sessions.onStreamComplete(async ({ sessionId }) => {
+  const { session } = await sessions.getSession(sessionId);
+  const last = session?.messages[session.messages.length - 1];
+  schedules.finish(sessionId, last?.metadata?.isThinking ? undefined : last?.content);
+});
+sessions.onStreamError(({ sessionId, error }) => schedules.finish(sessionId, undefined, error));
+if (typeof document !== 'undefined') {
+  const tick = async () => {
+    if (document.hidden || (await access.read()).blocked) return;
+    await schedules.tick()?.catch(() => {
+      void import('../services/i18n').then(({ i18nService }) => window.dispatchEvent(
+        new CustomEvent('app:showToast', { detail: i18nService.t('ipadSaveError') })));
+    });
+  };
+  document.addEventListener('visibilitychange', tick);
+  window.setInterval(tick, 5000);
+}
 const bridge = {
+  scheduledTasks: schedules.api, skills, library,
   migrationV2: { getReport: async () => null }, kits: { listInstalled: async () => ({ success: true, installed: {} }) },
   platform: IPAD_PLATFORM,
   store,
@@ -64,8 +107,9 @@ const bridge = {
     getUser: async () => {
       const result = await request('restore');
       const authenticated = Boolean(result.success && result.user);
-      agents.select(authenticated ? result.user : undefined);
+      selectOwner(authenticated ? result.user : undefined);
       await switchAccount(authenticated);
+      ready = authenticated;
       access.setAuthenticated(authenticated);
       return result;
     },
@@ -78,16 +122,18 @@ const bridge = {
     exchange: async (code: string) => {
       const result = await request('exchange', code);
       const authenticated = Boolean(result.success && result.user);
-      agents.select(authenticated ? result.user : undefined);
+      selectOwner(authenticated ? result.user : undefined);
       await switchAccount(authenticated);
+      ready = authenticated;
       access.setAuthenticated(authenticated);
       return result;
     },
     cancelLogin: async () => ({ success: await request('cancelLogin') }),
     logout: async () => {
+      ready = false;
       await request('stop');
       await request('logout');
-      agents.select();
+      selectOwner();
       access.logout();
       await switchAccount(false);
       return { success: true };
@@ -110,7 +156,7 @@ const bridge = {
   artifact: {
     listWorkspaceDirectory: (options: ListWorkspaceDirectoryRequest) => request('listWorkspace', options),
   },
-  dialog: { selectFile: () => request('pickDocument') },
+  dialog: { selectFile: importDocument },
   shell: {
     openExternal: async (url: string) => ({ success: await request('open', url) }),
     openPath: async (path: string) => {
@@ -120,8 +166,6 @@ const bridge = {
   },
   autoLaunch: disabled, quitConfirmation: disabled, preventSleep: disabled,
   openaiCodexOAuth: { status: signedOut }, xaiOAuth: { status: signedOut, onDeviceCode: subscribe },
-  skills: { list: async () => ({ success: true, skills: [] }), onChanged: subscribe },
-  library: { onChanged: subscribe },
   mcp: { onChanged: subscribe, onCliConnectProgress: subscribe, list: async () => ({ success: true, servers: [] }) },
   remote: { onChanged: subscribe },
   im: { onMessageReceived: subscribe, onStatusChange: subscribe },

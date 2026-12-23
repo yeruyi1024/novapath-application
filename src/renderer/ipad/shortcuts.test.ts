@@ -12,7 +12,8 @@ test('only offers shortcuts that can run inside the iPad renderer', () => {
   expect(supportsShortcut(ShortcutAction.NextAgent)).toBe(true);
   expect(supportsShortcut(ShortcutAction.OpenSettingsShortcuts)).toBe(true);
   expect(supportsShortcut(ShortcutAction.OpenSettingsModel)).toBe(false);
-  expect(supportsShortcut(ShortcutAction.OpenSkills)).toBe(false);
+  expect(supportsShortcut(ShortcutAction.OpenSkills)).toBe(true);
+  expect(supportsShortcut(ShortcutAction.OpenScheduledTasks)).toBe(true);
   expect(supportsShortcut(ShortcutAction.VoiceInput)).toBe(false);
   vi.stubGlobal('window', { electron: { platform: 'darwin' } });
   expect(supportsShortcut(ShortcutAction.VoiceInput)).toBe(true);
