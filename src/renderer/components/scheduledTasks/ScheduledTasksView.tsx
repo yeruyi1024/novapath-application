@@ -228,7 +228,7 @@ const ScheduledTasksView: React.FC<ScheduledTasksViewProps> = ({
       className="relative z-10 flex flex-col bg-background h-full"
     >
       {/* Header */}
-      <div className="draggable flex h-12 items-center justify-between px-4 border-b border-border shrink-0">
+      <div className="draggable flex h-[52px] items-center justify-between px-4 border-b border-border shrink-0">
         <div className="flex items-center space-x-3 h-8">
           {isSidebarCollapsed && !isWindows && (
             <div className={`non-draggable flex items-center gap-1 ${isMac ? MAC_TRAFFIC_LIGHT_INSET_CLASS : ''}`}>
@@ -267,7 +267,7 @@ const ScheduledTasksView: React.FC<ScheduledTasksViewProps> = ({
       {/* Keep the description, search, and creation action in one responsive toolbar. */}
       {showTabs ? (
         <div className="flex-1 min-h-0 overflow-y-auto [scrollbar-gutter:stable]">
-          <div className="mx-auto w-full max-w-[1120px] px-8 py-6">
+          <div className="mx-auto w-full max-w-[1016px] px-4 py-7 sm:px-9">
             <div className="space-y-4">
               {/* Sticky toolbar: description + search + New Task + tabs */}
               <div

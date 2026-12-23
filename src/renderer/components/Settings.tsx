@@ -5208,7 +5208,7 @@ const Settings: React.FC<SettingsProps> = ({
       onClose={guardedClose}
       onEscape={handleEscape}
       overlayClassName="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4"
-      className="w-[calc(100vw-1.5rem)] min-w-0 sm:w-[85vw] max-w-[1200px]"
+      className="w-[calc(100vw-1.5rem)] min-w-0 sm:w-[95vw] max-w-[1160px]"
     >
       <SkinPresentationScope
         enabled
@@ -5217,7 +5217,7 @@ const Settings: React.FC<SettingsProps> = ({
         onClick={handleSettingsClick}
       >
         {/* Left sidebar */}
-        <div className="w-[220px] shrink-0 flex flex-col bg-surface-raised border-r border-border rounded-l-2xl overflow-y-auto">
+        <div className="w-[clamp(168px,20vw,220px)] shrink-0 flex flex-col bg-[var(--lobster-sidebar-bg)] border-r border-border rounded-l-2xl overflow-y-auto">
           <div className="px-5 pt-5 pb-3">
             <h2 className={`${SETTINGS_PAGE_TITLE_TEXT} font-semibold text-foreground`}>{i18nService.t('settings')}</h2>
           </div>
@@ -5227,7 +5227,7 @@ const Settings: React.FC<SettingsProps> = ({
                 key={tab.key}
                 type="button"
                 onClick={() => handleTabChange(tab.key)}
-                className={`flex items-center gap-3 px-3 py-2 rounded-lg ${SETTINGS_NAV_TEXT} font-medium transition-colors text-left ${
+                className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg ${SETTINGS_NAV_TEXT} font-normal transition-colors text-left ${
                   activeTab === tab.key
                     ? 'bg-[var(--lobster-sidebar-item-hover)] text-foreground'
                     : 'text-secondary hover:bg-[var(--lobster-sidebar-item-hover)] hover:text-foreground'

@@ -35,12 +35,12 @@ export default {
     extend: {
       boxShadow: {
         subtle: '0 1px 2px rgba(0,0,0,0.05)',
-        card: '0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04)',
+        card: 'var(--lobster-shadow-card)',
         elevated: '0 4px 12px rgba(0,0,0,0.1), 0 1px 3px rgba(0,0,0,0.04)',
-        modal: '0 8px 30px rgba(0,0,0,0.16), 0 2px 8px rgba(0,0,0,0.08)',
-        popover: '0 4px 20px rgba(0,0,0,0.12), 0 1px 4px rgba(0,0,0,0.05)',
+        modal: 'var(--lobster-shadow-modal)',
+        popover: 'var(--lobster-shadow-popover)',
         // Wide, faint halo for the prompt composer on the white canvas.
-        composer: '0 4px 16px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.03)',
+        composer: 'var(--lobster-shadow-composer)',
         'glow-accent': '0 0 20px var(--lobster-primary-muted)',
       },
       keyframes: {

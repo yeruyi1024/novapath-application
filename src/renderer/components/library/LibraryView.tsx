@@ -1711,7 +1711,7 @@ const LibraryViewContent: React.FC<LibraryViewProps> = ({
       data-skin-management-page="true"
       className="relative z-10 flex h-full min-h-0 flex-col bg-background text-foreground"
     >
-      <div className="draggable flex h-12 shrink-0 items-center border-b border-border px-4">
+      <div className="draggable flex h-[52px] shrink-0 items-center border-b border-border px-4">
         {isSidebarCollapsed && !isWindows && (
           <div className={`non-draggable mr-2 flex items-center gap-1 ${isMac ? MAC_TRAFFIC_LIGHT_INSET_CLASS : ''}`}>
             <button type="button" onClick={onToggleSidebar} aria-label={i18nService.t('expand')} className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-secondary hover:bg-surface-raised">
@@ -1778,7 +1778,7 @@ const LibraryViewContent: React.FC<LibraryViewProps> = ({
               sitesReadOnly={sitesReadOnly}
             />
           ) : (
-        <div className="mx-auto w-full max-w-[1120px] px-4 py-6 sm:px-8">
+        <div className="mx-auto w-full max-w-[1016px] px-4 py-6 sm:px-8">
           <div
             data-skin-management-toolbar="true"
             className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b border-border bg-background pb-3 pt-1"

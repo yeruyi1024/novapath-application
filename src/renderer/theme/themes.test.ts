@@ -25,11 +25,11 @@ describe('theme tokens and generated CSS', () => {
     const light = themeMap.get('classic-light');
     const dark = themeMap.get('classic-dark');
 
-    expect(light?.tokens['primary']).toBe('#3B82F6');
+    expect(light?.tokens['primary']).toBe('#3B63F6');
     expect(light?.tokens['action']).toBe('#1A1A1A');
     expect(light?.tokens['action-foreground']).toBe('#FFFFFF');
 
-    expect(dark?.tokens['primary']).toBe('#3B82F6');
+    expect(dark?.tokens['primary']).toBe('#7B9EFF');
     expect(dark?.tokens['action']).toBe('#F4F4F5');
     expect(dark?.tokens['action-foreground']).toBe('#0F1117');
   });

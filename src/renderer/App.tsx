@@ -59,7 +59,7 @@ import { ScheduledTasksView } from './components/scheduledTasks';
 import { OpenRunConversation } from './components/scheduledTasks/RunFollowUp';
 import Settings, { type SettingsOpenOptions } from './components/Settings';
 import { SettingsTabId } from './components/settings/settingsTabs';
-import Sidebar from './components/Sidebar';
+import Sidebar, { DEFAULT_SIDEBAR_WIDTH } from './components/Sidebar';
 import { SkillsAndConnectorsView, SkillsConnectorsSection } from './components/skillsAndConnectors';
 import SkinBackdrop, { SkinBackdropVariant } from './components/skin/SkinBackdrop';
 import SkinPresentationScope from './components/skin/SkinPresentationScope';
@@ -257,7 +257,7 @@ const App: React.FC = () => {
     ...DEFAULT_SIDEBAR_TASK_FILTER,
     showScheduled: localStorage.getItem(ScheduledVisibilityKey) !== String(false),
   }));
-  const [sidebarWidth, setSidebarWidth] = useState(260);
+  const [sidebarWidth, setSidebarWidth] = useState(DEFAULT_SIDEBAR_WIDTH);
   const [appUpdateState, setAppUpdateState] = useState<AppUpdateRuntimeState>({
     status: AppUpdateStatus.Idle,
     source: null,

@@ -83,7 +83,7 @@ const SkillsAndConnectorsView: React.FC<SkillsAndConnectorsViewProps> = ({
       data-skin-management-page="true"
       className="relative z-10 flex-1 flex flex-col bg-background h-full"
     >
-      <div className="draggable flex h-12 items-center px-4 border-b border-border shrink-0">
+      <div className="draggable flex h-[52px] items-center px-4 border-b border-border shrink-0">
         {isSidebarCollapsed && !isWindows && (
           <div className={`non-draggable mr-3 flex items-center gap-1 ${isMac ? MAC_TRAFFIC_LIGHT_INSET_CLASS : ''}`}>
             <button
@@ -136,7 +136,7 @@ const SkillsAndConnectorsView: React.FC<SkillsAndConnectorsViewProps> = ({
       </div>
 
       <div ref={scrollContainerRef} className="flex-1 overflow-y-auto min-h-0 [scrollbar-gutter:stable]">
-        <div className="mx-auto w-full max-w-[1120px] px-8 py-6">
+        <div className="mx-auto w-full max-w-[1016px] px-4 py-7 sm:px-9">
           {activeSection === SkillsConnectorsSection.Kits ? (
             <KitsManager onTryAsking={onTryAsking} onUseKit={onUseKit} />
           ) : activeSection === SkillsConnectorsSection.Connectors ? (

@@ -106,21 +106,21 @@ interface SidebarProps {
   hideLogin?: boolean;
 }
 
-const DEFAULT_SIDEBAR_WIDTH = 260;
+export const DEFAULT_SIDEBAR_WIDTH = 242;
 const MIN_SIDEBAR_WIDTH = 220;
 const MAX_SIDEBAR_WIDTH = 420;
 const SIDEBAR_COLLAPSE_TRANSITION_MS = 200;
 
 const normalizeAgentId = (agentId?: string | null) => agentId?.trim() || AgentId.Main;
 const sidebarNavItemBaseClassName =
-  'group w-full inline-flex min-h-[34px] py-1 items-center gap-2.5 rounded-[10px] px-2.5 text-left text-[length:var(--lobster-text-sidebarCompact)] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35';
+  'group w-full inline-flex min-h-[31px] py-1 items-center gap-2 rounded-lg px-2 text-left text-[length:var(--lobster-text-sidebarCompact)] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35';
 const sidebarNavItemClassName =
   `${sidebarNavItemBaseClassName} font-normal text-foreground/90 hover:bg-[var(--lobster-sidebar-item-hover)] hover:text-foreground`;
 const activeSidebarNavItemClassName =
   `${sidebarNavItemBaseClassName} font-medium text-foreground bg-[var(--lobster-sidebar-item-hover)]`;
 const sidebarNavIconClassName =
-  'h-[17px] w-[17px] shrink-0 text-foreground/65 transition-colors group-hover:text-foreground';
-const activeSidebarNavIconClassName = 'h-[17px] w-[17px] shrink-0 text-foreground';
+  'h-4 w-4 shrink-0 text-foreground/65 transition-colors group-hover:text-foreground';
+const activeSidebarNavIconClassName = 'h-4 w-4 shrink-0 text-current';
 const sidebarBottomIconButtonClassName =
   `inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-secondary transition-colors hover:bg-[var(--lobster-sidebar-item-hover)] hover:text-foreground ${SIDEBAR_HEADER_BUTTON_FOCUS_CLASS_NAME}`;
 
@@ -270,7 +270,6 @@ const Sidebar: React.FC<SidebarProps> = ({
   const agentScrollContainerRef = useRef<HTMLDivElement>(null);
   const isWindows = window.electron.platform === 'win32';
   const isMac = window.electron.platform === 'darwin';
-  const showHeaderRow = !isWindows;
   const isWindowFullscreen = useIsWindowFullscreen();
   const toggleSidebarShortcutHint = useShortcutHint(ShortcutAction.ToggleSidebar);
   const newChatShortcutHint = useShortcutHint(ShortcutAction.NewChat);
@@ -799,14 +798,14 @@ const Sidebar: React.FC<SidebarProps> = ({
         }}
       >
       <div className="pt-2.5 pb-2.5">
-        {showHeaderRow && (
-          <div
-            // When left-aligned, 13px (not 12px) puts the toggle icon's drawn edge in line
-            // with the nav icons below, whose artwork sits about 1.6px further in.
-            className={`draggable sidebar-header-drag h-8 flex items-center ${
-              alignHeaderStart ? 'justify-start gap-0.5 pl-[13px] pr-2.5' : 'justify-end gap-0.5 px-2.5'
-            }`}
-          >
+        <div className={`draggable sidebar-header-drag flex h-8 items-center pr-1 ${isMac && !isWindowFullscreen ? 'pl-[calc(76px/var(--app-zoom,1))]' : 'pl-4'}`}>
+          <div className="flex min-w-0 flex-1 items-center gap-1 [container-type:inline-size]">
+            <img src="novapath-mark.svg" alt="" draggable={false} className="h-6 w-6 shrink-0 [@container_(max-width:108px)]:size-5" />
+            <span className="truncate text-[17px] font-semibold tracking-tight text-foreground [@container_(max-width:108px)]:text-[14px] [@container_(max-width:84px)]:hidden">
+              {i18nService.t('coworkWelcome')}
+            </span>
+          </div>
+          <div className="flex shrink-0 items-center gap-0.5">
             {!isWindows && (
               <>
                 <Tooltip
@@ -845,9 +844,8 @@ const Sidebar: React.FC<SidebarProps> = ({
               </>
             )}
           </div>
-        )}
-        {/* Keep the highlighted nav item clear of the icon row above it; Windows has no row here. */}
-        <div className={`${showHeaderRow ? 'mt-2.5' : 'mt-[6px]'} space-y-0.5 px-2.5`}>
+        </div>
+        <div className="mt-3.5 space-y-0.5 px-[9px]">
           <button
             type="button"
             data-onboarding-target="new-task"
@@ -856,7 +854,7 @@ const Sidebar: React.FC<SidebarProps> = ({
               onNewChat();
             }}
             className={isNewTaskViewActive
-              ? activeSidebarNavItemClassName
+              ? `${sidebarNavItemBaseClassName} bg-primary-muted font-medium text-primary hover:bg-primary/15`
               : `${sidebarNavItemBaseClassName} font-medium text-foreground/90 hover:bg-[var(--lobster-sidebar-item-hover)] hover:text-foreground`}
             aria-current={isNewTaskViewActive ? 'page' : undefined}
           >
