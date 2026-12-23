@@ -83,6 +83,8 @@ export const CODE_FONT_SIZE_MIGRATION_VERSION = 1;
 // find in conversation gets its own Cmd/Ctrl+F action.
 export const SHORTCUTS_MIGRATION_VERSION = 1;
 
+export const ARTIFACT_PANEL_ENABLED = false;
+
 // Bump to force-reset stored artifactAutoPreviewEnabled to the current default
 // one more time. hydrateStoredConfig persists the applied version, so each
 // version resets at most once and later user choices survive upgrades.

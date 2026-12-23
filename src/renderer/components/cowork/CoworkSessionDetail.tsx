@@ -38,7 +38,7 @@ import {
 import { CoworkSteerDelivery } from '../../../shared/cowork/steer';
 import { classifyWaitingNotificationKind, WaitingNotificationKind } from '../../../shared/notifications/constants';
 import { ShareDeploymentCandidateSource } from '../../../shared/shareDeployment/constants';
-import { resolveArtifactAutoPreviewEnabled, ShortcutAction } from '../../config';
+import { ARTIFACT_PANEL_ENABLED, resolveArtifactAutoPreviewEnabled, ShortcutAction } from '../../config';
 import { EnterpriseQuotaPrompt } from '../../features/enterpriseAccount/components/EnterpriseQuotaPrompt';
 import {
   findCurrentEnterpriseQuotaSignal,
@@ -2344,7 +2344,7 @@ const CoworkSessionDetail: React.FC<CoworkSessionDetailProps> = ({
   }, [getConversationControlAnalyticsParams]);
 
   // ─── Artifact detection ─────────────────────────────────────────────
-  const isPanelOpen = useSelector((state: RootState) => selectIsPanelOpen(state, sessionId));
+  const isPanelOpen = useSelector((state: RootState) => ARTIFACT_PANEL_ENABLED && selectIsPanelOpen(state, sessionId));
   const panelWidth = useSelector(selectPanelWidth);
   const [shouldRenderArtifactPanel, setShouldRenderArtifactPanel] = useState(isPanelOpen);
   const [isArtifactPanelVisible, setIsArtifactPanelVisible] = useState(isPanelOpen);
@@ -6862,7 +6862,7 @@ const CoworkSessionDetail: React.FC<CoworkSessionDetailProps> = ({
     if (!completedStreamingTurn && !appendedCompletedTurn) return;
 
     if (getAutoPreviewHandledTurnIds(sessionId).has(latestAssistantTurn.id)) return;
-    if (!artifactAutoPreviewEnabled) {
+    if (!ARTIFACT_PANEL_ENABLED || !artifactAutoPreviewEnabled) {
       clearAutoPreviewArtifactSettleTimer();
       setCurrentAutoPreviewPendingTurnId(null);
       return;
@@ -6887,7 +6887,7 @@ const CoworkSessionDetail: React.FC<CoworkSessionDetailProps> = ({
       return;
     }
 
-    if (!artifactAutoPreviewEnabled) {
+    if (!ARTIFACT_PANEL_ENABLED || !artifactAutoPreviewEnabled) {
       clearAutoPreviewArtifactSettleTimer();
       setCurrentAutoPreviewPendingTurnId(null);
       return;
@@ -7419,7 +7419,7 @@ const CoworkSessionDetail: React.FC<CoworkSessionDetailProps> = ({
 
   return (
     <ArtifactFileShareProvider sessionId={currentSession.id}>
-    <MarkdownLinkOpenerContext.Provider value={markdownLinkOpener}>
+    <MarkdownLinkOpenerContext.Provider value={ARTIFACT_PANEL_ENABLED ? markdownLinkOpener : null}>
       <div className="flex-1 flex flex-col h-full overflow-hidden">
       {/* Header — spans full width */}
       <div
@@ -7535,7 +7535,7 @@ const CoworkSessionDetail: React.FC<CoworkSessionDetailProps> = ({
                       onOpenWorkingDirectory={sessionWorkingDirectory
                         ? () => { void openWorkspaceDirectoryInSystem(sessionWorkingDirectory); }
                         : undefined}
-                      onOpenWorkspaceFiles={sessionWorkingDirectory ? handleOpenArtifactFileListTab : undefined}
+                      onOpenWorkspaceFiles={ARTIFACT_PANEL_ENABLED && sessionWorkingDirectory ? handleOpenArtifactFileListTab : undefined}
                     />
                   </div>
                 )}
@@ -7832,39 +7832,41 @@ const CoworkSessionDetail: React.FC<CoworkSessionDetailProps> = ({
               </button>
             </Tooltip>
           )}
-          <Tooltip
-            portal
-            content={(
-              <span className="inline-flex items-center gap-1.5">
-                <span>{toggleArtifactPanelLabel}</span>
-                {toggleArtifactPanelShortcutHint && (
-                  <span className="rounded bg-white/15 px-1 py-0.5 text-[10px] leading-none text-white/80">
-                    {toggleArtifactPanelShortcutHint}
-                  </span>
-                )}
-              </span>
-            )}
-            position={TooltipPosition.Bottom}
-            align={TooltipAlign.End}
-            delay={300}
-            bubbleClassName={TOOLTIP_DARK_BUBBLE_CLASS_NAME}
-            className="non-draggable shrink-0"
-          >
-            <button
-              type="button"
-              onClick={handleToggleArtifactPanel}
-              className="non-draggable relative h-8 w-8 inline-flex items-center justify-center rounded-lg text-secondary hover:bg-surface-raised transition-colors"
-              aria-label={toggleArtifactPanelLabel}
-            >
-              <ArtifactPanelIcon className="h-4 w-4" open={isPanelOpen} />
-              {hasUnreadAgentBrowserActivity && (
-                <span
-                  className="absolute right-1 top-1 h-2 w-2 rounded-full bg-primary ring-2 ring-background"
-                  aria-hidden="true"
-                />
+          {ARTIFACT_PANEL_ENABLED && (
+            <Tooltip
+              portal
+              content={(
+                <span className="inline-flex items-center gap-1.5">
+                  <span>{toggleArtifactPanelLabel}</span>
+                  {toggleArtifactPanelShortcutHint && (
+                    <span className="rounded bg-white/15 px-1 py-0.5 text-[10px] leading-none text-white/80">
+                      {toggleArtifactPanelShortcutHint}
+                    </span>
+                  )}
+                </span>
               )}
-            </button>
-          </Tooltip>
+              position={TooltipPosition.Bottom}
+              align={TooltipAlign.End}
+              delay={300}
+              bubbleClassName={TOOLTIP_DARK_BUBBLE_CLASS_NAME}
+              className="non-draggable shrink-0"
+            >
+              <button
+                type="button"
+                onClick={handleToggleArtifactPanel}
+                className="non-draggable relative h-8 w-8 inline-flex items-center justify-center rounded-lg text-secondary hover:bg-surface-raised transition-colors"
+                aria-label={toggleArtifactPanelLabel}
+              >
+                <ArtifactPanelIcon className="h-4 w-4" open={isPanelOpen} />
+                {hasUnreadAgentBrowserActivity && (
+                  <span
+                    className="absolute right-1 top-1 h-2 w-2 rounded-full bg-primary ring-2 ring-background"
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+            </Tooltip>
+          )}
         </div>
       </div>
 
