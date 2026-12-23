@@ -58,11 +58,11 @@
       "usageDetailsUrl": "https://gateway.ai.shilijia.xyz/usage-logs/common"
     },
     "development": {
-      "apiBaseUrl": "http://127.0.0.1:3000",
-      "loginUrl": "http://127.0.0.1:3000/sign-in",
-      "usageOverviewUrl": "http://127.0.0.1:3000/dashboard/overview",
-      "rechargeUrl": "http://127.0.0.1:3000/wallet",
-      "usageDetailsUrl": "http://127.0.0.1:3000/usage-logs/common"
+      "apiBaseUrl": "http://192.168.0.23:3000",
+      "loginUrl": "http://192.168.0.23:3000/sign-in",
+      "usageOverviewUrl": "http://192.168.0.23:3000/dashboard/overview",
+      "rechargeUrl": "http://192.168.0.23:3000/wallet",
+      "usageDetailsUrl": "http://192.168.0.23:3000/usage-logs/common"
     }
   },
   "_功能路径说明": "桌面端可选业务路径按开关和 HTTP 方法单独放行。图片和视频共用默认策略及任务路径，具体类型由主进程校验。:taskId 仅匹配单段任务编号。",
