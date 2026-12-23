@@ -2015,7 +2015,7 @@ contextBridge.exposeInMainWorld('electron', {
       ipcRenderer.invoke(CoworkIpcChannel.SetMediaPreference, owner, type, preference) as Promise<MediaPreferenceResult>,
     getModels: (type: 'image' | 'video') =>
       ipcRenderer.invoke(CoworkIpcChannel.GetMediaModels, type) as Promise<{ success: boolean; models?: unknown[]; error?: string }>,
-    getTaskStatus: (taskId: number, type: 'image' | 'video') =>
+    getTaskStatus: (taskId: string | number, type: 'image' | 'video') =>
       ipcRenderer.invoke('media:getTaskStatus', taskId, type) as Promise<{ success: boolean; task?: unknown; error?: string }>,
   },
   feishu: {

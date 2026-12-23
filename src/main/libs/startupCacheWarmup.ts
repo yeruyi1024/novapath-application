@@ -88,7 +88,7 @@ export async function runStartupCacheWarmup(deps: StartupCacheWarmupDeps): Promi
     })(),
     (async () => {
       try {
-        const url = appendKeyfromQuery(`${serverBaseUrl}/api/models/available`);
+        const url = appendKeyfromQuery(`${serverBaseUrl}/api/agent/v1/models`);
         const resp = await fetchWithAuth(url, {
           headers: buildServerModelCapabilityHeaders(clientVersion),
           signal: AbortSignal.timeout(WARMUP_TIMEOUT),

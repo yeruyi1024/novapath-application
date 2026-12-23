@@ -231,6 +231,7 @@ import { LogIpc } from '../shared/logExport/constants';
 import { McpAuthMode } from '../shared/mcp/auth';
 import { McpIpcChannel } from '../shared/mcp/constants';
 import { ConfirmationBehavior, MediaConfirmationGrant, MediaConfirmationKind, MediaConfirmationReason } from '../shared/media/confirmation';
+import { fetchAgentMedia, isAgentContent } from './libs/agentMedia';
 import { ImageProcessingOperation, MEDIA_V2_TASKS_PATH, MediaDeliveryStatus, MediaProtocol, MediaTaskPhase, MediaTaskStatus, TERMINAL_MEDIA_TASK_STATUSES } from '../shared/media/constants';
 import { type MediaPreference, MediaType } from '../shared/media/defaultPolicy';
 import { MediaDefaultsProtocol } from '../shared/media/defaultPolicy';
@@ -2781,7 +2782,7 @@ const getDshBootstrap = (): DshBootstrap => {
         // Resolve virtual Novapath Plan presets (yd-fast / yd-ultra) to their
         // concrete backing model via `/api/models/<id>/resolve`, matching
         // desktop chat preset selection so IM and scheduled-task turns never
-        // send raw virtual model IDs to `/api/proxy/v1/chat/completions`.
+        // send raw virtual model IDs to `/api/agent/v1/chat/completions`.
         if (selection.provider === OpenClawProviderId.NovapathServer) {
           const presetId = parseModelPresetModelId(selection.model);
           if (presetId) {
@@ -6332,7 +6333,9 @@ if (!gotTheLock) {
   const fetchWithAuth = async (url: string, options?: RequestInit, transport?: AuthFetch): Promise<Response> => {
     const requestAuthSessionKey = getAuthSessionKey();
     const requestEnterpriseSession = captureEnterpriseAuthSessionSnapshot();
-    const response = await authSessionManager.fetchWithAuth(url, options, transport);
+    const response = url.startsWith(getServerApiBaseUrl() + '/api/media/')
+      ? await fetchAgentMedia((target, init) => authSessionManager.fetchWithAuth(target, init, transport), getServerApiBaseUrl(), url, options)
+      : await authSessionManager.fetchWithAuth(url, options, transport);
     if (
       requestEnterpriseSession
       // A successful asset can itself be a JSON file; never clone/parse its byte stream as an API envelope.
@@ -7095,7 +7098,7 @@ if (!gotTheLock) {
     const requestAccountGeneration = authAccountGeneration;
     const requestAccountScope = getCurrentMediaAccountScope();
     const serverBaseUrl = getServerApiBaseUrl();
-    const url = appendKeyfromQuery(`${serverBaseUrl}/api/models/available`);
+    const url = appendKeyfromQuery(`${serverBaseUrl}/api/agent/v1/models`);
     console.log(`[Auth:getModels] requesting available models at ${url}`);
     const { data, responseAuthState, fromTestConfig } = await requestServerModelCatalog({
       request: () => fetchWithAuth(url, {
@@ -7559,42 +7562,17 @@ if (!gotTheLock) {
           return cached && fs.existsSync(cached.filePath) ? cached.filePath : undefined;
         });
         if (!isRequestAccountCurrent()) return staleAccountResult();
-        const response = await fetchWithAuth(serverBaseUrl + '/api/media/images/watermark/erase', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ source }),
-          signal: request.signal ? AbortSignal.any([request.signal, AbortSignal.timeout(150_000)]) : AbortSignal.timeout(150_000),
+        request.signal?.throwIfAborted();
+        if (sessionId && turnUserMessageId && getCoworkStore().getLatestUserMessage(sessionId)?.id !== turnUserMessageId) {
+          return imageConfirmationFailure({ behavior: ConfirmationBehavior.Deny, reason: MediaConfirmationReason.Interrupted }, t);
+        }
+        return getMcpRuntime().executeMediaGeneration({
+          ...request,
+          args: {
+            action: MediaGenerationAction.Generate, imageOperation: ImageProcessingOperation.EraseWatermark,
+            image: source, prompt: args.prompt || 'Remove the watermark and preserve the original image.', model: args.model, filename: args.filename,
+          },
         });
-        if (!isRequestAccountCurrent()) return staleAccountResult();
-        if (!response.ok) throw new Error(t('mediaWatermarkEraseUnavailable'));
-        const body = await response.json() as {
-          code: number; message?: string; data?: { url?: string; error?: { reason?: string } };
-        };
-        if (!isRequestAccountCurrent() || serverBaseUrl !== getServerApiBaseUrl()) return staleAccountResult();
-        if (body.code === 4000 && body.data?.error?.reason === 'WATERMARK_TEMPLATE_MISMATCH') {
-          request.signal?.throwIfAborted();
-          if (sessionId && turnUserMessageId && getCoworkStore().getLatestUserMessage(sessionId)?.id !== turnUserMessageId) {
-            return imageConfirmationFailure({ behavior: ConfirmationBehavior.Deny, reason: MediaConfirmationReason.Interrupted }, t);
-          }
-          // Reuse the same tool call for model selection, credit approval, accounting and task recovery.
-          // The model edit has a distinct operation, so it cannot re-enter the template check.
-          const result = await getMcpRuntime().executeMediaGeneration({
-            ...request,
-            args: {
-              action: MediaGenerationAction.Generate, imageOperation: ImageProcessingOperation.EraseWatermark,
-              image: source, prompt: args.prompt, model: args.model, filename: args.filename,
-            },
-          });
-          return { ...result, content: [{ type: 'text', text: t('mediaWatermarkTemplateMismatch') }, ...result.content] };
-        }
-        if (body.code !== 0 || !body.data?.url?.startsWith('https://')) {
-          throw new Error(body.message || t('mediaWatermarkEraseUnavailable'));
-        }
-        const asset = { type: MediaType.Image, url: body.data.url, filename: typeof args.filename === 'string' ? args.filename : undefined };
-        if (!isRequestAccountCurrent()) return staleAccountResult();
-        const result = ownerSessionId ? await persistGeneratedImages(ownerSessionId, [asset]) : null;
-        if (!isRequestAccountCurrent()) return staleAccountResult();
-        const saved = result?.saved[0];
-        return { content: [{ type: 'text', text: saved ? formatPersistedImageLink(saved, t('mediaImageSavedToRecovery')) : asset.url }],
-          details: { status: MediaTaskStatus.Succeeded, assets: [saved ?? asset] } };
       } catch (error) {
         return { content: [{ type: 'text', text: error instanceof Error ? error.message : t('mediaWatermarkEraseUnavailable') }], isError: true };
       }
@@ -7605,8 +7583,8 @@ if (!gotTheLock) {
     const prompt = typeof args.prompt === 'string' ? args.prompt : '';
     const explicitModel = canonicalizeMediaModelId(typeof args.model === 'string' ? args.model : '');
     const resolvedModelFromSelection = tool === MediaGenerationTool.Image
-      ? canonicalizeMediaModelId(selection?.imageModelId || selection?.modelId || '')
-      : canonicalizeMediaModelId(selection?.videoModelId || selection?.modelId || '');
+      ? canonicalizeMediaModelId(selection?.imageModelId || (!selection?.videoModelId && selection?.modelId) || '')
+      : canonicalizeMediaModelId(selection?.videoModelId || (!selection?.imageModelId && selection?.modelId) || '');
     let selectedModel = explicitModel || resolvedModelFromSelection;
     let selectedModelSource = explicitModel ? 'tool' : resolvedModelFromSelection ? 'selection' : 'none';
 
@@ -7891,7 +7869,7 @@ if (!gotTheLock) {
         };
       }
 
-      if (action === MediaGenerationAction.Cancel && tool === MediaGenerationTool.Video) {
+      if (action === MediaGenerationAction.Cancel && (tool === MediaGenerationTool.Video || tool === MediaGenerationTool.Image)) {
         const taskId = args.taskId as string;
         if (!taskId) {
           console.warn('[MediaGeneration] blocked cancel request because taskId was missing.');
@@ -7937,7 +7915,7 @@ if (!gotTheLock) {
       }
       const imageOperation = mediaType === 'image' && typeof args.imageOperation === 'string' ? args.imageOperation : undefined;
       if (imageOperation) {
-        const supported = modelCapability.supportedImageOperations?.includes(imageOperation);
+        const supported = !modelCapability.supportedImageOperations || modelCapability.supportedImageOperations.includes(imageOperation);
         if (!supported) return { content: [{ type: 'text', text: t('mediaImageProcessingUnavailable') }], isError: true };
         if (imageOperation === ImageProcessingOperation.Erase && !prompt.trim()) {
           return { content: [{ type: 'text', text: t('mediaImageEraseTargetRequired') }], isError: true };
@@ -8203,7 +8181,7 @@ if (!gotTheLock) {
       if (mediaType === 'video' && request.signal?.aborted) {
         return videoConfirmationFailure({ behavior: ConfirmationBehavior.Deny, reason: MediaConfirmationReason.Interrupted }, t);
       }
-      const requestBody = JSON.stringify({ ...generateReq, ...(useDurableTasks ? { mediaType } : {}) });
+      const requestBody = JSON.stringify({ ...generateReq, ...(useDurableTasks ? { mediaType, agentV1: true } : {}) });
       const intent = useDurableTasks && sessionId ? getMediaTaskStore().beginIntent({
         callKey: `${sessionId}:${request.context.toolCallId}`,
         ownerAccountKey: requestAccountScope.ownerAccountKey,
@@ -9012,7 +8990,9 @@ if (!gotTheLock) {
         cwd: edit && composesImageEditLocally(edit.operation) ? await imageEditing.downloadDirectory(edit) : cwd,
         recoveryDirectory: edit ? undefined : path.join(app.getPath('userData'), 'generated-images', sessionId),
         assets: pendingAssets,
-        fetchAsset: url => session.defaultSession.fetch(url, { signal: AbortSignal.timeout(120_000) }),
+        fetchAsset: url => isAgentContent(url, getServerApiBaseUrl())
+          ? fetchWithAuth(url, { signal: AbortSignal.timeout(120_000), redirect: 'error' })
+          : session.defaultSession.fetch(url, { signal: AbortSignal.timeout(120_000) }),
       });
       for (const saved of result.saved) {
         persistedGeneratedImageAssetsByUrl.set(`${sessionId}:${mediaSourceKey(saved.originalUrl || saved.url)}`, saved);
@@ -9065,7 +9045,9 @@ if (!gotTheLock) {
       const result = await persistGeneratedVideoAssets({
         cwd,
         assets: pendingAssets,
-        fetchAsset: url => session.defaultSession.fetch(url, { signal: AbortSignal.timeout(120_000) }),
+        fetchAsset: url => isAgentContent(url, getServerApiBaseUrl())
+          ? fetchWithAuth(url, { signal: AbortSignal.timeout(120_000), redirect: 'error' })
+          : session.defaultSession.fetch(url, { signal: AbortSignal.timeout(120_000) }),
       });
       for (const saved of result.saved) {
         persistedGeneratedVideoAssetsByUrl.set(`${sessionId}:${mediaSourceKey(saved.originalUrl || saved.url)}`, saved);
@@ -10851,7 +10833,7 @@ if (!gotTheLock) {
     }
   });
 
-  ipcMain.handle('media:getTaskStatus', async (_event, taskId: number, type: 'image' | 'video') => {
+  ipcMain.handle('media:getTaskStatus', async (_event, taskId: string | number, type: 'image' | 'video') => {
     try {
       if (type !== 'image' && type !== 'video') {
         console.warn('[Media:getTaskStatus] rejected invalid media type');

@@ -3,9 +3,9 @@
   "_开关说明": "desktopFeatures 为桌面端独立功能开关。更改后重启，发布需重新构建。开启功能仍需配置对应服务和网络白名单。otherRemoteServices 仅供移动端兼容。",
   "desktopFeatures": {
     "_imageGeneration": "图片生成、图像创作示例和 PPT 封面生图",
-    "imageGeneration": false,
+    "imageGeneration": true,
     "_videoGeneration": "视频生成",
-    "videoGeneration": false,
+    "videoGeneration": true,
     "_pptCatalog": "远程幻灯片模板（不影响本地制作）",
     "pptCatalog": false,
     "_expertPlaza": "专家广场",
@@ -68,12 +68,12 @@
   "_功能路径说明": "桌面端可选业务路径按开关和 HTTP 方法单独放行。图片和视频共用默认策略及任务路径，具体类型由主进程校验。:taskId 仅匹配单段任务编号。",
   "featureApiPaths": {
     "imageGeneration": {
-      "GET": ["/api/media/images/models", "/api/media/images/tasks/:taskId"],
-      "POST": ["/api/media/images/generate", "/api/media/images/watermark/erase"]
+      "GET": ["/api/agent/v1/images/tasks/:taskId", "/api/agent/v1/images/tasks/:taskId/content", "/api/media/images/models", "/api/media/images/tasks/:taskId"],
+      "POST": ["/api/agent/v1/images/generations", "/api/agent/v1/images/edits", "/api/agent/v1/images/tasks/:taskId/cancel", "/api/media/images/generate", "/api/media/images/watermark/erase"]
     },
     "videoGeneration": {
-      "GET": ["/api/media/videos/models", "/api/media/videos/tasks/:taskId"],
-      "POST": ["/api/media/videos/generate", "/api/media/videos/tasks/:taskId/cancel"]
+      "GET": ["/api/agent/v1/videos/:taskId", "/api/agent/v1/videos/:taskId/content", "/api/agent/v1/videos/:taskId/content-info", "/api/media/videos/models", "/api/media/videos/tasks/:taskId"],
+      "POST": ["/api/agent/v1/videos", "/api/agent/v1/videos/:taskId/cancel", "/api/media/videos/generate", "/api/media/videos/tasks/:taskId/cancel"]
     },
     "media": {
       "GET": ["/api/media/default-policy", "/api/media/v2/tasks/:taskId"],
@@ -88,7 +88,7 @@
       "/api/user/profile",
       "/api/user/quota",
       "/api/user/profile-summary",
-      "/api/models/available",
+      "/api/agent/v1/models",
       "/api/models/pricing-catalog",
       "/api/usage/llm-traces/:id"
     ],
@@ -98,9 +98,14 @@
       "/api/auth/refresh",
       "/api/models/yd-fast/resolve",
       "/api/models/yd-ultra/resolve",
-      "/api/proxy/v1/chat/completions",
-      "/api/proxy/v1/messages",
-      "/api/proxy/v1/responses",
+      "/api/agent/v1/chat/completions",
+      "/api/agent/v1/messages",
+      "/api/agent/v1/responses",
+      "/api/agent/v1/embeddings",
+      "/api/agent/v1/rerank",
+      "/api/agent/v1/audio/speech",
+      "/api/agent/v1/audio/transcriptions",
+      "/api/agent/v1/audio/translations",
       "/api/usage/session-metadata"
     ]
   },

@@ -37,7 +37,7 @@ const imageTool: DshHostToolDescriptor = {
       prompt: { type: 'string', description: 'Describe the requested image or edit.' },
       model: { type: 'string', description: 'The selected image model ID.' },
       imageOperation: { type: 'string', enum: [...Object.values(ImageProcessingOperation), REMOVE_WATERMARK_OPERATION], description: 'Process one existing image. Pick one operation. For a named third-party watermark (e.g. WorkBuddy), use erase_watermark and identify the mark and its location in the prompt. Matting returns a transparent PNG. remove_watermark is the legacy novapath watermark edit.' },
-      eraseTarget: { type: 'string', enum: [NOVAPATH_WATERMARK_TARGET], description: 'With erase, try the free novapath template for novapath or unspecified watermarks. A template mismatch uses the selected image-editing model at its normal price.' },
+      eraseTarget: { type: 'string', enum: [NOVAPATH_WATERMARK_TARGET], description: 'Erase uses the selected image-editing model at its normal price.' },
       image: { type: 'string', description: 'Reference image file path or URL.' },
       images: { type: 'array', items: { type: 'string' }, description: 'Reference image file paths or URLs.' },
       size: { type: 'string' },
@@ -112,7 +112,7 @@ export function buildDshMediaTurnInstruction(
   const useVideo = DESKTOP_FEATURES.videoGeneration && video && selection.videoPreference !== MediaPreferenceMode.Off
     && (selection.mode === MediaSelectionMode.Video || selection.mode === MediaSelectionMode.Auto);
   const instructions = [
-    DESKTOP_FEATURES.imageGeneration ? 'For a novapath or unspecified watermark, use erase with eraseTarget novapath_watermark. A match is free, even with image generation off. On template mismatch the desktop handles the model edit in the same call. For a known third-party mark such as WorkBuddy, use erase_watermark directly. Use the saved image if a link has expired. Track any returned task ID.' : '',
+    DESKTOP_FEATURES.imageGeneration ? 'For a novapath or unspecified watermark, use erase with eraseTarget novapath_watermark. This uses the selected image-editing model and incurs its normal charge. For a known third-party mark such as WorkBuddy, use erase_watermark directly. Use the saved image if a link has expired. Track any returned task ID.' : '',
     useImage ? `For an explicit request to generate or edit an image, use ${MediaGenerationTool.Image} with the selected novapath model ${JSON.stringify(image)}.`
       : 'novapath image generation is unavailable for this turn.',
     useVideo ? `For an explicit video generation request, use ${MediaGenerationTool.Video} with the selected novapath model ${JSON.stringify(video)}. List its capabilities before generation. The desktop collects confirmation and verifies the saved file. Once status returns its file link, reply with that exact link. Use shell or file tools only for further work the user explicitly requests.`

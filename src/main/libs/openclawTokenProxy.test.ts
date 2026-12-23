@@ -1413,7 +1413,7 @@ describe('scoped novapath-server proxy path rewriting', () => {
     expect(testUtils.normalizeScopedLobsterPlanPath('/')).toBe('/v1/');
   });
 
-  test('forwards /v1/novapath-server/v1/messages to /api/proxy/v1/messages and chat/completions to /api/proxy/v1/chat/completions', async () => {
+  test('forwards /v1/novapath-server/v1/messages to /api/agent/v1/messages and chat/completions to /api/agent/v1/chat/completions', async () => {
     vi.mocked(net.fetch).mockReset();
     vi.mocked(net.fetch)
       .mockResolvedValueOnce(new Response('{"id":"msg_1"}', { headers: { 'content-type': 'application/json' } }))
@@ -1442,8 +1442,8 @@ describe('scoped novapath-server proxy path rewriting', () => {
       });
       expect(openaiRes.status).toBe(200);
 
-      expect(vi.mocked(net.fetch).mock.calls[0]?.[0]).toBe('https://server.example/api/proxy/v1/messages?beta=true');
-      expect(vi.mocked(net.fetch).mock.calls[1]?.[0]).toBe('https://server.example/api/proxy/v1/chat/completions');
+      expect(vi.mocked(net.fetch).mock.calls[0]?.[0]).toBe('https://server.example/api/agent/v1/messages?beta=true');
+      expect(vi.mocked(net.fetch).mock.calls[1]?.[0]).toBe('https://server.example/api/agent/v1/chat/completions');
     } finally {
       stopOpenClawTokenProxy();
     }
@@ -1479,7 +1479,7 @@ test('normalizes /v1/novapath-server/v1/messages without duplicating /v1 and ret
     expect(anthropicRes.status).toBe(200);
     expect(vi.mocked(net.fetch)).toHaveBeenCalledTimes(1);
     const [upstreamUrl, upstreamInit] = vi.mocked(net.fetch).mock.calls[0];
-    expect(upstreamUrl).toBe('https://server.example/api/proxy/v1/messages');
+    expect(upstreamUrl).toBe('https://server.example/api/agent/v1/messages');
     const upstreamHeaders = new Headers(upstreamInit?.headers);
     expect(upstreamHeaders.get('authorization')).toBe('Bearer account-jwt');
     expect(upstreamHeaders.get('x-lobsterai-account-mode')).toBe('enterprise');

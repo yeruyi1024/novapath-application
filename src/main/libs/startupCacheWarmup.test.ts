@@ -72,7 +72,7 @@ describe('startup server model warmup', () => {
 
     expect(updateServerModelMetadataFromResponse).toHaveBeenCalledWith(serverModels);
     expect(fetchWithAuth).toHaveBeenCalledWith(
-      'https://lobster.test/api/models/available',
+      'https://lobster.test/api/agent/v1/models',
       expect.objectContaining({
         headers: {
           Accept: 'application/json',

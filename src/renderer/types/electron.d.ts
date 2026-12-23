@@ -2543,7 +2543,7 @@ interface IElectronAPI {
     getPreferences: (owner: string) => Promise<MediaPreferenceResult>;
     setPreference: (owner: string, type: MediaType, preference: MediaPreference) => Promise<MediaPreferenceResult>;
     getModels: (type: 'image' | 'video') => Promise<{ success: boolean; models?: Array<{ modelId: string; displayName: string; provider: string; mediaType: string; generationTimeout: number; pricing: Record<string, unknown> }>; error?: string }>;
-    getTaskStatus: (taskId: number, type: 'image' | 'video') => Promise<{ success: boolean; task?: Record<string, unknown>; error?: string }>;
+    getTaskStatus: (taskId: string | number, type: 'image' | 'video') => Promise<{ success: boolean; task?: Record<string, unknown>; error?: string }>;
   };
   enterprise: {
     getConfig: () => Promise<{

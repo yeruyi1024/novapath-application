@@ -661,7 +661,7 @@ function rejectInboundRequest(req: http.IncomingMessage, res: http.ServerRespons
 
 /**
  * Normalize the path suffix after `/v1/<novapath-plan-alias>` before forwarding
- * to `/api/proxy/*`. OpenAI clients request `/v1/<alias>/chat/completions`
+ * to `/api/agent/*`. OpenAI clients request `/v1/<alias>/chat/completions`
  * (`restPath = '/chat/completions'`), whereas Anthropic SDK clients append
  * `/v1/messages` themselves (`restPath = '/v1/messages'`). Avoid doubling `/v1`.
  */
@@ -855,10 +855,10 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
 
     // Build upstream URL: serverBaseUrl + request path
     // DSH sends to /v1/chat/completions (or /v1/novapath-server/chat/completions),
-    // upstream is /api/proxy/v1/chat/completions
+    // upstream is /api/agent/v1/chat/completions
     // Only the two virtual-model resolution routes share this authenticated loopback transport.
     const resolutionPath = /^\/models\/(yd-fast|yd-ultra)\/resolve$/.test(effectiveReqUrl);
-    const upstreamPath = resolutionPath ? `/api${effectiveReqUrl}` : `/api/proxy${effectiveReqUrl || '/'}`;
+    const upstreamPath = resolutionPath ? `/api${effectiveReqUrl}` : `/api/agent${effectiveReqUrl || '/'}`;
     const upstreamUrl = `${serverBaseUrl}${upstreamPath}`;
 
     const clientVersion = clientVersionGetter?.() ?? '';

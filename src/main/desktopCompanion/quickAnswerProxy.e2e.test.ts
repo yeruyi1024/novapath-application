@@ -133,7 +133,7 @@ describe('CompanionQuickAnswerService real local loopback proxy E2E', () => {
         return;
       }
 
-      if (req.url === '/api/proxy/v1/chat/completions') {
+      if (req.url === '/api/agent/v1/chat/completions') {
         res.writeHead(200, { 'Content-Type': 'text/event-stream' });
         res.write('data: {"choices":[{"delta":{"content":"Enterprise "}}]}\n\n');
         res.write('data: {"choices":[{"delta":{"content":"answer"}}]}\n\n');
@@ -142,7 +142,7 @@ describe('CompanionQuickAnswerService real local loopback proxy E2E', () => {
         return;
       }
 
-      if (req.url === '/api/proxy/v1/messages') {
+      if (req.url === '/api/agent/v1/messages') {
         res.writeHead(200, { 'Content-Type': 'text/event-stream' });
         res.write('data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"Anthropic preset answer"}}\n\n');
         res.write('data: {"type":"message_stop"}\n\n');
@@ -225,7 +225,7 @@ describe('CompanionQuickAnswerService real local loopback proxy E2E', () => {
     expect(upstreamRequests.every(r => r.headers.authorization !== `Bearer ${loopbackSecret}`)).toBe(true);
     expect(upstreamRequests[0].headers.authorization).toBe('Bearer expired-user-jwt');
     expect(upstreamRequests[1]).toMatchObject({
-      url: '/api/proxy/v1/chat/completions',
+      url: '/api/agent/v1/chat/completions',
       headers: expect.objectContaining({
         authorization: 'Bearer real-user-jwt',
         'x-lobsterai-account-mode': 'enterprise',
@@ -239,7 +239,7 @@ describe('CompanionQuickAnswerService real local loopback proxy E2E', () => {
       .map(event => event.text);
     expect(deltas.join('')).toBe('Enterprise answer');
 
-    // Also verify preset resolution into Anthropic Messages routes to /api/proxy/v1/messages (no /v1/v1 duplication).
+    // Also verify preset resolution into Anthropic Messages routes to /api/agent/v1/messages (no /v1/v1 duplication).
     setStoreGetter(() => createFakeStore({
       model: {
         defaultModel: modelPresetModelId(ModelPresetId.Ultimate),
@@ -265,7 +265,7 @@ describe('CompanionQuickAnswerService real local loopback proxy E2E', () => {
 
     expect(seenFetchUrls[1]).toBe(`${proxyBaseUrl}/v1/novapath-server/v1/messages`);
     expect(upstreamRequests[2]).toMatchObject({
-      url: '/api/proxy/v1/messages',
+      url: '/api/agent/v1/messages',
       headers: expect.objectContaining({
         authorization: 'Bearer real-user-jwt',
         'x-lobsterai-account-mode': 'enterprise',

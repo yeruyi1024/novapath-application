@@ -20,7 +20,7 @@ export function createModelPresetClient(dependencies: Dependencies) {
   return {
     async available(): Promise<AvailableModelPreset[]> {
       const isCurrent = dependencies.isAccountCurrent();
-      const response = await dependencies.fetchWithAuth(`${dependencies.serverBaseUrl()}/api/models/available`, {
+      const response = await dependencies.fetchWithAuth(`${dependencies.serverBaseUrl()}/api/agent/v1/models`, {
         headers: dependencies.headers(),
       });
       if (!isCurrent()) throw new Error('Account changed while loading model presets');

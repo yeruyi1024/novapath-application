@@ -325,11 +325,11 @@ export function updateServerModelMetadata(models: ServerModelMetadataInput[]): b
   return previous !== next;
 }
 
-/** One `/api/models/available` row; a preset row carries the context window of that preset. */
+/** One `/api/agent/v1/models` row; a preset row carries the context window of that preset. */
 export type ServerModelResponseEntry = ServerModelMetadataInput & { presetId?: ModelPresetId | null };
 
 /**
- * Cache a `/api/models/available` response. Every reader of that endpoint must
+ * Cache a `/api/agent/v1/models` response. Every reader of that endpoint must
  * come through here: a cache built without the derived preset windows renders a
  * different OpenClaw config, so the next identical response looks changed and
  * restages the gateway config during startup.
@@ -599,7 +599,7 @@ function tryNovapathServerFallback(modelId?: string): MatchedProvider | null {
   if (!tokens?.accessToken || !serverBaseUrl) return null;
   const effectiveModelId = modelId?.trim() || '';
   if (!effectiveModelId) return null;
-  const baseURL = `${serverBaseUrl}/api/proxy/v1`;
+  const baseURL = `${serverBaseUrl}/api/agent/v1`;
   const cachedMeta = serverModelMetadataCache.get(effectiveModelId);
   const effectiveApiFormat = cachedMeta?.apiFormat
     ? normalizeProviderApiFormat(cachedMeta.apiFormat)

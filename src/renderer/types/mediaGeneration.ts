@@ -27,7 +27,7 @@ export interface MediaQuotaStatus {
 export type MediaGenerationSelection = MediaSelection;
 
 export interface MediaTaskStatus {
-  taskId: number;
+  taskId: string | number;
   model: string;
   type: 'image' | 'video';
   status: 'pending' | 'processing' | 'succeeded' | 'failed' | 'timeout' | 'cancelled';
