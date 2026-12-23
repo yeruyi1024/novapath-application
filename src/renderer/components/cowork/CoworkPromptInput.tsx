@@ -72,6 +72,7 @@ import { buildPptOutlineSystemPrompt, shouldUsePptOutlinePrompt } from '../../..
 import { isManualContextWindowSession } from '../../../shared/providers/modelContextWindow';
 import { SkinPackKitId } from '../../../shared/skin/kit';
 import { getImConnectorChatChip } from '../../data/mcpRegistry';
+import { supportsDesktopTools } from '../../ipad/platform';
 import {
   type AttachmentIntakeError,
   discardStagedAttachment,
@@ -557,7 +558,7 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
       size = 'normal',
       workingDirectory = '',
       onWorkingDirectoryChange,
-      showFolderSelector = false,
+      showFolderSelector: folderRequested = false,
       showModelSelector = false,
       showAgentSelector = false,
       dshAgentPreset,
@@ -584,6 +585,8 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
       topSlot,
       analyticsSurface,
     } = props;
+    const desktopTools = supportsDesktopTools();
+    const showFolderSelector = desktopTools && folderRequested;
     const dispatch = useDispatch<AppDispatch>();
     const [dshAgentPresets, setDshAgentPresets] = useState<DshAgentPresetInfo[]>([]);
     const [dshAgentPresetSettings, setDshAgentPresetSettings] = useState<DshAgentPresetSettings>(
@@ -4435,8 +4438,8 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
                   </div>
                 )}
                 <div className={`flex min-w-0 items-center ${largeToolbarControlGapClass}`}>
-                  {voiceRecordingUiState.showLargeInputControls && largeInputToolActions}
-                  {voiceRecordingUiState.showLargeInputControls && (
+                  {desktopTools && voiceRecordingUiState.showLargeInputControls && largeInputToolActions}
+                  {desktopTools && voiceRecordingUiState.showLargeInputControls && (
                     <PermissionModeSelector
                       sessionId={sessionId}
                       compact={narrow || isLargeToolbarCompact}
@@ -4464,7 +4467,7 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
                 <div className={`flex ${narrow ? 'shrink-0' : 'min-w-0'} items-center ${largeToolbarControlGapClass}`}>
                   {contextUsageControl && <div className="shrink-0">{contextUsageControl}</div>}
                   {!narrow && voiceRecordingUiState.showLargeModelSelector && largeModelSelector}
-                  {largeVoiceInputButton}
+                  {desktopTools && largeVoiceInputButton}
                   {largeSendButton}
                 </div>
               </div>
@@ -4547,8 +4550,8 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
                       )}
                     </>
                   )}
-                  {voiceRecordingUiState.showLargeInputControls && largeInputToolActions}
-                  {voiceRecordingUiState.showLargeInputControls && (
+                  {desktopTools && voiceRecordingUiState.showLargeInputControls && largeInputToolActions}
+                  {desktopTools && voiceRecordingUiState.showLargeInputControls && (
                     <PermissionModeSelector
                       sessionId={sessionId}
                       compact={isCompact || isLargeToolbarCompact}
@@ -4576,7 +4579,7 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
                     <div className="shrink-0">{contextUsageControl}</div>
                   )}
                   {voiceRecordingUiState.showLargeModelSelector && largeModelSelector}
-                  {largeVoiceInputButton}
+                  {desktopTools && largeVoiceInputButton}
                   {largeSendButton}
                 </div>
               </div>

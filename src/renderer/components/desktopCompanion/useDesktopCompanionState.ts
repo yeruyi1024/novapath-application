@@ -6,6 +6,7 @@ export function useDesktopCompanionState() {
   const [state, setState] = useState<DesktopCompanionState | null>(null);
   const [error, setError] = useState(false);
   useEffect(() => {
+    if (!window.electron.desktopCompanion) return;
     let active = true;
     const accept = (next: DesktopCompanionState) => {
       if (active) setState(previous => !previous || next.revision >= previous.revision ? next : previous);

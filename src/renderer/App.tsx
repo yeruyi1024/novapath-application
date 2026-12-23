@@ -85,6 +85,7 @@ import { resolveWhatsNewInfo } from './components/update/appUpdateStageModel';
 import AppUpdateWhatsNewDialog from './components/update/AppUpdateWhatsNewDialog';
 import WindowsAppTitleBar from './components/window/WindowsAppTitleBar';
 import { defaultConfig, getProviderDisplayName, ShortcutAction } from './config';
+import { initiallyCollapsed, useResponsiveSidebar } from './ipad/useResponsiveSidebar';
 import { SkinProvider } from './providers/SkinProvider';
 import { agentService } from './services/agent';
 import { apiService } from './services/api';
@@ -253,7 +254,8 @@ const App: React.FC = () => {
   const [initError, setInitError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<ToastEventDetail | null>(null);
   const [, forceLanguageRefresh] = useState(0);
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(initiallyCollapsed);
+  const { drawer, gestures } = useResponsiveSidebar(isSidebarCollapsed, setIsSidebarCollapsed);
   const [taskFilter, setTaskFilter] = useState<SidebarTaskFilter>(() => ({
     ...DEFAULT_SIDEBAR_TASK_FILTER,
     showScheduled: localStorage.getItem(ScheduledVisibilityKey) !== String(false),
@@ -2326,8 +2328,19 @@ const App: React.FC = () => {
       <div
         className="relative flex flex-1 min-h-0 overflow-hidden"
         aria-busy={isUpdateInteractionBlocked}
+        {...gestures}
       >
+        {drawer && (
+          <button
+            type="button"
+            className="ipad-sidebar-backdrop"
+            aria-label={i18nService.t('collapse')}
+            hidden={isSidebarCollapsed}
+            onClick={() => setIsSidebarCollapsed(true)}
+          />
+        )}
         <Sidebar
+          drawer={drawer}
           onShowLogin={handleShowLogin}
           onShowSettings={handleShowSettings}
           hideDeviceManagement={enterpriseConfig?.ui?.['settings.remoteDevices'] === 'hide'}
@@ -2354,7 +2367,10 @@ const App: React.FC = () => {
           updateNotice={!isSidebarCollapsed && !isUpdateInteractionBlocked ? updateCard : null}
           hideLogin={enterpriseConfig?.ui?.login === 'hide'}
         />
-        <div className="flex-1 min-w-0">
+        <div
+          className="flex-1 min-w-0"
+          ref={element => { if (element) element.inert = drawer && !isSidebarCollapsed; }}
+        >
           {/* The main area meets the sidebar edge to edge (no inset card
               border or corner), so the gray sidebar and white canvas read as
               two flat planes. */}
@@ -2425,7 +2441,7 @@ const App: React.FC = () => {
                 onRequestAppSettings={handleShowSettings}
                 onShowSkills={handleShowSkills}
                 onShowKits={handleShowKits}
-                isSidebarCollapsed={isSidebarCollapsed}
+                isSidebarCollapsed={drawer || isSidebarCollapsed}
                 onToggleSidebar={handleToggleSidebar}
                 onNewChat={handleNewChat}
                 updateBadge={collapsedHeaderUpdateBadge}

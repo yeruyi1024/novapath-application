@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { TaskCompletionNotificationMode } from '../../../shared/notifications/constants';
+import { supportsDesktopTools } from '../../ipad/platform';
 import { i18nService, type LanguageType } from '../../services/i18n';
 import ThemedSelect from '../ui/ThemedSelect';
 import DefaultPermissionModeSettingRow from './DefaultPermissionModeSettingRow';
@@ -79,9 +80,9 @@ const GeneralSettingsSection: React.FC<GeneralSettingsSectionProps> = ({
           </div>
         </SettingsRow>
 
-        <SettingsRow>
+        {supportsDesktopTools() && <SettingsRow>
           <DefaultPermissionModeSettingRow />
-        </SettingsRow>
+        </SettingsRow>}
 
         <SettingsRow>
           <SettingsToggleRow
@@ -93,6 +94,7 @@ const GeneralSettingsSection: React.FC<GeneralSettingsSectionProps> = ({
         </SettingsRow>
       </SettingsGroup>
 
+      {supportsDesktopTools() && <>
       <SettingsGroup
         title={i18nService.t('settingsGroupNotifications')}
         footer={
@@ -199,6 +201,7 @@ const GeneralSettingsSection: React.FC<GeneralSettingsSectionProps> = ({
           />
         </SettingsRow>
       </SettingsGroup>
+      </>}
     </div>
   );
 };

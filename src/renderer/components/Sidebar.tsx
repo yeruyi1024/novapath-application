@@ -5,6 +5,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSelector } from 'react-redux';
 
 import { ShortcutAction } from '../config';
+import { supportsDesktopTools } from '../ipad/platform';
 import { agentService } from '../services/agent';
 import { coworkService } from '../services/cowork';
 import {
@@ -79,6 +80,7 @@ import Tooltip, { TooltipAlign, TooltipPosition } from './ui/Tooltip';
 import { useIsWindowFullscreen } from './window/useIsWindowFullscreen';
 
 interface SidebarProps {
+  drawer?: boolean;
   onShowSettings: (options?: SettingsOpenOptions) => void;
   onShowLogin: () => void;
   hideDeviceManagement?: boolean;
@@ -208,6 +210,7 @@ const logTaskSearchRequest = (
 };
 
 const Sidebar: React.FC<SidebarProps> = ({
+  drawer = false,
   onShowSettings,
   onShowLogin,
   hideDeviceManagement = false,
@@ -528,6 +531,10 @@ const Sidebar: React.FC<SidebarProps> = ({
     if (accountChanged) setDeletedSessionIds([]);
   }, [isCollapsed, accountGeneration]);
 
+  const closeDrawer = () => {
+    if (drawer && !isCollapsed) onToggleCollapse();
+  };
+
   const handleSelectSession = async (session: CoworkSessionSummary) => {
     const agentId = session.agentId?.trim() || AgentId.Main;
     try {
@@ -536,6 +543,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         await coworkService.loadSessions(agentId);
       }
       onShowCowork();
+      closeDrawer();
       await coworkService.loadSession(session.id);
     } finally {
       coworkService.finishSessionNavigation(session.id);
@@ -782,10 +790,15 @@ const Sidebar: React.FC<SidebarProps> = ({
   return (
     <aside
       data-skin-sidebar="true"
+      data-ipad-drawer={drawer || undefined}
+      aria-hidden={drawer ? isCollapsed : undefined}
+      onKeyDown={event => {
+        if (event.key === 'Escape' && !event.defaultPrevented && !isSearchOpen && !isBatchMode) closeDrawer();
+      }}
       className={`relative h-full shrink-0 bg-[var(--lobster-sidebar-bg)] ${
         isCollapsed ? '' : 'border-r border-border'
       } ${isResizing ? '' : 'sidebar-transition'}`}
-      style={{ width: isCollapsed ? 0 : sidebarWidth }}
+      style={{ width: drawer ? undefined : isCollapsed ? 0 : sidebarWidth }}
     >
       <div className="h-full w-full overflow-hidden">
       <div
@@ -793,7 +806,7 @@ const Sidebar: React.FC<SidebarProps> = ({
           isCollapsed ? 'pointer-events-none opacity-0' : 'opacity-100'
         }`}
         style={{
-          width: sidebarWidth,
+          width: drawer ? '100%' : sidebarWidth,
           transitionDuration: `${SIDEBAR_COLLAPSE_TRANSITION_MS}ms`,
         }}
       >
@@ -851,6 +864,7 @@ const Sidebar: React.FC<SidebarProps> = ({
             data-onboarding-target="new-task"
             onClick={() => {
               reportSidebarAction('new_task', { activeView, isCollapsed });
+              closeDrawer();
               onNewChat();
             }}
             className={isNewTaskViewActive
@@ -869,6 +883,7 @@ const Sidebar: React.FC<SidebarProps> = ({
               </span>
             )}
           </button>
+          {supportsDesktopTools() && <>
           <button
             type="button"
             onClick={() => {
@@ -941,6 +956,7 @@ const Sidebar: React.FC<SidebarProps> = ({
             />
             <span className="min-w-0 truncate">{i18nService.t('librarySidebarTitle')}</span>
           </button>
+          </>}
           {visiblePluginPanels.map((panel) => {
             const panelKey = getDshPluginPanelKey(panel);
             const isPanelActive =
@@ -1001,6 +1017,7 @@ const Sidebar: React.FC<SidebarProps> = ({
             onClearTaskFilter={() => onTaskFilterChange({ ...DEFAULT_SIDEBAR_TASK_FILTER, showScheduled: taskFilter.showScheduled })}
             onShowCowork={onShowCowork}
             onTaskSelected={(params) => {
+              closeDrawer();
               console.debug('[Sidebar] reporting agent sidebar task selection analytics');
               void reportYdAnalyzer({
                 action: LogReporterAction.SidebarAction,
@@ -1128,7 +1145,7 @@ const Sidebar: React.FC<SidebarProps> = ({
               >
                 <button
                   type="button"
-                  onClick={() => onShowSettings()}
+                  onClick={() => { closeDrawer(); onShowSettings(); }}
                   className={sidebarBottomIconButtonClassName}
                   aria-label={i18nService.t('settings')}
                 >
@@ -1195,7 +1212,7 @@ const Sidebar: React.FC<SidebarProps> = ({
       )}
       </div>
       </div>
-      {!isCollapsed && (
+      {!drawer && !isCollapsed && (
         <div
           role="separator"
           aria-orientation="vertical"
