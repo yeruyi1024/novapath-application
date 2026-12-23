@@ -5,26 +5,21 @@ import { useSkinAsset } from '../../providers/SkinProvider';
 
 interface HomeSkinEmblemProps {
   className?: string;
-  /** When true, render only if the active skin provides a custom emblem asset. */
-  onlyWhenCustom?: boolean;
 }
 
-const HomeSkinEmblem: React.FC<HomeSkinEmblemProps> = ({ className, onlyWhenCustom = false }) => {
+const HomeSkinEmblem: React.FC<HomeSkinEmblemProps> = ({ className }) => {
   const assetUrl = useSkinAsset(SkinAssetSlot.HomeEmblem);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const shouldUseSkinAsset = Boolean(assetUrl && failedUrl !== assetUrl);
-  if (onlyWhenCustom && !shouldUseSkinAsset) {
-    return null;
-  }
+  const skinEmblem = assetUrl && failedUrl !== assetUrl ? assetUrl : undefined;
   const imageClassName = [
     className,
-    shouldUseSkinAsset ? 'rounded-xl object-cover' : undefined,
+    skinEmblem ? 'rounded-xl object-cover' : undefined,
   ].filter(Boolean).join(' ');
 
   return (
     <img
-      src={shouldUseSkinAsset ? assetUrl ?? 'logo.png' : 'logo.png'}
-      decoding={shouldUseSkinAsset ? 'async' : undefined}
+      src={skinEmblem ?? 'novapath-spark.svg'}
+      decoding={skinEmblem ? 'async' : undefined}
       alt="NovaPath"
       draggable={false}
       onError={() => {

@@ -35,6 +35,7 @@ const iconAccentMap: Record<string, string> = {
 
 export interface QuickActionChipProps
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
+  pill?: boolean;
   selected?: boolean;
   icon?: React.ReactNode;
   iconAccentClassName?: string;
@@ -43,6 +44,7 @@ export interface QuickActionChipProps
 }
 
 export const QuickActionChip: React.FC<QuickActionChipProps> = ({
+  pill = false,
   selected = false,
   icon,
   iconAccentClassName = 'text-secondary',
@@ -55,13 +57,18 @@ export const QuickActionChip: React.FC<QuickActionChipProps> = ({
     type="button"
     aria-pressed={selected}
     {...buttonProps}
-    className={`group relative flex min-h-[112px] w-full flex-col items-start justify-between rounded-2xl border px-3.5 py-4 text-left transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 active:translate-y-0 active:scale-[0.98] ${
+    className={`group relative flex border ${pill
+      ? 'min-h-9 max-w-full items-center gap-2 rounded-full px-[15px] py-1'
+      : 'min-h-[112px] w-full flex-col items-start justify-between rounded-2xl px-3.5 py-4'
+    } text-left transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 active:translate-y-0 active:scale-[0.98] ${
       selected
         ? 'border-primary/45 bg-primary-muted/60 shadow-subtle ring-1 ring-primary/15'
-        : 'border-border-input bg-surface shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:-translate-y-0.5 hover:border-foreground/15 hover:shadow-[0_6px_18px_rgba(0,0,0,0.06)] dark:hover:border-foreground/20 dark:hover:bg-surface-raised/60'
+        : pill
+          ? 'border-border bg-background hover:border-border-input hover:bg-surface-raised motion-safe:hover:-translate-y-px motion-safe:hover:shadow-card'
+          : 'border-border-input bg-surface shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:-translate-y-0.5 hover:border-foreground/15 hover:shadow-[0_6px_18px_rgba(0,0,0,0.06)] dark:hover:border-foreground/20 dark:hover:bg-surface-raised/60'
     }${className ? ` ${className}` : ''}`}
   >
-    <div className="flex w-full items-start justify-between gap-2">
+    <div className={pill ? 'flex items-center gap-1' : 'flex w-full items-start justify-between gap-2'}>
       {icon && (
         <span
           aria-hidden="true"
@@ -72,7 +79,7 @@ export const QuickActionChip: React.FC<QuickActionChipProps> = ({
       )}
       {badge && <span className="shrink-0">{badge}</span>}
     </div>
-    <span className="mt-4 line-clamp-2 w-full text-sm font-medium leading-snug text-foreground">
+    <span className={pill ? 'truncate text-[13px] font-normal text-foreground' : 'mt-4 line-clamp-2 w-full text-sm font-medium leading-snug text-foreground'}>
       {label}
     </span>
   </button>

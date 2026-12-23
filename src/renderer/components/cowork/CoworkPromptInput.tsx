@@ -2482,12 +2482,12 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
   ]);
 
   const containerClass = isCompact
-    ? 'relative rounded-2xl border border-border bg-surface shadow-subtle'
+    ? 'relative rounded-[18px] border border-border-input bg-surface shadow-card focus-within:border-primary/50'
     : isLarge
     ? useHomeContextLayout
       ? narrow
         ? 'relative rounded-2xl'
-        : 'relative rounded-[24px] border border-border/90 bg-surface-raised shadow-composer'
+        : 'relative rounded-[22px] border border-border-input bg-surface shadow-composer transition-shadow focus-within:ring-[3px] focus-within:ring-primary/10 focus-within:border-primary/50'
       : 'relative rounded-3xl border border-border bg-surface shadow-composer'
     : 'relative flex items-end gap-2 p-3 rounded-xl border border-border bg-surface';
 
@@ -2496,7 +2496,7 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
     : isLarge
     ? `w-full resize-none bg-transparent px-4 ${useHomeContextLayout ? 'pb-2' : 'pb-1'} text-foreground placeholder:dark:text-foregroundSecondary/60 placeholder:text-secondary/80 focus:outline-none min-h-[${minHeight}px] max-h-[${maxHeight}px] ${
       useHomeContextLayout
-        ? `${narrow ? 'pt-2' : 'pt-3'} text-sm leading-[var(--lobster-leading-prompt)]`
+        ? `${narrow ? 'pt-2 text-sm' : 'pt-2 text-[length:var(--lobster-text-promptLarge)]'} leading-[var(--lobster-leading-prompt)]`
         : 'pt-2.5 text-[length:var(--lobster-text-promptLarge)] leading-[var(--lobster-leading-promptLarge)]'
     }`
     : 'flex-1 resize-none bg-transparent text-foreground placeholder:placeholder:text-secondary focus:outline-none text-sm leading-relaxed min-h-[24px] max-h-[200px]';
@@ -3656,7 +3656,7 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
       className={`flex ${largeSendButtonSizeClass} shrink-0 items-center justify-center rounded-full transition-all ${
         canUseSubmitButton
           ? 'bg-action text-action-foreground shadow-subtle hover:bg-action-hover active:scale-95'
-          : 'cursor-not-allowed bg-neutral-300 text-white dark:bg-neutral-700 dark:text-neutral-500'
+          : 'cursor-not-allowed bg-surface-raised text-muted'
       }`}
       aria-label={i18nService.t('sendMessage')}
       title={sendButtonTitle}
@@ -4402,7 +4402,7 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
                 data-onboarding-target="home-prompt"
                 className={narrow
                   ? 'relative z-10 rounded-t-2xl'
-                  : 'relative z-10 -mx-px -mb-px rounded-[23px] border border-border bg-surface'}
+                  : 'relative z-10 rounded-[21px] bg-surface'}
               >
               {topSlot && <div className={isCompact ? 'px-3 pt-2' : 'px-4 pt-2.5'}>{topSlot}</div>}
               {largeAttachmentPreview}
@@ -4633,7 +4633,7 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
                   className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full transition-all ${
                     canSubmit
                       ? 'bg-action text-action-foreground shadow-subtle hover:bg-action-hover active:scale-95'
-                      : 'cursor-not-allowed bg-neutral-300 text-white dark:bg-neutral-700 dark:text-neutral-500'
+                      : 'cursor-not-allowed bg-surface-raised text-muted'
                   }`}
                   aria-label={i18nService.t('sendMessage')}
                   title={sendButtonTitle}

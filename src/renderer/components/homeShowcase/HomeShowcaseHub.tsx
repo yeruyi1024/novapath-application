@@ -368,11 +368,10 @@ const HomeShowcaseHub: React.FC<HomeShowcaseHubProps> = ({
 
   return (
     <div className="w-full" data-home-showcase-hub={activeEntry ? 'expanded' : 'overview'}>
-      {/* Single-row 5 clean Manus-style cards */}
       <div className="[container-type:inline-size] w-full">
         <div
           data-skin-quick-actions="true"
-          className={`grid w-full grid-cols-2 gap-3 sm:grid-cols-3 ${DESKTOP_FEATURES.imageGeneration ? 'md:grid-cols-5' : 'md:grid-cols-4'} [@container_(max-width:559px)]:!grid-cols-3 [@container_(max-width:399px)]:!grid-cols-2`}
+          className="flex w-full flex-wrap justify-center gap-2.5"
         >
           {HOME_SHOWCASE_PRIMARY_ORDER.map((entryId) => {
             if (entryId === HomeShowcaseCategoryId.ImageCreation && !DESKTOP_FEATURES.imageGeneration) return null;
@@ -382,11 +381,12 @@ const HomeShowcaseHub: React.FC<HomeShowcaseHubProps> = ({
             return (
               <QuickActionChip
                 key={entryId}
+                pill
                 selected={selected}
                 data-home-category-card={entryId}
                 data-image-creation-tab={entryId === HomeShowcaseCategoryId.ImageCreation ? ImageCreation.TabId : undefined}
                 onClick={() => handleCardClick(entryId)}
-                icon={<Icon className="h-6 w-6" strokeWidth={1.75} />}
+                icon={<Icon className="h-[17px] w-[17px]" strokeWidth={1.75} />}
                 iconAccentClassName={meta.iconAccent}
                 label={t(meta.titleKey)}
               />

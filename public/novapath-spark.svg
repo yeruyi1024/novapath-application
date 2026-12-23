@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 60" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="foldLeft" x1="16" y1="20" x2="16" y2="55" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1738BA"/><stop offset=".52" stop-color="#345DF4"/><stop offset="1" stop-color="#567EFF"/>
+    </linearGradient>
+    <linearGradient id="foldRight" x1="50" y1="7" x2="48" y2="46" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7BC5FF"/><stop offset=".54" stop-color="#507AFF"/><stop offset="1" stop-color="#193BBC"/>
+    </linearGradient>
+    <linearGradient id="foldFront" x1="13" y1="9" x2="49" y2="55" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#96C8FF"/><stop offset=".34" stop-color="#5B89FF"/><stop offset=".75" stop-color="#3859F6"/><stop offset="1" stop-color="#2841D4"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#foldLeft)" d="M9 51V19Q9 9 19 9h6v35q0 11-11 11h-1q-4 0-4-4Z"/>
+  <path fill="url(#foldRight)" d="M42 45V20Q42 9 53 9h1q4 0 4 4v32Q58 55 48 55Z"/>
+  <path fill="url(#foldFront)" d="M9 23v-4Q9 9 19 9h2c6 0 9 4 12.5 9.3L49 41c3.4 5 7.4 4.3 9 .4V45q0 10-10 10h-2c-6 0-9-4-12.5-9.3L18 23c-3.4-5-7.4-4.3-9 0Z"/>
+  <path stroke="#fff" stroke-opacity=".42" stroke-linecap="round" d="M10 18q.6-8 9-8h2c5.6 0 8.5 4 11.5 8.7L48 41c3.1 4.5 6.4 5 8.4 3.2"/>
+  <path fill="#729DFF" d="M63 0q.6 4.4 5 5-4.4.6-5 5-.6-4.4-5-5 4.4-.6 5-5Z"/>
+</svg>

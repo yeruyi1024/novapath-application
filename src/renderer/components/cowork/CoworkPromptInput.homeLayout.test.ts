@@ -204,8 +204,8 @@ describe('CoworkPromptInput unified top-cap home layout', () => {
     expect(cardIndex).toBeGreaterThan(trayIndex);
     expect(permissionIndex).toBeGreaterThan(cardIndex);
     // Unified outer top-cap shell replaces the old bottom gray tray.
-    expect(html).toContain('rounded-[24px]');
-    expect(html).toContain('rounded-[23px]');
+    expect(html).toContain('rounded-[22px]');
+    expect(html).toContain('rounded-[21px]');
     expect(html).not.toContain('bg-black/[0.035]');
     expect(html).not.toContain('-mt-6');
     // Folder and agent appear in the top-cap strip before the nested white card.

@@ -7424,7 +7424,7 @@ const CoworkSessionDetail: React.FC<CoworkSessionDetailProps> = ({
       {/* Header — spans full width */}
       <div
         data-skin-session-titlebar="true"
-        className={`draggable relative z-30 flex h-12 shrink-0 items-center justify-between overflow-visible bg-background ${
+        className={`draggable relative z-30 flex h-[52px] shrink-0 items-center justify-between overflow-visible bg-background ${
           isArtifactPanelVisible ? 'border-b border-border' : ''
         } ${
           isArtifactPanelExpanded ? 'pl-0 pr-4' : 'px-4'
@@ -8027,7 +8027,7 @@ const CoworkSessionDetail: React.FC<CoworkSessionDetailProps> = ({
               && waitingSteers?.map(item => (
                 <div key={item.id} className={COWORK_DETAIL_GUTTER_CLASS}>
                   <div className={`${COWORK_DETAIL_CONTENT_CLASS} flex flex-col items-end gap-1 py-2`} role="status">
-                    <div className="max-w-[85%] rounded-2xl bg-chat-user px-4 py-2.5 text-chat-user-foreground shadow-subtle">
+                    <div className="max-w-[85%] rounded-[18px] rounded-br-[5px] border border-border bg-chat-user px-4 py-2.5 text-chat-user-foreground">
                       {item.attachments?.map((attachment, index) => (
                         <div key={index} className="truncate text-sm">{attachment.name}</div>
                       ))}

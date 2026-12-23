@@ -1034,7 +1034,7 @@ const CoworkView: React.FC<CoworkViewProps> = ({
 
   const homeHeader = (
     <div
-      className={`draggable relative z-[45] flex h-12 shrink-0 items-center justify-between overflow-visible ${
+      className={`draggable relative z-[45] flex h-[52px] shrink-0 items-center justify-between overflow-visible ${
         homePanel.isArtifactPanelVisible ? 'border-b border-border' : ''
       } ${
         homePanel.isArtifactPanelExpanded ? 'bg-background pl-0 pr-4' : 'px-4'
@@ -1183,6 +1183,7 @@ const CoworkView: React.FC<CoworkViewProps> = ({
   ) : null;
 
   const isAgentHome = !isDefaultAgentId(currentAgentId) && Boolean(currentAgent) && !selectedActionId;
+  const centeredHome = !isAgentHome && !selectedActionId && !homePanel.isArtifactPanelExpanded;
 
   return (
     <div data-skin-cowork="true" className="relative flex-1 flex flex-col bg-background h-full overflow-hidden">
@@ -1224,18 +1225,17 @@ const CoworkView: React.FC<CoworkViewProps> = ({
             <div ref={homePanel.contentRowRef} className="relative flex-1 flex overflow-hidden">
               <div
                 data-popover-boundary="true"
+                data-centered-home={centeredHome || undefined}
                 className="relative flex-1 flex flex-col h-full min-w-0"
                 style={{ minWidth: homePanel.isArtifactPanelExpanded ? 0 : COWORK_DETAIL_MIN_WIDTH }}
               >
                 {/* Upper scrollable canvas: editorial headline, quick-action cards, and expanded galleries */}
                 <div
                   data-session-swipe-area="true"
-                  className="relative z-10 min-h-0 flex-1 overflow-y-auto scrollbar-hidden"
+                  className="home-canvas relative z-10 min-h-0 flex-1 overflow-y-auto scrollbar-hidden"
                 >
-                  <div className={`relative flex min-h-full w-full min-w-[320px] flex-col items-center pb-4 pt-4 ${COWORK_DETAIL_GUTTER_CLASS}`}>
-                    {/* Flexible spacers center the agent hero vertically above the bottom-docked
-                        composer, seat the default headline/cards gently toward it, and tighten
-                        smoothly when a cover gallery opens below. */}
+                  <div className={`home-stage relative flex min-h-full w-full min-w-[320px] flex-col items-center pb-4 pt-4 ${COWORK_DETAIL_GUTTER_CLASS}`}>
+                    {/* Spacers balance the agent and gallery views above the docked composer. */}
                     <div
                       aria-hidden="true"
                       className={
@@ -1273,15 +1273,14 @@ const CoworkView: React.FC<CoworkViewProps> = ({
                       <>
                         <div data-skin-home-copy="true" className={`${COWORK_DETAIL_CONTENT_CLASS} text-center`}>
                           <HomeSkinEmblem
-                            onlyWhenCustom
-                            className="mx-auto mb-4 h-12 w-12 animate-fade-in-up"
+                            className={`mx-auto animate-fade-in-up object-contain drop-shadow-[0_8px_11px_rgba(44,85,221,0.14)] ${centeredHome ? 'mb-[15px] h-[60px] w-[68px]' : 'mb-2 h-9 w-10'}`}
                           />
                           <h2
-                            className={`font-medium leading-[1.3] tracking-[-0.015em] text-foreground transition-all duration-200 animate-fade-in-up ${
-                              selectedActionId ? 'text-[22px] sm:text-[24px]' : 'text-[30px] sm:text-[32px]'
+                            className={`font-semibold leading-[1.35] tracking-[-0.015em] text-foreground transition-all duration-200 animate-fade-in-up ${
+                              selectedActionId ? 'text-[22px] sm:text-[24px]' : 'text-[24px] sm:text-[29px]'
                             }`}
                             style={{
-                              fontFamily: HOME_HEADLINE_FONT_FAMILY,
+                              fontFamily: centeredHome ? undefined : HOME_HEADLINE_FONT_FAMILY,
                               fontFeatureSettings: '"palt" 1',
                               animationDelay: '40ms',
                               animationFillMode: 'both',
@@ -1292,7 +1291,7 @@ const CoworkView: React.FC<CoworkViewProps> = ({
                         </div>
 
                         <div
-                          className={`relative z-0 flex flex-col items-center animate-fade-in-up ${selectedActionId ? 'mt-5' : 'mt-8'} ${COWORK_DETAIL_CONTENT_CLASS}`}
+                          className={`home-shortcuts relative z-0 flex flex-col items-center animate-fade-in-up ${selectedActionId ? 'mt-5' : 'mt-8'} ${COWORK_DETAIL_CONTENT_CLASS}`}
                           style={{ animationDelay: '100ms', animationFillMode: 'both' }}
                         >
                           <HomeShowcaseHub
@@ -1325,10 +1324,10 @@ const CoworkView: React.FC<CoworkViewProps> = ({
                   </div>
                 </div>
 
-                {/* Bottom-docked unified composer (aligned with session detail composer width) */}
+                {/* Keep one composer mounted when switching between the overview and galleries. */}
                 <div
                   ref={homePanel.promptInputAreaRef}
-                  className={`relative shrink-0 ${COWORK_DETAIL_GUTTER_CLASS} ${
+                  className={`home-composer relative shrink-0 ${COWORK_DETAIL_GUTTER_CLASS} ${
                     homePanel.isArtifactPanelExpanded
                       ? 'z-50 bg-background pb-2 pt-1'
                       : 'z-30 pb-6 pt-2'

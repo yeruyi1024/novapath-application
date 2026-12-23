@@ -82,7 +82,7 @@ function renderSlides(catalog: PptCatalog | null, failed = false) {
   }));
 }
 
-describe('HomeShowcaseHub single-row Manus layout & cover image gallery', () => {
+describe('HomeShowcaseHub shortcut pills & cover image gallery', () => {
   test('maps a real cover image asset for every single built-in showcase example', () => {
     const allExamples = getAllBuiltinShowcaseExamples();
     expect(allExamples).toHaveLength(40);
@@ -97,14 +97,14 @@ describe('HomeShowcaseHub single-row Manus layout & cover image gallery', () => 
       const html = renderWithStore(React.createElement(HomeShowcaseHub, {
         selectedCategoryId: HomeShowcaseCategoryId.ImageCreation, onCategorySelect: vi.fn(), onDraftReady: vi.fn(),
       }));
-      expect(html).toContain('md:grid-cols-4');
+      expect(html.match(/data-home-category-card=/g)).toHaveLength(4);
       expect(html).not.toContain('data-home-category-card="image-creation"');
       expect(html).not.toContain('data-home-showcase-gallery="image-creation"');
       expect(html).toContain('data-home-category-card="website"');
     } finally { DESKTOP_FEATURES.imageGeneration = true; }
   });
 
-  test('renders single-row 5 cards in exact order: Slides, Deep Research, Website, Image, Explore More', () => {
+  test('renders five shortcuts in exact order: Slides, Deep Research, Website, Image, Explore More', () => {
     i18nService.setLanguage('zh', { persist: false });
     const html = renderWithStore(
       React.createElement(HomeShowcaseHub, {
@@ -117,7 +117,7 @@ describe('HomeShowcaseHub single-row Manus layout & cover image gallery', () => 
     expect(html).toContain('data-home-showcase-hub="overview"');
     expect(usePptCatalog).toHaveBeenCalledTimes(1);
     expect(html).not.toContain('data-ppt-creation-home');
-    expect(html).toContain('md:grid-cols-5');
+    expect(html.match(/data-home-category-card=/g)).toHaveLength(5);
 
     const pptIdx = html.indexOf('data-home-category-card="pptx"');
     const researchIdx = html.indexOf('data-home-category-card="deep-research"');
@@ -136,12 +136,9 @@ describe('HomeShowcaseHub single-row Manus layout & cover image gallery', () => 
     expect(html).toContain('创建网站');
     expect(html).toContain('图像创作');
     expect(html).toContain('探索更多');
-    // Primary cards use scalable text-sm typography, 24px icons, and crisp input-level borders.
-    expect(html).toContain('min-h-[112px]');
-    expect(html).toContain('border-border-input');
-    expect(html).toContain('line-clamp-2 w-full text-sm font-medium leading-snug text-foreground');
-    expect(html).toContain('h-6 w-6');
-    expect(html).not.toContain('text-[13.5px]');
+    expect(html).toContain('flex-wrap justify-center');
+    expect(html).toContain('rounded-full');
+    expect(html).toContain('h-[17px] w-[17px]');
     // Data Analysis and Docs are housed inside Explore More, not in the primary 5-card row.
     expect(html).not.toContain('data-home-category-card="data-analysis"');
     expect(html).not.toContain('data-home-category-card="doc-writing"');
@@ -212,7 +209,7 @@ describe('HomeShowcaseHub single-row Manus layout & cover image gallery', () => 
     expect(html).toContain('research-appliance-buy.jpg');
     expect(html).toContain('aspect-[16/10]');
     expect(html).toContain('text-xs font-medium leading-5 text-foreground');
-    expect(html).not.toContain('text-[13px]');
+    expect(html.slice(html.indexOf('data-home-showcase-gallery='))).not.toContain('text-[13px]');
   });
 
   test('renders multi-category Explore More discovery bar featuring Data Analysis and Document Writing', () => {

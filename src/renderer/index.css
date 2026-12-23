@@ -350,6 +350,36 @@ blockquote {
   --lobster-shadow-modal: 0 8px 20px #0000005c, 0 28px 72px -12px #0000009e;
 }
 
+/* Share the overview's flex column without remounting the draft or the gallery. */
+[data-centered-home] {
+  overflow-y: auto;
+  padding-bottom: clamp(28px, 9vh, 104px);
+}
+
+[data-centered-home] .home-canvas,
+[data-centered-home] .home-stage {
+  display: contents;
+}
+
+[data-centered-home] .home-stage > [aria-hidden] {
+  display: none;
+}
+
+[data-centered-home] [data-skin-home-copy] {
+  margin-top: auto;
+  padding: 24px 16px 28px;
+}
+
+[data-centered-home] .home-composer {
+  padding-block: 0;
+}
+
+[data-centered-home] .home-shortcuts {
+  order: 1;
+  margin-block: 20px auto;
+  padding-inline: 16px;
+}
+
 :root {
   /* Pre-JS fallbacks; must match what applyTypographyPreferences() emits for
      the default preferences (UiFontSizeDefault 15 over the 14px baseline),
