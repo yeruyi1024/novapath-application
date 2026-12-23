@@ -6,11 +6,10 @@ import { AgentId } from '../../shared/agent';
 import {
   AuthAccessPolicy,
   AuthAccessPolicyStoreKey,
-  type AuthAccessState,
   AuthGateErrorCode,
-  AuthGateReason,
-  AuthSessionChangeReason,
 } from '../../shared/auth/constants';
+
+export { evaluateAuthAccessState, type EvaluateAuthAccessStateInput } from '../../shared/auth/accessState';
 
 export interface AuthAccessPolicyKvPort {
   get<T = unknown>(key: string): T | undefined;
@@ -26,14 +25,6 @@ export interface ResolveAuthAccessPolicyResult {
   policy: AuthAccessPolicy;
   alreadyPersisted: boolean;
   detectedLegacy: boolean;
-}
-
-export interface EvaluateAuthAccessStateInput {
-  policy: AuthAccessPolicy;
-  enterpriseLoginHidden: boolean;
-  hasCredentials: boolean;
-  lastSessionChangeReason: AuthSessionChangeReason | null;
-  privacyAgreed: boolean;
 }
 
 export interface AuthRequiredIpcErrorResponse {
@@ -188,51 +179,6 @@ export function resolveAndPersistAuthAccessPolicy(
     policy,
     alreadyPersisted: false,
     detectedLegacy,
-  };
-}
-
-/**
- * Evaluate the live access state combining the durable installation policy,
- * enterprise deployment override (`ui.login === 'hide'`), and current auth
- * credentials.
- */
-export function evaluateAuthAccessState(
-  input: EvaluateAuthAccessStateInput,
-): AuthAccessState {
-  const loginRequired = (
-    input.policy === AuthAccessPolicy.LoginRequired
-    && !input.enterpriseLoginHidden
-  );
-  const blocked = loginRequired && !input.hasCredentials;
-  if (!blocked) {
-    return {
-      policy: input.policy,
-      loginRequired,
-      blocked: false,
-      reason: null,
-    };
-  }
-
-  let reason: AuthGateReason;
-  if (
-    input.lastSessionChangeReason === AuthSessionChangeReason.RefreshRejected
-    || input.lastSessionChangeReason === AuthSessionChangeReason.EnterpriseMembershipRevoked
-  ) {
-    reason = AuthGateReason.SessionExpired;
-  } else if (
-    input.lastSessionChangeReason === AuthSessionChangeReason.UserLogout
-    || input.privacyAgreed
-  ) {
-    reason = AuthGateReason.LoggedOut;
-  } else {
-    reason = AuthGateReason.FirstRun;
-  }
-
-  return {
-    policy: input.policy,
-    loginRequired,
-    blocked: true,
-    reason,
   };
 }
 
