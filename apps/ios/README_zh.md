@@ -1,8 +1,8 @@
-# novapath iOS
+# NovaPath iOS
 
 [English](README.md)
 
-novapath iOS 是 [novapath 桌面端](../../README.md)的移动客户端。Agent 在桌面端运行，iOS 客户端用于查看会话、跟进任务进度，并向已授权的电脑发送指令。
+NovaPath iOS 是 [NovaPath 桌面端](../../README.md)的移动客户端。Agent 在桌面端运行，iOS 客户端用于查看会话、跟进任务进度，并向已授权的电脑发送指令。
 
 **公开版可用范围。** 可以以访客身份运行应用、查看界面并执行客户端测试。公开版未接入账号登录，设备发现、远程会话及其他账号功能需要接入鉴权。客户端行为统计默认关闭。
 

@@ -1,8 +1,8 @@
-# novapath iOS
+# NovaPath iOS
 
 [简体中文](README_zh.md)
 
-novapath iOS is the mobile companion to [novapath Desktop](../../README.md). The desktop runs the agents. The iOS client is designed to view sessions, follow task progress, and send commands to authorized computers.
+NovaPath iOS is the mobile companion to [NovaPath Desktop](../../README.md). The desktop runs the agents. The iOS client is designed to view sessions, follow task progress, and send commands to authorized computers.
 
 **Public build availability.** You can run the app in guest mode, explore the interface, and run the client tests. This build ships without account sign-in. Device discovery, remote sessions, and other account-backed operations require an authenticated integration. Client telemetry is off by default.
 

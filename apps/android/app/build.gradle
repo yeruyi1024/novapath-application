@@ -110,7 +110,7 @@ androidComponents.onVariants(androidComponents.selector().all()) { variant ->
 android.applicationVariants.all { variant ->
     if (variant.buildType.name == 'release') {
         variant.outputs.all { output ->
-            output.outputFileName = "Novapath-${variant.versionName}-${variant.versionCode}-${releaseChannel}-release.apk"
+            output.outputFileName = "NovaPath-${variant.versionName}-${variant.versionCode}-${releaseChannel}-release.apk"
         }
         tasks.register('packageChannelRelease') {
             dependsOn 'assembleRelease'
