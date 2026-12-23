@@ -1,9 +1,5 @@
-/**
- * Skill management tabs.
- *
- * Marketplace leads and the page always reopens there, matching the MCP page:
- * the active tab is deliberately not persisted across visits.
- */
+import { DESKTOP_FEATURES } from '../../../shared/config/server';
+
 export const SkillTab = {
   Mine: 'mine',
   Marketplace: 'marketplace',
@@ -11,7 +7,13 @@ export const SkillTab = {
 } as const;
 export type SkillTab = typeof SkillTab[keyof typeof SkillTab];
 
-export const SKILL_TAB_ORDER: readonly SkillTab[] = [SkillTab.Marketplace, SkillTab.BuiltIn, SkillTab.Mine];
+export function getSkillTabs(marketplaceEnabled: boolean): readonly SkillTab[] {
+  return marketplaceEnabled
+    ? [SkillTab.Marketplace, SkillTab.BuiltIn, SkillTab.Mine]
+    : [SkillTab.BuiltIn, SkillTab.Mine];
+}
+
+export const SKILL_TAB_ORDER = getSkillTabs(DESKTOP_FEATURES.skills);
 
 export const SKILL_TAB_LABEL_KEYS: Record<SkillTab, string> = {
   [SkillTab.Mine]: 'skillGroupMine',

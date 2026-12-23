@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 
 import type { SkillSecurityReport as SkillSecurityReportData } from '../../../main/libs/skillSecurity/skillSecurityTypes';
 import { AgentUiEvent } from '../../../shared/agent/constants';
+import { DESKTOP_FEATURES } from '../../../shared/config/server';
 import {
   installMissingSkillsFromMarketplace,
   resolveMissingAgentSkillIds,
@@ -143,7 +144,7 @@ const AgentSkillSelector: React.FC<AgentSkillSelectorProps> = ({ selectedSkillId
               <ExclamationTriangleIcon className="h-4 w-4 shrink-0" />
               <span>{i18nService.t('agentMissingSkillsTitle')}</span>
             </div>
-            <div className="flex items-center gap-2">
+            {DESKTOP_FEATURES.skills && <div className="flex items-center gap-2">
               <button
                 type="button"
                 disabled={installingIds.length > 0}
@@ -164,11 +165,13 @@ const AgentSkillSelector: React.FC<AgentSkillSelectorProps> = ({ selectedSkillId
               >
                 {i18nService.t('agentMissingSkillsOpenMarket')}
               </button>
-            </div>
+            </div>}
           </div>
-          <p className="mt-1 text-[11px] leading-4 text-amber-800/80 dark:text-amber-200/80">
-            {i18nService.t('agentMissingSkillsHint')}
-          </p>
+          {DESKTOP_FEATURES.skills && (
+            <p className="mt-1 text-[11px] leading-4 text-amber-800/80 dark:text-amber-200/80">
+              {i18nService.t('agentMissingSkillsHint')}
+            </p>
+          )}
           <div className="mt-2 flex flex-wrap gap-1.5">
             {missingSkillIds.map((skillId) => {
               const isInstalling = installingIds.includes(skillId);
@@ -179,16 +182,18 @@ const AgentSkillSelector: React.FC<AgentSkillSelectorProps> = ({ selectedSkillId
                   className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/30 bg-surface px-2 py-1 text-xs text-foreground"
                 >
                   <span className="max-w-[160px] truncate font-medium">{label}</span>
-                  <button
-                    type="button"
-                    disabled={installingIds.length > 0}
-                    onClick={() => void handleInstallMissingSkills([skillId])}
-                    className="text-[11px] font-medium text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {isInstalling
-                      ? i18nService.t('agentMissingSkillsInstalling')
-                      : i18nService.t('agentMissingSkillsInstall')}
-                  </button>
+                  {DESKTOP_FEATURES.skills && (
+                    <button
+                      type="button"
+                      disabled={installingIds.length > 0}
+                      onClick={() => void handleInstallMissingSkills([skillId])}
+                      className="text-[11px] font-medium text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {isInstalling
+                        ? i18nService.t('agentMissingSkillsInstalling')
+                        : i18nService.t('agentMissingSkillsInstall')}
+                    </button>
+                  )}
                   <button
                     type="button"
                     aria-label={i18nService.t('agentMissingSkillsRemove')}

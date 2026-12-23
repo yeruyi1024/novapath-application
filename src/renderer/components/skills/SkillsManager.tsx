@@ -12,7 +12,9 @@ import { createPortal } from 'react-dom';
 import { useDispatch, useSelector } from 'react-redux';
 
 import type { SkillSecurityReport as SkillSecurityReportData } from '../../../main/libs/skillSecurity/skillSecurityTypes';
+import { DESKTOP_FEATURES } from '../../../shared/config/server';
 import { ENABLE_OPENCLAW_SKILL_SYNC } from '../../../shared/featureFlags';
+import { CoreSkillId } from '../../../shared/skills/constants';
 import { isHostnameOnDomain } from '../../../shared/url/hostname';
 import {
   DSH_PLUGINS_CHANGED_EVENT,
@@ -202,6 +204,7 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
   }, [dispatch]);
 
   useEffect(() => {
+    if (!DESKTOP_FEATURES.skills) return;
     let isActive = true;
     setIsLoadingMarketplace(true);
     skillService.fetchMarketplaceSkills().then((data) => {
@@ -567,9 +570,10 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
     setIsRemoteImportOpen(true);
   };
 
+  const skillCreator = skills.find(s => s.id === CoreSkillId.SkillCreator);
+  const canCreateByChat = DESKTOP_FEATURES.skills || Boolean(skillCreator);
   const handleCreateByChat = () => {
     setIsAddSkillMenuOpen(false);
-    const skillCreator = skills.find(s => s.id === 'skill-creator');
     reportSkillAction('create_by_chat', {
       source: 'skills_manager',
       activeTab,
@@ -578,11 +582,11 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
     if (!skillCreator) {
       // Not installed → switch to marketplace tab and search
       setActiveTab(SkillTab.Marketplace);
-      setSkillSearchQuery('skill-creator');
+      setSkillSearchQuery(CoreSkillId.SkillCreator);
       reportSkillAction('create_by_chat_missing_skill', {
         source: 'skills_manager',
         activeTab: SkillTab.Marketplace,
-        skillId: 'skill-creator',
+        skillId: CoreSkillId.SkillCreator,
       });
       window.dispatchEvent(new CustomEvent('app:showToast', { detail: i18nService.t('skillCreatorNotInstalled') }));
       return;
@@ -592,7 +596,7 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
       // Installed but disabled → switch to the tab that owns it and search
       const ownerTab = skillCreator.isBuiltIn ? SkillTab.BuiltIn : SkillTab.Mine;
       setActiveTab(ownerTab);
-      setSkillSearchQuery('skill-creator');
+      setSkillSearchQuery(CoreSkillId.SkillCreator);
       reportSkillAction('create_by_chat_disabled_skill', {
         source: 'skills_manager',
         activeTab: ownerTab,
@@ -1323,22 +1327,26 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
                 <FolderOpenIcon className="h-4 w-4 text-secondary" />
                 <span>{i18nService.t('uploadSkillFolder')}</span>
               </button>
-              <button
-                type="button"
-                onClick={handleOpenRemoteImport}
-                className="w-full flex items-center gap-3 px-3 py-2.5 text-sm text-foreground hover:bg-surface-raised transition-colors"
-              >
-                <LinkIcon className="h-4 w-4 text-secondary" />
-                <span>{i18nService.t('remoteImport')}</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleCreateByChat}
-                className="w-full flex items-center gap-3 px-3 py-2.5 text-sm text-foreground hover:bg-surface-raised transition-colors"
-              >
-                <EditIcon className="h-4 w-4 text-secondary" />
-                <span>{i18nService.t('createSkillByChat')}</span>
-              </button>
+              {DESKTOP_FEATURES.skills && (
+                <button
+                  type="button"
+                  onClick={handleOpenRemoteImport}
+                  className="w-full flex items-center gap-3 px-3 py-2.5 text-sm text-foreground hover:bg-surface-raised transition-colors"
+                >
+                  <LinkIcon className="h-4 w-4 text-secondary" />
+                  <span>{i18nService.t('remoteImport')}</span>
+                </button>
+              )}
+              {canCreateByChat && (
+                <button
+                  type="button"
+                  onClick={handleCreateByChat}
+                  className="w-full flex items-center gap-3 px-3 py-2.5 text-sm text-foreground hover:bg-surface-raised transition-colors"
+                >
+                  <EditIcon className="h-4 w-4 text-secondary" />
+                  <span>{i18nService.t('createSkillByChat')}</span>
+                </button>
+              )}
               {ENABLE_OPENCLAW_SKILL_SYNC && (
               <button
                 type="button"
@@ -1482,20 +1490,22 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
               {i18nService.t('skillGroupMineEmptyHint')}
             </p>
             <div className={`flex flex-wrap items-center gap-2 ${compactMineGuide ? '' : 'justify-center'}`}>
-              <button
-                type="button"
-                onClick={() => {
-                  reportSkillAction('empty_guide_action', {
-                    source: 'skills_manager',
-                    targetAction: SkillTab.Marketplace,
-                  });
-                  setActiveTab(SkillTab.Marketplace);
-                }}
-                className={mineGuideButtonClass}
-              >
-                <ArrowDownTrayIcon className="h-3.5 w-3.5 text-secondary" />
-                {i18nService.t('skillGroupMineEmptyMarket')}
-              </button>
+              {DESKTOP_FEATURES.skills && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    reportSkillAction('empty_guide_action', {
+                      source: 'skills_manager',
+                      targetAction: SkillTab.Marketplace,
+                    });
+                    setActiveTab(SkillTab.Marketplace);
+                  }}
+                  className={mineGuideButtonClass}
+                >
+                  <ArrowDownTrayIcon className="h-3.5 w-3.5 text-secondary" />
+                  {i18nService.t('skillGroupMineEmptyMarket')}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -1511,20 +1521,22 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
                 <UploadIcon className="h-3.5 w-3.5 text-secondary" />
                 {i18nService.t('uploadSkillZip')}
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  reportSkillAction('empty_guide_action', {
-                    source: 'skills_manager',
-                    targetAction: 'create_by_chat',
-                  });
-                  handleCreateByChat();
-                }}
-                className={mineGuideButtonClass}
-              >
-                <EditIcon className="h-3.5 w-3.5 text-secondary" />
-                {i18nService.t('createSkillByChat')}
-              </button>
+              {canCreateByChat && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    reportSkillAction('empty_guide_action', {
+                      source: 'skills_manager',
+                      targetAction: 'create_by_chat',
+                    });
+                    handleCreateByChat();
+                  }}
+                  className={mineGuideButtonClass}
+                >
+                  <EditIcon className="h-3.5 w-3.5 text-secondary" />
+                  {i18nService.t('createSkillByChat')}
+                </button>
+              )}
             </div>
           </div>
         )
