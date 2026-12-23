@@ -140,7 +140,7 @@ export async function loadWorkspaceFileArtifact(
   const filePath = target.artifact.filePath;
   if (!filePath) return null;
 
-  const stat = await window.electron?.dialog?.statFile(filePath);
+  const stat = await window.electron?.dialog?.statFile?.(filePath);
   if (!stat?.success || !stat.isFile) return null;
 
   if (target.kind === WorkspaceFileOpenTargetKind.ProbeText) {

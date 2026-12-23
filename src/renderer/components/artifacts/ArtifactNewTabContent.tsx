@@ -22,6 +22,7 @@ import type { LocalArtifactItem } from '@shared/library/types';
 import type { LocalWebService } from '@shared/localWebServices/constants';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { supportsDesktopTools } from '@/ipad/platform';
 import {
   listRunningLocalWebServices,
   openWorkspaceDirectoryInSystem,
@@ -535,18 +536,20 @@ const ArtifactNewTabContent: React.FC<ArtifactNewTabContentProps> = ({
   ]);
 
   const includeSideChat = Boolean(onCreateSideChat);
+  const filesOnly = !supportsDesktopTools();
   const primaryCards = useMemo(
-    () => resolveNewTabPrimaryCards(mode, { includeSideChat }),
-    [includeSideChat, mode],
+    () => resolveNewTabPrimaryCards(mode, { includeSideChat, filesOnly }),
+    [filesOnly, includeSideChat, mode],
   );
   const overflowItems = useMemo(
     () => resolveNewTabOverflowItems(mode, {
+      filesOnly,
       isGitRepository: gitProbe.isGitRepository && supportsWorkspaceChanges,
       hasWorkingDirectory: Boolean(workingDirectory?.trim()),
       includeSubagents: Boolean(onOpenSubagents),
       includeSideChat,
     }),
-    [gitProbe.isGitRepository, includeSideChat, mode, onOpenSubagents, supportsWorkspaceChanges, workingDirectory],
+    [filesOnly, gitProbe.isGitRepository, includeSideChat, mode, onOpenSubagents, supportsWorkspaceChanges, workingDirectory],
   );
 
   const quickSessionFiles = useMemo(
@@ -662,7 +665,7 @@ const ArtifactNewTabContent: React.FC<ArtifactNewTabContentProps> = ({
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-y-auto bg-background">
       <div className="mx-auto flex w-full max-w-[460px] flex-1 flex-col justify-center px-6 py-10">
         {/* Centered Omni-Bar */}
-        <div ref={omniContainerRef} className="relative mb-8">
+        <div ref={omniContainerRef} hidden={filesOnly} className="relative mb-8">
           <div className="flex h-11 items-center gap-2.5 rounded-full border border-border/80 bg-background px-4 shadow-[0_1px_4px_rgba(15,23,42,0.04)] transition-all focus-within:border-border focus-within:shadow-[0_4px_16px_rgba(15,23,42,0.08)] dark:bg-surface/60 dark:shadow-none">
             <MagnifyingGlassIcon className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
             <input
@@ -787,7 +790,7 @@ const ArtifactNewTabContent: React.FC<ArtifactNewTabContentProps> = ({
           <span className="text-xs font-medium text-secondary">
             {t('artifactNewTabOpenSection')}
           </span>
-          <div className="relative">
+          <div className="relative" hidden={filesOnly}>
             <button
               ref={overflowButtonRef}
               type="button"
@@ -832,7 +835,7 @@ const ArtifactNewTabContent: React.FC<ArtifactNewTabContentProps> = ({
           </div>
         </div>
 
-        {/* 2x2 Bento Card Grid */}
+        {/* Primary actions */}
         <div className="grid grid-cols-2 gap-3">
           {primaryCards.map(cardId => {
             const meta = getCardMeta(cardId);

@@ -90,8 +90,9 @@ export function resolveNewTabMode(isGitRepository: boolean): ArtifactNewTabMode 
 
 export function resolveNewTabPrimaryCards(
   mode: ArtifactNewTabMode,
-  options?: { includeSideChat?: boolean },
+  options?: { includeSideChat?: boolean; filesOnly?: boolean },
 ): ArtifactNewTabCardId[] {
+  if (options?.filesOnly) return [ArtifactNewTabCardId.Files, ArtifactNewTabCardId.OpenLocalFile];
   const includeSideChat = options?.includeSideChat ?? false;
   if (mode === ArtifactNewTabMode.Code) {
     return [
@@ -120,12 +121,14 @@ export function resolveNewTabPrimaryCards(
 export function resolveNewTabOverflowItems(
   mode: ArtifactNewTabMode,
   options: {
+    filesOnly?: boolean;
     isGitRepository: boolean;
     hasWorkingDirectory: boolean;
     includeSubagents?: boolean;
     includeSideChat?: boolean;
   },
 ): ArtifactNewTabCardId[] {
+  if (options.filesOnly) return [];
   if (mode === ArtifactNewTabMode.Code) {
     return [
       ArtifactNewTabCardId.NewDocument,

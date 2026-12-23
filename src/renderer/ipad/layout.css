@@ -139,10 +139,11 @@
   }
 }
 
+/* The main pane is isolated so the drawer stays below portaled dialogs (z-50). */
 .ipad-sidebar-backdrop {
   position: absolute;
   inset: 0;
-  z-index: 200;
+  z-index: 40;
   background: rgb(12 18 33 / 32%);
   touch-action: none;
   animation: ipad-backdrop-in 180ms ease-out;
@@ -156,7 +157,7 @@
 .platform-ios [data-ipad-drawer] {
   position: absolute;
   inset: 0 auto 0 0;
-  z-index: 201;
+  z-index: 41;
   width: min(336px, 84vw);
   box-shadow: 10px 0 36px rgb(0 0 0 / 14%);
   touch-action: pan-y;
@@ -186,6 +187,91 @@
   .platform-ios [data-ipad-drawer],
   .platform-ios .ipad-sidebar-backdrop {
     transition: none;
+    animation: none;
+  }
+}
+
+/* Share the available width between the tab strip and preview without resizing chat. */
+.platform-ios [data-preview-drawer] {
+  --preview-drawer-width: min(90%, calc(100% - 48px));
+  position: relative;
+  isolation: isolate;
+}
+
+.platform-ios [data-preview-full] {
+  --preview-drawer-width: 100%;
+}
+
+.platform-ios .ipad-preview-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  background: rgb(12 18 33 / 32%);
+  touch-action: none;
+  animation: ipad-backdrop-in 180ms ease-out;
+}
+
+.platform-ios [data-preview-header],
+.platform-ios [data-preview-frame] {
+  width: var(--preview-drawer-width) !important;
+  max-width: none !important;
+  background: var(--lobster-background);
+  border-left: 1px solid var(--lobster-border);
+  box-shadow: -10px 0 36px rgb(0 0 0 / 14%);
+  animation: ipad-preview-enter 200ms ease-out;
+  transition: none;
+}
+
+.platform-ios [data-preview-header] {
+  z-index: 82;
+  align-self: flex-end;
+  padding: 0;
+}
+
+.platform-ios [data-preview-header] > :first-child:not(:only-child) {
+  display: none;
+}
+
+.platform-ios [data-preview-header] > :last-child {
+  width: 100% !important;
+  margin: 0;
+  padding-inline: 12px;
+  border-left: none;
+}
+
+.platform-ios [data-preview-header] > :last-child > :last-child button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.platform-ios [data-preview-frame] {
+  position: absolute;
+  inset: 0 0 0 auto !important;
+  z-index: 81;
+  opacity: 1;
+  overscroll-behavior: contain;
+}
+
+.platform-ios [data-preview-frame] > div {
+  width: 100% !important;
+}
+
+@keyframes ipad-preview-enter {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes ipad-preview-exit {
+  to { transform: translateX(100%); }
+}
+
+.platform-ios [data-preview-drawer="closing"] :is([data-preview-header], [data-preview-frame]) {
+  animation: ipad-preview-exit 180ms ease-in both;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .platform-ios [data-preview-drawer] :is([data-preview-header], [data-preview-frame], .ipad-preview-backdrop) {
     animation: none;
   }
 }

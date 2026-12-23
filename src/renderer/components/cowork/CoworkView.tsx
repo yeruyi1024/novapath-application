@@ -30,6 +30,9 @@ import {
   selectEnterpriseAccountContext,
   selectIsEnterpriseAccount,
 } from '../../features/enterpriseAccount/selectors';
+import DocumentActions from '../../ipad/DocumentActions';
+import { supportsDesktopTools } from '../../ipad/platform';
+import { usePreviewDrawer } from '../../ipad/usePreviewDrawer';
 import { agentService } from '../../services/agent';
 import { openWorkspaceDirectoryInSystem } from '../../services/artifactWorkspace';
 import { coworkService } from '../../services/cowork';
@@ -285,6 +288,9 @@ const CoworkView: React.FC<CoworkViewProps> = ({
     promptInputRef,
   });
 
+  const previewDrawer = usePreviewDrawer(
+    homePanel.shouldRenderArtifactPanel, homePanel.isPanelOpen, homePanel.isArtifactPanelExpanded,
+  );
   const activeSkillIds = useSelector((state: RootState) => state.skill.activeSkillIds);
   const skills = useSelector((state: RootState) => state.skill.skills);
   const activeKitIds = useSelector((state: RootState) => state.kit.activeKitIds);
@@ -1034,6 +1040,7 @@ const CoworkView: React.FC<CoworkViewProps> = ({
 
   const homeHeader = (
     <div
+      data-preview-header={previewDrawer.active || undefined}
       className={`draggable relative z-[45] flex h-[52px] shrink-0 items-center justify-between overflow-visible ${
         homePanel.isArtifactPanelVisible ? 'border-b border-border' : ''
       } ${
@@ -1187,6 +1194,7 @@ const CoworkView: React.FC<CoworkViewProps> = ({
 
   return (
     <div data-skin-cowork="true" className="relative flex-1 flex flex-col bg-background h-full overflow-hidden">
+      {!supportsDesktopTools() && <DocumentActions />}
       <SessionSwipeNavigator />
       <SkinBackdrop
         variant={shouldPresentConversation
@@ -1214,7 +1222,11 @@ const CoworkView: React.FC<CoworkViewProps> = ({
         </div>
       ) : (
         <ArtifactFileShareProvider sessionId={homePanel.sessionId}>
-          <div className="relative z-10 flex flex-1 flex-col h-full overflow-hidden">
+          <div {...previewDrawer.containerProps} className="relative z-10 flex flex-1 flex-col h-full overflow-hidden">
+            {previewDrawer.active && (
+              <button type="button" className="ipad-preview-backdrop" aria-label={i18nService.t('artifactPanelHide')}
+                onClick={homePanel.handleClosePanel} />
+            )}
             {/* Engine status banner for non-blocking states */}
             {engineStatusBanner}
 
@@ -1225,6 +1237,7 @@ const CoworkView: React.FC<CoworkViewProps> = ({
             <div ref={homePanel.contentRowRef} className="relative flex-1 flex overflow-hidden">
               <div
                 data-popover-boundary="true"
+                {...previewDrawer.chatProps}
                 data-centered-home={centeredHome || undefined}
                 className="relative flex-1 flex flex-col h-full min-w-0"
                 style={{ minWidth: homePanel.isArtifactPanelExpanded ? 0 : COWORK_DETAIL_MIN_WIDTH }}
@@ -1445,6 +1458,7 @@ const CoworkView: React.FC<CoworkViewProps> = ({
                         width: homePanel.layout.artifactPanelFrameWidth,
                         maxWidth: homePanel.artifactPanelMaxWidth + ARTIFACT_PANEL_RESIZE_HANDLE_WIDTH,
                       }}
+                  data-preview-frame={previewDrawer.active || undefined}
                   aria-hidden={!homePanel.isPanelOpen}
                 >
                   <div
@@ -1460,7 +1474,7 @@ const CoworkView: React.FC<CoworkViewProps> = ({
                         activeSpecialTab={homePanel.activeSpecialPreviewTab}
                         minPanelWidth={homePanel.layout.artifactPanelRenderMinWidth}
                         maxPanelWidth={homePanel.layout.artifactPanelRenderMaxWidth}
-                        isPanelExpanded={homePanel.isArtifactPanelExpanded}
+                        isPanelExpanded={previewDrawer.active || homePanel.isArtifactPanelExpanded}
                         browserTabs={homePanel.browserTabsForPanel}
                         activeBrowserTabId={homePanel.activeBrowserTabId}
                         onBrowserAddressChange={homePanel.handleBrowserPreviewAddressChange}
@@ -1487,7 +1501,7 @@ const CoworkView: React.FC<CoworkViewProps> = ({
                         )}
                         onOpenLocalFilePicker={() => void homePanel.handleNewTabOpenLocalFilePicker()}
                         onOpenWorkspaceFile={homePanel.handleOpenWorkspaceFilePath}
-                        onCreateBlankDocumentFromFileList={() => void homePanel.handleNewTabCreateBlankDocument(BlankDocumentKind.Word)}
+                        onCreateBlankDocumentFromFileList={supportsDesktopTools() ? () => void homePanel.handleNewTabCreateBlankDocument(BlankDocumentKind.Word) : undefined}
                         onRevealWorkspaceFromFileList={currentAgentWorkingDirectory
                           ? () => void openWorkspaceDirectoryInSystem(currentAgentWorkingDirectory)
                           : undefined}

@@ -289,7 +289,7 @@ export function useHomeArtifactPanel({
   ]);
 
   const updateArtifactPanelMaxWidth = useCallback(() => {
-    const contentWidth = contentRowRef.current?.clientWidth ?? 0;
+    const contentWidth = Math.min(contentRowRef.current?.clientWidth ?? 0, window.innerWidth);
     if (contentWidth <= 0) return;
     setContentRowWidth(contentWidth);
     const { minWidth, maxWidth } = computeArtifactPanelWidthBounds(contentWidth);
@@ -315,7 +315,7 @@ export function useHomeArtifactPanel({
       resizeObserver.disconnect();
       window.removeEventListener('resize', updateArtifactPanelMaxWidth);
     };
-  }, [isActive, updateArtifactPanelMaxWidth]);
+  }, [isActive, isPanelOpen, updateArtifactPanelMaxWidth]);
 
   const updatePromptInputAreaHeight = useCallback(() => {
     setPromptInputAreaHeight(promptInputAreaRef.current?.offsetHeight ?? 0);

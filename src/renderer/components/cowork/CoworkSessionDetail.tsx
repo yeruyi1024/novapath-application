@@ -45,6 +45,8 @@ import {
   resolveActiveEnterpriseQuotaSignal,
 } from '../../features/enterpriseAccount/quotaPromptState';
 import { selectEnterpriseAccountContext } from '../../features/enterpriseAccount/selectors';
+import { supportsDesktopTools } from '../../ipad/platform';
+import { usePreviewDrawer } from '../../ipad/usePreviewDrawer';
 import {
   collectSessionArtifacts,
   DEFAULT_ARTIFACT_LOAD_CONCURRENCY,
@@ -295,6 +297,7 @@ import {
 import QuestionDock from './interactions/QuestionDock';
 import LazyRenderTurn from './LazyRenderTurn';
 import { buildMediaTaskPresentations } from './mediaTaskPresentation';
+import { messageCapabilities } from './messageCapabilities';
 import {
   buildConversationTurns,
   buildDisplayItems,
@@ -2391,6 +2394,7 @@ const CoworkSessionDetail: React.FC<CoworkSessionDetailProps> = ({
   const [contentRowWidth, setContentRowWidth] = useState(0);
   const [promptInputAreaHeight, setPromptInputAreaHeight] = useState(0);
   const [isArtifactPanelExpanded, setIsArtifactPanelExpanded] = useState(false);
+  const previewDrawer = usePreviewDrawer(shouldRenderArtifactPanel, isPanelOpen, isArtifactPanelExpanded);
   const [renamingArtifactTabId, setRenamingArtifactTabId] = useState<string | null>(null);
   const [renamingSideChatTabId, setRenamingSideChatTabId] = useState<string | null>(null);
   const [pendingDeleteSideChatId, setPendingDeleteSideChatId] = useState<string | null>(null);
@@ -2697,7 +2701,7 @@ const CoworkSessionDetail: React.FC<CoworkSessionDetailProps> = ({
   }, [isPanelOpen]);
 
   const updateArtifactPanelMaxWidth = useCallback(() => {
-    const contentWidth = contentRowRef.current?.clientWidth ?? 0;
+    const contentWidth = Math.min(contentRowRef.current?.clientWidth ?? 0, window.innerWidth);
     if (contentWidth <= 0) return;
     setContentRowWidth(contentWidth);
     const availablePanelWidth = contentWidth - COWORK_DETAIL_MIN_WIDTH - ARTIFACT_PANEL_RESIZE_HANDLE_WIDTH;
@@ -2725,7 +2729,7 @@ const CoworkSessionDetail: React.FC<CoworkSessionDetailProps> = ({
       resizeObserver.disconnect();
       window.removeEventListener('resize', updateArtifactPanelMaxWidth);
     };
-  }, [currentSession?.id, updateArtifactPanelMaxWidth]);
+  }, [currentSession?.id, isPanelOpen, updateArtifactPanelMaxWidth]);
 
   const updatePromptInputAreaHeight = useCallback(() => {
     setPromptInputAreaHeight(promptInputAreaRef.current?.offsetHeight ?? 0);
@@ -6194,7 +6198,8 @@ const CoworkSessionDetail: React.FC<CoworkSessionDetailProps> = ({
     return value;
   }, []);
 
-  const messageEdit = useUserMessageEdit(currentSession, isSessionBusy || remoteManaged);
+  const capabilities = messageCapabilities(window.electron);
+  const messageEdit = useUserMessageEdit(capabilities.edit ? currentSession : null, isSessionBusy || remoteManaged);
 
 
   const messages = currentSession?.messages;
@@ -7328,9 +7333,9 @@ const CoworkSessionDetail: React.FC<CoworkSessionDetailProps> = ({
                 skills={skills}
                 marketplaceKits={marketplaceKits}
                 sessionId={sessionId}
-                onReEdit={remoteManaged || local && !local.stored ? undefined : messageEdit.begin}
+                onReEdit={!capabilities.edit || remoteManaged || local && !local.stored ? undefined : messageEdit.begin}
                 reEditDisabled={isSessionBusy || messageEdit.busy || Boolean(messageEdit.pending)}
-                onSwitchVersion={remoteManaged ? undefined : handleSwitchMessageVersion}
+                onSwitchVersion={!capabilities.edit || remoteManaged ? undefined : handleSwitchMessageVersion}
                 versionSwitchDisabled={isSessionBusy || messageEdit.busy || Boolean(messageEdit.pending || messageEdit.editing)}
                 onLocateSelectedText={handleLocateSelectedText}
                 onOpenAnnotation={handleOpenMessageAnnotation}
@@ -7375,7 +7380,7 @@ const CoworkSessionDetail: React.FC<CoworkSessionDetailProps> = ({
                 awaitingRunStart={isAwaitingRunStart}
                 showCopyButtons={!isStreaming || !isLastTurn}
                 compactMeta={isArtifactPanelVisible && !isExportingImage}
-                enableMessageSpeech={!remoteManaged && !isExportingImage && isMessageSpeechTurnCompleted(turn, {
+                enableMessageSpeech={capabilities.speech && !remoteManaged && !isExportingImage && isMessageSpeechTurnCompleted(turn, {
                   isLastTurn: index === lastMessageSpeechTurnIndex,
                   sessionStatus: currentSession.status,
                   isStreaming,
@@ -7420,9 +7425,14 @@ const CoworkSessionDetail: React.FC<CoworkSessionDetailProps> = ({
   return (
     <ArtifactFileShareProvider sessionId={currentSession.id}>
     <MarkdownLinkOpenerContext.Provider value={markdownLinkOpener}>
-      <div className="flex-1 flex flex-col h-full overflow-hidden">
+      <div {...previewDrawer.containerProps} className="flex-1 flex flex-col h-full overflow-hidden">
+      {previewDrawer.active && (
+        <button type="button" className="ipad-preview-backdrop" aria-label={i18nService.t('artifactPanelHide')}
+          onClick={handleToggleArtifactPanel} disabled={!isPanelOpen} />
+      )}
       {/* Header — spans full width */}
       <div
+        data-preview-header={previewDrawer.active || undefined}
         data-skin-session-titlebar="true"
         className={`draggable relative z-30 flex h-[52px] shrink-0 items-center justify-between overflow-visible bg-background ${
           isArtifactPanelVisible ? 'border-b border-border' : ''
@@ -7970,6 +7980,7 @@ const CoworkSessionDetail: React.FC<CoworkSessionDetailProps> = ({
       {/* Content row: chat + artifact panel */}
       <div ref={contentRowRef} className="relative flex-1 flex overflow-hidden">
       <div
+        {...previewDrawer.chatProps}
         ref={detailRootRef}
         data-session-swipe-area="true"
         data-popover-boundary="true"
@@ -8380,6 +8391,7 @@ const CoworkSessionDetail: React.FC<CoworkSessionDetailProps> = ({
               width: artifactPanelFrameWidth,
               maxWidth: artifactPanelMaxWidth + ARTIFACT_PANEL_RESIZE_HANDLE_WIDTH,
             }}
+        data-preview-frame={previewDrawer.active || undefined}
         aria-hidden={!isPanelOpen}
       >
         <div
@@ -8395,7 +8407,7 @@ const CoworkSessionDetail: React.FC<CoworkSessionDetailProps> = ({
               activeSpecialTab={activeSpecialPreviewTab}
               minPanelWidth={artifactPanelRenderMinWidth}
               maxPanelWidth={artifactPanelRenderMaxWidth}
-              isPanelExpanded={isArtifactPanelExpanded}
+              isPanelExpanded={previewDrawer.active || isArtifactPanelExpanded}
               browserTabs={browserTabsForPanel}
               activeBrowserTabId={activeBrowserTabId}
               localServiceDeploymentRequest={localServiceDeploymentRequest}
@@ -8441,7 +8453,7 @@ const CoworkSessionDetail: React.FC<CoworkSessionDetailProps> = ({
               )}
               onOpenLocalFilePicker={() => void handleNewTabOpenLocalFilePicker()}
               onOpenWorkspaceFile={handleOpenWorkspaceFilePath}
-              onCreateBlankDocumentFromFileList={() => void handleNewTabCreateBlankDocument(BlankDocumentKind.Word)}
+              onCreateBlankDocumentFromFileList={supportsDesktopTools() ? () => void handleNewTabCreateBlankDocument(BlankDocumentKind.Word) : undefined}
               onRevealWorkspaceFromFileList={currentSession.cwd
                 ? () => void openWorkspaceDirectoryInSystem(currentSession.cwd!)
                 : undefined}
@@ -8505,7 +8517,7 @@ const CoworkSessionDetail: React.FC<CoworkSessionDetailProps> = ({
       </div>
       </div>
       <ImageStudioHost sessionId={currentSession.id} />
-      <MessageSpeechSession sessionId={currentSession.id} />
+      {capabilities.speech && <MessageSpeechSession sessionId={currentSession.id} />}
       {pendingDeleteSideChatId && (
         <AgentConfirmDialog
           variant={AgentConfirmDialogVariant.Delete}

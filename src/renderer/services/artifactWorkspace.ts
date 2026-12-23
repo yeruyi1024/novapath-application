@@ -22,6 +22,27 @@ export type {
   WorkspaceDirectoryEntry,
 };
 
+export const CoworkArtifactScope = {
+  Home: '__home__',
+} as const;
+export type CoworkArtifactScope = typeof CoworkArtifactScope[keyof typeof CoworkArtifactScope];
+
+// The home scope identifies UI state only. Before the first message the
+// workspace is selected by cwd, without a persisted session to look up.
+function workspaceRequest<T extends { sessionId?: string }>(options: T) {
+  if (options.sessionId !== CoworkArtifactScope.Home) return options;
+  const request = { ...options };
+  delete request.sessionId;
+  return request;
+}
+
+const workspaceListeners = new Set<() => void>();
+
+export function subscribeWorkspaceFileAdded(listener: () => void) {
+  workspaceListeners.add(listener);
+  return () => { workspaceListeners.delete(listener); };
+}
+
 const EMPTY_GIT_PROBE: ProbeGitWorkspaceResponse = {
   isGitRepository: false,
   changedFileCount: 0,
@@ -38,7 +59,9 @@ export async function createBlankWorkspaceDocument(options: {
   if (!api) {
     return { success: false, error: 'Blank document API is unavailable' };
   }
-  return api(options);
+  const result = await api(workspaceRequest(options));
+  if (result.success) workspaceListeners.forEach(listener => listener());
+  return result;
 }
 
 export async function probeWorkspaceGitStatus(options: {
@@ -48,7 +71,7 @@ export async function probeWorkspaceGitStatus(options: {
   const api = window.electron?.artifact?.probeGitWorkspace;
   if (!api) return EMPTY_GIT_PROBE;
   try {
-    return await api(options);
+    return await api(workspaceRequest(options));
   } catch {
     return EMPTY_GIT_PROBE;
   }
@@ -92,7 +115,9 @@ export async function pickLocalFileForPreview(title?: string): Promise<string | 
   const api = window.electron?.dialog?.selectFile;
   if (!api) return null;
   const result = await api({ title });
-  return result?.success && result.path ? result.path : null;
+  if (!result?.success || !result.path) return null;
+  if ('imported' in result && result.imported) workspaceListeners.forEach(listener => listener());
+  return result.path;
 }
 
 export async function openWorkspaceDirectoryInSystem(directoryPath: string): Promise<void> {
@@ -119,7 +144,7 @@ export async function listWorkspaceDirectory(
     return { success: false, error: 'Workspace directory API is unavailable' };
   }
   try {
-    return await api(options);
+    return await api(workspaceRequest(options));
   } catch (error) {
     return {
       success: false,

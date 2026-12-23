@@ -16,10 +16,12 @@ import {
 } from '@shared/artifactPreview/blankDocument';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { supportsDesktopTools } from '@/ipad/platform';
 import { normalizeFilePathForDedup } from '@/services/artifactParser';
 import {
   listWorkspaceDirectory,
   openWorkspaceDirectoryInSystem,
+  subscribeWorkspaceFileAdded,
 } from '@/services/artifactWorkspace';
 import { i18nService } from '@/services/i18n';
 
@@ -302,6 +304,11 @@ const WorkspaceFileBrowser: React.FC<WorkspaceFileBrowserProps> = ({
     };
   }, [refreshLoadedTree, scopeKey]);
 
+  useEffect(() => {
+    if (!isActive) return;
+    return subscribeWorkspaceFileAdded(() => { void refreshLoadedTree({ resetExpanded: false }); });
+  }, [isActive, refreshLoadedTree]);
+
   // Refresh silently when switching back to the Files tab.
   useEffect(() => {
     const wasActive = previousActiveRef.current;
@@ -396,12 +403,16 @@ const WorkspaceFileBrowser: React.FC<WorkspaceFileBrowserProps> = ({
   ) => {
     event.preventDefault();
     event.stopPropagation();
+    if (!supportsDesktopTools()) {
+      if (entry.kind === WorkspaceDirectoryEntryKind.File) void handleOpenFileEntry(entry.path);
+      return;
+    }
     setContextMenu({
       filePath: entry.path,
       isDirectory: entry.kind === WorkspaceDirectoryEntryKind.Directory,
       position: { x: event.clientX, y: event.clientY },
     });
-  }, []);
+  }, [handleOpenFileEntry]);
 
   const handleRevealWorkspace = useCallback(() => {
     if (onRevealWorkspace) {
@@ -528,9 +539,9 @@ const WorkspaceFileBrowser: React.FC<WorkspaceFileBrowserProps> = ({
               <ArrowPathIcon className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
             </ToolbarIconButton>
             <ToolbarIconButton
-              label={t('artifactNewTabRevealWorkspace')}
+              label={t(supportsDesktopTools() ? 'artifactNewTabRevealWorkspace' : 'artifactNewTabOpenLocalFile')}
               align={TooltipAlign.End}
-              onClick={handleRevealWorkspace}
+              onClick={supportsDesktopTools() ? handleRevealWorkspace : () => onOpenLocalFile?.()}
             >
               <FolderOpenIcon className="h-3.5 w-3.5" />
             </ToolbarIconButton>
@@ -694,7 +705,7 @@ const WorkspaceFileBrowser: React.FC<WorkspaceFileBrowserProps> = ({
         </div>
 
         <div className="flex shrink-0 items-center gap-0.5">
-          {isActive && <DesktopDeliveryButton key={sessionId} sessionId={sessionId} />}
+          {supportsDesktopTools() && isActive && <DesktopDeliveryButton key={sessionId} sessionId={sessionId} />}
           <ToolbarIconButton
             label={t('workspaceFilesToggleFilter')}
             active={showFilter || Boolean(filterQuery.trim())}
@@ -729,9 +740,9 @@ const WorkspaceFileBrowser: React.FC<WorkspaceFileBrowserProps> = ({
           </ToolbarIconButton>
 
           <ToolbarIconButton
-            label={t('artifactNewTabRevealWorkspace')}
+            label={t(supportsDesktopTools() ? 'artifactNewTabRevealWorkspace' : 'artifactNewTabOpenLocalFile')}
             align={TooltipAlign.End}
-            onClick={handleRevealWorkspace}
+            onClick={supportsDesktopTools() ? handleRevealWorkspace : () => onOpenLocalFile?.()}
           >
             <FolderIcon className="h-3.5 w-3.5" />
           </ToolbarIconButton>

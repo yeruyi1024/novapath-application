@@ -221,3 +221,12 @@ describe('Omni-Bar file filtering and deduplication', () => {
     expect(extractSessionLocalServicePorts([makeArtifact('doc-1', 'a.md')])).toEqual([]);
   });
 });
+
+test.each(Object.values(ArtifactNewTabMode))('iPad exposes only existing files in %s mode', mode => {
+  const options = { filesOnly: true, includeSideChat: true, isGitRepository: true, hasWorkingDirectory: true };
+  expect(resolveNewTabPrimaryCards(mode, options)).toEqual([
+    ArtifactNewTabCardId.Files,
+    ArtifactNewTabCardId.OpenLocalFile,
+  ]);
+  expect(resolveNewTabOverflowItems(mode, options)).toEqual([]);
+});

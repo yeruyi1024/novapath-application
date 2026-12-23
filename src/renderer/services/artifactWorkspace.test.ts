@@ -1,10 +1,71 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
+import { BlankDocumentKind } from '../../shared/artifactPreview/blankDocument';
 import {
   ArtifactBrowserWindowOpenDisposition,
   type ArtifactBrowserWindowOpenEvent,
 } from '../../shared/artifactPreview/constants';
-import { subscribeArtifactBrowserWindowOpen } from './artifactWorkspace';
+import {
+  CoworkArtifactScope,
+  createBlankWorkspaceDocument,
+  listWorkspaceDirectory,
+  pickLocalFileForPreview,
+  probeWorkspaceGitStatus,
+  subscribeArtifactBrowserWindowOpen,
+  subscribeWorkspaceFileAdded,
+} from './artifactWorkspace';
+
+describe('workspace requests before and after the first message', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  test.each([CoworkArtifactScope.Home, 'saved-session', undefined])('routes scope %s', async sessionId => {
+    const artifact = {
+      listWorkspaceDirectory: vi.fn(),
+      createBlankDocument: vi.fn().mockResolvedValue({ success: true }),
+      probeGitWorkspace: vi.fn(),
+    };
+    vi.stubGlobal('window', { electron: { artifact } });
+    const cwd = '/selected/project';
+    const source = { sessionId, cwd };
+    const target = sessionId === CoworkArtifactScope.Home ? { cwd } : source;
+    const listing = { targetPath: cwd + '/docs', includeHidden: true };
+    const document = { kind: BlankDocumentKind.Word, baseName: 'Draft' };
+    await listWorkspaceDirectory({ ...source, ...listing });
+    await createBlankWorkspaceDocument({ ...source, ...document });
+    await probeWorkspaceGitStatus(source);
+    expect(artifact.listWorkspaceDirectory.mock.calls[0][0]).toStrictEqual({ ...target, ...listing });
+    expect(artifact.createBlankDocument.mock.calls[0][0]).toStrictEqual({ ...target, ...document });
+    expect(artifact.probeGitWorkspace.mock.calls[0][0]).toStrictEqual(target);
+    expect(source.sessionId).toBe(sessionId);
+  });
+
+  test('refreshes files after creation or import, but not after cancellation or rejection', async () => {
+    const createBlankDocument = vi.fn()
+      .mockResolvedValueOnce({ success: false })
+      .mockResolvedValue({ success: true });
+    const selectFile = vi.fn()
+      .mockResolvedValueOnce({ success: false })
+      .mockResolvedValueOnce({ success: true, path: '/existing.docx' })
+      .mockResolvedValue({ success: true, path: '/Workspace/import.docx', imported: true });
+    vi.stubGlobal('window', { electron: { artifact: { createBlankDocument }, dialog: { selectFile } } });
+    const refresh = vi.fn();
+    const unsubscribe = subscribeWorkspaceFileAdded(refresh);
+    try {
+      await createBlankWorkspaceDocument({ kind: BlankDocumentKind.Word });
+      await pickLocalFileForPreview();
+      await pickLocalFileForPreview();
+      expect(refresh).not.toHaveBeenCalled();
+      await createBlankWorkspaceDocument({ kind: BlankDocumentKind.Word });
+      expect(refresh).toHaveBeenCalledTimes(1);
+      await pickLocalFileForPreview();
+      expect(refresh).toHaveBeenCalledTimes(2);
+    } finally {
+      unsubscribe();
+    }
+    await pickLocalFileForPreview();
+    expect(refresh).toHaveBeenCalledTimes(2);
+  });
+});
 
 describe('subscribeArtifactBrowserWindowOpen', () => {
   const originalWindow = (globalThis as { window?: unknown }).window;
