@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { ScheduledTaskDataStatus } from '../../../scheduledTask/constants';
+import { supportsDesktopTools } from '../../ipad/platform';
 import { i18nService } from '../../services/i18n';
 import { scheduledTaskService } from '../../services/scheduledTask';
 import { RootState } from '../../store';
@@ -261,6 +262,7 @@ const ScheduledTasksView: React.FC<ScheduledTasksViewProps> = ({
           <h1 className={`${MANAGEMENT_PAGE_TITLE_TEXT} font-semibold text-foreground`}>
             {i18nService.t('scheduledTasksTitle')}
           </h1>
+          {!supportsDesktopTools() && <span className="text-xs text-secondary">{i18nService.t('ipadForegroundSchedule')}</span>}
         </div>
       </div>
 

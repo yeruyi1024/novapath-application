@@ -18,6 +18,7 @@ import type {
   ScheduledTaskDelivery,
   ScheduledTaskInput,
 } from '../../../scheduledTask/types';
+import { supportsDesktopTools } from '../../ipad/platform';
 import { i18nService } from '../../services/i18n';
 import { scheduledTaskService } from '../../services/scheduledTask';
 import { RootState } from '../../store';
@@ -1646,7 +1647,7 @@ const TaskForm: React.FC<TaskFormProps> = ({
                   : i18nService.t('scheduledTasksFormUpdate')}
               </h2>
               <p className="mt-1 text-sm text-secondary">
-                {i18nService.t('scheduledTasksFormSubtitle')}
+                {i18nService.t(supportsDesktopTools() ? 'scheduledTasksFormSubtitle' : 'ipadTaskReport')}
               </p>
             </div>
             {mode === 'create' && (
@@ -1747,7 +1748,7 @@ const TaskForm: React.FC<TaskFormProps> = ({
           </div>
 
           {/* Notification */}
-          {renderNotifyRow()}
+          {supportsDesktopTools() && renderNotifyRow()}
         </div>
       </div>
 
