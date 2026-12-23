@@ -12,7 +12,7 @@ import {
   normalizeBrowserCdpUrl,
   normalizeBrowserWebAccessConfig,
 } from '../../shared/browserWebAccess/constants';
-import { SERVICE_URLS } from '../../shared/config/server';
+import { DESKTOP_FEATURES, SERVICE_URLS } from '../../shared/config/server';
 import serviceSettings from '../../shared/config/services.json';
 import { CoworkTempDirKind } from '../../shared/cowork/constants';
 import { DEFAULT_DESKTOP_COMPANION_PREFERENCES } from '../../shared/desktopCompanion/constants';
@@ -705,7 +705,8 @@ const SHORTCUT_COMMAND_GROUPS: Array<{
       { key: ShortcutAction.OpenSkills, labelKey: 'shortcutOpenSkills', descriptionKey: 'shortcutDescOpenSkills' },
       { key: ShortcutAction.OpenMcp, labelKey: 'shortcutOpenMcp', descriptionKey: 'shortcutDescOpenMcp' },
       { key: ShortcutAction.ToggleSidebar, labelKey: 'shortcutToggleSidebar', descriptionKey: 'shortcutDescToggleSidebar' },
-    ],
+    ].filter(({ key }) => (key !== ShortcutAction.OpenKits || DESKTOP_FEATURES.kits)
+      && (key !== ShortcutAction.OpenMcp || DESKTOP_FEATURES.mcp)),
   },
   {
     titleKey: 'shortcutGroupApp',
@@ -4329,7 +4330,7 @@ const Settings: React.FC<SettingsProps> = ({
           );
         })()}
 
-        <SkinSettingsSection onStartAiSkin={onStartAiSkin} />
+        <SkinSettingsSection onStartAiSkin={DESKTOP_FEATURES.kits ? onStartAiSkin : undefined} />
 
         <div className="mt-5 divide-y divide-border rounded-xl border border-border bg-surface">
           <div className="px-4 py-3">

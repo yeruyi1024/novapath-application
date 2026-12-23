@@ -3460,11 +3460,11 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
             <span className="min-w-0 truncate">{i18nService.t('coworkAddFile')}</span>
           </button>
           <div className="mx-3 my-1 h-px bg-border" role="separator" />
-          <KitsButton
+          {DESKTOP_FEATURES.kits && <KitsButton
             onSelectKit={handleSelectKit}
             onManageKits={handleManageKits}
             menuItem={{ open: foldedTool === PromptFoldedTool.Kits, side: submenuSide, onOpenChange: handleKitsMenuItemChange }}
-          />
+          />}
           <button
             ref={skillMenuItemRef}
             type="button"

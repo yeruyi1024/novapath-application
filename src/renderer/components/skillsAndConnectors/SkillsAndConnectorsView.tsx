@@ -15,6 +15,7 @@ import { SkillsManager } from '../skills';
 import { reportSkillAction } from '../skills/analytics';
 import { MAC_TRAFFIC_LIGHT_INSET_CLASS } from '../window/windowZoom';
 import {
+  getDirectoryLabel,
   SKILLS_CONNECTORS_SECTION_LABEL_KEYS,
   SKILLS_CONNECTORS_SECTION_ORDER,
   SkillsConnectorsSection,
@@ -42,7 +43,7 @@ const SECTION_ICONS: Record<SkillsConnectorsSection, React.FC<{ className?: stri
 };
 
 const SkillsAndConnectorsView: React.FC<SkillsAndConnectorsViewProps> = ({
-  activeSection,
+  activeSection: requestedSection,
   onReturnToTask,
   onSectionChange,
   isSidebarCollapsed,
@@ -55,6 +56,8 @@ const SkillsAndConnectorsView: React.FC<SkillsAndConnectorsViewProps> = ({
   updateBadge,
   skillsReadOnly,
 }) => {
+  const activeSection = SKILLS_CONNECTORS_SECTION_ORDER.includes(requestedSection)
+    ? requestedSection : SkillsConnectorsSection.Skills;
   const isMac = window.electron.platform === 'darwin';
   const isWindows = window.electron.platform === 'win32';
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -108,7 +111,7 @@ const SkillsAndConnectorsView: React.FC<SkillsAndConnectorsViewProps> = ({
             managers below already own the underline language). */}
         <div
           role="tablist"
-          aria-label={i18nService.t('skillsAndConnectors')}
+          aria-label={getDirectoryLabel(key => i18nService.t(key))}
           className="non-draggable flex items-center gap-1"
         >
           {SKILLS_CONNECTORS_SECTION_ORDER.map((section) => {

@@ -7,12 +7,24 @@ import { MainView } from '../types/navigation';
 import SidebarKitsIcon from './icons/SidebarKitsIcon';
 import SidebarMcpIcon from './icons/SidebarMcpIcon';
 import SkillIcon from './icons/SkillIcon';
+import {
+  getDirectoryLabel,
+  SECTION_VIEWS,
+  SKILLS_CONNECTORS_SECTION_LABEL_KEYS,
+  SKILLS_CONNECTORS_SECTION_ORDER,
+  SkillsConnectorsSection,
+} from './skillsAndConnectors/sections';
 
-const menuItems = [
-  { view: MainView.Kits, label: 'kits', Icon: SidebarKitsIcon },
-  { view: MainView.Skills, label: 'skills', Icon: SkillIcon },
-  { view: MainView.Connectors, label: 'connectors', Icon: SidebarMcpIcon },
-] as const;
+const sectionIcons = {
+  [SkillsConnectorsSection.Kits]: SidebarKitsIcon,
+  [SkillsConnectorsSection.Skills]: SkillIcon,
+  [SkillsConnectorsSection.Connectors]: SidebarMcpIcon,
+};
+const menuItems = SKILLS_CONNECTORS_SECTION_ORDER.map(section => ({
+  view: SECTION_VIEWS[section],
+  label: SKILLS_CONNECTORS_SECTION_LABEL_KEYS[section],
+  Icon: sectionIcons[section],
+}));
 const MENU_EDGE_GAP = 8;
 const HOVER_CLOSE_DELAY = 180;
 // Keep in sync with the exit animation of `.sidebar-capabilities-menu` in index.css.
@@ -54,7 +66,7 @@ const SidebarCapabilitiesMenu: React.FC<SidebarCapabilitiesMenuProps> = ({
   const isActive = selectedIndex !== -1;
 
   useEffect(() => {
-    // Entering Kits from the sidebar should keep its newly opened menu visible.
+    // Entering the directory from the sidebar should keep its newly opened menu visible.
     if (!isActive || isCollapsed) setIsOpen(false);
   }, [isActive, isCollapsed]);
 
@@ -138,8 +150,12 @@ const SidebarCapabilitiesMenu: React.FC<SidebarCapabilitiesMenuProps> = ({
     triggerRef.current?.focus();
   };
 
-  const openKitsMenu = () => {
-    onSelect(MainView.Kits);
+  const title = getDirectoryLabel(key => i18nService.t(key));
+  const firstItem = menuItems[0];
+  const hasMenu = menuItems.length > 1;
+  const openDirectory = () => {
+    onSelect(firstItem.view);
+    if (!hasMenu) return;
     setIsOpen(true);
     itemRefs.current[0]?.focus();
   };
@@ -149,39 +165,39 @@ const SidebarCapabilitiesMenu: React.FC<SidebarCapabilitiesMenuProps> = ({
       <button
         ref={triggerRef}
         type="button"
-        aria-haspopup="menu"
-        aria-expanded={isOpen}
+        aria-haspopup={hasMenu ? 'menu' : undefined}
+        aria-expanded={hasMenu ? isOpen : undefined}
         aria-controls={isOpen ? menuId : undefined}
         aria-current={isActive ? 'page' : undefined}
-        title={i18nService.t('skillsAndConnectors')}
+        title={title}
         className={isActive || isOpen ? activeClassName : className}
-        onClick={openKitsMenu}
-        onKeyDown={(event) => {
+        onClick={openDirectory}
+        onKeyDown={!hasMenu ? undefined : (event) => {
           if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'ArrowRight') {
             event.preventDefault();
-            openKitsMenu();
+            openDirectory();
           } else if (event.key === 'Escape') {
             setIsOpen(false);
           }
         }}
       >
-        <SidebarKitsIcon className={isActive || isOpen ? (activeIconClassName ?? iconClassName) : iconClassName} />
-        <span className="min-w-0 flex-1 truncate">{i18nService.t('skillsAndConnectors')}</span>
-        <ChevronRightIcon
+        <firstItem.Icon className={isActive || isOpen ? (activeIconClassName ?? iconClassName) : iconClassName} />
+        <span className="min-w-0 flex-1 truncate">{title}</span>
+        {hasMenu && <ChevronRightIcon
           aria-hidden="true"
           className={`h-3.5 w-3.5 shrink-0 text-secondary transition-all duration-150 ${
             isOpen
               ? 'translate-x-0.5 opacity-100'
               : 'opacity-0 group-hover:translate-x-0.5 group-hover:opacity-100 group-focus-visible:translate-x-0.5 group-focus-visible:opacity-100'
           }`}
-        />
+        />}
       </button>
       {(isOpen || isMenuMounted) && !isCollapsed && createPortal(
         <div
           ref={menuRef}
           id={menuId}
           role="menu"
-          aria-label={i18nService.t('skillsAndConnectors')}
+          aria-label={title}
           aria-hidden={!isOpen}
           data-state={isOpen ? 'open' : 'closed'}
           className="sidebar-capabilities-menu non-draggable fixed z-[9999] w-44 max-w-[calc(100vw-16px)] space-y-0.5 rounded-xl border border-border bg-surface p-1 text-foreground shadow-popover"

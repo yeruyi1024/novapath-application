@@ -34,7 +34,7 @@ vi.hoisted(() => {
 });
 vi.mock('../../../shared/config/server', async importOriginal => ({
   ...await importOriginal<typeof import('../../../shared/config/server')>(),
-  DESKTOP_FEATURES: { imageGeneration: true, videoGeneration: true },
+  DESKTOP_FEATURES: { imageGeneration: true, videoGeneration: true, kits: false, skills: false },
 }));
 
 vi.mock('../../services/agent', () => ({ agentService: { updateAgent: vi.fn() } }));
@@ -180,6 +180,20 @@ function renderPrompt(options: {
 }
 
 describe('CoworkPromptInput unified top-cap home layout', () => {
+  test.each([false, true])('keeps local skills in the add menu with kits=%s', kits => {
+    const previous = DESKTOP_FEATURES.kits;
+    try {
+      DESKTOP_FEATURES.kits = kits;
+      for (const session of [undefined, activeSession]) {
+        const html = renderPrompt({ narrow: true, session });
+        expect(html.includes(`>${i18nService.t('useKits')}<`)).toBe(kits);
+        expect(html).toContain(`>${i18nService.t('useSkill')}<`);
+      }
+    } finally {
+      DESKTOP_FEATURES.kits = previous;
+    }
+  });
+
   test.each([[false, false], [false, true], [true, false], [true, true]])(
     'filters the add menu by feature (image=%s, video=%s)', (imageGeneration, videoGeneration) => {
       const previous = { ...DESKTOP_FEATURES };

@@ -15,6 +15,7 @@ import {
 } from '../shared/appUpdate/constants';
 import { AuthAccessPolicy } from '../shared/auth/constants';
 import { BrowserPasskeyUiEvent } from '../shared/browserWebAccess/passkeys';
+import { DESKTOP_FEATURES } from '../shared/config/server';
 import { OpenClawQuestion } from '../shared/cowork/openclawQuestion';
 import { DesktopCompanionMainPage } from '../shared/desktopCompanion/constants';
 import { ENABLE_EXPERT_PLAZA_UI, ENABLE_MOBILE_REMOTE_AND_CLOUD_SYNC } from '../shared/featureFlags';
@@ -1096,6 +1097,8 @@ const App: React.FC = () => {
         handleShowSettings({ initialTab: target.tab });
         return;
       }
+      if (target.view === MainView.Kits && !DESKTOP_FEATURES.kits) return;
+      if (target.view === MainView.Connectors && !DESKTOP_FEATURES.mcp) return;
       setShowSettings(false);
       if (target.view === MainView.Cowork) handleNewChat();
       else if (target.view === MainView.Experts) handleShowExperts();
@@ -1680,7 +1683,7 @@ const App: React.FC = () => {
         return;
       }
 
-      if (matchesAction(ShortcutAction.OpenKits)) {
+      if (DESKTOP_FEATURES.kits && matchesAction(ShortcutAction.OpenKits)) {
         event.preventDefault();
         handleShowKits();
         return;
@@ -1692,7 +1695,7 @@ const App: React.FC = () => {
         return;
       }
 
-      if (matchesAction(ShortcutAction.OpenMcp)) {
+      if (DESKTOP_FEATURES.mcp && matchesAction(ShortcutAction.OpenMcp)) {
         event.preventDefault();
         handleShowMcp();
       }
@@ -1875,7 +1878,7 @@ const App: React.FC = () => {
     if (!isInitialized || isAuthGateRestricted || !companion?.consumeMainPage) return;
     const openRequestedPage = () => {
       void companion.consumeMainPage().then(page => {
-        if (page === DesktopCompanionMainPage.Kits || page === DesktopCompanionMainPage.Skills) {
+        if ((DESKTOP_FEATURES.kits && page === DesktopCompanionMainPage.Kits) || page === DesktopCompanionMainPage.Skills) {
           setShowSettings(false);
           setMainView(page === DesktopCompanionMainPage.Kits ? MainView.Kits : MainView.Skills);
         }

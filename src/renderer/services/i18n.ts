@@ -4092,7 +4092,7 @@ const translations: Record<LanguageType, Record<string, string>> = {
 
     // Skills
     skills: '技能',
-    skillsAndConnectors: '套件·技能·连接器',
+    capabilityNameSeparator: '·',
     sidebarMorePlugins: '更多插件',
     expertPlaza: '专家广场',
     expertSearch: '搜索专家、场景或标签',
@@ -10865,7 +10865,7 @@ const translations: Record<LanguageType, Record<string, string>> = {
 
     // Skills
     skills: 'Skills',
-    skillsAndConnectors: 'Kits · Skills · Connectors',
+    capabilityNameSeparator: ' · ',
     sidebarMorePlugins: 'More plugins',
     expertPlaza: 'Expert Plaza',
     expertSearch: 'Search experts, tasks or tags',
