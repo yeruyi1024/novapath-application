@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { ARTIFACT_PANEL_ENABLED, ShortcutAction } from '../../config';
+import { ShortcutAction } from '../../config';
 import { i18nService } from '../../services/i18n';
 import { type ArtifactPreviewTab, ArtifactSpecialTab } from '../../store/slices/artifactSlice';
 import type { Artifact } from '../../types/artifact';
@@ -106,7 +106,6 @@ const HomeArtifactPanelHeader: React.FC<HomeArtifactPanelHeaderProps> = ({
   onClosePanel,
 }) => {
   const toggleArtifactPanelShortcutHint = useShortcutHint(ShortcutAction.ToggleArtifacts);
-  if (!ARTIFACT_PANEL_ENABLED) return null;
   const tabMenuOptions = {
     onClosePanel: onClosePanel ?? (isPanelOpen ? onTogglePanel : undefined),
   };

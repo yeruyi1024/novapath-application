@@ -84,7 +84,7 @@ import { shouldShowAppUpdateNotice } from './components/update/appUpdateNoticeSt
 import { resolveWhatsNewInfo } from './components/update/appUpdateStageModel';
 import AppUpdateWhatsNewDialog from './components/update/AppUpdateWhatsNewDialog';
 import WindowsAppTitleBar from './components/window/WindowsAppTitleBar';
-import { ARTIFACT_PANEL_ENABLED, defaultConfig, getProviderDisplayName, ShortcutAction } from './config';
+import { defaultConfig, getProviderDisplayName, ShortcutAction } from './config';
 import { initiallyCollapsed, useResponsiveSidebar } from './ipad/useResponsiveSidebar';
 import { SkinProvider } from './providers/SkinProvider';
 import { agentService } from './services/agent';
@@ -914,7 +914,7 @@ const App: React.FC = () => {
   const handleOpenLibrarySession = useCallback((session: LibrarySessionRef) => {
     setMainView(MainView.Cowork);
     void coworkService.loadSession(session.sessionId).then(loaded => {
-      if (!ARTIFACT_PANEL_ENABLED || !loaded || !session.sessionArtifactId) return;
+      if (!loaded || !session.sessionArtifactId) return;
       dispatch(openArtifactPreviewTab({
         sessionId: session.sessionId,
         artifactId: session.sessionArtifactId,
@@ -1617,7 +1617,7 @@ const App: React.FC = () => {
         return;
       }
 
-      if (ARTIFACT_PANEL_ENABLED && matchesAction(ShortcutAction.ToggleArtifacts)) {
+      if (matchesAction(ShortcutAction.ToggleArtifacts)) {
         event.preventDefault();
         setMainView(MainView.Cowork);
         window.setTimeout(() => {

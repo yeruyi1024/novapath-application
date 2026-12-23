@@ -7,7 +7,6 @@ import {
   type CoworkSelectedTextSnippet,
   normalizeCoworkSelectedTextSnippets,
 } from '../../../shared/cowork/selectedText';
-import { ARTIFACT_PANEL_ENABLED } from '../../config';
 import { findLocalServiceArtifactForUrl } from '../../services/artifactLinkOpen';
 import {
   dedupeArtifactsForDisplay,
@@ -109,7 +108,7 @@ export function useHomeArtifactPanel({
   promptInputRef,
 }: UseHomeArtifactPanelOptions) {
   const dispatch = useDispatch();
-  const isPanelOpen = useSelector((state: RootState) => ARTIFACT_PANEL_ENABLED && selectIsPanelOpen(state, HOME_SESSION_ID));
+  const isPanelOpen = useSelector((state: RootState) => selectIsPanelOpen(state, HOME_SESSION_ID));
   const panelWidth = useSelector(selectPanelWidth);
   const rawHomeArtifacts = useSelector((state: RootState) => (
     state.artifact.artifactsBySession[HOME_SESSION_ID] ?? EMPTY_ARTIFACTS

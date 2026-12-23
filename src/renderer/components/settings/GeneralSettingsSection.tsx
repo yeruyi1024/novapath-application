@@ -1,7 +1,6 @@
 import React from 'react';
 
 import { TaskCompletionNotificationMode } from '../../../shared/notifications/constants';
-import { ARTIFACT_PANEL_ENABLED } from '../../config';
 import { supportsDesktopTools } from '../../ipad/platform';
 import { i18nService, type LanguageType } from '../../services/i18n';
 import ThemedSelect from '../ui/ThemedSelect';
@@ -85,16 +84,14 @@ const GeneralSettingsSection: React.FC<GeneralSettingsSectionProps> = ({
           <DefaultPermissionModeSettingRow />
         </SettingsRow>}
 
-        {ARTIFACT_PANEL_ENABLED && (
-          <SettingsRow>
-            <SettingsToggleRow
-              title={i18nService.t('artifactAutoPreviewEnabled')}
-              description={i18nService.t('artifactAutoPreviewEnabledDescription')}
-              checked={artifactAutoPreviewEnabled}
-              onToggle={onToggleArtifactAutoPreview}
-            />
-          </SettingsRow>
-        )}
+        <SettingsRow>
+          <SettingsToggleRow
+            title={i18nService.t('artifactAutoPreviewEnabled')}
+            description={i18nService.t('artifactAutoPreviewEnabledDescription')}
+            checked={artifactAutoPreviewEnabled}
+            onToggle={onToggleArtifactAutoPreview}
+          />
+        </SettingsRow>
       </SettingsGroup>
 
       {supportsDesktopTools() && <>

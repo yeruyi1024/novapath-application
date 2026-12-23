@@ -7,7 +7,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import { useDispatch } from 'react-redux';
 
-import { ARTIFACT_PANEL_ENABLED } from '@/config';
 import { i18nService } from '@/services/i18n';
 import { preloadWordEditor } from '@/services/office/word/wordPreload';
 import {
@@ -515,14 +514,12 @@ const ArtifactPreviewCard: React.FC<ArtifactPreviewCardProps> = ({
     const isLocalService = artifact.type === ArtifactTypeValue.LocalService;
 
     if (isLocalService && localServiceUrl) {
-      if (!primaryApp && ARTIFACT_PANEL_ENABLED) {
+      if (!primaryApp) {
         handleClick();
         return;
       }
       try {
-        const result = primaryApp
-          ? await window.electron?.shell?.openUrlWithApp(localServiceUrl, primaryApp.path)
-          : await window.electron?.shell?.openExternal(localServiceUrl);
+        const result = await window.electron?.shell?.openUrlWithApp(localServiceUrl, primaryApp.path);
         success = Boolean(result?.success);
         if (!result?.success) {
           showShellFailureToast(result, 'openFileFailed');
@@ -536,8 +533,8 @@ const ArtifactPreviewCard: React.FC<ArtifactPreviewCardProps> = ({
         source: 'conversation_artifact_card',
         artifact,
         params: {
-          appName: primaryApp?.name ?? 'default',
-          isDefaultApp: primaryApp?.isDefault ?? true,
+          appName: primaryApp.name,
+          isDefaultApp: primaryApp.isDefault,
           openTarget: 'external_app',
           result: success ? 'success' : 'failed',
         },
@@ -591,18 +588,18 @@ const ArtifactPreviewCard: React.FC<ArtifactPreviewCardProps> = ({
   const displaySubtitle = artifact.type === ArtifactTypeValue.LocalService && localServiceProjectName
     ? `${localServiceProjectName} · ${descriptor.subtitle}`
     : descriptor.subtitle;
-  const browserOpenAction = ARTIFACT_PANEL_ENABLED && (
+  const browserOpenAction = (
     (artifact.type === ArtifactTypeValue.Html && artifact.filePath) ||
     (artifact.type === ArtifactTypeValue.LocalService && localServiceUrl)
   )
     ? { label: t('artifactPreviewCardLobsterBrowser'), onOpen: handleClick }
     : undefined;
-  const subtitle = ARTIFACT_PANEL_ENABLED ? (
+  const subtitle = (
     <>
       <span className="group-hover:hidden">{displaySubtitle}</span>
       <span className="hidden group-hover:inline">{descriptor.hoverSubtitle}</span>
     </>
-  ) : <span>{displaySubtitle}</span>;
+  );
   const primaryOpenLabel = primaryApp
     ? t('artifactPreviewCardOpenInApp').replace('{app}', primaryApp.name)
     : t('artifactOpenWithApp');
@@ -614,15 +611,13 @@ const ArtifactPreviewCard: React.FC<ArtifactPreviewCardProps> = ({
       className="artifact-preview-card-row group"
       data-variant={isProcessVariant ? ArtifactPreviewCardVariant.Process : undefined}
     >
-      {(ARTIFACT_PANEL_ENABLED || supportsOpenMenu) && (
-        <button
-          type="button"
-          onClick={ARTIFACT_PANEL_ENABLED ? handleClick : handlePrimaryExternalOpen}
-          title={artifact.filePath || descriptor.title}
-          aria-label={`${descriptor.title} — ${ARTIFACT_PANEL_ENABLED ? descriptor.hoverSubtitle : primaryOpenLabel}`}
-          className="absolute inset-0 z-[1] cursor-pointer rounded-[inherit] border-0 bg-transparent p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/50"
-        />
-      )}
+      <button
+        type="button"
+        onClick={handleClick}
+        title={artifact.filePath || descriptor.title}
+        aria-label={`${descriptor.title} — ${descriptor.hoverSubtitle}`}
+        className="absolute inset-0 z-[1] cursor-pointer rounded-[inherit] border-0 bg-transparent p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/50"
+      />
       <ArtifactPreviewIdentity
         artifact={artifact}
         descriptor={descriptor}
