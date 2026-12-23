@@ -50,6 +50,7 @@
     "build:skill:pptx": "node scripts/build-pptx-skill.cjs",
     "pptx:study": "esbuild scripts/pptx/studyCli.ts --bundle --platform=node --target=node20 --external:sharp --outfile=node_modules/.cache/pptx-study.cjs && node node_modules/.cache/pptx-study.cjs",
     "build:skills": "npm run build:skill:email && npm run build:skill:pptx",
+    "ios:archive": "bash apps/ios/scripts/archive.sh",
     "preelectron:dev": "npm run build:skill:pptx",
     "start:electron": "cross-env NODE_ENV=development ELECTRON_START_URL=http://localhost:5175 electron .",
     "wait:electron:dev": "wait-on -v -t 120000 http://localhost:5175 dist-electron/main.js dist-electron/preload.js dist-electron/wordPanelPreload.js dist-electron/appQuitConfirmationPreload.js dist-electron/browserAnnotationPreload.js dist-electron/dshWorkbenchPreload.js dist-electron/agentBrowserCredentialPreload.js dist-electron/manualCredentialCapturePreload.js dist-electron/remoteFileSnapshotWorker.cjs dist-electron/remoteWorkbookPreviewWorker.js dist-electron/remoteProjectionWorker.js dist-electron/remoteLiveProjectionWorker.js dist-electron/remoteNetworkWorker.js dist-electron/remoteDisplayHealthWorker.js dist-electron/remoteDisplaySupervisorWorker.js dist-electron/remoteProcessSupervisorWorker.cjs dist-electron/remoteSecurityJournalWorker.js dist-electron/remoteImportSnapshotWorker.js dist-electron/remoteHistoryGuardWorker.cjs",

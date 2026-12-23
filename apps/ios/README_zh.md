@@ -28,6 +28,10 @@ LOBSTER_BUNDLE_IDENTIFIER = com.example.myapp
 LOBSTER_DEVELOPMENT_TEAM = YOUR_TEAM_ID
 ```
 
+## iPhone 和 iPad 归档
+
+配置好签名后，在仓库根目录运行 `npm run ios:archive`。公开版 Release 归档保存在 `apps/ios/build/` 下。用 Xcode Organizer 打开生成的 `.xcarchive` 即可导出签名 IPA。只检查编译时可运行 `npm run ios:archive -- CODE_SIGNING_ALLOWED=NO`，未签名的归档无法直接安装到真机。
+
 ## 运行测试
 
 使用共享的 `NovapathTests` Scheme。执行 `xcrun simctl list devices available`，将下方的 `SIMULATOR_UDID` 替换为列表中的设备 ID。

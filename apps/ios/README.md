@@ -28,6 +28,10 @@ LOBSTER_BUNDLE_IDENTIFIER = com.example.myapp
 LOBSTER_DEVELOPMENT_TEAM = YOUR_TEAM_ID
 ```
 
+## Archive for iPhone and iPad
+
+After configuring signing, run `npm run ios:archive` from the repository root. The public Release archive is written under `apps/ios/build/`. Open the resulting `.xcarchive` in Xcode Organizer to export a signed IPA. To check compilation without signing, run `npm run ios:archive -- CODE_SIGNING_ALLOWED=NO`. An unsigned archive cannot be installed on a device.
+
 ## Tests
 
 Run the shared `NovapathTests` scheme on an installed simulator. Run `xcrun simctl list devices available` and replace `SIMULATOR_UDID` below with a device ID from the list.
