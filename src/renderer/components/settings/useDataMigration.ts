@@ -7,6 +7,7 @@ import {
   type DataMigrationProgressEvent,
   DataMigrationRestoreStatus,
 } from '../../../shared/dataMigration/constants';
+import { supportsDesktopTools } from '../../ipad/platform';
 import {
   dataMigrationService,
   mapDataMigrationErrorMessage,
@@ -52,6 +53,7 @@ export function useDataMigration({
   const [pluginInstallOutcomes, setPluginInstallOutcomes] = useState<DataMigrationPluginInstallOutcome[] | null>(null);
 
   useEffect(() => {
+    if (!supportsDesktopTools()) return;
     const unsubscribe = dataMigrationService.onProgress((event) => {
       setProgress(event);
     });
@@ -59,6 +61,7 @@ export function useDataMigration({
   }, []);
 
   useEffect(() => {
+    if (!supportsDesktopTools()) return;
     let active = true;
     void dataMigrationService.getLastRestoreResult().then((response) => {
       if (!active || !response.success || !response.result) return;

@@ -85,6 +85,7 @@ import { resolveWhatsNewInfo } from './components/update/appUpdateStageModel';
 import AppUpdateWhatsNewDialog from './components/update/AppUpdateWhatsNewDialog';
 import WindowsAppTitleBar from './components/window/WindowsAppTitleBar';
 import { defaultConfig, getProviderDisplayName, ShortcutAction } from './config';
+import { supportsShortcut } from './ipad/shortcuts';
 import { initiallyCollapsed, useResponsiveSidebar } from './ipad/useResponsiveSidebar';
 import { SkinProvider } from './providers/SkinProvider';
 import { agentService } from './services/agent';
@@ -1519,6 +1520,7 @@ const App: React.FC = () => {
 
       const isTextEditing = isTextEditingActive();
       const matchesAction = (action: ShortcutAction) => {
+        if (!supportsShortcut(action)) return false;
         const binding = activeShortcuts[action];
         // While typing, only run shortcuts carrying a Cmd/Ctrl modifier so plain keys keep inserting text.
         if (isTextEditing && !isTextEditingSafeShortcut(binding)) return false;
@@ -2368,7 +2370,7 @@ const App: React.FC = () => {
           hideLogin={enterpriseConfig?.ui?.login === 'hide'}
         />
         <div
-          className="flex-1 min-w-0"
+          className={drawer ? 'flex-1 min-w-0 isolate' : 'flex-1 min-w-0'}
           ref={element => { if (element) element.inert = drawer && !isSidebarCollapsed; }}
         >
           {/* The main area meets the sidebar edge to edge (no inset card

@@ -38,6 +38,8 @@ import {
 import { isUrlOnDomain } from '../../shared/url/hostname';
 import { defaultConfig, FontPreferences, getVisibleProviders, isCustomProvider, normalizeFontPreference, resolveArtifactAutoPreviewEnabled, ShortcutAction, type ShortcutConfig } from '../config';
 import { OPEN_SOURCE_ENTERPRISE_UI_KEY } from '../constants/openSource';
+import { supportsDesktopTools } from '../ipad/platform';
+import { supportsShortcut } from '../ipad/shortcuts';
 import { useSkin } from '../providers/SkinProvider';
 import { apiService } from '../services/api';
 import { configService } from '../services/config';
@@ -1587,7 +1589,7 @@ const Settings: React.FC<SettingsProps> = ({
   }, []);
 
   useEffect(() => {
-    if (activeTab !== SettingsTabId.DataPrivacy) return;
+    if (!supportsDesktopTools() || activeTab !== SettingsTabId.DataPrivacy) return;
     void refreshTempStorageUsage();
   }, [activeTab, refreshTempStorageUsage]);
 
@@ -3283,12 +3285,13 @@ const Settings: React.FC<SettingsProps> = ({
 
   const filteredShortcutGroups = useMemo(() => {
     const query = shortcutSearchQuery.trim().toLowerCase();
-    if (!query) return SHORTCUT_COMMAND_GROUPS;
 
     return SHORTCUT_COMMAND_GROUPS
       .map(group => ({
         ...group,
         commands: group.commands.filter(command => {
+          if (!supportsShortcut(command.key)) return false;
+          if (!query) return true;
           const haystack = [
             getShortcutCommandText(command, 'labelKey'),
             getShortcutCommandText(command, 'descriptionKey'),
@@ -3312,7 +3315,7 @@ const Settings: React.FC<SettingsProps> = ({
     const normalizedSignature = getShortcutConflictSignature(normalizedValue, { isMac: isMacPlatform });
     const conflictKey = normalizedSignature
       ? Object.values(SettingsShortcutAction).find((action) => {
-          if (action === key) return false;
+          if (action === key || !supportsShortcut(action)) return false;
           return getShortcutConflictSignature(shortcutBindings[action], { isMac: isMacPlatform }) === normalizedSignature;
         })
       : undefined;
@@ -5001,7 +5004,7 @@ const Settings: React.FC<SettingsProps> = ({
               />
             </div>
             <p className="text-xs leading-5 text-secondary">
-              {i18nService.t('shortcutScopeHint')}
+              {i18nService.t(supportsDesktopTools() ? 'shortcutScopeHint' : 'ipadShortcutScopeHint')}
             </p>
             <div className="overflow-hidden rounded-xl border border-border bg-surface">
               {filteredShortcutGroups.length > 0 ? filteredShortcutGroups.map((group, groupIndex) => (

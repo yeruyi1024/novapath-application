@@ -5,6 +5,7 @@ import type {
   DataMigrationLastRestoreResult,
   DataMigrationPluginInstallOutcome,
 } from '../../../shared/dataMigration/constants';
+import { supportsDesktopTools } from '../../ipad/platform';
 import { i18nService } from '../../services/i18n';
 import CloudSyncSettingsCard from './CloudSyncSettingsCard';
 import DataMigrationRestoreReportCard from './DataMigrationRestoreReportCard';
@@ -70,10 +71,10 @@ const DataPrivacySettingsSection: React.FC<DataPrivacySettingsSectionProps> = ({
   onToggleUsageAnalytics,
 }) => (
   <div className="space-y-8">
-    {showCloudSync && onLogin && (
+    {supportsDesktopTools() && showCloudSync && onLogin && (
       <CloudSyncSettingsCard onLogin={onLogin} loginAllowed={loginAllowed} />
     )}
-    <SettingsGroup title={i18nService.t('settingsGroupStorage')}>
+    {supportsDesktopTools() && <SettingsGroup title={i18nService.t('settingsGroupStorage')}>
       <SettingsRow>
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0 flex-1">
@@ -110,9 +111,9 @@ const DataPrivacySettingsSection: React.FC<DataPrivacySettingsSectionProps> = ({
         )}
       </SettingsRow>
       <ScheduledTaskStorageRow formatSize={formatSize} />
-    </SettingsGroup>
+    </SettingsGroup>}
 
-    <SettingsGroup title={i18nService.t('settingsGroupBackupMigration')}>
+    {supportsDesktopTools() && <SettingsGroup title={i18nService.t('settingsGroupBackupMigration')}>
       {lastRestoreResult && (
         <SettingsRow>
           <DataMigrationRestoreReportCard
@@ -215,7 +216,7 @@ const DataPrivacySettingsSection: React.FC<DataPrivacySettingsSectionProps> = ({
           </ManualDataMigrationAction>
         </div>
       </SettingsRow>
-    </SettingsGroup>
+    </SettingsGroup>}
 
     <SettingsGroup title={i18nService.t('settingsGroupPrivacy')}>
       <SettingsRow>
