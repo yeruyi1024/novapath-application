@@ -1,3 +1,4 @@
+import CryptoKit
 import UIKit
 import QuickLook
 import UniformTypeIdentifiers
@@ -33,8 +34,15 @@ final class WorkspaceFiles: NSObject, UIDocumentPickerDelegate {
         let entries = try files().filter {
             input["includeHidden"] as? Bool == true || !$0.lastPathComponent.hasPrefix(".")
         }.sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
+        let rows: [JSON] = try entries.map { file in
+            let info = try file.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
+            let id = SHA256.hash(data: Data(path(file).utf8)).map { String(format: "%02x", $0) }.joined()
+            return ["name": file.lastPathComponent, "kind": "file", "path": path(file), "itemId": id,
+                    "modified": Int((info.contentModificationDate?.timeIntervalSince1970 ?? 0) * 1000),
+                    "size": info.fileSize ?? 0]
+        }
         return ["success": true, "rootPath": Self.root, "directoryPath": Self.root,
-                "entries": entries.map { ["name": $0.lastPathComponent, "kind": "file", "path": path($0)] },
+                "entries": rows,
                 "totalCount": entries.count, "truncated": false]
     }
 

@@ -167,7 +167,7 @@ const LibraryThumbnail: React.FC<{ item: LibraryItem }> = ({ item }) => {
   }, [isVisible]);
 
   useEffect(() => {
-    if (!localItem || !cacheKey || !isNearViewport || dataUrl) return undefined;
+    if (!window.electron.dialog.generateThumbnail || !localItem || !cacheKey || !isNearViewport || dataUrl) return undefined;
     const requestedCacheKey = cacheKey;
     const subscription = libraryThumbnailScheduler.subscribe({
       key: requestedCacheKey,

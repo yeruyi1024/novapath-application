@@ -47,6 +47,8 @@ import type {
   LibrarySessionRef,
   LocalArtifactItem,
 } from '../../../shared/library/types';
+import DocumentActions from '../../ipad/DocumentActions';
+import { supportsDesktopTools } from '../../ipad/platform';
 import { loadDetectedFileArtifact } from '../../services/artifactDetection';
 import { copyTextToClipboard } from '../../services/clipboard';
 import { i18nService } from '../../services/i18n';
@@ -269,7 +271,7 @@ const SourceTab: React.FC<{
     ) : (
       <CloudFilesIcon className="h-[18px] w-[18px] shrink-0" />
     )}
-    {i18nService.t(`librarySource_${source}`)}
+    {i18nService.t(supportsDesktopTools() ? `librarySource_${source}` : 'ipadFiles')}
     {loading && (
       <span className="absolute inset-y-0 right-1.5 flex w-3.5 items-center justify-center">
         <LibraryLoadingIndicator
@@ -1219,7 +1221,7 @@ const LibraryViewContent: React.FC<LibraryViewProps> = ({
   }, [isBusy, wantsLocalList]);
 
   useEffect(() => {
-    void startLibraryBackfill();
+    if (supportsDesktopTools()) void startLibraryBackfill();
   }, []);
 
   const localPreviewSnapshot = wantsLocalGrid ? taskGrid.dataRevision : localData;
@@ -1429,6 +1431,10 @@ const LibraryViewContent: React.FC<LibraryViewProps> = ({
       itemKind: item.itemKind,
       itemCategory: item.category,
     });
+    if (!supportsDesktopTools() && item.itemKind === LibraryItemKind.LocalArtifact) {
+      void window.electron.shell.openPath(item.filePath);
+      return;
+    }
     setActiveItem(item);
   };
 
@@ -1627,7 +1633,8 @@ const LibraryViewContent: React.FC<LibraryViewProps> = ({
   };
 
   const buildCardMenuItems = (item: LibraryItem): CardOverflowMenuItem[] => (
-    getLibraryCardActionIds(item, Boolean(artifactFileShare)).map(action => ({
+    getLibraryCardActionIds(item, Boolean(artifactFileShare)).filter(action => supportsDesktopTools()
+      || action === LibraryItemAction.ToggleFavorite || action === LibraryItemAction.OpenWithApp).map(action => ({
       key: action,
       label: getCardActionLabel(item, action),
       icon: getCardActionIcon(item, action),
@@ -1711,6 +1718,7 @@ const LibraryViewContent: React.FC<LibraryViewProps> = ({
       data-skin-management-page="true"
       className="relative z-10 flex h-full min-h-0 flex-col bg-background text-foreground"
     >
+      {!supportsDesktopTools() && <DocumentActions />}
       <div className="draggable flex h-[52px] shrink-0 items-center border-b border-border px-4">
         {isSidebarCollapsed && !isWindows && (
           <div className={`non-draggable mr-2 flex items-center gap-1 ${isMac ? MAC_TRAFFIC_LIGHT_INSET_CLASS : ''}`}>
@@ -1736,6 +1744,10 @@ const LibraryViewContent: React.FC<LibraryViewProps> = ({
             />
           ))}
         </div>
+        {!supportsDesktopTools() && <button type="button" className="non-draggable ml-auto rounded-lg px-3 py-2 text-sm text-foreground hover:bg-surface-raised"
+            onClick={() => void window.electron.dialog.selectFile({}).catch(() => setError(i18nService.t('libraryInvalidLocalData')))}>
+            {i18nService.t('artifactNewTabOpenLocalFile')}
+        </button>}
       </div>
 
       <main
@@ -1911,12 +1923,12 @@ const LibraryViewContent: React.FC<LibraryViewProps> = ({
                 <h2 className={`${MANAGEMENT_TITLE_TEXT} mt-3 font-semibold text-foreground`}>
                   {i18nService.t(hasActiveLocalFilter
                     ? 'libraryEmptyTitle'
-                    : 'libraryLocalEmptyTitle')}
+                    : supportsDesktopTools() ? 'libraryLocalEmptyTitle' : 'ipadFiles')}
                 </h2>
                 <p className={`${MANAGEMENT_BODY_TEXT} mt-1 leading-[var(--lobster-leading-sm)] text-secondary`}>
                   {i18nService.t(hasActiveLocalFilter
                     ? 'libraryEmptyDescription'
-                    : 'libraryLocalEmptyDescription')}
+                    : supportsDesktopTools() ? 'libraryLocalEmptyDescription' : 'ipadFilesEmpty')}
                 </p>
               </div>
             ) : (

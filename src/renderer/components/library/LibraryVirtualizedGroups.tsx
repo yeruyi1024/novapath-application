@@ -6,6 +6,7 @@ import React, { useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { LibraryGridLimits, LibraryViewMode } from '../../../shared/library/constants';
 import type { LibraryItem, LibrarySessionRef } from '../../../shared/library/types';
+import { supportsDesktopTools } from '../../ipad/platform';
 import { i18nService } from '../../services/i18n';
 import {
   MANAGEMENT_TITLE_TEXT,
@@ -387,7 +388,7 @@ const LibraryVirtualizedGroups: React.FC<{
                   ? getLibrarySessionAnchorKey(row.group.session.sessionId)
                   : undefined}
               >
-                {row.group.session ? (
+                {row.group.session && supportsDesktopTools() ? (
                   <button
                     type="button"
                     onClick={() => onOpenSession(row.group.session!)}
