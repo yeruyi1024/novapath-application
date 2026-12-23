@@ -1,3 +1,4 @@
+import type { ListWorkspaceDirectoryResponse } from '../../shared/artifactPreview/blankDocument';
 import type { AvailableServerModelEntry } from '../services/auth';
 import type { CoworkSession } from '../types/cowork';
 
@@ -10,11 +11,15 @@ interface Commands {
   exchange: Result<'exchange'>;
   logout: boolean;
   open: boolean;
+  listWorkspace: ListWorkspaceDirectoryResponse;
+  shareDocument: boolean;
+  pickDocument: { success: boolean; path?: string; imported?: boolean };
+  openDocument: boolean;
   models: AvailableServerModelEntry[];
   pricing: Result<'getPricingCatalog'>;
   quota: Result<'getQuota'>['quota'];
   summary: Result<'getProfileSummary'>['data'];
-  chat: string;
+  chat: string | { text: string; usage?: import('./telemetry').ChatUsage };
   load: CoworkSession[];
   save: boolean;
   stop: boolean;
@@ -22,7 +27,9 @@ interface Commands {
 }
 
 // Account changes and token refreshes must not overtake pending writes.
+export const chatDelta = channel<{ streamId: string; delta: string; reasoning?: string }>();
 export const expired = channel<void>();
+export const documentActions = channel<string>();
 let tail = Promise.resolve();
 export function request<K extends keyof Commands>(action: K, payload?: unknown): Promise<Commands[K]> {
   const native = window as unknown as {

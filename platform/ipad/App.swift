@@ -68,7 +68,75 @@ final class Gateway: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
         completionHandler(nil)
     }
 
-    func call(_ path: String, body: JSON? = nil, token: String? = nil) async throws -> JSON {
+    private func reasoning(_ delta: JSON) -> String {
+        for key in ["reasoning_content", "reasoning", "thoughts"] {
+            if let value = delta[key] as? String, !value.isEmpty { return value }
+        }
+        return ""
+    }
+
+    typealias ChatDelta = @MainActor (String, String) async throws -> Void
+
+    private func stream(_ request: URLRequest, receive: ChatDelta) async throws -> JSON {
+        let (bytes, response) = try await session.bytes(for: request)
+        defer { bytes.task.cancel() }
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        if status == 401 { throw URLError(.userAuthenticationRequired) }
+        guard (200..<300).contains(status) else { throw URLError(.badServerResponse) }
+        var text = ""
+        var batch = ""
+        var thoughts = ""
+        var usage: JSON?
+        var sentText = false
+        var last = ContinuousClock.now
+        var finished = false
+        var events = 0
+        for try await line in bytes.lines {
+            try Task.checkCancellation()
+            if line.hasPrefix("{"), let json = try JSONSerialization.jsonObject(with: Data(line.utf8)) as? JSON {
+                if let message = (json["choices"] as? [JSON])?.first?["message"] as? JSON {
+                    let thought = reasoning(message)
+                    if !thought.isEmpty { try await receive("", thought) }
+                }
+                return json
+            }
+            guard line.hasPrefix("data:") else { continue }
+            let data = line.dropFirst(5).trimmingCharacters(in: .whitespaces)
+            if data == "[DONE]" { finished = true; break }
+            if data.isEmpty { continue }
+            guard let json = try JSONSerialization.jsonObject(with: Data(data.utf8)) as? JSON,
+                  json["error"] == nil else { throw URLError(.badServerResponse) }
+            if let counts = json["usage"] as? JSON { usage = counts }
+            guard let choice = (json["choices"] as? [JSON])?.first else { continue }
+            if choice["finish_reason"] is String { finished = true }
+            guard let delta = choice["delta"] as? JSON else { continue }
+            let part = delta["content"] as? String ?? ""
+            let thought = reasoning(delta)
+            if part.isEmpty && thought.isEmpty { continue }
+            text += part
+            batch += part
+            thoughts += thought
+            if events == 0 || (!sentText && !batch.isEmpty) || last.duration(to: .now) >= .milliseconds(45) {
+                try await receive(batch, thoughts)
+                sentText = sentText || !batch.isEmpty
+                batch = ""
+                thoughts = ""
+                last = .now
+                events += 1
+            }
+        }
+        try Task.checkCancellation()
+        if !batch.isEmpty || !thoughts.isEmpty { try await receive(batch, thoughts) }
+        guard finished, !text.isEmpty else { throw URLError(.cannotParseResponse) }
+        #if DEBUG
+        NSLog("[ChatStream] delivered %ld incremental updates", events)
+        #endif
+        var result: JSON = ["choices": [["message": ["content": text]]]]
+        result["usage"] = usage
+        return result
+    }
+
+    func call(_ path: String, body: JSON? = nil, token: String? = nil, receive: ChatDelta? = nil) async throws -> JSON {
         var request = URLRequest(url: URL(string: base + path)!, timeoutInterval: 150)
         if let body {
             request.httpMethod = "POST"
@@ -76,6 +144,10 @@ final class Gateway: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
         if let token { request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization") }
+        if let receive {
+            request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
+            return try await stream(request, receive: receive)
+        }
         let (data, response) = try await session.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         if status == 401 { throw URLError(.userAuthenticationRequired) }
@@ -126,7 +198,14 @@ struct Account: Codable {
 final class Workspace: UIViewController, WKScriptMessageHandlerWithReply, WKNavigationDelegate, WKUIDelegate,
                        ASWebAuthenticationPresentationContextProviding {
     private let gateway = Gateway()
-    private var account: Account?
+    private var workspaceFiles: WorkspaceFiles?
+    private var account: Account? {
+        didSet {
+            if account?.owner != oldValue?.owner {
+                workspaceFiles = account.map(WorkspaceFiles.init(account:))
+            }
+        }
+    }
     private var login: ASWebAuthenticationSession?
     private var pendingCode: String?
     private var chatTask: Task<JSON, Error>?
@@ -158,7 +237,17 @@ final class Workspace: UIViewController, WKScriptMessageHandlerWithReply, WKNavi
             browser.trailingAnchor.constraint(equalTo: safe.trailingAnchor),
             browser.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor)
         ])
+        loadWorkspace()
+    }
+
+    private func loadWorkspace() {
         browser.load(URLRequest(url: URL(string: origin + "://localhost/index.html")!))
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        guard webView === browser else { return }
+        NSLog("[NovaPath] Restoring workspace after WebKit content process termination")
+        loadWorkspace()
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
@@ -220,9 +309,9 @@ final class Workspace: UIViewController, WKScriptMessageHandlerWithReply, WKNavi
 
     private enum SessionError: Error { case expired }
 
-    private func authenticated(_ path: String, body: JSON? = nil) async throws -> JSON {
+    private func authenticated(_ path: String, body: JSON? = nil, receive: Gateway.ChatDelta? = nil) async throws -> JSON {
         guard let current = account else { throw URLError(.userAuthenticationRequired) }
-        do { return try await gateway.call(path, body: body, token: current.access) }
+        do { return try await gateway.call(path, body: body, token: current.access, receive: receive) }
         catch URLError.userAuthenticationRequired {
             let response: JSON
             do {
@@ -237,7 +326,7 @@ final class Workspace: UIViewController, WKScriptMessageHandlerWithReply, WKNavi
             let next = Account(owner: current.owner, access: access, refresh: data["refreshToken"] as? String ?? current.refresh)
             try next.persist()
             account = next
-            return try await gateway.call(path, body: body, token: next.access)
+            return try await gateway.call(path, body: body, token: next.access, receive: receive)
         }
     }
 
@@ -269,6 +358,12 @@ final class Workspace: UIViewController, WKScriptMessageHandlerWithReply, WKNavi
             account = nil
             Task { _ = try? await gateway.call("/api/auth/logout", body: [:], token: current.access) }
             return true
+        case "listWorkspace", "pickDocument", "openDocument", "shareDocument":
+            guard let files = workspaceFiles else { throw URLError(.userAuthenticationRequired) }
+            if action == "pickDocument" { return try await files.pick(in: self) }
+            if action == "openDocument" { return try files.open(payload as? [String: String] ?? [:], in: self) }
+            if action == "shareDocument" { return try files.share(payload as? String ?? "", in: self) }
+            return try files.list(payload as? JSON ?? [:])
         case "load":
             if !FileManager.default.fileExists(atPath: current.history.path) { return [JSON]() }
             return try JSONSerialization.jsonObject(with: Data(contentsOf: current.history))
@@ -283,13 +378,28 @@ final class Workspace: UIViewController, WKScriptMessageHandlerWithReply, WKNavi
             let response = try await authenticated("/api/agent/v1/models")
             if let models = response["data"] as? [JSON] { return models }
         case "chat":
-            guard let body = payload as? JSON else { throw URLError(.badURL) }
-            let task = Task { try await authenticated("/api/agent/v1/chat/completions", body: body) }
+            guard var body = payload as? JSON, let streamId = body.removeValue(forKey: "streamId") as? String
+            else { throw URLError(.badURL) }
+            let task = Task {
+                try await authenticated("/api/agent/v1/chat/completions", body: body) { delta, reasoning in
+                    try Task.checkCancellation()
+                    try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+                        self.browser.callAsyncJavaScript(
+                            "window.dispatchEvent(new CustomEvent('nova-chat-delta', {detail: {streamId, delta, reasoning}}))",
+                            arguments: ["streamId": streamId, "delta": delta, "reasoning": reasoning], in: nil, in: .page
+                        ) { result in continuation.resume(with: result.map { _ in () }) }
+                    }
+                }
+            }
             chatTask = task
             defer { chatTask = nil }
             let response = try await task.value
             if let choices = response["choices"] as? [JSON], let message = choices.first?["message"] as? JSON,
-               let text = message["content"] as? String, !text.isEmpty { return text }
+               let text = message["content"] as? String, !text.isEmpty {
+                var result: JSON = ["text": text]
+                result["usage"] = response["usage"] as? JSON
+                return result
+            }
         default: break
         }
         throw URLError(.cannotParseResponse)

@@ -86,7 +86,7 @@ if (simulator) {
   linker.push('-Xlinker', '-sectcreate', '-Xlinker', '__TEXT', '-Xlinker', '__entitlements', '-Xlinker', entitlements);
 }
 run('--sdk', sdk, 'swiftc', ...linker, '-parse-as-library', '-target', target, '-sdk', query('--sdk', sdk, '--show-sdk-path'),
-  ...(simulator ? ['-D', 'DEBUG'] : ['-O']), 'platform/ipad/App.swift', '-o', resolve(app, 'NovaPath'));
+  ...(simulator ? ['-D', 'DEBUG'] : ['-O']), 'platform/ipad/App.swift', 'platform/ipad/WorkspaceFiles.swift', '-o', resolve(app, 'NovaPath'));
 if (simulator) {
   const devices = Object.values(JSON.parse(query('simctl', 'list', 'devices', 'available', '-j')).devices)
     .flat().filter(device => device.name.startsWith('iPad'));
