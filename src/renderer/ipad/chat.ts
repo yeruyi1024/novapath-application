@@ -12,6 +12,7 @@ import { OpenClawProviderId } from '@shared/providers/constants';
 import type { OpenClawSessionPatch } from '../../common/openclawSession';
 import type { CoworkContextUsage, CoworkContinueOptions, CoworkMessage, CoworkSession, CoworkStartOptions } from '../types/cowork';
 import { channel, chatDelta, request } from './native';
+import { selectedSkills } from './skills';
 import { recordTurn } from './telemetry';
 import { type LocalSession, prepareEdit, selectVersion } from './versions';
 
@@ -48,6 +49,7 @@ export function list(history: CoworkSession[], query: CoworkSessionListOptions &
     && (!query.searchQuery || item.title.toLowerCase().includes(query.searchQuery.toLowerCase()))
     && (!query.statuses || query.statuses.includes(item.status))
     && (!query.sessionIds || query.sessionIds.includes(item.id))
+    && (query.showScheduled !== false || !item.scheduledTaskId || item.pinned)
     && (!query.pinnedOnly || item.pinned)
     && (!query.updatedSince || item.updatedAt >= query.updatedSince));
   rows.sort((a, b) => (query.pinnedFirst || query.pinnedOnly ? (b.pinOrder ?? 0) - (a.pinOrder ?? 0) : 0)
@@ -109,6 +111,11 @@ async function update(sessionId: string, patch: Partial<LocalSession>) {
 async function run(session: LocalSession, version: number) {
   const sessionId = session.id;
   const body = completionBody(session);
+  const instructions = selectedSkills(session.activeSkillIds ?? []);
+  if (body && instructions && body.messages.length) {
+    const last = body.messages[body.messages.length - 1];
+    last.content = instructions + '\n\n' + last.content;
+  }
   const streamId = crypto.randomUUID();
   const started = performance.now();
   let firstMs: number | undefined;
@@ -174,14 +181,17 @@ async function run(session: LocalSession, version: number) {
 }
 
 async function submit(current: CoworkSession | undefined, options: CoworkContinueOptions | (CoworkStartOptions & { submissionId?: string }), messageVersion?: CoworkMessageVersionInfo, original?: CoworkSession) {
+  const account = generation;
   const { i18nService } = await import('../services/i18n');
+  if (account !== generation) return { success: false, error: i18nService.t('accountSessionChanged') };
   if ('sessionId' in options && current && find(options.sessionId) !== (original ?? current)) {
     return { success: false, error: i18nService.t('coworkEditChanged') };
   }
   if (active) return { success: false, error: i18nService.t('coworkSessionStillRunning') };
   if (!current || !completionBody(current)) return { success: false, error: i18nService.t('coworkErrorModelNotFound') };
+  const skillIds = options.runtimeSkillIds ?? options.activeSkillIds ?? [];
   if (options.imageAttachments?.length || options.stagedAttachments?.length || options.mediaReferences?.length
-    || options.activeSkillIds?.length || options.kitIds?.length) {
+    || options.kitIds?.length || selectedSkills(skillIds) === null) {
     return { success: false, error: i18nService.t('ipadUnsupportedTool') };
   }
   const snippets = normalizeCoworkSelectedTextSnippets(options.selectedTextSnippets);
@@ -194,10 +204,10 @@ async function submit(current: CoworkSession | undefined, options: CoworkContinu
   const id = retry ?? options.submissionId ?? crypto.randomUUID();
   const requestId = desktopRequestId(id);
   const user: CoworkMessage = retry && last ? { ...last, metadata: { ...last.metadata, dshDelivery: null } } : {
-    id, type: Role.User, content: options.prompt, timestamp: Date.now(), metadata: { requestId, ...(messageVersion && { messageVersion }), ...(snippets.snippets.length && { selectedTextSnippets: snippets.snippets }) },
+    id, type: Role.User, content: options.prompt, timestamp: Date.now(), metadata: { requestId, skillIds: options.activeSkillIds, ...(messageVersion && { messageVersion }), ...(snippets.snippets.length && { selectedTextSnippets: snippets.snippets }) },
   };
   const messages = [...(retry ? current.messages.slice(0, -1) : current.messages), user];
-  const session = { ...current, status: Status.Running, messages, updatedAt: Date.now(), totalMessages: messages.length };
+  const session = { ...current, activeSkillIds: skillIds, status: Status.Running, messages, updatedAt: Date.now(), totalMessages: messages.length };
   const sessionId = session.id;
   active = sessionId;
   cancelled = false;
@@ -238,6 +248,18 @@ function editable(sessionId: string, messageId: string) {
   return { session, index, original };
 }
 
+export const chatBusy = () => Boolean(active);
+export const startScheduled = (taskId: string, options: CoworkStartOptions) =>
+  submit({ ...createSession(options), scheduledTaskId: taskId }, options);
+export async function removeScheduled(taskId: string) {
+  const ids = history.filter(row => row.scheduledTaskId === taskId && !row.pinned
+    && !history.some(child => child.parentSessionId === row.id)).map(row => row.id);
+  if (!ids.length) return true;
+  const result = await deleteSessions(ids);
+  if (result.success) changed.emit(undefined);
+  return result.success;
+}
+
 export const sessions = {
   // Native saves are atomic, so no intermediate rewind operation needs recovery.
   getMessageEdit: async (sessionId: string) => ({ success: Boolean(find(sessionId)) }),
@@ -255,7 +277,7 @@ export const sessions = {
     const submissionId = crypto.randomUUID();
     const { base, messageVersion } = prepareEdit(source.session, source.index, submissionId);
     return submit(base, { sessionId, submissionId, prompt,
-      selectedTextSnippets: source.original.metadata?.selectedTextSnippets }, messageVersion, source.session);
+      activeSkillIds: source.original.metadata?.skillIds, selectedTextSnippets: source.original.metadata?.selectedTextSnippets }, messageVersion, source.session);
   },
   switchMessageVersion: async ({ sessionId, messageId, targetIndex }: CoworkMessageVersionSwitchRequest) => {
     const source = editable(sessionId, messageId);

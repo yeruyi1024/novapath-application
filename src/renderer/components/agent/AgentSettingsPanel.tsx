@@ -1190,7 +1190,7 @@ const AgentSettingsPanel: React.FC<AgentSettingsPanelProps> = ({ agentId, onClos
                 )}
               </div>
 
-              {supportsDesktopTools() && <>{/* Capabilities & Tools */}
+              {/* Capabilities & Tools */}
               <div className="px-4 py-3">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="min-w-0 flex-1">
@@ -1265,7 +1265,7 @@ const AgentSettingsPanel: React.FC<AgentSettingsPanelProps> = ({ agentId, onClos
                 )}
               </div>
 
-              {/* Long-Term Memory */}
+              {supportsDesktopTools() && <>{/* Long-Term Memory */}
               <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3">
                 <div className="min-w-0 flex-1">
                   <div className={`${SETTINGS_ITEM_TITLE_TEXT} font-medium text-foreground`}>

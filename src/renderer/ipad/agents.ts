@@ -8,7 +8,7 @@ function newAgent(id: string, input: CreateAgentRequest): Agent {
   const now = Date.now();
   return {
     id, name: input.name.trim(), source: AgentSource.Custom, enabled: true, isDefault: id === AgentId.Main,
-    workingDirectory: '', skillIds: [], subagentAllowAgentIds: [], model: input.model ?? '',
+    workingDirectory: '', skillIds: input.skillIds ?? [], subagentAllowAgentIds: [], model: input.model ?? '',
     icon: input.icon ?? '', description: input.description ?? '', systemPrompt: input.systemPrompt ?? '',
     identity: input.identity ?? '', thinkingLevel: input.thinkingLevel ?? '', pinned: false,
     presetId: '', createdAt: now, updatedAt: now,
@@ -52,14 +52,14 @@ export function createAgentStore(storage: Pick<Storage, 'getItem' | 'setItem' | 
       list: async () => rows,
       get: async (id: string) => find(id) ?? null,
       create: async (input: CreateAgentRequest) => {
-        if (!input.name.trim() || input.workingDirectory || input.skillIds?.length) return null;
+        if (!input.name.trim() || input.workingDirectory) return null;
         const agent = newAgent(crypto.randomUUID(), input);
         save([...rows, agent]);
         return agent;
       },
       update: async (id: string, changes: UpdateAgentRequest) => {
         const old = find(id);
-        if (!old || changes.workingDirectory || changes.skillIds?.length || changes.name?.trim() === '') return null;
+        if (!old || changes.workingDirectory || changes.name?.trim() === '') return null;
         const updated = { ...old, ...changes, updatedAt: Date.now() };
         if (changes.pinned !== undefined) updated.pinOrder = changes.pinned ? updated.updatedAt : null;
         save(rows.map(item => item === old ? updated : item));

@@ -999,7 +999,7 @@ const AgentCreateModal: React.FC<AgentCreateModalProps> = ({
                 </div>
               </div>
 
-              {supportsDesktopTools() && <>{/* Capabilities & Tools */}
+              {/* Capabilities & Tools */}
               <div className="px-4 py-3">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="min-w-0 flex-1">
@@ -1063,7 +1063,7 @@ const AgentCreateModal: React.FC<AgentCreateModalProps> = ({
                 )}
               </div>
 
-              {/* IM Channels */}
+              {supportsDesktopTools() && <>{/* IM Channels */}
               <div>
                 <button
                   type="button"

@@ -191,7 +191,7 @@ import ModelSelector, {
   type ModelSelectorChangeMeta,
   ModelSelectorGroup,
 } from '../ModelSelector';
-import { SkillsPopover } from '../skills';
+import { SkillsButton, SkillsPopover } from '../skills';
 import Tooltip, { TooltipAlign, TooltipPosition } from '../ui/Tooltip';
 import {
   buildSessionModelSelectionPatch,
@@ -4438,7 +4438,8 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
                   </div>
                 )}
                 <div className={`flex min-w-0 items-center ${largeToolbarControlGapClass}`}>
-                  {desktopTools && voiceRecordingUiState.showLargeInputControls && largeInputToolActions}
+                  {voiceRecordingUiState.showLargeInputControls && (desktopTools ? largeInputToolActions :
+                    <SkillsButton onSelectSkill={handleSelectSkill} onManageSkills={handleManageSkills} />)}
                   {desktopTools && voiceRecordingUiState.showLargeInputControls && (
                     <PermissionModeSelector
                       sessionId={sessionId}
@@ -4550,7 +4551,8 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
                       )}
                     </>
                   )}
-                  {desktopTools && voiceRecordingUiState.showLargeInputControls && largeInputToolActions}
+                  {voiceRecordingUiState.showLargeInputControls && (desktopTools ? largeInputToolActions :
+                    <SkillsButton onSelectSkill={handleSelectSkill} onManageSkills={handleManageSkills} />)}
                   {desktopTools && voiceRecordingUiState.showLargeInputControls && (
                     <PermissionModeSelector
                       sessionId={sessionId}

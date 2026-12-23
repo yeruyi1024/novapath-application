@@ -16,6 +16,7 @@ import { DESKTOP_FEATURES } from '../../../shared/config/server';
 import { ENABLE_OPENCLAW_SKILL_SYNC } from '../../../shared/featureFlags';
 import { CoreSkillId } from '../../../shared/skills/constants';
 import { isHostnameOnDomain } from '../../../shared/url/hostname';
+import { supportsDesktopTools } from '../../ipad/platform';
 import {
   DSH_PLUGINS_CHANGED_EVENT,
   dshHostService,
@@ -111,6 +112,7 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
   const [dshPluginSkills, setDshPluginSkills] = useState<DshPluginSkillEntry[]>([]);
 
   useEffect(() => {
+    if (!supportsDesktopTools()) return;
     let active = true;
     const loadPluginSkills = async () => {
       try {
@@ -184,7 +186,7 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
     const loadSkills = async () => {
       // Refresh plugin skill IDs from OpenClaw before loading skills,
       // so that plugin-provided skills are correctly marked as built-in.
-      await window.electron?.skills.refreshPluginSkillIds().catch(() => {});
+      if (supportsDesktopTools()) await window.electron?.skills.refreshPluginSkillIds().catch(() => {});
       const loadedSkills = await skillService.loadSkills();
       if (!isActive) return;
       dispatch(setSkills(loadedSkills));
@@ -217,7 +219,7 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
   }, []);
 
   useEffect(() => {
-    if (!ENABLE_OPENCLAW_SKILL_SYNC) return;
+    if (!supportsDesktopTools() || !ENABLE_OPENCLAW_SKILL_SYNC) return;
     if (sessionStorage.getItem('openClawSkillSyncDetected')) return;
     const detect = async () => {
       const result = await window.electron?.skills.detectFromOpenClaw();
@@ -530,6 +532,25 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
   };
 
   const handleUploadSkillZip = async () => {
+    if (!supportsDesktopTools()) {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.md,.zip';
+      input.onchange = async () => {
+        const file = input.files?.[0];
+        if (!file) return;
+        try {
+          const { importSkill } = await import('../../ipad/skills');
+          await importSkill(file);
+          setSkillActionError('');
+        } catch {
+          setSkillActionError(i18nService.t('ipadSkillError'));
+        }
+      };
+      setIsAddSkillMenuOpen(false);
+      input.click();
+      return;
+    }
     if (isDownloadingSkill) return;
     reportSkillAction('upload_zip_open', {
       source: 'skills_manager',
@@ -537,7 +558,7 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
       sourceType: 'zip',
     });
     const result = await window.electron.dialog.selectFile({
-      title: i18nService.t('uploadSkillZip'),
+      title: i18nService.t(supportsDesktopTools() ? 'uploadSkillZip' : 'ipadImportSkill'),
       filters: [{ name: 'Zip', extensions: ['zip'] }],
     });
     if (result.success && result.path) {
@@ -1316,9 +1337,9 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
                 className="w-full flex items-center gap-3 px-3 py-2.5 text-sm text-foreground hover:bg-surface-raised transition-colors disabled:opacity-50"
               >
                 <UploadIcon className="h-4 w-4 text-secondary" />
-                <span>{i18nService.t('uploadSkillZip')}</span>
+                <span>{i18nService.t(supportsDesktopTools() ? 'uploadSkillZip' : 'ipadImportSkill')}</span>
               </button>
-              <button
+              {supportsDesktopTools() && <button
                 type="button"
                 onClick={handleUploadSkillFolder}
                 disabled={isDownloadingSkill}
@@ -1326,7 +1347,7 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
               >
                 <FolderOpenIcon className="h-4 w-4 text-secondary" />
                 <span>{i18nService.t('uploadSkillFolder')}</span>
-              </button>
+              </button>}
               {DESKTOP_FEATURES.skills && (
                 <button
                   type="button"
@@ -1347,7 +1368,7 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
                   <span>{i18nService.t('createSkillByChat')}</span>
                 </button>
               )}
-              {ENABLE_OPENCLAW_SKILL_SYNC && (
+              {supportsDesktopTools() && ENABLE_OPENCLAW_SKILL_SYNC && (
               <button
                 type="button"
                 onClick={handleManualOpenClawSync}
@@ -1519,7 +1540,7 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
                 className={mineGuideButtonClass}
               >
                 <UploadIcon className="h-3.5 w-3.5 text-secondary" />
-                {i18nService.t('uploadSkillZip')}
+                {i18nService.t(supportsDesktopTools() ? 'uploadSkillZip' : 'ipadImportSkill')}
               </button>
               {canCreateByChat && (
                 <button
