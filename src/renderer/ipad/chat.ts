@@ -1,12 +1,19 @@
 import { AgentId } from '@shared/agent/constants';
-import { CoworkSessionStatusValue as Status } from '@shared/cowork/constants';
+import { CoworkForkMode, CoworkSessionStatusValue as Status, CoworkSubmissionReceiptState, desktopRequestId } from '@shared/cowork/constants';
+import { buildIncreasedForkTitle } from '@shared/cowork/forkTitle';
+import type { CoworkMessageEditRequest, CoworkMessageVersionInfo, CoworkMessageVersionSwitchRequest } from '@shared/cowork/messageEdit';
+import { COWORK_RAIL_TOOLTIP_PREVIEW_MAX_LENGTH, getCoworkRailPreview } from '@shared/cowork/rail';
 import { buildSearchSnippet } from '@shared/cowork/searchSnippet';
+import { buildSelectedTextPromptSection, normalizeCoworkSelectedTextSnippets } from '@shared/cowork/selectedText';
 import type { CoworkSessionFilterQuery, CoworkSessionListOptions } from '@shared/cowork/sessionFilter';
+import { DshDeliveryOutcome } from '@shared/dshEngine/hostConstants';
 import { OpenClawProviderId } from '@shared/providers/constants';
 
 import type { OpenClawSessionPatch } from '../../common/openclawSession';
-import type { CoworkContinueOptions, CoworkMessage, CoworkSession, CoworkStartOptions } from '../types/cowork';
-import { channel, request } from './native';
+import type { CoworkContextUsage, CoworkContinueOptions, CoworkMessage, CoworkSession, CoworkStartOptions } from '../types/cowork';
+import { channel, chatDelta, request } from './native';
+import { recordTurn } from './telemetry';
+import { type LocalSession, prepareEdit, selectVersion } from './versions';
 
 const Role = { User: 'user', Assistant: 'assistant', System: 'system' } as const;
 const modelPrefix = OpenClawProviderId.NovapathServer + '/';
@@ -24,10 +31,13 @@ export function createSession(options: CoworkStartOptions): CoworkSession {
 
 export function completionBody(session: CoworkSession) {
   if (!session.modelOverride.startsWith(modelPrefix)) return null;
-  const messages = session.messages.filter(message => message.type === Role.User || message.type === Role.Assistant)
-    .map(({ type, content }) => ({ role: type, content }));
+  const messages = session.messages.filter(message => message.type === Role.User || (message.type === Role.Assistant && !message.metadata?.isThinking))
+    .map(({ type, content, metadata }) => {
+      const section = type === Role.User && buildSelectedTextPromptSection(metadata?.selectedTextSnippets);
+      return { role: type, content: section ? section + '\n\n' + content : content };
+    });
   return {
-    model: session.modelOverride.slice(modelPrefix.length), stream: false,
+    model: session.modelOverride.slice(modelPrefix.length), stream: true,
     messages: session.systemPrompt ? [{ role: Role.System, content: session.systemPrompt }, ...messages] : messages,
   };
 }
@@ -45,12 +55,15 @@ export function list(history: CoworkSession[], query: CoworkSessionListOptions &
   return { success: true, sessions: rows.slice(offset, offset + limit), hasMore: offset + limit < rows.length };
 }
 
+const usageChanged = channel<{ usage: CoworkContextUsage }>();
 const changed = channel<undefined>();
 const message = channel<{ sessionId: string; message: CoworkMessage }>();
+const messageUpdate = channel<{ sessionId: string; messageId: string; content: string; metadata: { isStreaming: boolean } }>();
+const accepted = channel<{ sessionId: string; requestId: string }>();
 const complete = channel<{ sessionId: string; claudeSessionId: null }>();
 const failed = channel<{ sessionId: string; error: string }>();
 const status = channel<{ sessionId: string; status: CoworkSession['status'] }>();
-let history: CoworkSession[] = [];
+let history: LocalSession[] = [];
 let active: string | undefined;
 let generation = 0;
 let cancelled = false;
@@ -75,7 +88,17 @@ async function persist(next: CoworkSession[]) {
   if (version !== generation) throw new Error('Account changed');
   history = next;
 }
-async function update(sessionId: string, patch: Partial<CoworkSession>) {
+export async function removeAgentTasks(id: string) {
+  if (active || id === AgentId.Main) return false;
+  const remaining = history.filter(session => session.agentId !== id);
+  if (remaining.length !== history.length) {
+    await persist(remaining);
+    changed.emit(undefined);
+  }
+  return true;
+}
+
+async function update(sessionId: string, patch: Partial<LocalSession>) {
   const current = find(sessionId);
   if (!current || active) return { success: false };
   const session = { ...current, ...patch };
@@ -83,20 +106,60 @@ async function update(sessionId: string, patch: Partial<CoworkSession>) {
   return { success: true, session, pinOrder: session.pinOrder };
 }
 
-async function run(session: CoworkSession, version: number) {
+async function run(session: LocalSession, version: number) {
   const sessionId = session.id;
   const body = completionBody(session);
+  const streamId = crypto.randomUUID();
+  const started = performance.now();
+  let firstMs: number | undefined;
+  let reply: CoworkMessage | undefined;
+  const publish = (content: string, isStreaming: boolean, thinking = false) => {
+    const metadata = { isStreaming, ...(thinking && { isThinking: true }) };
+    const first = !reply;
+    const id = reply?.id ?? (thinking ? crypto.randomUUID() : streamId);
+    reply = { id, type: Role.Assistant, content, timestamp: reply?.timestamp ?? Date.now(), metadata };
+    const messages = [...(first ? session.messages : session.messages.slice(0, -1)), reply];
+    session = { ...session, messages, totalMessages: messages.length };
+    history = history.map(item => item.id === sessionId ? session : item);
+    if (first) message.emit({ sessionId, message: reply });
+    else messageUpdate.emit({ sessionId, messageId: id, content, metadata });
+  };
+  const finishThinking = () => {
+    if (reply?.metadata?.isThinking) {
+      publish(reply.content, false, true);
+      reply = undefined;
+    }
+  };
+  const unsubscribe = chatDelta.subscribe(event => {
+    if (version !== generation || cancelled || event.streamId !== streamId) return;
+    const reasoning = typeof event.reasoning === 'string' ? event.reasoning : '';
+    if (!event.delta && !reasoning) return;
+    firstMs ??= performance.now() - started;
+    if (reasoning && (!reply || reply.metadata?.isThinking)) {
+      publish((reply?.content ?? '') + reasoning, true, true);
+    }
+    if (event.delta) {
+      finishThinking();
+      publish((reply?.content ?? '') + event.delta, true);
+    }
+  });
   try {
     if (!body || version !== generation || cancelled) return;
-    const text = await request('chat', body);
+    const result = await request('chat', { ...body, streamId });
     if (version !== generation || cancelled) return;
-    const reply: CoworkMessage = { id: crypto.randomUUID(), type: Role.Assistant, content: text, timestamp: Date.now() };
-    session = { ...session, messages: [...session.messages, reply], totalMessages: session.totalMessages + 1 };
-    message.emit({ sessionId, message: reply });
+    const elapsed = performance.now() - started;
+    finishThinking();
+    publish(typeof result === 'string' ? result : result.text, false);
+    const usage = recordTurn(sessionId, session.usage, elapsed, firstMs ?? elapsed,
+      typeof result === 'string' ? undefined : result.usage);
+    session = { ...session, usage };
+    usageChanged.emit({ usage });
   } catch {
     session = { ...session, status: Status.Error };
   } finally {
+    unsubscribe();
     if (version === generation) {
+      if (reply?.metadata?.isStreaming) publish(reply.content, false, reply.metadata.isThinking);
       const error = !cancelled && session.status === Status.Error;
       session = { ...session, updatedAt: Date.now(), status: error ? Status.Error : Status.Completed };
       history = history.map(item => item.id === sessionId ? session : item);
@@ -110,19 +173,31 @@ async function run(session: CoworkSession, version: number) {
   }
 }
 
-async function submit(current: CoworkSession | undefined, options: CoworkContinueOptions | (CoworkStartOptions & { submissionId?: string })) {
+async function submit(current: CoworkSession | undefined, options: CoworkContinueOptions | (CoworkStartOptions & { submissionId?: string }), messageVersion?: CoworkMessageVersionInfo, original?: CoworkSession) {
   const { i18nService } = await import('../services/i18n');
+  if ('sessionId' in options && current && find(options.sessionId) !== (original ?? current)) {
+    return { success: false, error: i18nService.t('coworkEditChanged') };
+  }
   if (active) return { success: false, error: i18nService.t('coworkSessionStillRunning') };
   if (!current || !completionBody(current)) return { success: false, error: i18nService.t('coworkErrorModelNotFound') };
   if (options.imageAttachments?.length || options.stagedAttachments?.length || options.mediaReferences?.length
     || options.activeSkillIds?.length || options.kitIds?.length) {
     return { success: false, error: i18nService.t('ipadUnsupportedTool') };
   }
-  const user: CoworkMessage = {
-    id: options.submissionId ?? crypto.randomUUID(), type: Role.User, content: options.prompt, timestamp: Date.now(),
+  const snippets = normalizeCoworkSelectedTextSnippets(options.selectedTextSnippets);
+  if (!snippets.success) return { success: false, error: i18nService.t('coworkSelectedTextInvalid') };
+  const retry = 'retryMessageId' in options ? options.retryMessageId : undefined;
+  const last = current.messages[current.messages.length - 1];
+  if (retry && (last?.id !== retry || last.type !== Role.User || last.metadata?.dshDelivery !== DshDeliveryOutcome.Unsent)) {
+    return { success: false, error: i18nService.t('coworkQuestionSubmitFailed') };
+  }
+  const id = retry ?? options.submissionId ?? crypto.randomUUID();
+  const requestId = desktopRequestId(id);
+  const user: CoworkMessage = retry && last ? { ...last, metadata: { ...last.metadata, dshDelivery: null } } : {
+    id, type: Role.User, content: options.prompt, timestamp: Date.now(), metadata: { requestId, ...(messageVersion && { messageVersion }), ...(snippets.snippets.length && { selectedTextSnippets: snippets.snippets }) },
   };
-  const session = { ...current, status: Status.Running, messages: [...current.messages, user],
-    updatedAt: user.timestamp, totalMessages: current.totalMessages + 1 };
+  const messages = [...(retry ? current.messages.slice(0, -1) : current.messages), user];
+  const session = { ...current, status: Status.Running, messages, updatedAt: Date.now(), totalMessages: messages.length };
   const sessionId = session.id;
   active = sessionId;
   cancelled = false;
@@ -132,9 +207,10 @@ async function submit(current: CoworkSession | undefined, options: CoworkContinu
     active = undefined;
     return { success: false, error: i18nService.t('ipadSaveError') };
   }
-  if ('sessionId' in options) {
+  if ('sessionId' in options && !messageVersion) {
     status.emit({ sessionId, status: Status.Running });
     message.emit({ sessionId, message: user });
+    accepted.emit({ sessionId, requestId });
   }
   // Let the desktop service replace its optimistic session before delivering events.
   const version = generation;
@@ -146,12 +222,90 @@ async function submit(current: CoworkSession | undefined, options: CoworkContinu
   return { success: true, session };
 }
 
+async function deleteSessions(ids: string[]) {
+  const selected = new Set(ids);
+  if (active || !selected.size || ids.some(id => !find(id))) return { success: false };
+  await persist(history.filter(session => !selected.has(session.id)));
+  return { success: true };
+}
+
+function editable(sessionId: string, messageId: string) {
+  const session = find(sessionId);
+  if (!session || active) return;
+  const index = session.messages.findIndex(item => item.id === messageId && item.type === Role.User);
+  const original = session.messages[index];
+  if (!original || original.metadata?.imageAttachments?.length) return;
+  return { session, index, original };
+}
+
 export const sessions = {
+  // Native saves are atomic, so no intermediate rewind operation needs recovery.
+  getMessageEdit: async (sessionId: string) => ({ success: Boolean(find(sessionId)) }),
+  recoverMessageEdit: async () => ({ success: false }),
+  checkMessageEdit: async ({ sessionId, messageId }: Pick<CoworkMessageEditRequest, 'sessionId' | 'messageId'>) => {
+    const { i18nService } = await import('../services/i18n');
+    return editable(sessionId, messageId) ? { success: true }
+      : { success: false, error: i18nService.t(active ? 'coworkEditBusy' : 'coworkEditUnsupported') };
+  },
+  editMessage: async ({ sessionId, messageId, prompt }: CoworkMessageEditRequest) => {
+    const { i18nService } = await import('../services/i18n');
+    const source = editable(sessionId, messageId);
+    if (!source) return { success: false, error: i18nService.t(active ? 'coworkEditBusy' : 'coworkEditChanged') };
+    if (!prompt.trim()) return { success: false, error: i18nService.t('coworkEditEmpty') };
+    const submissionId = crypto.randomUUID();
+    const { base, messageVersion } = prepareEdit(source.session, source.index, submissionId);
+    return submit(base, { sessionId, submissionId, prompt,
+      selectedTextSnippets: source.original.metadata?.selectedTextSnippets }, messageVersion, source.session);
+  },
+  switchMessageVersion: async ({ sessionId, messageId, targetIndex }: CoworkMessageVersionSwitchRequest) => {
+    const source = editable(sessionId, messageId);
+    const next = source && selectVersion(source.session, source.index, targetIndex);
+    if (!source || !next) return { success: false };
+    const result = await update(sessionId, { ...next, updatedAt: Date.now(), status: Status.Completed });
+    return { success: result.success, messageId: next.messages[source.index].id };
+  },
+  getSessionMessageRailIndex: async (sessionId: string) => {
+    const session = find(sessionId);
+    const items = session?.messages.flatMap((item, messageOffset) => {
+      if ((item.type !== Role.User && item.type !== Role.Assistant) || item.metadata?.isThinking || !item.content.trim()) return [];
+      return [{ messageId: item.id, type: item.type, sequence: null, messageOffset, timestamp: item.timestamp,
+        preview: getCoworkRailPreview(item.content.slice(0, 2000), item.content.slice(0, 50), COWORK_RAIL_TOOLTIP_PREVIEW_MAX_LENGTH),
+        contentLen: item.content.length }];
+    });
+    return { success: Boolean(session), items };
+  },
+  getContextUsage: async (sessionId: string) => ({ success: Boolean(find(sessionId)), usage: find(sessionId)?.usage ?? null }),
+  onStreamContextUsage: usageChanged.subscribe,
+  onStreamMessageUpdate: messageUpdate.subscribe,
+  onStreamSubmissionAccepted: accepted.subscribe,
+  getSubmissionReceipt: async (sessionId: string, submissionId: string) => {
+    const message = find(sessionId)?.messages.find(item => item.type === Role.User && item.id === submissionId);
+    return { state: message ? CoworkSubmissionReceiptState.Accepted : CoworkSubmissionReceiptState.Missing, message };
+  },
+  forkSession: async ({ sessionId, forkedFromMessageId, title }: Parameters<Window['electron']['cowork']['forkSession']>[0]) => {
+    const parent = find(sessionId);
+    if (!parent || active) return { success: false };
+    const end = forkedFromMessageId
+      ? parent.messages.findIndex(item => item.id === forkedFromMessageId) + 1 : parent.messages.length;
+    if (!end) return { success: false };
+    const now = Date.now();
+    const session: CoworkSession = {
+      ...createSession({ prompt: '', agentId: parent.agentId, systemPrompt: parent.systemPrompt,
+        modelOverride: parent.modelOverride, title: title?.trim() || buildIncreasedForkTitle(parent.title, new Set(history.map(s => s.title))) }),
+      parentSessionId: parent.id, parentSessionTitle: parent.title, parentSessionAgentId: parent.agentId,
+      forkedFromMessageId, forkedAt: now, forkMode: CoworkForkMode.Conversation, status: Status.Completed,
+      messages: parent.messages.slice(0, end).map(item => ({
+        ...item, id: crypto.randomUUID(), metadata: item.metadata && { ...item.metadata, messageVersion: undefined },
+      })), totalMessages: end,
+    };
+    await persist([session, ...history]);
+    return { success: true, session };
+  },
   listSessions: async (query: CoworkSessionListOptions) => list(history, query),
   listFilteredSessions: async (query: CoworkSessionFilterQuery) => list(history, query),
   searchSessionContent: async ({ query, limit = 100, agentId }: { query: string; limit?: number; agentId?: string }) => {
     const results = list(history, { agentId }).sessions.flatMap(session => {
-      const hits = session.messages.filter(item => (item.type === Role.User || item.type === Role.Assistant)
+      const hits = session.messages.filter(item => (item.type === Role.User || (item.type === Role.Assistant && !item.metadata?.isThinking))
         && item.content.toLowerCase().includes(query.toLowerCase()));
       const hit = hits[hits.length - 1];
       if (!hit || (hit.type !== Role.User && hit.type !== Role.Assistant)) return [];
@@ -171,7 +325,7 @@ export const sessions = {
     const session = find(sessionId);
     const rows = session?.messages.slice(offset, offset + limit) ?? [];
     return { success: Boolean(session), offset, nextOffset: offset + rows.length, total: session?.totalMessages,
-      messages: rows.flatMap((item, index) => item.type === Role.User || item.type === Role.Assistant
+      messages: rows.flatMap((item, index) => item.type === Role.User || (item.type === Role.Assistant && !item.metadata?.isThinking)
         ? [{ ...item, type: item.type, absoluteMessageIndex: index + offset }] : []) };
   },
   getSession: async (id: string) => ({ success: Boolean(find(id)), session: find(id) }),
@@ -186,11 +340,8 @@ export const sessions = {
   renameSession: ({ sessionId, title }: { sessionId: string; title: string }) => update(sessionId, { title }),
   setSessionPinned: ({ sessionId, pinned }: { sessionId: string; pinned: boolean }) =>
     update(sessionId, { pinned, pinOrder: pinned ? Date.now() : null }),
-  deleteSession: async (id: string) => {
-    if (active || !find(id)) return { success: false };
-    await persist(history.filter(item => item.id !== id));
-    return { success: true };
-  },
+  deleteSession: (id: string) => deleteSessions([id]),
+  deleteSessions,
   remoteManaged: async () => ({ success: true, remoteManaged: false }),
   listSubagentSessions: async () => ({ success: true, runs: [] }),
   onStreamMessage: message.subscribe, onStreamComplete: complete.subscribe,

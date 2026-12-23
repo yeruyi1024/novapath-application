@@ -12,7 +12,7 @@ describe('iPad adapters for desktop sessions', () => {
       { type: 'assistant', content: 'hi', id: 'c', timestamp: 3 },
     );
     expect(completionBody(session)).toEqual({
-      model: 'org/model', stream: false,
+      model: 'org/model', stream: true,
       messages: [{ role: 'system', content: 'guide' }, { role: 'user', content: 'hello' }, { role: 'assistant', content: 'hi' }],
     });
   });

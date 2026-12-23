@@ -24,6 +24,7 @@ import { ProviderName } from '@shared/providers';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 
+import { supportsDesktopTools } from '../../ipad/platform';
 import { agentService } from '../../services/agent';
 import { getAgentImPlatforms } from '../../services/agentImBindings';
 import { saveAgentOnboardingMeta } from '../../services/agentOnboarding';
@@ -395,7 +396,7 @@ const AgentCreateModal: React.FC<AgentCreateModalProps> = ({
     initialModelRef.current = globalSelectedModel ? toOpenClawModelRef(globalSelectedModel) : '';
     resetForm();
     reportAgentCreateAction('open', { isDirty: false });
-    imService.loadConfig().then((cfg) => {
+    if (supportsDesktopTools()) void imService.loadConfig().then((cfg) => {
       if (cfg) setImConfig(cfg);
     });
   }, [cancelActiveDraft, globalSelectedModel, isOpen, reportAgentCreateAction, resetForm]);
@@ -779,7 +780,7 @@ const AgentCreateModal: React.FC<AgentCreateModalProps> = ({
             {i18nService.t('createNewAgent')}
           </h2>
           <p className="mt-0.5 text-xs text-secondary">
-            {i18nService.t('agentCreateSubtitle')}
+            {i18nService.t(supportsDesktopTools() ? 'agentCreateSubtitle' : 'ipadAgentCreateSubtitle')}
           </p>
         </div>
         <button
@@ -848,7 +849,7 @@ const AgentCreateModal: React.FC<AgentCreateModalProps> = ({
               placeholder={i18nService.t('agentCreateGoalPlaceholder')}
               className="block min-h-[132px] max-h-[260px] w-full resize-y bg-transparent px-3.5 pt-3 pb-2.5 text-sm leading-6 text-foreground placeholder:text-secondary/50 focus:outline-none"
             />
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle bg-surface-raised/45 px-2.5 py-2">
+            {supportsDesktopTools() && <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle bg-surface-raised/45 px-2.5 py-2">
               <div className="flex min-w-0 items-center gap-1.5">
                 {generating ? (
                   <span className="inline-flex items-center gap-1.5 px-1 py-1 text-xs font-medium text-foreground/80">
@@ -904,7 +905,7 @@ const AgentCreateModal: React.FC<AgentCreateModalProps> = ({
                   {generating ? i18nService.t('agentRulesAiStop') : aiActionLabel}
                 </span>
               </button>
-            </div>
+            </div>}
           </div>
 
           {draftError && (
@@ -915,7 +916,7 @@ const AgentCreateModal: React.FC<AgentCreateModalProps> = ({
         </div>
 
         {/* 3. Linked Folder (compact single row matching AgentSettingsPanel) */}
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-surface px-4 py-3">
+        {supportsDesktopTools() && <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-surface px-4 py-3">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
               <span className={`${SETTINGS_ITEM_TITLE_TEXT} font-medium text-foreground`}>
@@ -938,7 +939,7 @@ const AgentCreateModal: React.FC<AgentCreateModalProps> = ({
               placement="top"
             />
           </div>
-        </div>
+        </div>}
 
         {/* 4. Collapsible Advanced Options (aligned with AgentSettingsPanel) */}
         <div className="overflow-hidden rounded-xl border border-border bg-surface">
@@ -965,7 +966,7 @@ const AgentCreateModal: React.FC<AgentCreateModalProps> = ({
             </div>
             {!showAdvanced && (
               <span className="truncate text-xs text-secondary/80">
-                {i18nService.t('agentCreateAdvancedSummary')}
+                {i18nService.t(supportsDesktopTools() ? 'agentCreateAdvancedSummary' : 'agentSettingsModelSection')}
               </span>
             )}
           </button>
@@ -998,7 +999,7 @@ const AgentCreateModal: React.FC<AgentCreateModalProps> = ({
                 </div>
               </div>
 
-              {/* Capabilities & Tools */}
+              {supportsDesktopTools() && <>{/* Capabilities & Tools */}
               <div className="px-4 py-3">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="min-w-0 flex-1">
@@ -1148,7 +1149,7 @@ const AgentCreateModal: React.FC<AgentCreateModalProps> = ({
                     />
                   </div>
                 )}
-              </div>
+              </div></>}
             </div>
           )}
         </div>

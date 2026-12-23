@@ -20,6 +20,7 @@ import { ProviderName } from '@shared/providers';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 
+import { supportsDesktopTools } from '../../ipad/platform';
 import { agentService } from '../../services/agent';
 import { applyImBindingChanges, getAgentImPlatforms, getBoundImKeys } from '../../services/agentImBindings';
 import { saveAgentOnboardingMeta } from '../../services/agentOnboarding';
@@ -404,12 +405,14 @@ const AgentSettingsPanel: React.FC<AgentSettingsPanelProps> = ({ agentId, onClos
       const a = await window.electron?.agents?.get(agentId);
       if (!a || cancelled) return;
 
-      const [nextIdentity, nextSystemPrompt, nextUserInfo, memoryStats] = await Promise.all([
-        coworkService.readBootstrapFile('IDENTITY.md', { agentId }),
-        coworkService.readBootstrapFile('SOUL.md', { agentId }),
-        coworkService.readBootstrapFile('USER.md', { agentId }),
-        coworkService.getMemoryStats({ agentId }).catch(() => null),
-      ]);
+      const [nextIdentity, nextSystemPrompt, nextUserInfo, memoryStats] = !supportsDesktopTools()
+        ? [a.identity, a.systemPrompt, '', null] as const
+        : await Promise.all([
+            coworkService.readBootstrapFile('IDENTITY.md', { agentId }),
+            coworkService.readBootstrapFile('SOUL.md', { agentId }),
+            coworkService.readBootstrapFile('USER.md', { agentId }),
+            coworkService.getMemoryStats({ agentId }).catch(() => null),
+          ]);
       if (cancelled) return;
       setMemoryCount(memoryStats?.created ?? 0);
 
@@ -460,7 +463,7 @@ const AgentSettingsPanel: React.FC<AgentSettingsPanelProps> = ({ agentId, onClos
 
     setImConfig(null);
     setDraftBoundKeys(null);
-    void imService.loadConfig().then(cfg => {
+    if (supportsDesktopTools()) void imService.loadConfig().then(cfg => {
       if (!cancelled) setImConfig(cfg);
     });
 
@@ -823,7 +826,7 @@ const AgentSettingsPanel: React.FC<AgentSettingsPanelProps> = ({ agentId, onClos
       }
 
       changedFields.forEach(field => committedFields.add(field));
-      const bootstrapSaved = await Promise.all([
+      const bootstrapSaved = !supportsDesktopTools() ? [] : await Promise.all([
         !changedFields.includes('identity') || coworkService.writeBootstrapFile('IDENTITY.md', finalIdentity, { agentId }),
         !changedFields.includes('systemPrompt') || coworkService.writeBootstrapFile('SOUL.md', finalSystemPrompt, { agentId }),
         !changedFields.includes('userInfo') || coworkService.writeBootstrapFile('USER.md', userInfo, { agentId }),
@@ -839,7 +842,7 @@ const AgentSettingsPanel: React.FC<AgentSettingsPanelProps> = ({ agentId, onClos
         return;
       }
 
-      if (changedFields.includes('identity')) {
+      if (supportsDesktopTools() && changedFields.includes('identity')) {
         const cleanupResult = await agentService.cleanupLegacyIdentityBlock(agentId);
         if (cleanupResult.status === AgentLegacyIdentityCleanupStatus.Failed) {
           console.warn('[AgentSettingsPanel] failed to clean legacy AGENTS.md identity block:', cleanupResult.error);
@@ -1112,7 +1115,7 @@ const AgentSettingsPanel: React.FC<AgentSettingsPanelProps> = ({ agentId, onClos
             </h3>
             <div className="divide-y divide-border rounded-xl border border-border bg-surface">
               {/* Working Folder */}
-              <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3">
+              {supportsDesktopTools() && <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3">
                 <div className="min-w-0 flex-1">
                   <div className={`${SETTINGS_ITEM_TITLE_TEXT} font-medium text-foreground`}>
                     {i18nService.t('agentSettingsFolderSection')}
@@ -1130,7 +1133,7 @@ const AgentSettingsPanel: React.FC<AgentSettingsPanelProps> = ({ agentId, onClos
                     placement="bottom"
                   />
                 </div>
-              </div>
+              </div>}
 
               {/* Default Model */}
               <div className="px-4 py-3">
@@ -1187,7 +1190,7 @@ const AgentSettingsPanel: React.FC<AgentSettingsPanelProps> = ({ agentId, onClos
                 )}
               </div>
 
-              {/* Capabilities & Tools */}
+              {supportsDesktopTools() && <>{/* Capabilities & Tools */}
               <div className="px-4 py-3">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="min-w-0 flex-1">
@@ -1280,12 +1283,12 @@ const AgentSettingsPanel: React.FC<AgentSettingsPanelProps> = ({ agentId, onClos
                   <span>{i18nService.t('agentSettingsMemoryManageButton')}</span>
                   <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5 text-secondary" />
                 </button>
-              </div>
+              </div></>}
             </div>
           </section>
 
           {/* 3. Advanced Settings Group */}
-          <section className="space-y-2">
+          {supportsDesktopTools() && <section className="space-y-2">
             <h3 className="px-0.5 text-xs font-medium text-secondary">
               {i18nService.t('agentSettingsAdvancedDivider')}
             </h3>
@@ -1436,7 +1439,7 @@ const AgentSettingsPanel: React.FC<AgentSettingsPanelProps> = ({ agentId, onClos
                 )}
               </div>
             </div>
-          </section>
+          </section>}
         </div>
 
         {/* Footer */}

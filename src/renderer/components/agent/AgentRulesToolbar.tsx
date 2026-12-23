@@ -10,6 +10,7 @@ import { AgentRulePolishDirective } from '@shared/agent';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import { supportsDesktopTools } from '../../ipad/platform';
 import { i18nService } from '../../services/i18n';
 import {
   AGENT_RULE_POLISH_OPTIONS,
@@ -312,7 +313,7 @@ const AgentRulesToolbar: React.FC<AgentRulesToolbarProps> = ({
         </div>
 
         {/* Right slot: Stop while polishing, AI Generate when empty, split AI Polish when populated */}
-        <div className="flex shrink-0 items-center gap-1.5">
+        {supportsDesktopTools() && <div className="flex shrink-0 items-center gap-1.5">
           {polishing ? (
             <button
               type="button"
@@ -366,7 +367,7 @@ const AgentRulesToolbar: React.FC<AgentRulesToolbarProps> = ({
               </button>
             </div>
           )}
-        </div>
+        </div>}
       </div>
       {renderMenuPortal()}
     </>

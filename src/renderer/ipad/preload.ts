@@ -1,14 +1,14 @@
 import './layout.css';
 
-import { AgentId, AgentSource } from '@shared/agent/constants';
 import { AppUpdateStatus } from '@shared/appUpdate/constants';
+import type { ListWorkspaceDirectoryRequest } from '@shared/artifactPreview/blankDocument';
 import { AuthLoginFailureReason } from '@shared/auth/constants';
 import { ApiFormat } from '@shared/providers/constants';
 
-import type { Agent, UpdateAgentRequest } from '../types/agent';
 import { createAccessController } from './access';
-import { patch, sessions, switchAccount } from './chat';
-import { channel, expired, request } from './native';
+import { createAgentStore } from './agents';
+import { patch, removeAgentTasks, sessions, switchAccount } from './chat';
+import { channel, chatDelta, documentActions, expired, request } from './native';
 import { IPAD_PLATFORM } from './platform';
 
 declare const __IPAD_VERSION__: string;
@@ -23,8 +23,14 @@ const store = {
 
 const access = createAccessController(() => store.get('privacy_agreed'));
 expired.subscribe(() => {
+  agents.select();
   access.expire();
   void switchAccount(false);
+});
+
+window.addEventListener('nova-chat-delta', event => {
+  const data = (event as CustomEvent).detail;
+  if (typeof data?.streamId === 'string' && typeof data.delta === 'string') chatDelta.emit(data);
 });
 
 const callback = channel<{ code: string }>();
@@ -32,15 +38,10 @@ const disabled = { get: async () => ({ enabled: false }), set: unavailable };
 const signedOut = async () => ({ loggedIn: false });
 const ui = Object.fromEntries([
   'desktopCompanion', 'model', 'im', 'remoteDevices', 'browserWebAccess', 'coworkMemory',
-  'email', 'plugins', 'experimental', 'shortcuts',
+  'email', 'plugins', 'experimental',
 ].map(tab => [`settings.${tab}`, 'hide']));
 
-const agentKey = 'ipad.mainAgent';
-let agent: Agent = {
-  id: AgentId.Main, source: AgentSource.Custom, name: 'NovaPath', enabled: true, isDefault: true,
-  workingDirectory: '', skillIds: [], subagentAllowAgentIds: [], model: '', icon: '', description: '',
-  systemPrompt: '', identity: '', thinkingLevel: '', pinned: false, presetId: '', createdAt: Date.now(), updatedAt: Date.now(),
-};
+const agents = createAgentStore(localStorage, removeAgentTasks);
 const bridge = {
   migrationV2: { getReport: async () => null }, kits: { listInstalled: async () => ({ success: true, installed: {} }) },
   platform: IPAD_PLATFORM,
@@ -53,15 +54,7 @@ const bridge = {
   githubCopilot: { onTokenUpdated: subscribe },
   networkStatus: { send: () => {} },
   enterpriseAccount: { onContextInvalidated: subscribe },
-  agents: {
-    list: async () => [agent],
-    update: async (id: string, changes: UpdateAgentRequest) => {
-      if (id !== agent.id || changes.workingDirectory || changes.skillIds?.length) return null;
-      agent = { ...agent, ...changes, updatedAt: Date.now() };
-      await store.set(agentKey, agent);
-      return agent;
-    },
-  },
+  agents: agents.api,
   auth: {
     getAccessState: access.read,
     onAccessStateChanged: access.onChange,
@@ -71,6 +64,7 @@ const bridge = {
     getUser: async () => {
       const result = await request('restore');
       const authenticated = Boolean(result.success && result.user);
+      agents.select(authenticated ? result.user : undefined);
       await switchAccount(authenticated);
       access.setAuthenticated(authenticated);
       return result;
@@ -84,6 +78,7 @@ const bridge = {
     exchange: async (code: string) => {
       const result = await request('exchange', code);
       const authenticated = Boolean(result.success && result.user);
+      agents.select(authenticated ? result.user : undefined);
       await switchAccount(authenticated);
       access.setAuthenticated(authenticated);
       return result;
@@ -92,6 +87,7 @@ const bridge = {
     logout: async () => {
       await request('stop');
       await request('logout');
+      agents.select();
       access.logout();
       await switchAccount(false);
       return { success: true };
@@ -106,10 +102,22 @@ const bridge = {
   },
   openclaw: { session: { patch } },
   cowork: {
-    ...sessions, getConfig: unavailable,
-    onStreamMessageUpdate: subscribe, onStreamPermission: subscribe, onStreamPermissionDismiss: subscribe,
+    ...sessions,
+    startSession: (options: Parameters<typeof sessions.startSession>[0]) => sessions.startSession(agents.forSession(options)),
+    getConfig: unavailable,
+    onStreamPermission: subscribe, onStreamPermissionDismiss: subscribe,
   },
-  shell: { openExternal: async (url: string) => ({ success: await request('open', url) }) },
+  artifact: {
+    listWorkspaceDirectory: (options: ListWorkspaceDirectoryRequest) => request('listWorkspace', options),
+  },
+  dialog: { selectFile: () => request('pickDocument') },
+  shell: {
+    openExternal: async (url: string) => ({ success: await request('open', url) }),
+    openPath: async (path: string) => {
+      documentActions.emit(path);
+      return { success: true };
+    },
+  },
   autoLaunch: disabled, quitConfirmation: disabled, preventSleep: disabled,
   openaiCodexOAuth: { status: signedOut }, xaiOAuth: { status: signedOut, onDeviceCode: subscribe },
   skills: { list: async () => ({ success: true, skills: [] }), onChanged: subscribe },
@@ -129,9 +137,4 @@ if (!crypto.randomUUID) {
   } });
 }
 Object.defineProperty(window, 'electron', { value: bridge });
-async function boot() {
-  const saved = await store.get(agentKey).catch(() => null);
-  if (saved?.id === AgentId.Main) agent = saved;
-  await import('../main');
-}
-void boot();
+void import('../main');
