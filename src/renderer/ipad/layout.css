@@ -1,0 +1,191 @@
+/* The native host already constrains the web view to the safe area and keyboard. */
+.platform-ios .login-introduction-overlay {
+  padding: 0;
+}
+
+.platform-ios .login-introduction-card {
+  width: min(1088px, calc(100vw - 64px));
+  height: min(660px, calc(100dvh - 64px));
+  border-radius: 26px;
+}
+
+.platform-ios .login-introduction-first-run {
+  min-height: 0;
+  padding: clamp(24px, 4vw, 56px) clamp(24px, 3.6vw, 52px) 24px;
+}
+
+/* Keep the brand glow behind the controls when the card stacks vertically. */
+.platform-ios .login-first-run-panel {
+  isolation: isolate;
+}
+
+.platform-ios .login-first-run-panel > .isolate {
+  isolation: auto;
+}
+
+.platform-ios .login-first-run-primary,
+.platform-ios .login-first-run-secondary {
+  min-height: 50px;
+  font-size: 16px;
+  border-radius: 13px;
+}
+
+.platform-ios .login-first-run-description,
+.platform-ios .login-first-run-benefits {
+  font-size: 15px;
+}
+
+.platform-ios .login-first-run-agreement,
+.platform-ios .login-first-run-note {
+  font-size: 13px;
+}
+
+.platform-ios .login-showcase-arrow {
+  width: 44px;
+  height: 44px;
+}
+
+.platform-ios textarea {
+  font-size: max(16px, 1em);
+}
+
+@media (orientation: portrait) and (min-height: 860px) {
+  .platform-ios .login-introduction-card {
+    width: min(640px, calc(100vw - 64px));
+    height: min(1050px, calc(100dvh - 80px));
+    padding: 20px;
+  }
+
+  .platform-ios .login-introduction-content {
+    height: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .platform-ios .login-showcase {
+    height: auto;
+    min-height: 0;
+  }
+
+  .platform-ios .login-showcase-caption {
+    padding-top: 4px;
+  }
+
+  .platform-ios .login-showcase-caption h2 {
+    font-size: 24px;
+    white-space: normal;
+  }
+
+  .platform-ios .login-introduction-first-run {
+    grid-row: 2;
+    max-height: 54dvh;
+    padding: 24px 28px 8px;
+  }
+
+  .platform-ios .login-first-run-panel {
+    gap: 16px;
+    min-height: 0;
+  }
+
+  .platform-ios .login-first-run-benefits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+  }
+
+  .platform-ios .login-first-run-description {
+    margin-top: 8px;
+  }
+
+  .platform-ios .login-introduction-brand {
+    font-size: 32px;
+  }
+}
+
+@media (max-width: 680px), (max-height: 520px) {
+  .platform-ios .login-introduction-card {
+    width: min(540px, calc(100vw - 24px));
+    height: min(590px, calc(100dvh - 24px));
+    padding: 0;
+  }
+
+  .platform-ios .login-introduction-content {
+    display: block;
+    height: 100%;
+  }
+
+  .platform-ios .login-showcase {
+    display: none;
+  }
+
+  .platform-ios .login-introduction-first-run {
+    height: 100%;
+    max-height: none;
+    padding: 24px;
+  }
+}
+
+@media (max-height: 580px) {
+  .platform-ios [data-centered-home] {
+    padding-bottom: 12px;
+  }
+
+  .platform-ios [data-centered-home] [data-skin-home-copy] {
+    padding-block: 8px;
+  }
+
+  .platform-ios [data-centered-home] [data-skin-home-copy] img {
+    display: none;
+  }
+}
+
+.ipad-sidebar-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 200;
+  background: rgb(12 18 33 / 32%);
+  touch-action: none;
+  animation: ipad-backdrop-in 180ms ease-out;
+}
+
+@keyframes ipad-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.platform-ios [data-ipad-drawer] {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 201;
+  width: min(336px, 84vw);
+  box-shadow: 10px 0 36px rgb(0 0 0 / 14%);
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  will-change: transform;
+  transition: transform 220ms ease-out, visibility 0s;
+}
+
+.platform-ios [data-ipad-drawer][aria-hidden="true"] {
+  transform: translateX(-100%);
+  visibility: hidden;
+  pointer-events: none;
+  box-shadow: none;
+  transition: transform 180ms ease-in, visibility 0s 180ms;
+}
+
+.platform-ios [data-ipad-drawer] .sidebar-header-drag,
+.platform-ios [data-ipad-drawer] .sidebar-header-drag button {
+  min-height: 44px;
+}
+
+.platform-ios [data-ipad-drawer] .sidebar-header-drag button {
+  min-width: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .platform-ios [data-ipad-drawer],
+  .platform-ios .ipad-sidebar-backdrop {
+    transition: none;
+    animation: none;
+  }
+}

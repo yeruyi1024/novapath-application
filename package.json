@@ -58,6 +58,8 @@
     "electron:dev": "npm run dsh:runtime:host && rimraf dist-electron && npm run compile:electron && npm run build:previews && concurrently --kill-others \"vite --port 5175 --strictPort\" \"npm run wait:electron:dev && npm run start:electron\"",
     "electron:dev:inspect": "cross-env ELECTRON_OPEN_DEVTOOLS=1 npm run electron:dev",
     "electron:dev:dsh": "npm run electron:dev",
+    "ipad:dev": "node scripts/ipad.mjs simulator",
+    "ipad:build": "node scripts/ipad.mjs device",
     "electron:prod": "npm run build:skill:pptx && npm run dsh:runtime:host && npm run build && cross-env NODE_ENV=production node scripts/start-electron.cjs .",
     "postinstall": "patch-package --error-on-fail",
     "pack": "npm run setup:python-runtime && npm run build && npm run compile:electron && npm run build:skills && electron-builder --dir --config scripts/electron-builder-config.cjs",

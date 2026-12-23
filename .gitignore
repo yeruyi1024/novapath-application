@@ -67,3 +67,4 @@ logs/
 
 # Local build, verification, and acceptance evidence
 /artifacts/
+/dist-ipad/
