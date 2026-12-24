@@ -87,7 +87,19 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - run: npm run dist:mac:arm64 -- --publish never
+      - name: Build Apple Silicon DMG
+        run: |
+          if [[ -z "$CSC_LINK" ]]; then
+            unset CSC_LINK CSC_KEY_PASSWORD
+            export CSC_IDENTITY_AUTO_DISCOVERY=false NOVAPATH_ADHOC_SIGN=1
+          fi
+          npm run dist:mac:arm64 -- --publish never
+          apps=(release/mac-arm64/*.app)
+          app="${apps[0]}"
+          codesign --verify --deep --strict "$app"
+          executable=$(plutil -extract CFBundleExecutable raw "$app/Contents/Info.plist")
+          xcrun lipo "$app/Contents/MacOS/$executable" -verify_arch arm64
+          hdiutil verify release/*.dmg
         env:
           CSC_LINK: ${{ secrets.CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
