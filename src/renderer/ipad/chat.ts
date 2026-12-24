@@ -7,11 +7,13 @@ import { buildSearchSnippet } from '@shared/cowork/searchSnippet';
 import { buildSelectedTextPromptSection, normalizeCoworkSelectedTextSnippets } from '@shared/cowork/selectedText';
 import type { CoworkSessionFilterQuery, CoworkSessionListOptions } from '@shared/cowork/sessionFilter';
 import { DshDeliveryOutcome } from '@shared/dshEngine/hostConstants';
+import { MediaType } from '@shared/media/defaultPolicy';
 import { OpenClawProviderId } from '@shared/providers/constants';
 import { CoreSkillId } from '@shared/skills/constants';
 
 import type { OpenClawSessionPatch } from '../../common/openclawSession';
 import type { CoworkContextUsage, CoworkContinueOptions, CoworkMessage, CoworkSession, CoworkStartOptions } from '../types/cowork';
+import { closeMediaDialog, confirmMedia, generateMedia, mediaIntent } from './media';
 import { channel, chatDelta, request } from './native';
 import { deliver, processImage } from './skillDelivery';
 import { selectedSkills } from './skills';
@@ -76,6 +78,7 @@ let generation = 0;
 let cancelled = false;
 
 export async function switchAccount(authenticated: boolean) {
+  closeMediaDialog();
   const version = ++generation;
   history = [];
   active = undefined;
@@ -113,7 +116,7 @@ async function update(sessionId: string, patch: Partial<LocalSession>) {
   return { success: true, session, pinOrder: session.pinOrder };
 }
 
-async function run(session: LocalSession, version: number) {
+async function run(session: LocalSession, version: number, selection?: CoworkStartOptions['mediaSelection']) {
   const sessionId = session.id;
   const body = completionBody(session);
   const instructions = selectedSkills(session.activeSkillIds ?? []);
@@ -121,6 +124,10 @@ async function run(session: LocalSession, version: number) {
     const last = body.messages[body.messages.length - 1];
     last.content = instructions + '\n\n' + last.content;
   }
+  const input = session.messages[session.messages.length - 1];
+  const prompt = input.content;
+  const images = input.metadata?.imageAttachments?.map(file => 'data:' + file.mimeType + ';base64,' + file.base64Data);
+  const intent = !session.scheduledTaskId && !session.activeSkillIds.length && mediaIntent(prompt, selection);
   const streamId = crypto.randomUUID();
   const started = performance.now();
   let firstMs: number | undefined;
@@ -162,7 +169,38 @@ async function run(session: LocalSession, version: number) {
       if (version === generation && !cancelled) publish(response, false);
       return;
     }
-    const result = await request('chat', { ...body, streamId });
+    if (intent) {
+      const { i18nService } = await import('../services/i18n');
+      const current = () => version === generation && !cancelled;
+      if (!current()) return;
+      const job = await confirmMedia(intent, prompt, selection, images?.[0]);
+      if (!job || !current()) {
+        if (version === generation) publish(i18nService.t('ipadMediaStopped'), false);
+        return;
+      }
+      const label = i18nService.t(intent === MediaType.Video ? 'mediaGeneratingVideo' : 'mediaGeneratingImage');
+      publish(label, true);
+      let receipt = '';
+      try {
+        const files = await generateMedia(job, current, task => {
+          receipt = String(task.taskId);
+          publish(label + (task.progress ? ' ' + task.progress + '%' : ''), true);
+        });
+        if (version === generation) publish(files || i18nService.t('ipadMediaStopped'), false);
+      } catch (error) {
+        if (version === generation) {
+          if (!cancelled) session = { ...session, status: Status.Error };
+          const reason = error instanceof Error ? error.message.slice(0, 250) : '';
+          publish([i18nService.t('ipadMediaError'), receipt, reason].filter(Boolean).join('\n\n'), false);
+        }
+      }
+      return;
+    }
+    const messages = images?.length ? body.messages.map((entry, index) => index !== body.messages.length - 1 ? entry : {
+      role: entry.role,
+      content: [{ type: 'text', text: entry.content }, ...images.map(url => ({ type: 'image_url', image_url: { url } }))],
+    }) : body.messages;
+    const result = await request('chat', { ...body, messages, streamId });
     if (version !== generation || cancelled) return;
     const elapsed = performance.now() - started;
     finishThinking();
@@ -211,7 +249,12 @@ async function submit(current: CoworkSession | undefined, options: CoworkContinu
   if (skillIds.includes(CoreSkillId.ImageProcessing) && skillIds.length > 1) {
     return { success: false, error: i18nService.t('ipadImageOnly') };
   }
-  if (options.imageAttachments?.length || options.stagedAttachments?.length || options.mediaReferences?.length
+  const images = options.imageAttachments ?? [];
+  if (images.length > 1 && mediaIntent(options.prompt, options.mediaSelection)) {
+    return { success: false, error: i18nService.t('ipadSingleReference') };
+  }
+  if (images.some(file => !/^image\/(png|jpeg|webp)$/.test(file.mimeType)) || options.stagedAttachments?.length
+    || (options.mediaReferences?.length && !images.length)
     || options.kitIds?.length || selectedSkills(skillIds) === null) {
     return { success: false, error: i18nService.t('ipadUnsupportedTool') };
   }
@@ -225,7 +268,7 @@ async function submit(current: CoworkSession | undefined, options: CoworkContinu
   const id = retry ?? options.submissionId ?? crypto.randomUUID();
   const requestId = desktopRequestId(id);
   const user: CoworkMessage = retry && last ? { ...last, metadata: { ...last.metadata, dshDelivery: null } } : {
-    id, type: Role.User, content: options.prompt, timestamp: Date.now(), metadata: { requestId, skillIds: options.activeSkillIds, ...(messageVersion && { messageVersion }), ...(snippets.snippets.length && { selectedTextSnippets: snippets.snippets }) },
+    id, type: Role.User, content: options.prompt, timestamp: Date.now(), metadata: { requestId, ...(images.length && { imageAttachments: images }), skillIds: options.activeSkillIds, ...(messageVersion && { messageVersion }), ...(snippets.snippets.length && { selectedTextSnippets: snippets.snippets }) },
   };
   const messages = [...(retry ? current.messages.slice(0, -1) : current.messages), user];
   const session = { ...current, awaitingSkillDetails: false, activeSkillIds: skillIds, status: Status.Running, messages, updatedAt: Date.now(), totalMessages: messages.length };
@@ -246,7 +289,7 @@ async function submit(current: CoworkSession | undefined, options: CoworkContinu
   // Let the desktop service replace its optimistic session before delivering events.
   const version = generation;
   setTimeout(() => {
-    void run(session, version).catch(() => {
+    void run(session, version, options.mediaSelection).catch(() => {
       window.dispatchEvent(new CustomEvent('app:showToast', { detail: i18nService.t('ipadSaveError') }));
     });
   }, 0);
@@ -377,6 +420,7 @@ export const sessions = {
   stopSession: async (id: string) => {
     if (active !== id) return { success: false };
     cancelled = true;
+    closeMediaDialog();
     await request('stop');
     return { success: true };
   },

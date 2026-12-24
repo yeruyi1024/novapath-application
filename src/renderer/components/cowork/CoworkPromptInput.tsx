@@ -72,6 +72,7 @@ import { buildPptOutlineSystemPrompt, shouldUsePptOutlinePrompt } from '../../..
 import { isManualContextWindowSession } from '../../../shared/providers/modelContextWindow';
 import { SkinPackKitId } from '../../../shared/skin/kit';
 import { getImConnectorChatChip } from '../../data/mcpRegistry';
+import ImageAttachment from '../../ipad/ImageAttachment';
 import { supportsDesktopTools } from '../../ipad/platform';
 import {
   type AttachmentIntakeError,
@@ -4439,7 +4440,14 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
                 )}
                 <div className={`flex min-w-0 items-center ${largeToolbarControlGapClass}`}>
                   {voiceRecordingUiState.showLargeInputControls && (desktopTools ? largeInputToolActions :
-                    <SkillsButton onSelectSkill={handleSelectSkill} onManageSkills={handleManageSkills} />)}
+                    <>
+                      <ImageAttachment key={draftKey} disabled={disabled || voiceInputLocksEditing}
+                        add={attachment => dispatch(addDraftAttachment({ draftKey, attachment }))} />
+                      <SkillsButton onSelectSkill={handleSelectSkill} onManageSkills={handleManageSkills} />
+                      {(DESKTOP_FEATURES.imageGeneration || DESKTOP_FEATURES.videoGeneration) && (
+                        <MediaModelPicker draftKey={draftKey} disabled={disabled || voiceInputLocksEditing} />
+                      )}
+                    </>)}
                   {desktopTools && voiceRecordingUiState.showLargeInputControls && (
                     <PermissionModeSelector
                       sessionId={sessionId}
@@ -4552,7 +4560,14 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
                     </>
                   )}
                   {voiceRecordingUiState.showLargeInputControls && (desktopTools ? largeInputToolActions :
-                    <SkillsButton onSelectSkill={handleSelectSkill} onManageSkills={handleManageSkills} />)}
+                    <>
+                      <ImageAttachment key={draftKey} disabled={disabled || voiceInputLocksEditing}
+                        add={attachment => dispatch(addDraftAttachment({ draftKey, attachment }))} />
+                      <SkillsButton onSelectSkill={handleSelectSkill} onManageSkills={handleManageSkills} />
+                      {(DESKTOP_FEATURES.imageGeneration || DESKTOP_FEATURES.videoGeneration) && (
+                        <MediaModelPicker draftKey={draftKey} disabled={disabled || voiceInputLocksEditing} />
+                      )}
+                    </>)}
                   {desktopTools && voiceRecordingUiState.showLargeInputControls && (
                     <PermissionModeSelector
                       sessionId={sessionId}

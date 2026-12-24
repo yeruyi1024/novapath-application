@@ -31,6 +31,7 @@ import {
   selectIsEnterpriseAccount,
 } from '../../features/enterpriseAccount/selectors';
 import DocumentActions from '../../ipad/DocumentActions';
+import MediaConfirmation from '../../ipad/MediaConfirmation';
 import { supportsDesktopTools } from '../../ipad/platform';
 import { usePreviewDrawer } from '../../ipad/usePreviewDrawer';
 import { agentService } from '../../services/agent';
@@ -1194,7 +1195,7 @@ const CoworkView: React.FC<CoworkViewProps> = ({
 
   return (
     <div data-skin-cowork="true" className="relative flex-1 flex flex-col bg-background h-full overflow-hidden">
-      {!supportsDesktopTools() && <DocumentActions />}
+      {!supportsDesktopTools() && <><DocumentActions /><MediaConfirmation /></>}
       <SessionSwipeNavigator />
       <SkinBackdrop
         variant={shouldPresentConversation

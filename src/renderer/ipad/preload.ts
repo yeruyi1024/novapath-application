@@ -2,8 +2,9 @@ import './layout.css';
 
 import { AppUpdateStatus } from '@shared/appUpdate/constants';
 import type { ListWorkspaceDirectoryRequest } from '@shared/artifactPreview/blankDocument';
-import { type AccountOwnerUser, resolveAccountOwnerUserId } from '@shared/auth/accountOwner';
+import { type AccountOwnerUser, createAccountOwnerKey, resolveAccountOwnerUserId } from '@shared/auth/accountOwner';
 import { AuthLoginFailureReason } from '@shared/auth/constants';
+import { emptyImageCreationCatalog } from '@shared/imageCreation/constants';
 import { ApiFormat } from '@shared/providers/constants';
 
 import { PayloadKind } from '../../scheduledTask/constants';
@@ -11,6 +12,7 @@ import { createAccessController } from './access';
 import { createAgentStore } from './agents';
 import { chatBusy, patch, removeAgentTasks, removeScheduled, sessions, startScheduled, switchAccount } from './chat';
 import { importDocument, library, selectLibrary } from './library';
+import { cancelTask, media, selectMedia } from './media';
 import { channel, chatDelta, documentActions, expired, request } from './native';
 import { IPAD_PLATFORM } from './platform';
 import { createSchedules } from './schedules';
@@ -63,6 +65,7 @@ function selectOwner(user?: AccountOwnerUser) {
   const owner = resolveAccountOwnerUserId(user) ?? undefined;
   ready = false;
   agents.select(user);
+  selectMedia(createAccountOwnerKey({ user }));
   selectSkills(owner);
   selectLibrary(owner);
   schedules.select(owner);
@@ -85,6 +88,7 @@ if (typeof document !== 'undefined') {
   window.setInterval(tick, 5000);
 }
 const bridge = {
+  media, imageCreation: { getCatalog: async () => emptyImageCreationCatalog() },
   scheduledTasks: schedules.api, skills, library,
   migrationV2: { getReport: async () => null }, kits: { listInstalled: async () => ({ success: true, installed: {} }) },
   platform: IPAD_PLATFORM,
@@ -148,7 +152,7 @@ const bridge = {
   },
   openclaw: { session: { patch } },
   cowork: {
-    ...sessions,
+    ...sessions, cancelMediaTask: cancelTask,
     startSession: (options: Parameters<typeof sessions.startSession>[0]) => sessions.startSession(agents.forSession(options)),
     getConfig: unavailable,
     onStreamPermission: subscribe, onStreamPermissionDismiss: subscribe,

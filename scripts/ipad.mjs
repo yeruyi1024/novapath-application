@@ -37,7 +37,6 @@ await build({
       return JSON.stringify({
         ...config,
         environments: { production: services, development: services },
-        desktopFeatures: { ...config.desktopFeatures, imageGeneration: false, videoGeneration: false },
       });
     },
   }],
