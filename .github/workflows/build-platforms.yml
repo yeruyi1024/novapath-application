@@ -4,160 +4,144 @@ on:
   workflow_dispatch:
     inputs:
       build_macos:
-        description: 'Build macOS'
-        required: true
+        description: Build macOS (Apple Silicon)
         default: true
         type: boolean
       build_windows:
-        description: 'Build Windows'
-        required: true
+        description: Build Windows (x64)
         default: true
         type: boolean
-      build_linux:
-        description: 'Build Linux'
-        required: true
+      build_ipad:
+        description: Build iPad (unsigned IPA)
         default: true
         type: boolean
   push:
-    tags:
-      - 'v*'
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
 
 env:
+  NODE_VERSION: '24.24.0'
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  HUSKY: '0'
 
 jobs:
-  # ========== macOS 构建 ==========
-  build-macos:
-    if: ${{ github.event_name == 'push' || inputs.build_macos }}
+  build-ipad:
+    if: github.event_name == 'push' || inputs.build_ipad
     runs-on: macos-latest
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: '24.x'
-      - uses: actions/cache@v4
-        with:
-          path: ~/.npm
-          key: npm-${{ runner.os }}-${{ hashFiles('package.json') }}
-          restore-keys: npm-${{ runner.os }}-
-      
-      - run: npm install
-      
-      # 设置 OpenClaw runtime (如果需要)
-      - name: Setup OpenClaw Runtime
-        run: |
-          if [ -d "vendor/openclaw-runtime/current" ]; then
-            echo "✓ OpenClaw runtime found"
-          else
-            echo "⚠ OpenClaw runtime not found, build may fail"
-          fi
-      
-      - name: Build macOS
-        run: npm run dist:mac
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --no-audit --no-fund
         env:
-          # 签名环境变量 (如果有证书)
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      - name: Build unsigned production IPA
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          npm run ipad:build
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+      - name: Check archive, device architecture and production configuration
+        run: |
+          archive=dist-ipad/NovaPath-unsigned.ipa
+          unzip -tq "$archive"
+          unzip -q "$archive" -d "$RUNNER_TEMP/ipa"
+          app="$RUNNER_TEMP/ipa/Payload/NovaPath.app"
+          test -s "$app/Web/index.html"
+          xcrun lipo -verify_arch arm64 "$app/NovaPath"
+          xcrun vtool -show-build "$app/NovaPath" | grep -E 'platform IOS$'
+          test "$(plutil -extract NovaEnvironment raw "$app/Info.plist")" = production
+          test "$(plutil -extract NovaAPI raw "$app/Info.plist")" = "$(node -p "require('./src/shared/config/services.json').environments.production.apiBaseUrl")"
+          shasum -a 256 "$archive"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ipad-unsigned
+          path: dist-ipad/NovaPath-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7
+
+  build-macos:
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.build_macos
+    runs-on: macos-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run dist:mac:arm64 -- --publish never
+        env:
           CSC_LINK: ${{ secrets.CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      
       - uses: actions/upload-artifact@v4
         with:
           name: macos-build
           path: release/*.dmg
+          if-no-files-found: error
           retention-days: 7
 
-  # ========== Windows 构建 ==========
   build-windows:
-    if: ${{ github.event_name == 'push' || inputs.build_windows }}
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.build_windows
     runs-on: windows-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: '24.x'
-      - uses: actions/cache@v4
-        with:
-          path: ~\AppData\Local\npm-cache
-          key: npm-${{ runner.os }}-${{ hashFiles('package.json') }}
-          restore-keys: npm-${{ runner.os }}-
-      
-      - run: npm install
-      
-      # Windows 需要 Python 运行时
-      - name: Setup Python Runtime
-        run: npm run setup:python-runtime
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run dist:win -- --publish never
         env:
           NOVAPATH_PORTABLE_PYTHON_ARCHIVE: ${{ secrets.WINDOWS_PYTHON_ARCHIVE }}
-      
-      - name: Build Windows
-        run: npm run dist:win
-        env:
           CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
-      
       - uses: actions/upload-artifact@v4
         with:
           name: windows-build
           path: release/*.exe
+          if-no-files-found: error
           retention-days: 7
 
-  # ========== Linux 构建 ==========
-  build-linux:
-    if: ${{ github.event_name == 'push' || inputs.build_linux }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24.x'
-      - uses: actions/cache@v4
-        with:
-          path: ~/.npm
-          key: npm-${{ runner.os }}-${{ hashFiles('package.json') }}
-          restore-keys: npm-${{ runner.os }}-
-      
-      - name: Install Dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libgtk-3-0 libnotify4 libnss3 libxss1 libxtst6 xdg-utils libatspi2.0-0 libuuid1 libsecret-1-0
-      
-      - run: npm install
-      
-      - name: Build Linux
-        run: npm run dist:linux
-      
-      - uses: actions/upload-artifact@v4
-        with:
-          name: linux-build
-          path: |
-            release/*.AppImage
-            release/*.deb
-          retention-days: 7
-
-  # ========== 创建 Release ==========
   create-release:
-    needs: [build-macos, build-windows, build-linux]
-    runs-on: ubuntu-latest
+    needs: [build-macos, build-windows, build-ipad]
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      
-      - name: Download All Artifacts
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
           path: artifacts
-      
-      - name: Create Release
-        uses: softprops/action-gh-release@v1
+      - uses: softprops/action-gh-release@v2
         with:
           files: |
             artifacts/macos-build/*.dmg
             artifacts/windows-build/*.exe
-            artifacts/linux-build/*
+            artifacts/ipad-unsigned/*.ipa
+          fail_on_unmatched_files: true
           draft: true
           prerelease: ${{ contains(github.ref, '-beta') || contains(github.ref, '-alpha') || contains(github.ref, '-rc') }}
           generate_release_notes: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
