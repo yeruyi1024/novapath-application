@@ -6,6 +6,11 @@ import { DshUsageTelemetry } from './dshUsageTelemetry';
 import { MainLogReporter } from './mainLogReporter';
 import type { ProxyRequestObservation } from './openclawTokenProxy';
 
+vi.mock(import('../../shared/config/server'), async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, DESKTOP_FEATURES: { ...actual.DESKTOP_FEATURES, analytics: true } };
+});
+
 afterEach(() => vi.useRealTimers());
 
 function setup(writePatch = vi.fn(() => '/private/observer.patch.json')) {

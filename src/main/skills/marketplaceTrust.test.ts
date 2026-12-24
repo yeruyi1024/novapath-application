@@ -11,15 +11,15 @@ const VALID_SHA256 = 'a'.repeat(64);
 
 describe('marketplaceTrust', () => {
   test('isTrustedOfficialMarketplaceUrl only accepts HTTPS official CDN zip archives', () => {
-    expect(isTrustedOfficialMarketplaceUrl('https://ydlunacommon-cdn.nosdn.127.net/skills/article-writer.zip')).toBe(true);
-    expect(isTrustedOfficialMarketplaceUrl('https://static.youdao.com/novapath/weather-1.0.0.zip?v=1')).toBe(true);
-    expect(isTrustedOfficialMarketplaceUrl('https://cdn.126.net/skills/remotion.zip')).toBe(true);
-    expect(isTrustedOfficialMarketplaceUrl('https://cdn.127.net/skills/local-tools.zip')).toBe(true);
+    expect(isTrustedOfficialMarketplaceUrl('https://cdn.shilijia.xyz/skills/article-writer.zip')).toBe(true);
+    expect(isTrustedOfficialMarketplaceUrl('https://static.shilijia.xyz/novapath/weather-1.0.0.zip?v=1')).toBe(true);
+    expect(isTrustedOfficialMarketplaceUrl('https://shilijia.xyz/skills/remotion.zip')).toBe(true);
+    expect(isTrustedOfficialMarketplaceUrl('https://cdn.127.net/skills/local-tools.zip')).toBe(false);
 
     // Reject HTTP, non-zip, lookalike domains, and third-party hosts
-    expect(isTrustedOfficialMarketplaceUrl('http://ydlunacommon-cdn.nosdn.127.net/skills/article-writer.zip')).toBe(false);
-    expect(isTrustedOfficialMarketplaceUrl('https://ydlunacommon-cdn.nosdn.127.net/skills/article-writer.tar.gz')).toBe(false);
-    expect(isTrustedOfficialMarketplaceUrl('https://evil-nosdn.127.net.attacker.com/skills/x.zip')).toBe(false);
+    expect(isTrustedOfficialMarketplaceUrl('http://cdn.shilijia.xyz/skills/article-writer.zip')).toBe(false);
+    expect(isTrustedOfficialMarketplaceUrl('https://cdn.shilijia.xyz/skills/article-writer.tar.gz')).toBe(false);
+    expect(isTrustedOfficialMarketplaceUrl('https://shilijia.xyz.attacker.com/skills/x.zip')).toBe(false);
     expect(isTrustedOfficialMarketplaceUrl('https://github.com/org/repo/archive/refs/heads/main.zip')).toBe(false);
     expect(isTrustedOfficialMarketplaceUrl('not-a-url')).toBe(false);
   });
@@ -57,7 +57,7 @@ describe('marketplaceTrust', () => {
           marketplace: [
             {
               id: 'article-writer',
-              url: 'https://ydlunacommon-cdn.nosdn.127.net/skills/article-writer-1.0.0.zip',
+              url: 'https://cdn.shilijia.xyz/skills/article-writer-1.0.0.zip',
               version: '1.0.0',
             },
             {
@@ -78,7 +78,7 @@ describe('marketplaceTrust', () => {
 
     // 1. Official CDN package present in catalog -> bypasses client scan
     expect(registry.resolveTrustedDownload(
-      'https://ydlunacommon-cdn.nosdn.127.net/skills/article-writer-1.0.0.zip',
+      'https://cdn.shilijia.xyz/skills/article-writer-1.0.0.zip',
     )).toMatchObject({
       trusted: true,
       entry: { id: 'article-writer' },
@@ -103,14 +103,14 @@ describe('marketplaceTrust', () => {
 
     // 4. URL NOT in Overmind catalog (even on official CDN host) -> MUST NOT skip scan
     expect(registry.resolveTrustedDownload(
-      'https://ydlunacommon-cdn.nosdn.127.net/skills/unlisted.zip',
+      'https://cdn.shilijia.xyz/skills/unlisted.zip',
     )).toEqual({
       trusted: false,
     });
 
     // 5. Skill ID mismatch -> rejected for bypass
     expect(registry.resolveTrustedDownload(
-      'https://ydlunacommon-cdn.nosdn.127.net/skills/article-writer-1.0.0.zip',
+      'https://cdn.shilijia.xyz/skills/article-writer-1.0.0.zip',
       'different-id',
     )).toEqual({
       trusted: false,

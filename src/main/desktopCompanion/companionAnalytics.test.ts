@@ -14,6 +14,11 @@ import { CompanionFileKind } from '../../shared/desktopCompanion/fileKinds';
 import { MainLogReporter } from '../libs/mainLogReporter';
 import { CompanionAnalytics } from './companionAnalytics';
 
+vi.mock(import('../../shared/config/server'), async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, DESKTOP_FEATURES: { ...actual.DESKTOP_FEATURES, analytics: true } };
+});
+
 describe('companion analytics privacy and reporting', () => {
   test('drops business data, unknown enum values, invalid numbers and non-companion events', () => {
     expect(normalizeCompanionAnalyticsEvent({ action: Action.FileDrop, source: Source.FileDrop,

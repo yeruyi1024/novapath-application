@@ -12,6 +12,11 @@ const originalPlatform = process.platform;
 const originalArch = process.arch;
 const originalResourcesPath = process.resourcesPath;
 
+vi.mock(import('../../shared/config/server'), async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, DESKTOP_FEATURES: { ...actual.DESKTOP_FEATURES, computerUse: true } };
+});
+
 vi.mock('electron', () => ({
   app: {
     getAppPath: vi.fn(() => process.cwd()),

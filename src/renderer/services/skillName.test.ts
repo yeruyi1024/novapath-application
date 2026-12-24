@@ -2,6 +2,11 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { prettifySkillName } from './skill';
 
+vi.mock(import('../../shared/config/server'), async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, DESKTOP_FEATURES: { ...actual.DESKTOP_FEATURES, skills: true } };
+});
+
 describe('prettifySkillName', () => {
   test('turns kebab-case ids into title case', () => {
     expect(prettifySkillName('canvas-design')).toBe('Canvas Design');

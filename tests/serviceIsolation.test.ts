@@ -8,6 +8,11 @@ import { PptCreationStore } from '../src/main/libs/pptCreationStore';
 import { isLocalServer } from '../src/main/mcp/localServer';
 import services from '../src/shared/config/services.json';
 
+vi.mock(import('../src/shared/config/server'), async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, DESKTOP_FEATURES: { ...actual.DESKTOP_FEATURES, imageGeneration: false, expertPlaza: false, pptCatalog: false } };
+});
+
 const { allowed, externalAllowed } = createRequire(import.meta.url)('../src/shared/config/service-policy.cjs');
 
 describe('restricted desktop services', () => {
@@ -34,7 +39,7 @@ describe('restricted desktop services', () => {
   });
 
   test('restricts both environments to declared methods and paths, including local development', () => {
-    expect(services.desktopFeatures).toMatchObject({ imageGeneration: false, videoGeneration: false });
+    expect(services.desktopFeatures).toMatchObject({ imageGeneration: true, videoGeneration: true });
     for (const { apiBaseUrl, loginUrl } of Object.values(services.environments)) {
       expect(externalAllowed(loginUrl + '?redirect_uri=http%3A%2F%2F127.0.0.1')).toBe(true);
       expect(externalAllowed(apiBaseUrl + '/portal')).toBe(false);

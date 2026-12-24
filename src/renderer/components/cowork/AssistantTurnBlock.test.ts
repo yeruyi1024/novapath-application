@@ -13,6 +13,11 @@ import AssistantTurnBlock from './AssistantTurnBlock';
 import ConversationTurnsView from './ConversationTurnsView';
 import { buildConversationTurns, buildDisplayItems } from './messageDisplayUtils';
 
+vi.mock(import('../../../shared/config/server'), async (importOriginal) => ({
+  ...await importOriginal(),
+  READ_ALOUD_ENABLED: true,
+}));
+
 const renderTurn = (
   messages: CoworkMessage[],
   isStreamingTurn: boolean,
@@ -97,7 +102,7 @@ test.each([
   ] },
 ])('shows one complete stopped turn footer $name', ({ items }) => {
   const html = renderTurn([userWithUsage, ...items], false);
-  expect(html.match(/12\.5 积分/g)).toHaveLength(1);
+  expect(html.match(/费用 12\.5/g)).toHaveLength(1);
   expect(html.match(/class="cowork-message-meta /g)).toHaveLength(1);
   expect(html).toContain('cowork-message-meta-full-date');
   expect(html).toContain('deepseek-flash');
@@ -121,7 +126,7 @@ test.each([
   expect(html.match(/class="cowork-message-meta /g)).toHaveLength(1);
   expect(html).toContain(`aria-label="${i18nService.t('more')}"`);
   expect(html).not.toContain('cowork-message-meta-full-date');
-  expect(html).not.toContain('12.5 积分');
+  expect(html).not.toContain('费用 12.5');
   expect(html).not.toContain('deepseek-flash');
 });
 
@@ -145,7 +150,7 @@ test('collapses stopped turn footer in ConversationTurnsView when compactMeta is
   expect(html.match(/class="cowork-message-meta /g)).toHaveLength(1);
   expect(html).toContain(`aria-label="${i18nService.t('more')}"`);
   expect(html).not.toContain('cowork-message-meta-full-date');
-  expect(html).not.toContain('12.5 积分');
+  expect(html).not.toContain('费用 12.5');
 });
 
 test('keeps a single usage chip with the final reply, including a stopped partial reply', () => {
@@ -153,7 +158,7 @@ test('keeps a single usage chip with the final reply, including a stopped partia
     userWithUsage, ...process.slice(1),
     { id: 'partial-reply', type: 'assistant', content: 'Here is the first part.', timestamp: 55_000 },
   ], false);
-  expect(html.match(/12\.5 积分/g)).toHaveLength(1);
+  expect(html.match(/费用 12\.5/g)).toHaveLength(1);
   expect(html.match(/class="cowork-message-meta /g)).toHaveLength(1);
   expect(html.match(/aria-label="复制到剪贴板"/g)).toHaveLength(1);
   expect(html).toContain(`aria-label="${i18nService.t('coworkForkFromMessage')}"`);
@@ -169,7 +174,7 @@ test('a stopped footer retains the actual model when the last assistant segment 
   ], false);
   expect(html).toContain('deepseek-pro');
   expect(html).not.toContain('deepseek-flash');
-  expect(html.match(/12\.5 积分/g)).toHaveLength(1);
+  expect(html.match(/费用 12\.5/g)).toHaveLength(1);
 });
 
 test('a stopped footer does not offer to copy hidden assistant output', () => {
@@ -184,13 +189,13 @@ test('a stopped footer does not offer to copy hidden assistant output', () => {
 });
 
 test('keeps usage hidden while the turn is streaming', () => {
-  expect(renderTurn([userWithUsage, ...process.slice(1)], true)).not.toContain('12.5 积分');
+  expect(renderTurn([userWithUsage, ...process.slice(1)], true)).not.toContain('费用 12.5');
 });
 
 test.each([
-  { status: CoworkTurnUsageStatus.Pending, label: '积分计算中' },
-  { status: CoworkTurnUsageStatus.Partial, label: '≥12.5 积分' },
-  { status: CoworkTurnUsageStatus.Failed, label: '积分获取失败' },
+  { status: CoworkTurnUsageStatus.Pending, label: '费用计算中…' },
+  { status: CoworkTurnUsageStatus.Partial, label: '费用 ≥12.5' },
+  { status: CoworkTurnUsageStatus.Failed, label: '费用获取失败' },
 ])('renders the $status usage entry without a reply', ({ status, label }) => {
   const html = renderTurn([{ ...userWithUsage, metadata: { turnUsage: { ...usage, status } } }], false);
   expect(html).toContain(label);
@@ -226,8 +231,8 @@ test('suppresses the orphan credit footer for a zero-completion failed turn with
     failedUser,
     { id: 'err-1', type: 'system', content: '', timestamp: 2_000, metadata: { error: 'terminated' } },
   ], false);
-  expect(htmlWithError).not.toContain('积分消耗');
-  expect(htmlWithError).not.toContain('积分获取失败');
+  expect(htmlWithError).not.toContain('费用 0');
+  expect(htmlWithError).not.toContain('费用获取失败');
   expect(htmlWithError).not.toContain('class="cowork-message-meta ');
 });
 
@@ -243,7 +248,7 @@ test('mounts a conversation turn containing only the user message and persisted 
       messages: [userWithUsage], scrollContainerRef: React.createRef<HTMLDivElement>(),
     }),
   }));
-  expect(html).toContain('12.5 积分');
+  expect(html).toContain('费用 12.5');
 });
 
 test('does not mount a ghost assistant block for a zero-request failed usage placeholder', () => {
@@ -273,7 +278,7 @@ test('does not mount a ghost assistant block for a zero-request failed usage pla
     }),
   }));
   expect(html).not.toContain('data-export-role="assistant-block"');
-  expect(html).not.toContain('积分获取失败');
+  expect(html).not.toContain('费用获取失败');
 });
 
 test('a finished turn folds its process behind a duration line that keeps its arrow', () => {
@@ -459,7 +464,7 @@ test('places result file cards above the reply time, model, credits, and actions
   ], false, false, { artifacts: [artifact], enableMessageSpeech: true });
 
   expect(html.match(/class="cowork-message-meta /g)).toHaveLength(1);
-  expect(html.match(/12\.5 积分/g)).toHaveLength(1);
+  expect(html.match(/费用 12\.5/g)).toHaveLength(1);
   expect(html).toContain('report.md');
   expect(html).toContain(`aria-label="${i18nService.t('coworkForkFromMessage')}"`);
   expect(html).toContain(`aria-label="${i18nService.t('copyToClipboard')}"`);

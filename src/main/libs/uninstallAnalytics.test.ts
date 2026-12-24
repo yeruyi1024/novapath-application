@@ -10,6 +10,11 @@ import { KeyfromStoreKey } from '../../shared/keyfrom';
 import { MainLogReporter, type MainLogUrlContext } from './mainLogReporter';
 import { buildUninstallAnalyticsMetadata, startUninstallAnalytics } from './uninstallAnalytics';
 
+vi.mock(import('../../shared/config/server'), async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, DESKTOP_FEATURES: { ...actual.DESKTOP_FEATURES, analytics: true } };
+});
+
 const executablePath = 'C:\\用户 数据\\novapath\\novapath.exe';
 const context: MainLogUrlContext = {
   appVersion: '2026.11.13',

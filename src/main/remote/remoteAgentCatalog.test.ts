@@ -5,6 +5,7 @@ import { join } from 'path';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { AgentAvatarSvg, encodeAgentAvatarIcon, RemoteExpertAvatar } from '../../shared/agent/avatar';
+import services from '../../shared/config/services.json';
 import type { RemoteAgentCatalogItem } from '../../shared/remote/constants';
 import { AgentOwnerStore } from '../agentOwnership';
 import { payloadHash } from './canonical';
@@ -542,7 +543,7 @@ it.each([
   expect(items.find(item => item.agentId === 'mine')?.icon).toBe(expected);
 });
 
-const publishedUrl = 'https://ydhardwarecommon.nosdn.127.net/5b9dcdd34d648e2071c8998b2b09da22.webp';
+const publishedUrl = `${services.legacyAvatarOrigin}/5b9dcdd34d648e2071c8998b2b09da22.webp`;
 const publishedIcon = RemoteExpertAvatar.UrlPrefix + 'f63b0c786ed58b81bcfdb9b1b1c3ca2c9eac2ecedd2f7c20fca028c41371684d';
 
 function expertFixture() {

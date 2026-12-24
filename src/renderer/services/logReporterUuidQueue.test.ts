@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
+vi.mock(import('../../shared/config/server'), async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, DESKTOP_FEATURES: { ...actual.DESKTOP_FEATURES, analytics: true } };
+});
+
 const testState = vi.hoisted(() => ({
   getInstallationId: vi.fn<() => Promise<string | null>>(),
   userId: 'first-user',

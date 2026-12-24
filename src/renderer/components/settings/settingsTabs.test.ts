@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 
 import { ENABLE_MOBILE_REMOTE_AND_CLOUD_SYNC } from '../../../shared/featureFlags';
 import {
@@ -83,7 +83,15 @@ describe('settings sidebar tab order', () => {
     ]);
   });
 
-  test('shows remote devices tab unless hidden by enterprise ui', () => {
+  test('shows remote devices tab unless hidden by enterprise ui', async () => {
+    vi.resetModules();
+    vi.doMock('../../../shared/featureFlags', () => ({ ENABLE_MOBILE_REMOTE_AND_CLOUD_SYNC: true }));
+    const enabled = await import('./settingsTabs').finally(() => {
+      vi.doUnmock('../../../shared/featureFlags');
+      vi.resetModules();
+    });
+    const tabsByKey = new Map(enabled.SETTINGS_TAB_ORDER.map(key => [key, { key, label: key }]));
+    const { filterVisibleSettingsTabs } = enabled;
     const enabledTabs = filterVisibleSettingsTabs(tabsByKey);
     expect(enabledTabs.map((tab) => tab.key)).toContain(SettingsTabId.RemoteDevices);
     expect(enabledTabs.findIndex((tab) => tab.key === SettingsTabId.RemoteDevices))
