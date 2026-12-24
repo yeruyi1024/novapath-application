@@ -1,7 +1,6 @@
 !include "FileFunc.nsh"
 ; Windows makensis splits !include paths only on "\" (it enumerates the parent
 ; directory to support wildcards), so a "/" here fails with "could not find".
-!include "${__FILEDIR__}\nsis-uninstall-analytics.nsh"
 !include "${__FILEDIR__}\nsis-uninstall-remote-identity.nsh"
 
 ; Build-time payload size metadata, generated into build-tar/ by
@@ -14,6 +13,8 @@
 !ifdef PROJECT_DIR
   !include "${PROJECT_DIR}\build-tar\win-installer-payload-size.nsh"
 !endif
+; The generated fragment defines the endpoint only when analytics is enabled.
+!include "${__FILEDIR__}\nsis-uninstall-analytics.nsh"
 
 ; Free-space headroom on top of the measured payload sizes: NTFS cluster
 ; slack across tens of thousands of staged files, log/registry churn, and
@@ -1913,8 +1914,8 @@ FunctionEnd
     !insertmacro ResolveTrustedPowerShell
     !insertmacro stopNovapathProcesses
     !ifdef LOBSTER_UNINSTALL_ANALYTICS_ENDPOINT
-    !insertmacro LobsterPrepareUninstallAnalytics
-  !endif
+      !insertmacro LobsterPrepareUninstallAnalytics
+    !endif
   !endif
 !macroend
 

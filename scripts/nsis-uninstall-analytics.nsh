@@ -6,8 +6,10 @@
 ; The packaging hook supplies the endpoint only in builds with remote services enabled.
 
 !ifdef BUILD_UNINSTALLER
-  Var lobsterUninstallAnalyticsQuery
-  Var lobsterUninstallAnalyticsPath
+  !ifdef LOBSTER_UNINSTALL_ANALYTICS_ENDPOINT
+    Var lobsterUninstallAnalyticsQuery
+    Var lobsterUninstallAnalyticsPath
+  !endif
 !endif
 
 ; Called after confirmation/process shutdown and before files or --delete-app-data

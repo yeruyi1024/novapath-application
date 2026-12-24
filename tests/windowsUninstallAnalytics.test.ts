@@ -16,6 +16,15 @@ const macro = (source: string, name: string) => {
 };
 
 describe('Windows uninstall analytics integration contracts', () => {
+  test('declares uninstaller variables only after loading the optional endpoint', () => {
+    const fragment = installer.indexOf('win-installer-payload-size.nsh');
+    expect(fragment).toBeGreaterThan(0);
+    expect(installer.indexOf('nsis-uninstall-analytics.nsh')).toBeGreaterThan(fragment);
+    expect(analytics).toMatch(
+      /!ifdef BUILD_UNINSTALLER\s+!ifdef LOBSTER_UNINSTALL_ANALYTICS_ENDPOINT\s+Var lobsterUninstallAnalyticsQuery\s+Var lobsterUninstallAnalyticsPath\s+!endif/,
+    );
+  });
+
   test('keeps the app snapshot and NSIS reader on the same schema and conditional destination', () => {
     expect(analytics).toContain(`!define LOBSTER_UNINSTALL_ANALYTICS_FILE "${UninstallAnalytics.Filename}"`);
     expect(analytics).toContain(`!define LOBSTER_UNINSTALL_ANALYTICS_SECTION "${UninstallAnalytics.Section}"`);
