@@ -207,8 +207,17 @@ final class WorkspaceFiles: NSObject, UIDocumentPickerDelegate {
             return p[3] > 0 && abs(Int(p[0]) - reference.0) < 30 &&
                 abs(Int(p[1]) - reference.1) < 30 && abs(Int(p[2]) - reference.2) < 30
         }
-        let border = (0..<width).flatMap { [$0, (height - 1) * width + $0] }
-            + (1..<(height - 1)).flatMap { [$0 * width, $0 * width + width - 1] }
+        var border: [Int] = []
+        let bottom = (height - 1) * width
+        for x in 0..<width {
+            border.append(x)
+            border.append(bottom + x)
+        }
+        for y in 1..<(height - 1) {
+            let left = y * width
+            border.append(left)
+            border.append(left + width - 1)
+        }
         guard border.filter(matches).count * 10 >= border.count * 9 else { throw URLError(.cannotDecodeContentData) }
         var pending: [Int32] = []
         var removed = 0
