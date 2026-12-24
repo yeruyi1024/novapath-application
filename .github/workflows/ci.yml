@@ -24,7 +24,7 @@ jobs:
       tests: ${{ steps.changes.outputs.tests }}
       docs: ${{ steps.changes.outputs.docs }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dorny/paths-filter@v4
         id: changes
         with:
@@ -73,7 +73,7 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Find changed TypeScript files
@@ -97,11 +97,11 @@ jobs:
             echo "has_typescript=false" >> "$GITHUB_OUTPUT"
             echo "No TypeScript files changed, skipping lint"
           fi
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.lint-files.outputs.has_typescript == 'true'
         with:
           node-version: '24.24.0'
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         if: steps.lint-files.outputs.has_typescript == 'true'
         with:
           path: ${{ runner.temp }}/novapath-npm-cache/_cacache
@@ -122,11 +122,11 @@ jobs:
     if: ${{ needs.changed-files.outputs.renderer == 'true' || github.event_name == 'push' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '24.24.0'
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/novapath-npm-cache/_cacache
           key: npm-downloads-v2-${{ runner.os }}-${{ runner.arch }}-node24-${{ hashFiles('package-lock.json', '.npmrc') }}
@@ -153,11 +153,11 @@ jobs:
     if: ${{ needs.changed-files.outputs.main == 'true' || needs.changed-files.outputs.renderer == 'true' || github.event_name == 'push' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '24.24.0'
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/novapath-npm-cache/_cacache
           key: npm-downloads-v2-${{ runner.os }}-${{ runner.arch }}-node24-${{ hashFiles('package-lock.json', '.npmrc') }}
@@ -175,11 +175,11 @@ jobs:
     if: ${{ needs.changed-files.outputs.skills == 'true' || github.event_name == 'push' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '24.24.0'
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/novapath-npm-cache/_cacache
           key: npm-downloads-v2-${{ runner.os }}-${{ runner.arch }}-node24-${{ hashFiles('package-lock.json', '.npmrc') }}
@@ -199,11 +199,11 @@ jobs:
               || needs.changed-files.outputs.tests == 'true' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '24.24.0'
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/novapath-npm-cache/_cacache
           key: npm-downloads-v2-${{ runner.os }}-${{ runner.arch }}-node24-${{ hashFiles('package-lock.json', '.npmrc') }}
