@@ -62,7 +62,7 @@ jobs:
           unzip -q "$archive" -d "$RUNNER_TEMP/ipa"
           app="$RUNNER_TEMP/ipa/Payload/NovaPath.app"
           test -s "$app/Web/index.html"
-          xcrun lipo -verify_arch arm64 "$app/NovaPath"
+          xcrun lipo "$app/NovaPath" -verify_arch arm64
           xcrun vtool -show-build "$app/NovaPath" | grep -E 'platform IOS$'
           test "$(plutil -extract NovaEnvironment raw "$app/Info.plist")" = production
           test "$(plutil -extract NovaAPI raw "$app/Info.plist")" = "$(node -p "require('./src/shared/config/services.json').environments.production.apiBaseUrl")"
