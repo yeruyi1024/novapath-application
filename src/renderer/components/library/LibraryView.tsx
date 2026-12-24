@@ -103,6 +103,7 @@ import LibraryCategoryDropdown from './LibraryCategoryDropdown';
 import {
   formatLibraryDateGroupTitle,
   getLibraryDateGroupKey,
+  groupLibraryItemsByDateAndSession,
 } from './libraryDateGrouping';
 import {
   getLibraryCardActionIds,
@@ -485,7 +486,8 @@ const LibraryViewContent: React.FC<LibraryViewProps> = ({
   }, [keywordInput]);
 
   const wantsLocal = source === LibrarySourceFilter.Local;
-  const wantsLocalGrid = wantsLocal && viewMode === LibraryViewMode.Grid;
+  // iPad uses the same paged file feed for both layouts, without desktop task previews.
+  const wantsLocalGrid = wantsLocal && supportsDesktopTools() && viewMode === LibraryViewMode.Grid;
   const wantsLocalList = wantsLocal && !wantsLocalGrid;
   const wantsCloud = source === LibrarySourceFilter.Cloud;
   const hasActiveLocalFilter = category !== LibraryCategory.All
@@ -1300,7 +1302,10 @@ const LibraryViewContent: React.FC<LibraryViewProps> = ({
       }
       return [...dates.values()];
     }
-    return groupLibraryItemsByTask(localData.list).map(dateBucket => {
+    const buckets = supportsDesktopTools()
+      ? groupLibraryItemsByTask(localData.list)
+      : groupLibraryItemsByDateAndSession(localData.list, item => item.sortTime, item => item.latestSession.sessionId);
+    return buckets.map(dateBucket => {
       const sessionGroups = dateBucket.sessionBuckets.map(sessionBucket => {
         const firstItem = sessionBucket.items[0];
         const session = firstItem.latestSession;

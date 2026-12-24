@@ -22,9 +22,13 @@ export function selectLibrary(owner?: string) {
   changes.emit({ reason: LibraryChangeReason.Repair });
 }
 
+export function notifyLibraryChange() {
+  changes.emit({ reason: LibraryChangeReason.Recorded });
+}
+
 export async function importDocument() {
   const result = await request('pickDocument');
-  if (result.success) changes.emit({ reason: LibraryChangeReason.Recorded });
+  if (result.success) notifyLibraryChange();
   return result;
 }
 
@@ -34,17 +38,18 @@ async function files(options: LibraryLocalTaskFilters = {}) {
   const { i18nService } = await import('../services/i18n');
   if (!owner || owner !== key || !result.success) throw new Error('Workspace unavailable');
   const saved = favorites();
+  const entries = result.entries as Array<typeof result.entries[number] & { itemId: string; modified: number; size: number }>;
+  const latest = entries.reduce((time, entry) => Math.max(time, entry.modified), 0);
   const session = { sessionId: 'ipad-workspace', agentId: '', title: i18nService.t('ipadFiles'),
-    updatedAt: 0, createdAt: 0, lastRelatedAt: 0 };
-  const items = result.entries.map((entry): LocalArtifactItem => {
+    updatedAt: latest, createdAt: latest, lastRelatedAt: latest };
+  const items = entries.map((entry): LocalArtifactItem => {
     const extension = entry.name.match(/\.[^.]+$/)?.[0].toLowerCase() ?? '';
-    const meta = entry as typeof entry & { itemId: string; modified: number; size: number };
-    return { itemKind: LibraryItemKind.LocalArtifact, itemId: meta.itemId, title: entry.name, filePath: entry.path,
+    return { itemKind: LibraryItemKind.LocalArtifact, itemId: entry.itemId, title: entry.name, filePath: entry.path,
       extension, category: getLibraryCategoryForExtension(extension) as LocalArtifactItem['category'],
       artifactType: getLibraryArtifactTypeForExtension(extension) ?? LibraryArtifactType.Document,
-      sizeBytes: meta.size, fileMtimeMs: meta.modified, createdAt: meta.modified, sortTime: meta.modified,
+      sizeBytes: entry.size, fileMtimeMs: entry.modified, createdAt: entry.modified, sortTime: entry.modified,
       origin: LibraryOrigin.Manual, availability: LibraryAvailability.Available,
-      relatedSessionCount: 1, latestSession: session, isFavorite: saved.has(meta.itemId) };
+      relatedSessionCount: 1, latestSession: session, isFavorite: saved.has(entry.itemId) };
   }).filter(item => (!options.favoritesOnly || item.isFavorite)
     && (!options.category || options.category === LibraryCategory.All || item.category === options.category)
     && item.title.toLowerCase().includes(options.keyword?.trim().toLowerCase() ?? '')).sort(compareLibraryLocalItems);

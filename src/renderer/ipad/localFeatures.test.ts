@@ -4,6 +4,7 @@ import { strToU8, zipSync } from 'fflate';
 import { afterEach, expect, test, vi } from 'vitest';
 
 import { PayloadKind, ScheduleKind, SessionTarget, TaskStatus, WakeMode } from '../../scheduledTask/constants';
+import { groupLibraryItemsByDateAndSession } from '../components/library/libraryDateGrouping';
 import { validateLibraryTaskGroups, validateLibraryTaskItems } from '../components/library/libraryTaskGridValidation';
 import { LibraryWindowRefreshStatus, validateLibraryLocalPage } from '../components/library/libraryWindowRefresh';
 import { sessions, switchAccount } from './chat';
@@ -30,7 +31,7 @@ function setup() {
   });
   vi.stubGlobal('localStorage', storage);
   vi.stubGlobal('window', { webkit: { messageHandlers: { nova: { postMessage } } } });
-  return { storage, postMessage };
+  return { storage, postMessage, entries };
 }
 
 afterEach(async () => {
@@ -39,6 +40,26 @@ afterEach(async () => {
   selectSkills();
   selectLibrary();
   vi.unstubAllGlobals();
+});
+
+test('iPad shows all nine local files by modification day, including files beyond the first three', async () => {
+  const { entries } = setup();
+  entries.length = 9;
+  entries.forEach((entry, i) => {
+    entry.modified = new Date(2026, 11, i < 4 ? 22 : 23, 17, i).getTime();
+    if (i >= 6) entry.name = i + '.png';
+  });
+  selectLibrary('first');
+  const { data } = await library.listLocal();
+  expect(data.hasMore).toBe(false);
+  expect(data.list[0].latestSession.updatedAt).toBe(entries[8].modified);
+  const days = groupLibraryItemsByDateAndSession(data.list, item => item.sortTime, item => item.latestSession.sessionId);
+  expect(days.map(day => day.dateKey)).toEqual(['2026-12-23', '2026-12-22']);
+  expect(days.map(day => day.sessionBuckets[0].items.map(item => item.itemId))).toEqual([
+    ['8', '7', '6', '5', '4'], ['3', '2', '1', '0'],
+  ]);
+  const slides = await library.listLocal({ category: LibraryCategory.Slides });
+  expect(slides.data.list).toEqual([data.list[8]]);
 });
 
 test('the desktop list and grid validators accept paged iPad files and account-specific favorites', async () => {

@@ -101,11 +101,13 @@ export const createVirtualRows = (
   for (const group of dateGroup.sessionGroups) {
     const hasDisclosure = viewMode === LibraryViewMode.Grid
       && (group.disclosure?.matchedFileCount ?? 0) > LibraryGridLimits.PreviewCount;
-    rows.push({
-      kind: LibraryVirtualRowKind.SessionHeader,
-      key: `session:${group.key}`,
-      group,
-    });
+    if (supportsDesktopTools()) {
+      rows.push({
+        kind: LibraryVirtualRowKind.SessionHeader,
+        key: `session:${group.key}`,
+        group,
+      });
+    }
     const chunkSize = viewMode === LibraryViewMode.Grid ? gridColumnCount : 1;
     for (let index = 0; index < group.items.length; index += chunkSize) {
       rows.push({
@@ -259,6 +261,9 @@ const LibraryVirtualizedGroups: React.FC<{
   const [listWidth, setListWidth] = useState(1);
   const [scrollMargin, setScrollMargin] = useState(0);
   const gridColumnCount = getLibraryGridColumnCount(listWidth);
+  const gridStyle = supportsDesktopTools() ? GRID_STYLE : {
+    gridTemplateColumns: `repeat(${gridColumnCount}, minmax(0, 1fr))`,
+  };
   const rows = useMemo(() => createVirtualRows(
     dateGroups,
     viewMode,
@@ -428,7 +433,7 @@ const LibraryVirtualizedGroups: React.FC<{
                   className={viewMode === LibraryViewMode.List
                     ? `border-b border-border ${row.first ? 'border-t' : ''}`
                     : 'grid justify-start gap-3'}
-                  style={viewMode === LibraryViewMode.Grid ? GRID_STYLE : undefined}
+                  style={viewMode === LibraryViewMode.Grid ? gridStyle : undefined}
                 >
                   {row.items.map(renderItem)}
                 </div>

@@ -38,6 +38,10 @@ function workspaceRequest<T extends { sessionId?: string }>(options: T) {
 
 const workspaceListeners = new Set<() => void>();
 
+export function notifyWorkspaceFileAdded() {
+  workspaceListeners.forEach(listener => listener());
+}
+
 export function subscribeWorkspaceFileAdded(listener: () => void) {
   workspaceListeners.add(listener);
   return () => { workspaceListeners.delete(listener); };
@@ -60,7 +64,7 @@ export async function createBlankWorkspaceDocument(options: {
     return { success: false, error: 'Blank document API is unavailable' };
   }
   const result = await api(workspaceRequest(options));
-  if (result.success) workspaceListeners.forEach(listener => listener());
+  if (result.success) notifyWorkspaceFileAdded();
   return result;
 }
 
@@ -116,7 +120,7 @@ export async function pickLocalFileForPreview(title?: string): Promise<string | 
   if (!api) return null;
   const result = await api({ title });
   if (!result?.success || !result.path) return null;
-  if ('imported' in result && result.imported) workspaceListeners.forEach(listener => listener());
+  if ('imported' in result && result.imported) notifyWorkspaceFileAdded();
   return result.path;
 }
 
