@@ -66,7 +66,7 @@ jobs:
           test "$(plutil -extract NovaEnvironment raw "$app/Info.plist")" = production
           test "$(plutil -extract NovaAPI raw "$app/Info.plist")" = "$(node -p "require('./src/shared/config/services.json').environments.production.apiBaseUrl")"
           shasum -a 256 "$archive"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ipad-unsigned
           path: dist-ipad/NovaPath-unsigned.ipa
@@ -93,7 +93,7 @@ jobs:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: macos-build
           path: release/*.dmg
@@ -118,7 +118,7 @@ jobs:
           NOVAPATH_PORTABLE_PYTHON_ARCHIVE: ${{ secrets.WINDOWS_PYTHON_ARCHIVE }}
           CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: windows-build
           path: release/*.exe
