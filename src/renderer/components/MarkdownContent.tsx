@@ -1,8 +1,10 @@
 import 'katex/dist/katex.min.css';
 
-import { ChevronRightIcon } from '@heroicons/react/24/outline';
+import { ChevronRightIcon, GlobeAltIcon } from '@heroicons/react/24/outline';
 import React, { createContext, memo, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
+import MediaFileCard from '../ipad/MediaFileCard';
+import { supportsDesktopTools } from '../ipad/platform';
 import { i18nService } from '../services/i18n';
 import { normalizeShellFilePath } from '../services/shellAppsCache';
 import { getCachedImageSize, rememberImageSize } from '../utils/imageDisplaySize';
@@ -481,6 +483,19 @@ const LocalFileLink: React.FC<LocalFileLinkProps> = ({
     e.stopPropagation();
     setMenuPosition({ x: e.clientX, y: e.clientY });
   };
+
+  if (!supportsDesktopTools() && /^\/Workspace\/[^/]+\.(?:html?|mp4|png|jpe?g|webp|gif)$/i.test(filePath)) {
+    if (!/\.html?$/i.test(filePath)) return <MediaFileCard key={filePath} path={filePath} />;
+    return (
+      <button type="button" onClick={() => void window.electron.shell.openPath(filePath)}
+        className="inline-flex w-full max-w-sm items-center gap-3 rounded-xl border border-border bg-surface p-3 text-left text-foreground hover:bg-surface-raised">
+        <GlobeAltIcon className="h-6 w-6 shrink-0 text-secondary" />
+        <span className="min-w-0 flex-1 truncate text-sm font-medium">{filePath.split('/').pop()}</span>
+        <span className="shrink-0 text-xs text-secondary">{i18nService.t('artifactPreview')}</span>
+        <ChevronRightIcon className="h-4 w-4 shrink-0 text-secondary" />
+      </button>
+    );
+  }
 
   return (
     <>

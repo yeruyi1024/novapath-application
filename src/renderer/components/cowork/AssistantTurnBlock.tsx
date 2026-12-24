@@ -17,6 +17,7 @@ import { gatewayFailureLabel, getGatewayErrorCode, getGatewayHttpCode } from '..
 import { hasLayerDecompositionWarning } from '../../../shared/media/warnings';
 import purchaseOfferFirstBadge from '../../assets/purchase-offer-first.svg';
 import purchaseOfferLimitedBadge from '../../assets/purchase-offer-limited.svg';
+import { supportsDesktopTools } from '../../ipad/platform';
 import { dedupeArtifactsForDisplay, orderArtifactsByReplyReferences } from '../../services/artifactParser';
 import { getPortalPricingUrl } from '../../services/endpoints';
 import { i18nService } from '../../services/i18n';
@@ -647,11 +648,13 @@ const AssistantTurnBlock: React.FC<{
   );
   // Raster images and videos show inline in the conversation; the remaining artifacts keep their file cards.
   const imageArtifacts = useMemo(
-    () => artifactCards.filter(artifact => artifact.type === ArtifactTypeValue.Image),
+    () => artifactCards.filter(artifact => artifact.type === ArtifactTypeValue.Image
+      && (supportsDesktopTools() || !artifact.filePath?.startsWith('/Workspace/'))),
     [artifactCards],
   );
   const videoArtifacts = useMemo(
-    () => artifactCards.filter(artifact => artifact.type === ArtifactTypeValue.Video),
+    () => artifactCards.filter(artifact => artifact.type === ArtifactTypeValue.Video
+      && (supportsDesktopTools() || !artifact.filePath?.startsWith('/Workspace/'))),
     [artifactCards],
   );
   const mediaPartition = useMemo(
