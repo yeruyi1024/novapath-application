@@ -34,7 +34,8 @@ env:
 jobs:
   build-ipad:
     if: github.event_name == 'push' || inputs.build_ipad
-    runs-on: macos-latest
+    # Xcode cross-compiles for arm64 iOS. Keep this job off the congested Apple Silicon queue.
+    runs-on: macos-26-intel
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
