@@ -1,8 +1,8 @@
 import { unzipSync } from 'fflate';
 import { JSON_SCHEMA, load } from 'js-yaml';
 
-import design from '../../../SKILLs/frontend-design/SKILL.md?raw';
 import type { Skill } from '../types/skill';
+import { builtins, exportIds, guidance } from './builtins';
 import { channel } from './native';
 
 const limit = 96 * 1024;
@@ -31,15 +31,14 @@ export function readSkill(bytes: Uint8Array, zip: boolean, id: string = crypto.r
     isBuiltIn: false, skillPath: '', userInvocable: true, modelInvocable: false };
 }
 
-const builtin = { ...readSkill(new TextEncoder().encode(design), false, 'frontend-design'),
-  isOfficial: true, isBuiltIn: true, canDisable: false };
+const catalog = builtins(readSkill);
 const changed = channel<void>();
 let key = '';
 let rows: Skill[] = [];
 
 export function selectSkills(owner?: string) {
   key = owner ? 'ipad.skills.' + owner : '';
-  rows = key ? [builtin, ...JSON.parse(localStorage.getItem(key) ?? '[]')] : [];
+  rows = key ? [...catalog, ...JSON.parse(localStorage.getItem(key) ?? '[]')] : [];
   changed.emit();
 }
 
@@ -60,7 +59,11 @@ export async function importSkill(file: File) {
 }
 
 export const skills = {
-  list: async () => ({ success: true, skills: rows }),
+  list: async () => {
+    const { i18nService } = await import('../services/i18n');
+    return { success: true, skills: rows.map(row => row.isBuiltIn
+      ? { ...row, description: i18nService.t('ipadSkill_' + row.id) } : row) };
+  },
   onChanged: changed.subscribe,
   setEnabled: async ({ id, enabled }: { id: string; enabled: boolean }) =>
     rows.some(row => row.id === id && !row.isBuiltIn)
@@ -72,5 +75,7 @@ export const skills = {
 export function selectedSkills(ids: string[]) {
   const selected = rows.filter(skill => skill.enabled && ids.includes(skill.id));
   if (selected.length !== new Set(ids).size) return null;
-  return selected.map(skill => '[' + skill.name + ']\n' + skill.prompt).join('\n\n');
+  const prompts = selected.map(skill => '[' + skill.name + ']\n' + skill.prompt);
+  if (selected.some(skill => exportIds.has(skill.id))) prompts.push(guidance);
+  return prompts.join('\n\n');
 }

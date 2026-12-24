@@ -7,7 +7,7 @@ interface VersionGroup {
   activeId: string;
   branches: (CoworkMessage[] | null)[];
 }
-export type LocalSession = CoworkSession & { usage?: CoworkContextUsage; versions?: VersionGroup[] };
+export type LocalSession = CoworkSession & { awaitingSkillDetails?: boolean; usage?: CoworkContextUsage; versions?: VersionGroup[] };
 
 function archive(session: LocalSession, index: number) {
   const head = session.messages[index];

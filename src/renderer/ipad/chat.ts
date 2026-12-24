@@ -8,15 +8,19 @@ import { buildSelectedTextPromptSection, normalizeCoworkSelectedTextSnippets } f
 import type { CoworkSessionFilterQuery, CoworkSessionListOptions } from '@shared/cowork/sessionFilter';
 import { DshDeliveryOutcome } from '@shared/dshEngine/hostConstants';
 import { OpenClawProviderId } from '@shared/providers/constants';
+import { CoreSkillId } from '@shared/skills/constants';
 
 import type { OpenClawSessionPatch } from '../../common/openclawSession';
 import type { CoworkContextUsage, CoworkContinueOptions, CoworkMessage, CoworkSession, CoworkStartOptions } from '../types/cowork';
 import { channel, chatDelta, request } from './native';
+import { deliver, processImage } from './skillDelivery';
 import { selectedSkills } from './skills';
 import { recordTurn } from './telemetry';
 import { type LocalSession, prepareEdit, selectVersion } from './versions';
 
 const Role = { User: 'user', Assistant: 'assistant', System: 'system' } as const;
+// Keep generated source for subsequent revisions without rendering the code instead of the file card.
+type LocalMessage = CoworkMessage & { pageSource?: string };
 const modelPrefix = OpenClawProviderId.NovapathServer + '/';
 
 export function createSession(options: CoworkStartOptions): CoworkSession {
@@ -33,7 +37,8 @@ export function createSession(options: CoworkStartOptions): CoworkSession {
 export function completionBody(session: CoworkSession) {
   if (!session.modelOverride.startsWith(modelPrefix)) return null;
   const messages = session.messages.filter(message => message.type === Role.User || (message.type === Role.Assistant && !message.metadata?.isThinking))
-    .map(({ type, content, metadata }) => {
+    .map(({ type, content, metadata, pageSource }: LocalMessage) => {
+      if (type === Role.Assistant && pageSource) return { role: type, content: pageSource };
       const section = type === Role.User && buildSelectedTextPromptSection(metadata?.selectedTextSnippets);
       return { role: type, content: section ? section + '\n\n' + content : content };
     });
@@ -119,12 +124,12 @@ async function run(session: LocalSession, version: number) {
   const streamId = crypto.randomUUID();
   const started = performance.now();
   let firstMs: number | undefined;
-  let reply: CoworkMessage | undefined;
-  const publish = (content: string, isStreaming: boolean, thinking = false) => {
+  let reply: LocalMessage | undefined;
+  const publish = (content: string, isStreaming: boolean, thinking = false, pageSource?: string) => {
     const metadata = { isStreaming, ...(thinking && { isThinking: true }) };
     const first = !reply;
     const id = reply?.id ?? (thinking ? crypto.randomUUID() : streamId);
-    reply = { id, type: Role.Assistant, content, timestamp: reply?.timestamp ?? Date.now(), metadata };
+    reply = { id, type: Role.Assistant, content, timestamp: reply?.timestamp ?? Date.now(), metadata, ...(pageSource && { pageSource }) };
     const messages = [...(first ? session.messages : session.messages.slice(0, -1)), reply];
     session = { ...session, messages, totalMessages: messages.length };
     history = history.map(item => item.id === sessionId ? session : item);
@@ -152,11 +157,22 @@ async function run(session: LocalSession, version: number) {
   });
   try {
     if (!body || version !== generation || cancelled) return;
+    if (session.activeSkillIds.includes(CoreSkillId.ImageProcessing)) {
+      const response = await processImage(session.messages[session.messages.length - 1].content);
+      if (version === generation && !cancelled) publish(response, false);
+      return;
+    }
     const result = await request('chat', { ...body, streamId });
     if (version !== generation || cancelled) return;
     const elapsed = performance.now() - started;
     finishThinking();
-    publish(typeof result === 'string' ? result : result.text, false);
+    const answer = typeof result === 'string' ? result : result.text;
+    const output = await deliver(session.activeSkillIds, answer, () => version === generation && !cancelled);
+    if (version !== generation || cancelled) return;
+    session = { ...session, awaitingSkillDetails: session.activeSkillIds.includes(CoreSkillId.SkillCreator)
+      && !answer.includes('---') };
+    const page = session.activeSkillIds.includes(CoreSkillId.FrontendDesign) && !output.includes(answer);
+    publish(output, false, false, page ? answer : undefined);
     const usage = recordTurn(sessionId, session.usage, elapsed, firstMs ?? elapsed,
       typeof result === 'string' ? undefined : result.usage);
     session = { ...session, usage };
@@ -189,7 +205,12 @@ async function submit(current: CoworkSession | undefined, options: CoworkContinu
   }
   if (active) return { success: false, error: i18nService.t('coworkSessionStillRunning') };
   if (!current || !completionBody(current)) return { success: false, error: i18nService.t('coworkErrorModelNotFound') };
-  const skillIds = options.runtimeSkillIds ?? options.activeSkillIds ?? [];
+  const explicit = options.runtimeSkillIds ?? options.activeSkillIds ?? [];
+  const skillIds = !explicit.length && !messageVersion && (current as LocalSession).awaitingSkillDetails
+    ? [CoreSkillId.SkillCreator] : explicit;
+  if (skillIds.includes(CoreSkillId.ImageProcessing) && skillIds.length > 1) {
+    return { success: false, error: i18nService.t('ipadImageOnly') };
+  }
   if (options.imageAttachments?.length || options.stagedAttachments?.length || options.mediaReferences?.length
     || options.kitIds?.length || selectedSkills(skillIds) === null) {
     return { success: false, error: i18nService.t('ipadUnsupportedTool') };
@@ -207,7 +228,7 @@ async function submit(current: CoworkSession | undefined, options: CoworkContinu
     id, type: Role.User, content: options.prompt, timestamp: Date.now(), metadata: { requestId, skillIds: options.activeSkillIds, ...(messageVersion && { messageVersion }), ...(snippets.snippets.length && { selectedTextSnippets: snippets.snippets }) },
   };
   const messages = [...(retry ? current.messages.slice(0, -1) : current.messages), user];
-  const session = { ...current, activeSkillIds: skillIds, status: Status.Running, messages, updatedAt: Date.now(), totalMessages: messages.length };
+  const session = { ...current, awaitingSkillDetails: false, activeSkillIds: skillIds, status: Status.Running, messages, updatedAt: Date.now(), totalMessages: messages.length };
   const sessionId = session.id;
   active = sessionId;
   cancelled = false;
@@ -283,7 +304,7 @@ export const sessions = {
     const source = editable(sessionId, messageId);
     const next = source && selectVersion(source.session, source.index, targetIndex);
     if (!source || !next) return { success: false };
-    const result = await update(sessionId, { ...next, updatedAt: Date.now(), status: Status.Completed });
+    const result = await update(sessionId, { ...next, awaitingSkillDetails: false, updatedAt: Date.now(), status: Status.Completed });
     return { success: result.success, messageId: next.messages[source.index].id };
   },
   getSessionMessageRailIndex: async (sessionId: string) => {

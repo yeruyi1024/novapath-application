@@ -88,7 +88,7 @@ test('imports only a prompt descriptor, applies it to the selected turn and resp
   expect(() => readSkill(strToU8('no frontmatter'), false)).toThrow();
   selectSkills('first');
   await importSkill(new File([content], 'SKILL.md'));
-  const id = (await skills.list()).skills[1].id;
+  const id = (await skills.list()).skills.find(skill => !skill.isBuiltIn)!.id;
   await switchAccount(true);
   const result = await sessions.startSession({ prompt: 'hello', modelOverride: model, activeSkillIds: [id] });
   await vi.waitFor(() => expect(postMessage.mock.calls.some(([call]) => call.action === 'chat')).toBe(true));

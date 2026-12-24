@@ -3765,6 +3765,9 @@ const CoworkSessionDetail: React.FC<CoworkSessionDetailProps> = ({
 
   const openWorkspaceFileInPanel = useCallback(async (filePath: string): Promise<boolean> => {
     if (!sessionId || !filePath.trim()) return false;
+    if (!supportsDesktopTools() && /\.html?$/i.test(filePath)) {
+      return (await window.electron.shell.openPath(filePath)).success;
+    }
     const target = resolveWorkspaceFileOpenTarget(filePath, sessionArtifacts, {
       sessionId,
       cwd: currentSession?.cwd,

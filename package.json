@@ -361,6 +361,7 @@
     "croner": "^9.1.0",
     "cronstrue": "^3.14.0",
     "cross-env": "^7.0.3",
+    "docx": "^9.5.1",
     "docx-preview": "^0.3.7",
     "dompurify": "^3.3.1",
     "echarts": "5.6.0",

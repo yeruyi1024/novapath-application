@@ -17,6 +17,16 @@ describe('iPad adapters for desktop sessions', () => {
     });
   });
 
+  test('uses the original page for revisions while leaving the visible file card intact', () => {
+    const session = createSession({ prompt: 'page', modelOverride: OpenClawProviderId.NovapathServer + '/sample' });
+    const card = '[Page.html](file:///Workspace/Page.html)';
+    const pageSource = '<html><body>12</body></html>';
+    const reply = { type: 'assistant' as const, content: card, pageSource, id: 'page', timestamp: 1 };
+    session.messages.push(reply, { type: 'user', content: 'change to 13', id: 'edit', timestamp: 2 });
+    expect(completionBody(session)?.messages[0].content).toBe(pageSource);
+    expect(session.messages[0].content).toBe(card);
+  });
+
   test('never routes custom model requests through the subscription', () => {
     expect(completionBody(createSession({ prompt: 'a', modelOverride: 'custom/model' }))).toBeNull();
   });
