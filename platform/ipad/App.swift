@@ -37,6 +37,35 @@ private extension URL {
 }
 
 private let origin = "novapath-app"
+// One-use URLs keep page contents out of the app origin and off the network.
+private final class PagePreview: NSObject, WKURLSchemeHandler {
+    static let scheme = "novapath-preview"
+    private var pending: (url: URL, bytes: Data)?
+
+    func prepare(_ bytes: Data) -> String {
+        let url = URL(string: Self.scheme + "://localhost/" + UUID().uuidString)!
+        pending = (url, bytes)
+        return url.absoluteString
+    }
+
+    func clear() { pending = nil }
+
+    func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
+        let policy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; base-uri 'none'; form-action 'none'; sandbox allow-scripts"
+        guard let page = pending, task.request.url == page.url,
+              let response = HTTPURLResponse(url: page.url, statusCode: 200, httpVersion: nil, headerFields: [
+                "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store",
+                "Content-Security-Policy": policy
+              ]) else { task.didFailWithError(URLError(.badURL)); return }
+        clear()
+        task.didReceive(response)
+        task.didReceive(page.bytes)
+        task.didFinish()
+    }
+
+    func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {}
+}
+
 final class Assets: NSObject, WKURLSchemeHandler {
     let root = Bundle.main.resourceURL!.appendingPathComponent("Web").standardizedFileURL
     func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
@@ -136,21 +165,42 @@ final class Gateway: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
         return result
     }
 
-    func call(_ path: String, body: JSON? = nil, token: String? = nil, receive: ChatDelta? = nil) async throws -> JSON {
+    func call(_ path: String, body: JSON? = nil, token: String? = nil, receive: ChatDelta? = nil, media: JSON? = nil) async throws -> JSON {
         var request = URLRequest(url: URL(string: base + path)!, timeoutInterval: 150)
         if let body {
             request.httpMethod = "POST"
             request.httpBody = try JSONSerialization.data(withJSONObject: body)
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
+        if let media, let encoded = media["body"] as? String {
+            guard encoded.utf8.count <= 28 * 1024 * 1024, let bytes = Data(base64Encoded: encoded),
+                  let key = media["key"] as? String, UUID(uuidString: key) != nil,
+                  let type = media["contentType"] as? String,
+                  type == "application/json" || type.range(of: #"^multipart/form-data; boundary=[a-zA-Z0-9_-]+$"#, options: .regularExpression) != nil
+            else { throw URLError(.badURL) }
+            request.httpMethod = "POST"
+            request.httpBody = bytes
+            request.setValue(type, forHTTPHeaderField: "Content-Type")
+            request.setValue(key, forHTTPHeaderField: "Idempotency-Key")
+        }
         if let token { request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization") }
         if let receive {
             request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
             return try await stream(request, receive: receive)
         }
+        if media != nil && path.split(separator: "?").first?.hasSuffix("/content") == true {
+            let (file, response) = try await session.download(for: request)
+            let code = (response as? HTTPURLResponse)?.statusCode
+            if code == 401 { throw URLError(.userAuthenticationRequired) }
+            guard code == 200 else { throw URLError(.badServerResponse) }
+            return ["file": file, "mime": response.mimeType ?? ""]
+        }
         let (data, response) = try await session.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         if status == 401 { throw URLError(.userAuthenticationRequired) }
+        if media != nil {
+            return ["status": status, "data": try JSONSerialization.jsonObject(with: data)]
+        }
         guard (200..<300).contains(status), let result = try JSONSerialization.jsonObject(with: data) as? JSON,
               (result["code"] as? Int ?? 0) == 0 else { throw URLError(.badServerResponse) }
         return result
@@ -198,10 +248,12 @@ struct Account: Codable {
 final class Workspace: UIViewController, WKScriptMessageHandlerWithReply, WKNavigationDelegate, WKUIDelegate,
                        ASWebAuthenticationPresentationContextProviding {
     private let gateway = Gateway()
+    private let pages = PagePreview()
     private var workspaceFiles: WorkspaceFiles?
     private var account: Account? {
         didSet {
             if account?.owner != oldValue?.owner {
+                pages.clear()
                 workspaceFiles = account.map(WorkspaceFiles.init(account:))
             }
         }
@@ -215,6 +267,7 @@ final class Workspace: UIViewController, WKScriptMessageHandlerWithReply, WKNavi
         super.viewDidLoad()
         view.backgroundColor = .white
         let config = WKWebViewConfiguration()
+        config.setURLSchemeHandler(pages, forURLScheme: PagePreview.scheme)
         config.setURLSchemeHandler(Assets(), forURLScheme: origin)
         config.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "nova")
         #if DEBUG
@@ -253,7 +306,10 @@ final class Workspace: UIViewController, WKScriptMessageHandlerWithReply, WKNavi
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         let url = action.request.url
-        decisionHandler(url?.scheme == origin && url?.host == "localhost" && url?.path == "/index.html" ? .allow : .cancel)
+        let main = action.targetFrame?.isMainFrame == true
+        let app = main && url?.scheme == origin && url?.host == "localhost" && url?.path == "/index.html"
+        let preview = action.targetFrame?.isMainFrame == false && url?.scheme == PagePreview.scheme && url?.host == "localhost"
+        decisionHandler(app || preview ? .allow : .cancel)
     }
 
     func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String,
@@ -309,9 +365,9 @@ final class Workspace: UIViewController, WKScriptMessageHandlerWithReply, WKNavi
 
     private enum SessionError: Error { case expired }
 
-    private func authenticated(_ path: String, body: JSON? = nil, receive: Gateway.ChatDelta? = nil) async throws -> JSON {
+    private func authenticated(_ path: String, body: JSON? = nil, receive: Gateway.ChatDelta? = nil, media: JSON? = nil) async throws -> JSON {
         guard let current = account else { throw URLError(.userAuthenticationRequired) }
-        do { return try await gateway.call(path, body: body, token: current.access, receive: receive) }
+        do { return try await gateway.call(path, body: body, token: current.access, receive: receive, media: media) }
         catch URLError.userAuthenticationRequired {
             let response: JSON
             do {
@@ -326,7 +382,7 @@ final class Workspace: UIViewController, WKScriptMessageHandlerWithReply, WKNavi
             let next = Account(owner: current.owner, access: access, refresh: data["refreshToken"] as? String ?? current.refresh)
             try next.persist()
             account = next
-            return try await gateway.call(path, body: body, token: next.access, receive: receive)
+            return try await gateway.call(path, body: body, token: next.access, receive: receive, media: media)
         }
     }
 
@@ -358,8 +414,42 @@ final class Workspace: UIViewController, WKScriptMessageHandlerWithReply, WKNavi
             account = nil
             Task { _ = try? await gateway.call("/api/auth/logout", body: [:], token: current.access) }
             return true
-        case "listWorkspace", "pickDocument", "openDocument", "shareDocument":
+        case "saveExport", "processImage":
+            guard let files = workspaceFiles, let input = payload as? JSON else { throw URLError(.badURL) }
+            if action == "saveExport" { return try files.saveExport(input) }
+            return try await files.processImage(in: self, cutout: input["cutout"] as? Bool == true)
+        case "media":
+            guard let files = workspaceFiles, let input = payload as? JSON,
+                  let path = input["path"] as? String, path.count <= 1024,
+                  let url = URLComponents(string: path), url.host == nil, url.scheme == nil, url.fragment == nil,
+                  path.hasPrefix("/api/agent/v1/") else { throw URLError(.badURL) }
+            let endpoint = url.percentEncodedPath
+            let post = input["body"] is String
+            let task = #"^/api/agent/v1/(images/tasks|videos)/[A-Za-z0-9_-]+"#
+            let allowed = post
+                ? ["/api/agent/v1/images/generations", "/api/agent/v1/images/edits", "/api/agent/v1/videos"].contains(endpoint)
+                    || endpoint.range(of: task + "/cancel$", options: .regularExpression) != nil
+                : ["/api/agent/v1/models?type=image", "/api/agent/v1/models?type=video"].contains(path)
+                    || endpoint.range(of: task + "(/content)?$", options: .regularExpression) != nil
+            guard allowed else { throw URLError(.badURL) }
+            let result = try await authenticated(path, media: input)
+            guard current.owner == account?.owner else { throw URLError(.userAuthenticationRequired) }
+            if let file = result["file"] as? URL {
+                defer { try? FileManager.default.removeItem(at: file) }
+                return ["status": 200, "data": try files.saveMedia(file, video: endpoint.contains("/videos/"))]
+            }
+            return result
+        case "mediaThumbnail":
+            guard let files = workspaceFiles, let path = payload as? String else { throw URLError(.badURL) }
+            let thumbnail = try await files.mediaThumbnail(path)
+            guard files === workspaceFiles else { throw URLError(.userAuthenticationRequired) }
+            return thumbnail
+        case "pagePreview":
+            guard let files = workspaceFiles, let path = payload as? String else { throw URLError(.badURL) }
+            return pages.prepare(try files.pageData(path))
+        case "skillText", "listWorkspace", "pickDocument", "openDocument", "shareDocument":
             guard let files = workspaceFiles else { throw URLError(.userAuthenticationRequired) }
+            if action == "skillText" { return try files.skillText(payload as? String ?? "") }
             if action == "pickDocument" { return try await files.pick(in: self) }
             if action == "openDocument" { return try files.open(payload as? [String: String] ?? [:], in: self) }
             if action == "shareDocument" { return try files.share(payload as? String ?? "", in: self) }

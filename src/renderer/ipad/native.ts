@@ -13,6 +13,12 @@ interface Commands {
   open: boolean;
   listWorkspace: ListWorkspaceDirectoryResponse;
   shareDocument: boolean;
+  saveExport: string;
+  pagePreview: string;
+  mediaThumbnail: string;
+  media: { status: number; data: unknown };
+  skillText: string;
+  processImage: string;
   pickDocument: { success: boolean; path?: string; imported?: boolean };
   openDocument: boolean;
   models: AvailableServerModelEntry[];
